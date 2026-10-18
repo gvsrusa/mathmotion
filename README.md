@@ -6,7 +6,8 @@ guide. Every lesson is built around a live visual you can drag, and follows the 
 **Hook → Play → See → Name it → Try → Connect**.
 
 > **Status & how to continue:** see [`docs/ROADMAP.md`](docs/ROADMAP.md) — phase status, what is
-> pending, the full remaining plan and exact resume steps. Phases 1–3 are done; Phase 4 (L9 quantum & frontier) is next.
+> pending and exact resume steps. All four phases are done: 215 lessons from counting (L0) to
+> quantum computing and the Langlands program (L9), 200+ live visuals.
 
 ## Run it
 
@@ -26,7 +27,7 @@ npm run test:e2e       # Playwright (+ axe) against out/, desktop and 375 px
 app/                     routes (static export)
   page.tsx               hero: the e^{iπ} scene (GSAP timeline)
   map/                   Knowledge Map (galaxy + list view, "path to X")
-  learn/[level]/[topic]/[lesson]/   lessons (MDX) and stubs for unbuilt nodes
+  learn/[level]/[topic]/[lesson]/   lessons (MDX)
   playground/ symbols/ history/ paths/ components/ (gallery)
 components/
   visuals/               reusable visuals (NumberLine, UnitCircle, FunctionPlot, RiemannSum,
@@ -71,8 +72,8 @@ Motion durations collapse to 0 under `prefers-reduced-motion` or the header's mo
 
 ## Defaults & deliberate deviations from the brief
 
-- **Phased build.** Lessons are added phase by phase (see ROADMAP); topics without MDX yet are
-  on the map as stub pages with their planned visual and prerequisites.
+- **Phased build.** Lessons were added phase by phase (see ROADMAP); the stub page for nodes
+  without MDX still exists for any node added to the curriculum later.
 - **Map source.** `curriculum.json` holds every node; lesson frontmatter must equal it for built
   lessons (enforced by `npm run check:content`) instead of ~200 empty MDX files.
 - **Knowledge map** uses d3-force (layout computed at build time) + SVG; Sigma.js only pays off

@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.0.0 — Phase 4: L9 frontier & quantum — the full curriculum — 2026-10-18
+
+- 33 new lessons (all 215 built): Lagrangian/Hamiltonian mechanics, symplectic geometry, special
+  & general relativity; quantum mechanics (kets, superposition, observables, uncertainty,
+  Schrödinger, spin & the Bloch sphere, entanglement & CHSH, density matrices); quantum computing
+  (gates, Deutsch–Jozsa, Grover, Shor/QFT, error correction); QFT & gauge theory (Fock space,
+  path integrals, renormalization, Noether, fibre bundles); strings & quantum geometry (extra
+  dimensions, T-duality, noncommutative geometry, TQFT, anyons & the Jones polynomial); modern
+  frontiers (Langlands, HoTT, perfectoid spaces, Millennium problems, proof assistants, philosophy).
+- 29 new visuals, incl. QuantumCircuit (≤10-qubit state-vector simulator, now in the Playground),
+  BlochSphere, WavePacket (split-step Schrödinger: free, box, tunnelling), MinkowskiDiagram,
+  RubberSheetGeodesics (Schwarzschild geodesics), PhaseSpaceFlow, EntangledCoins (CHSH),
+  PathSum, LatticeZoom (block-spin RG), BraidAnyons (live Jones polynomial), LanglandsBridge,
+  ProofStepper.
+- Home page lists every lesson grouped by level; paths page drops "ready" markers and gains a
+  Start button.
+- Fix: Web Worker visuals (HeatGrid, FractalExplorer) failed once the offline service worker
+  controlled the page — the SW now preserves Turbopack's `#params=` worker bootstrap URL.
+
 ## 0.3.0 — Phase 3: L6 discrete & computation, L7 applied, L8 pure — 2026-10-18
 
 - 81 new lessons (182 total): logic, sets, combinatorics, graphs, number theory, Markov chains,

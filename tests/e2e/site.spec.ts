@@ -10,7 +10,11 @@ const ROUTES = ["/", "/map/", "/paths/", "/playground/", "/symbols/", "/history/
   "/learn/L6/logic-proof/logic/", "/learn/L6/graph-theory/shortest-paths/", "/learn/L6/computation/turing-machines/",
   "/learn/L7/odes/phase-portraits/", "/learn/L7/fourier/fourier-series/", "/learn/L7/chaos/mandelbrot-julia/",
   "/learn/L8/complex-analysis/riemann-zeta/", "/learn/L8/topology/knot-theory/", "/learn/L8/differential-geometry/geodesics-connections/",
-  "/learn/L8/algebraic-geometry/elliptic-curves/"];
+  "/learn/L8/algebraic-geometry/elliptic-curves/",
+  // one lesson per Phase-4 package (p4-d: grover, above)
+  "/learn/L9/relativity/special-relativity/", "/learn/L9/quantum-mechanics/schrodinger-equation/",
+  "/learn/L9/quantum-mechanics/spin-bloch/", "/learn/L9/qft/path-integrals-feynman/",
+  "/learn/L9/quantum-geometry/anyons-jones/", "/learn/L9/modern-frontiers/langlands/"];
 
 for (const r of ROUTES) {
   test(`axe: ${r}`, async ({ page }) => {

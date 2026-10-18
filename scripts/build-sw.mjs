@@ -82,6 +82,10 @@ self.addEventListener("fetch", (e) => {
           }
           return res;
         }),
+    ).then((res) =>
+      // Turbopack passes worker bootstrap params in the script URL's #hash; a synthetic
+      // Response (empty URL list) makes the worker keep the request URL, hash included.
+      req.destination === "worker" ? new Response(res.body, res) : res,
     ),
   );
 });

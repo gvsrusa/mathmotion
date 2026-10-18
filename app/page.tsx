@@ -51,19 +51,32 @@ export default function Home() {
 
       <section aria-labelledby="built-h" className="mt-16">
         <h2 id="built-h" className="font-mono text-xs uppercase tracking-[0.25em] text-accent">
-          Ready to play
+          Every lesson, by level
         </h2>
-        <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {built.map((n) => (
-            <li key={n.id}>
-              <Link href={lessonHref(n)} className="block rounded-xl border border-line bg-surface p-4 hover:border-accent">
-                <span className="font-mono text-xs text-muted">{n.level} · {n.topicTitle}</span>
-                <span className="mt-1 block font-semibold">{n.title.replace("e^{iπ}", "e^iπ")}</span>
-                <span className="mt-1 block text-sm text-muted">{n.visual}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <div className="mt-4 space-y-3">
+          {levels.map((l, i) => {
+            const ls = built.filter((n) => n.level === l.id);
+            return (
+              <details key={l.id} open={i === 0} className="rounded-xl border border-line">
+                <summary className="cursor-pointer p-4 font-semibold">
+                  <span className="font-mono text-accent">{l.id}</span> {l.title}{" "}
+                  <span className="font-mono text-xs font-normal text-muted">{ls.length} lessons</span>
+                </summary>
+                <ul className="grid gap-3 px-4 pb-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {ls.map((n) => (
+                    <li key={n.id}>
+                      <Link href={lessonHref(n)} className="block rounded-xl border border-line bg-surface p-4 hover:border-accent">
+                        <span className="font-mono text-xs text-muted">{n.topicTitle}</span>
+                        <span className="mt-1 block font-semibold">{n.title.replace("e^{iπ}", "e^iπ")}</span>
+                        <span className="mt-1 block text-sm text-muted">{n.visual}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            );
+          })}
+        </div>
       </section>
 
       <div className="my-16">

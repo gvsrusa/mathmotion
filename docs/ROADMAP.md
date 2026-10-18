@@ -1,6 +1,6 @@
 # MathMotion — status, plan & how to continue
 
-_Last updated: 2026-10-18. Source spec: `~/Desktop/math-visual-website-prompt.md` (the original
+_Last updated: 2026-10-18 (1.0.0). Source spec: `~/Desktop/math-visual-website-prompt.md` (the original
 brief; §8 defines Phases 1–4)._
 
 ## Status at a glance
@@ -10,7 +10,7 @@ brief; §8 defines Phases 1–4)._
 | 1 MVP | scaffold, design system, mascot, core visuals, Knowledge Map (all 215 nodes), 12 lessons | ✅ done |
 | 2 | rest of L0–L4, L5 linear algebra, L6 probability & statistics (89 lessons) + playground tools | ✅ done, tested, pushed |
 | 3 | L6 discrete/logic/computation, L7 applied, L8 pure (81 lessons) | ✅ done, tested (447 e2e incl. per-lesson axe), pushed |
-| 4 | L9 frontier & quantum (33 lessons) + quantum circuit simulator + paths polish | ⏳ in progress (p4-a…g agents running) |
+| 4 | L9 frontier & quantum (33 lessons) + quantum circuit simulator + paths polish | ✅ done, tested (523 e2e incl. per-lesson axe on all 215), pushed — 1.0.0 |
 
 Built lessons are whatever MDX exists under `content/` (`npm run gen` prints the count).
 Total nodes: 215.
@@ -35,7 +35,7 @@ Total nodes: 215.
 inspect the worktree (`git -C /Users/gvsrusa/PWA/mm-wt/p3-x status`): uncommitted work may be
 partial — either finish it or re-run the package (prompts below).
 
-### Phase 4 packages (worktrees `../mm-wt/p4-x`, ports 4461–4467)
+### Phase 4 packages (all merged; branches and worktrees removed)
 
 | Pkg | Lessons | Status |
 |---|---|---|
@@ -88,9 +88,8 @@ Note: schrodinger-equation moved from p4-c to p4-b (it needs WavePacket).
      tqft-quantum-groups, anyons-jones.
    - p4-g modern frontiers: langlands, homotopy-type-theory, condensed-perfectoid,
      millennium-problems, proof-assistants-ai, philosophy-of-math.
-   Then the same gate as Phase 3, plus: paths page polish (all paths now fully built), update
-   home page copy ("Ready to play" becomes all lessons — consider grouping by level), README/
-   CHANGELOG 1.0.0, final Lighthouse run, optional Vercel deploy.
+   Then the same gate as Phase 3, plus: ~~paths page polish~~, ~~home page grouped by level~~,
+   ~~README/CHANGELOG 1.0.0~~ (all done). Still open: final Lighthouse run, optional Vercel deploy.
 
 ### Agent prompt pattern (used for every package)
 ```

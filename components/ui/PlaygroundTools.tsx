@@ -1,6 +1,6 @@
 "use client";
 import { useDeferredValue, useState } from "react";
-import { FractalExplorer, GeometryBoard, GraphNetwork, MatrixTransform, ProbabilitySim, Surface3D, VectorField } from "@/components/visuals";
+import { FractalExplorer, GeometryBoard, GraphNetwork, MatrixTransform, ProbabilitySim, QuantumCircuit, Surface3D, VectorField } from "@/components/visuals";
 import { LessonProvider } from "@/components/lesson/LessonContext";
 
 function Field({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
@@ -70,6 +70,11 @@ export function PlaygroundTools() {
           <h2 id="graph-h" className="text-xl font-semibold">Graph / network builder</h2>
           <p className="mt-1 text-sm text-muted">Add nodes and edges, then run Euler, BFS, Dijkstra, spanning trees or colouring.</p>
           <GraphNetwork preset="empty" presets title="Build a network" />
+        </section>
+        <section aria-labelledby="qc-h">
+          <h2 id="qc-h" className="text-xl font-semibold">Quantum circuit simulator</h2>
+          <p className="mt-1 text-sm text-muted">Up to 10 qubits: tap a wire to place gates, or load Bell, GHZ, Deutsch–Jozsa, Grover or QFT.</p>
+          <QuantumCircuit title="Build a circuit" />
         </section>
         <section aria-labelledby="prob-h">
           <h2 id="prob-h" className="text-xl font-semibold">Probability simulator</h2>
