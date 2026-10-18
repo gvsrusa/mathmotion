@@ -9,13 +9,13 @@ brief; §8 defines Phases 1–4)._
 |---|---|---|
 | 1 MVP | scaffold, design system, mascot, core visuals, Knowledge Map (all 215 nodes), 12 lessons | ✅ done |
 | 2 | rest of L0–L4, L5 linear algebra, L6 probability & statistics (89 lessons) + playground tools | ✅ done, tested, pushed |
-| 3 | L6 discrete/logic/computation, L7 applied, L8 pure (81 lessons) | 🟡 in progress (see below) |
+| 3 | L6 discrete/logic/computation, L7 applied, L8 pure (81 lessons) | ✅ done, tested (447 e2e incl. per-lesson axe), pushed |
 | 4 | L9 frontier & quantum (33 lessons) + quantum circuit simulator + paths polish | ⏳ not started |
 
 Built lessons are whatever MDX exists under `content/` (`npm run gen` prints the count).
 Total nodes: 215.
 
-### Phase 3 packages (git branches `p3-a` … `p3-j`, worktrees in `/Users/gvsrusa/PWA/mm-wt/p3-*`)
+### Phase 3 packages (all merged; branches and worktrees removed)
 
 | Pkg | Lessons | Status |
 |---|---|---|
@@ -39,13 +39,13 @@ partial — either finish it or re-run the package (prompts below).
 
 1. `cd /Users/gvsrusa/PWA/mathmotion && git pull` (main is the source of truth on GitHub:
    `gvsrusa/mathmotion`, private).
-2. **Finish Phase 3**
+2. ~~Finish Phase 3~~ (done) — kept for reference
    - For each unfinished package, (re)create a worktree if missing:
      `git worktree add ../mm-wt/p3-x -b p3-x main && cp -cR node_modules ../mm-wt/p3-x/node_modules`
    - Launch one agent per package with the prompt pattern below (they run in parallel; each has
      its own PORT, 44xx).
    - Merge each finished branch: `git merge --no-ff p3-x`.
-3. **Phase 3 gate** (must pass before Phase 4):
+3. ~~Phase 3 gate~~ (passed) — the same gate applies to Phase 4:
    - Add Playground tools: **FractalExplorer** (p3-f) and **GraphNetwork** (p3-b) into
      `components/ui/PlaygroundTools.tsx`; remove them from the `SOON` list in
      `app/playground/page.tsx`.

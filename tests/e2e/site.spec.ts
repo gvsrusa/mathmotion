@@ -5,7 +5,12 @@ const ROUTES = ["/", "/map/", "/paths/", "/playground/", "/symbols/", "/history/
   // one lesson per Phase-2 package
   "/learn/L0/place-value/place-value/", "/learn/L1/order-of-operations/order-of-operations/", "/learn/L2/polynomials/quadratics/",
   "/learn/L3/constructions/compass-straightedge/", "/learn/L3/vectors-geom/dot-cross-product/", "/learn/L4/integrals/ftc/",
-  "/learn/L4/multivariable/gradient/", "/learn/L5/matrices/determinant/", "/learn/L6/probability/monty-hall/"];
+  "/learn/L4/multivariable/gradient/", "/learn/L5/matrices/determinant/", "/learn/L6/probability/monty-hall/",
+  // one lesson per Phase-3 package
+  "/learn/L6/logic-proof/logic/", "/learn/L6/graph-theory/shortest-paths/", "/learn/L6/computation/turing-machines/",
+  "/learn/L7/odes/phase-portraits/", "/learn/L7/fourier/fourier-series/", "/learn/L7/chaos/mandelbrot-julia/",
+  "/learn/L8/complex-analysis/riemann-zeta/", "/learn/L8/topology/knot-theory/", "/learn/L8/differential-geometry/geodesics-connections/",
+  "/learn/L8/algebraic-geometry/elliptic-curves/"];
 
 for (const r of ROUTES) {
   test(`axe: ${r}`, async ({ page }) => {

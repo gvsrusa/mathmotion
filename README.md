@@ -6,7 +6,7 @@ guide. Every lesson is built around a live visual you can drag, and follows the 
 **Hook → Play → See → Name it → Try → Connect**.
 
 > **Status & how to continue:** see [`docs/ROADMAP.md`](docs/ROADMAP.md) — phase status, what is
-> pending, the full remaining plan and exact resume steps. Phases 1–2 are done; Phase 3 is in progress.
+> pending, the full remaining plan and exact resume steps. Phases 1–3 are done; Phase 4 (L9 quantum & frontier) is next.
 
 ## Run it
 
