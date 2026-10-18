@@ -10,7 +10,7 @@ brief; §8 defines Phases 1–4)._
 | 1 MVP | scaffold, design system, mascot, core visuals, Knowledge Map (all 215 nodes), 12 lessons | ✅ done |
 | 2 | rest of L0–L4, L5 linear algebra, L6 probability & statistics (89 lessons) + playground tools | ✅ done, tested, pushed |
 | 3 | L6 discrete/logic/computation, L7 applied, L8 pure (81 lessons) | ✅ done, tested (447 e2e incl. per-lesson axe), pushed |
-| 4 | L9 frontier & quantum (33 lessons) + quantum circuit simulator + paths polish | ⏳ not started |
+| 4 | L9 frontier & quantum (33 lessons) + quantum circuit simulator + paths polish | ⏳ in progress (p4-a…g agents running) |
 
 Built lessons are whatever MDX exists under `content/` (`npm run gen` prints the count).
 Total nodes: 215.
@@ -26,7 +26,7 @@ Total nodes: 215.
 | p3-e | heat-equation, wave-equation, laplace-equation, separation-of-variables, fourier-series (**Epicycles**), fourier-transform, laplace-transform | ✅ merged |
 | p3-f | logistic-map, lorenz-attractor, mandelbrot-julia (**FractalExplorer**, now in Playground), game-theory, information-theory, loss-surfaces, backpropagation, convolution | ✅ merged |
 | p3-g | sequences-completeness, compactness, uniform-convergence, measure-lebesgue, holomorphic-maps, cauchy-integral, residues, riemann-zeta | ✅ merged |
-| p3-h | groups, rings-fields, finite-fields, galois-theory, open-sets-continuity, homeomorphism, mobius-klein, fundamental-group, knot-theory | ⏳ |
+| p3-h | groups, rings-fields, finite-fields, galois-theory, open-sets-continuity, homeomorphism, mobius-klein, fundamental-group, knot-theory | ✅ merged |
 | p3-i | curves-surfaces, theorema-egregium, manifolds, geodesics-connections, representation-theory, lie-groups, banach-hilbert, operators-spectra (+ generic **ParametricSurface3D**) | ✅ merged |
 | p3-j | varieties, elliptic-curves, algebraic-number-theory, analytic-number-theory, categories, zfc-ordinals, axiom-of-choice, model-proof-type-theory | ✅ merged |
 
@@ -34,6 +34,20 @@ Total nodes: 215.
 `git log main..p3-x --oneline` — if it has a commit, the package finished: merge it. If not,
 inspect the worktree (`git -C /Users/gvsrusa/PWA/mm-wt/p3-x status`): uncommitted work may be
 partial — either finish it or re-run the package (prompts below).
+
+### Phase 4 packages (worktrees `../mm-wt/p4-x`, ports 4461–4467)
+
+| Pkg | Lessons | Status |
+|---|---|---|
+| p4-a | lagrangian-hamiltonian, symplectic-geometry, special-relativity, general-relativity | ⏳ |
+| p4-b | complex-vector-spaces, wavefunctions-superposition, operators-observables, uncertainty, schrodinger-equation (+ **WavePacket**) | ⏳ |
+| p4-c | spin-bloch (**BlochSphere**), entanglement, density-matrices | ⏳ |
+| p4-d | qubits-gates, deutsch-jozsa, grover, shor-qft, quantum-error-correction (+ **QuantumCircuit** → Playground) | ⏳ |
+| p4-e | fields-fock-space, path-integrals-feynman, renormalization, noether-theorem, gauge-fiber-bundles | ⏳ |
+| p4-f | extra-dimensions, dualities-susy, noncommutative-geometry, tqft-quantum-groups, anyons-jones | ⏳ |
+| p4-g | langlands, homotopy-type-theory, condensed-perfectoid, millennium-problems, proof-assistants-ai, philosophy-of-math | ⏳ |
+
+Note: schrodinger-equation moved from p4-c to p4-b (it needs WavePacket).
 
 ## How to resume (step by step)
 
