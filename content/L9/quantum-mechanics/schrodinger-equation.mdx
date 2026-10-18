@@ -1,0 +1,96 @@
+---
+id: schrodinger-equation
+title: "The Schrödinger Equation"
+level: L9
+topic: quantum-mechanics
+summary: "One equation tells a wavefunction how to move. Watch it make a packet glide, a trapped particle play only certain notes, and a wave leak straight through a wall it cannot climb."
+prerequisites: [operators-observables, wave-equation]
+next: [spin-bloch, fields-fock-space]
+tags: [physics, quantum]
+depth: [intuition, student, rigorous]
+sources:
+  - "E. Schrödinger, Quantisierung als Eigenwertproblem, Annalen der Physik 79 (1926) 361–376"
+  - "D. J. Griffiths & D. F. Schroeter, Introduction to Quantum Mechanics, 3rd ed. (Cambridge, 2018), ch. 2 (infinite well §2.2, finite barrier Problem 2.33)"
+  - "M. D. Feit, J. A. Fleck & A. Steiger, Solution of the Schrödinger equation by a spectral method, J. Comput. Phys. 47 (1982) 412–433 (split-step Fourier)"
+  - "Wikipedia: Rectangular potential barrier (https://en.wikipedia.org/wiki/Rectangular_potential_barrier)"
+realWorld: "Tunnelling powers flash memory (electrons tunnel onto a floating gate to store each bit), the scanning tunnelling microscope that images single atoms, and the nuclear fusion that makes the Sun shine. The box's n² energy ladder is why quantum dots of different sizes glow in different colours in QLED TVs."
+---
+
+<Hook>
+
+<Dot pose="wave" say="This little wave is about to hit a wall that's taller than its energy. A ball would bounce straight back. Watch…" />
+
+<WavePacket mode="barrier" autoplay />
+
+Some of the wave **comes out the other side**. Not over the wall — through it. A particle that, by ordinary rules, does not have enough energy to get there sometimes simply does. It's called tunnelling.
+
+</Hook>
+
+<Play>
+
+The rule behind every motion here is one equation. Change the wall: make it taller or wider and watch how much leaks through. The readout compares the leak with an exact formula.
+
+<WavePacket mode="barrier" width={1.5} />
+
+Narrow walls leak a lot. Double the width and the leak doesn't halve — it collapses, roughly exponentially.
+
+<Dot pose="think" say="A ball rolling up a hill stops and rolls back. A wave doesn't stop dead: it fades inside the hill. If the hill ends before the wave has faded, some gets out." />
+
+</Play>
+
+<See>
+
+Now trap the particle between two walls it can never cross. A packet bounces and smears into a messy pattern…
+
+<WavePacket mode="box" autoplay />
+
+…but slide **eigenstate n** to 1, 2 or 3 and the pattern freezes. These are **stationary states**: the arrow at each point just spins, so <M t="|\psi|^2" /> never changes. Only the notes that fit the box are allowed, and their energies climb as <M t="1, 4, 9, 16, \dots" /> — like <M t="n^2" />.
+
+The analogy "the wavefunction is a vibrating string" breaks here: a string's notes oscillate up and down; a quantum note's complex arrow spins at a rate set by its energy, <M t="e^{-iE_n t/\hbar}" />.
+
+<Depth level="student">
+
+The **time-dependent Schrödinger equation** is
+
+<M display t="i\hbar\,\frac{\partial\psi}{\partial t} = -\frac{\hbar^2}{2m}\frac{\partial^2\psi}{\partial x^2} + V(x)\,\psi = \hat H\psi." />
+
+Try <M t="\psi = \varphi(x)e^{-iEt/\hbar}" />: you get the **time-independent** equation <M t="\hat H\varphi = E\varphi" />, an eigenvalue problem for the energy observable. In a box of width <M t="L" />, <M t="\varphi_n = \sqrt{2/L}\,\sin(n\pi x/L)" /> and <M t="E_n = n^2\pi^2\hbar^2/(2mL^2)" />. Any state is a superposition <M t="\sum c_n\varphi_n e^{-iE_n t/\hbar}" /> — which is exactly how the box above is computed.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Unitary evolution.** For self-adjoint <M t="\hat H" />, Stone's theorem gives the unitary group <M t="U(t) = e^{-i\hat Ht/\hbar}" /> with <M t="\psi(t) = U(t)\psi(0)" />, so <M t="\|\psi(t)\| = \|\psi(0)\|" />: probability is conserved. The free and barrier simulations use Strang splitting <M t="e^{-i(T+V)\Delta t} \approx e^{-iV\Delta t/2}e^{-iT\Delta t}e^{-iV\Delta t/2}" />, local error <M t="O(\Delta t^3)" />, where <M t="T = \hat p^2/2m" /> is diagonal after an FFT; each factor is a pure phase, so the scheme is exactly unitary. **Rectangular barrier** (height <M t="V_0" />, width <M t="a" />, <M t="E < V_0" />, <M t="\kappa = \sqrt{2m(V_0 - E)}/\hbar" />): matching <M t="\psi, \psi'" /> at both edges gives <M t="T = \left[1 + \frac{V_0^2\sinh^2(\kappa a)}{4E(V_0 - E)}\right]^{-1} \approx \frac{16E(V_0 - E)}{V_0^2}e^{-2\kappa a}" /> for <M t="\kappa a \gg 1" />. A packet's transmitted probability is <M t="T" /> averaged over its momentum distribution — which the simulation reproduces.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The Schrödinger equation** (<M t="\hbar = m = 1" /> in the simulations):
+
+<LinkedFormula
+  tex="i\hbar\,\frac{\partial [[density: \psi]]}{\partial t} = -\frac{\hbar^2}{2m}\frac{\partial^2\psi}{\partial x^2} + [[V: V(x)]]\,\psi"
+  links={{ density: { c: 5, label: "ψ — the wavefunction (|ψ|² drawn)" }, V: { c: 3, label: "V(x) — the walls and barriers" } }}
+/>
+
+<WavePacket mode="barrier" V0={2} width={0.8} title="Hover a symbol to see its part" />
+
+Stationary states solve <M t="\hat H\varphi_n = E_n\varphi_n" />; in a box <M t="E_n \propto n^2" />.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="In a box, how many times more energy does the $n = 3$ state have than the ground state $n = 1$?" answer={9} tolerance={0.001} hint="$E_n \propto n^2$." explain="$E_3/E_1 = 3^2/1^2 = 9$." />
+
+<Exercise kind="number" prompt="An electron in a 1 nm box: $E_1 = h^2/(8mL^2)$. What is $E_1$ in electron-volts? ($h = 6.626\times10^{-34}$ J·s, $m = 9.109\times10^{-31}$ kg, 1 eV $= 1.602\times10^{-19}$ J.)" answer={0.376} tolerance={0.005} unit="eV" hint="$h^2 = 4.39\times10^{-67}$; $8mL^2 = 7.29\times10^{-48}$." explain="$E_1 = 4.39\times10^{-67} / 7.29\times10^{-48} = 6.02\times10^{-20}$ J $\approx 0.376$ eV." />
+
+<Exercise kind="choice" prompt="A barrier is tall enough that $\kappa a \gg 1$. You double its width $a$. Roughly what happens to the tunnelling chance $T$?" choices={["It halves", "It is squared (e.g. 1% becomes about 0.01%)", "It doubles", "It does not change"]} answer={1} hint="For thick barriers $T \propto e^{-2\kappa a}$." explain="$e^{-2\kappa (2a)} = (e^{-2\kappa a})^2$: the tiny chance gets squared (up to the prefactor)." />
+
+<WavePacket mode="barrier" width={2} task={{ prompt: "This wall lets through about 24%. Change $V_0$ or $a$ (keep $k_0$) and run it until more than half has tunnelled.", atLeast: 0.5, on: "T" }} />
+
+<WavePacket mode="box" task={{ prompt: "Find the stationary state whose energy is 4 times the ground state's.", target: 2, on: "n" }} />
+
+</Try>

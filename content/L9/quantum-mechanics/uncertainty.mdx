@@ -1,0 +1,98 @@
+---
+id: uncertainty
+title: "Commutators & Uncertainty"
+level: L9
+topic: quantum-mechanics
+summary: "Squeeze a wave packet to pin down where a particle is, and its momentum spreads out. The trade-off is exact: Δx·Δp can never drop below ħ/2, because x and p do not commute."
+prerequisites: [operators-observables, fourier-transform]
+next: [schrodinger-equation, spin-bloch]
+tags: [physics, quantum]
+depth: [intuition, student, rigorous]
+sources:
+  - "W. Heisenberg, Über den anschaulichen Inhalt der quantentheoretischen Kinematik und Mechanik, Zeitschrift für Physik 43 (1927) 172–198"
+  - "H. P. Robertson, The Uncertainty Principle, Physical Review 34 (1929) 163–164"
+  - "D. J. Griffiths & D. F. Schroeter, Introduction to Quantum Mechanics, 3rd ed. (Cambridge, 2018), §3.5"
+  - "Wikipedia: Uncertainty principle (https://en.wikipedia.org/wiki/Uncertainty_principle)"
+realWorld: "Atoms don't collapse because of this: squeezing an electron close to the nucleus would give it a huge momentum spread and push its energy up. The same trade-off sets the size of atoms, limits how sharply a laser pulse can have one colour, and is used on purpose in 'squeezed light' to make LIGO's gravitational-wave detectors more sensitive."
+---
+
+<Hook>
+
+<Dot pose="wave" say="I want to know exactly where this particle is AND exactly how fast it moves. Easy… right?" />
+
+<WavePacket title="The narrower it starts, the faster it spreads" sigma={0.6} autoplay />
+
+Watch the orange hill — where the particle might be — melt and spread. A narrow start spreads *fast*. That is not bad equipment. It is built into what a wave is.
+
+</Hook>
+
+<Play>
+
+Slide the **width σ**. The top shows where the particle is likely; the green panel below shows its momentum — how fast and which way it is likely to move.
+
+<WavePacket edit sigma={2} />
+
+Squeeze the top and the bottom fattens. Widen the top and the bottom gets sharp. The gauge multiplies the two spreads: at the start it sits on <M t="\tfrac12" />, the red line. Press play: it only climbs.
+
+<Dot pose="point" say="Try to push the arrow into the red zone. You can't!" />
+
+</Play>
+
+<See>
+
+Why? A short, sharp blip of sound is made from many pitches; a pure note must last a long time. Position and momentum are like time and pitch: momentum <M t="p = \hbar k" /> is the **wavenumber**, and the momentum panel is the Fourier transform of the wave.
+
+The analogy "the measuring device kicks the particle" breaks here: the spread is there before anyone measures. It is a property of the state.
+
+In operator language: measuring <M t="x" /> then <M t="p" /> is not the same as <M t="p" /> then <M t="x" />. The difference is the **commutator**, <M t="[\hat x, \hat p] = \hat x\hat p - \hat p\hat x = i\hbar" />. Here is the two-level version: two observables with tilted axes.
+
+<MeasurementProjection second title="Measure A, then B, then A again" />
+
+Measure A, then B, then A again: the second A is random again, because B's answer erased A's. Line B's axis up with A's (they **commute**) and the disturbance disappears.
+
+<Depth level="student">
+
+Acting on a wavefunction, <M t="\hat x\psi = x\psi" /> and <M t="\hat p\psi = -i\hbar\,\psi'" />. Then
+
+<M display t="[\hat x, \hat p]\psi = -i\hbar\,x\psi' + i\hbar\,(x\psi)' = i\hbar\,\psi." />
+
+The **Robertson inequality** says for any two observables <M t="\Delta A\,\Delta B \ge \tfrac12|\langle[A, B]\rangle|" />, so <M t="\Delta x\,\Delta p \ge \hbar/2" />. A Gaussian <M t="\psi \propto e^{-x^2/4\sigma^2}" /> has <M t="\Delta x = \sigma" />, <M t="\Delta p = \hbar/2\sigma" />: it hits the bound exactly. A free Gaussian then spreads as <M t="\sigma(t) = \sigma\sqrt{1 + (\hbar t/2m\sigma^2)^2}" />.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Robertson's proof.** For self-adjoint <M t="A, B" /> and a unit state, put <M t="\tilde A = A - \langle A\rangle" />, <M t="\tilde B = B - \langle B\rangle" />. Cauchy–Schwarz gives <M t="(\Delta A)^2(\Delta B)^2 = \|\tilde A\psi\|^2\|\tilde B\psi\|^2 \ge |\langle\tilde A\psi|\tilde B\psi\rangle|^2 \ge (\mathrm{Im}\langle\tilde A\psi|\tilde B\psi\rangle)^2 = \tfrac14|\langle[A, B]\rangle|^2" />. Equality requires <M t="\tilde B\psi = i c\,\tilde A\psi" /> with real <M t="c" />; for <M t="x, p" /> this ODE forces a Gaussian. The canonical relation <M t="[\hat x, \hat p] = i\hbar" /> cannot hold for bounded operators (take traces in finite dimensions, or Wielandt–Wintner in general), which is why quantum mechanics needs unbounded operators on <M t="L^2(\mathbb{R})" />; Stone–von Neumann says the Weyl form of this relation fixes the Schrödinger representation up to unitary equivalence.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Heisenberg's uncertainty principle.**
+
+<LinkedFormula
+  tex="[\hat x, \hat p] = i\hbar \quad\Longrightarrow\quad [[dx: \Delta x]]\,[[dp: \Delta p]] \ge \frac{\hbar}{2}"
+  links={{ dx: { c: 4, label: "Δx — spread in position" }, dp: { c: 2, label: "Δp — spread in momentum" } }}
+/>
+
+<WavePacket sigma={1} title="Hover a symbol to see its part" />
+
+For any observables, <M t="\Delta A\,\Delta B \ge \tfrac12|\langle[A, B]\rangle|" />. Commuting observables can both be sharp; non-commuting ones trade off.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="With $\hbar = 1$, a Gaussian packet has $\Delta x = 2$. What is the smallest possible $\Delta p$?" answer={0.25} tolerance={0.002} hint="$\Delta p \ge \hbar / (2\Delta x)$." explain="$1/(2 \cdot 2) = 0.25$, and a Gaussian reaches it exactly." />
+
+<Exercise kind="number" prompt="An electron is confined to $\Delta x = 0.1$ nm (atom-sized). What is its minimum speed spread $\Delta v = \Delta p/m$, in km/s? ($\hbar = 1.0546\times10^{-34}$ J·s, $m = 9.109\times10^{-31}$ kg.)" answer={579} tolerance={5} unit="km/s" hint="$\Delta p \ge \hbar/(2\Delta x)$, then divide by $m$." explain="$\Delta p \ge 1.0546\times10^{-34}/(2\times10^{-10}) = 5.27\times10^{-25}$ kg·m/s, so $\Delta v \ge 5.79\times10^5$ m/s ≈ 579 km/s." />
+
+<Exercise kind="choice" prompt="Two observables commute: $[A, B] = 0$. What does Robertson's inequality allow?" choices={["Both can be known exactly at once", "Neither can ever be known exactly", "Their spreads must be equal", "$\\Delta A\\,\\Delta B \\ge \\hbar/2$"]} answer={0} hint="The right-hand side is $\tfrac12|\langle[A,B]\rangle|$." explain="The bound becomes $\Delta A\,\Delta B \ge 0$: commuting observables share eigenvectors, so a state can be sharp in both." />
+
+<WavePacket sigma={2} task={{ prompt: "Squeeze the packet until its momentum spread $\\Delta p$ is at least 1.", atLeast: 1, on: "dp" }} />
+
+<WavePacket sigma={1.5} task={{ prompt: "Let the free packet run until $\\Delta x \\cdot \\Delta p$ has doubled to 1.", atLeast: 1, on: "dxdp" }} />
+
+</Try>

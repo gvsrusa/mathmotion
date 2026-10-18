@@ -1,0 +1,96 @@
+---
+id: wavefunctions-superposition
+title: "Wavefunctions & Superposition"
+level: L9
+topic: quantum-mechanics
+summary: "A particle's wavefunction is a complex wave; its squared size says where the particle is likely. Add two such waves and you get bright and dark fringes that move when you twist a phase."
+prerequisites: [complex-vector-spaces, fourier-series]
+next: [operators-observables, schrodinger-equation]
+tags: [physics, quantum]
+depth: [intuition, student, rigorous]
+sources:
+  - "D. J. Griffiths & D. F. Schroeter, Introduction to Quantum Mechanics, 3rd ed. (Cambridge, 2018), ch. 1–2"
+  - "R. P. Feynman, R. B. Leighton & M. Sands, The Feynman Lectures on Physics, Vol. III (Addison-Wesley, 1965), ch. 1 (double slit)"
+  - "M. Born, Zur Quantenmechanik der Stoßvorgänge, Zeitschrift für Physik 37 (1926) 863–867"
+  - "Wikipedia: Wave function (https://en.wikipedia.org/wiki/Wave_function)"
+realWorld: "Electron microscopes see atoms because electron waves interfere, just like the fringes here. The same superposition rule runs every quantum computer, MRI scanner and laser."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Add two waves and something odd happens: in some places they add up, and in others they wipe each other out!" />
+
+<WaveSuperposition title="Two waves, one pattern" autoplay />
+
+Fire electrons one at a time at two slits and they land in stripes, as if each electron went through both slits and **interfered with itself**. Quantum physics says: a particle is described by a wave, and waves add.
+
+</Hook>
+
+<Play>
+
+Each wave here is a complex wave: at every point an arrow that spins. Blue is its real part, green its imaginary part. The orange hill is <M t="|\psi|^2" /> — the chance of finding the particle there.
+
+<WaveSuperposition terms={[[2, 1, 0], [3, 0, 0]]} show="both" />
+
+With one wave, the orange density is flat: the particle could be anywhere. Now raise the second wave's size. Fringes appear. Twist its phase and the fringes slide.
+
+<Dot pose="point" say="Notice: twisting the FIRST wave's phase also slides the fringes. Only the difference counts." />
+
+</Play>
+
+<See>
+
+Squeeze a particle into a box and only standing waves fit — like the notes of a guitar string. Each note <M t="\varphi_n" /> on its own has a frozen density. Mix notes 1 and 2 and the density **sloshes** from side to side.
+
+<WaveSuperposition mode="box" autoplay title="Two notes in a box" />
+
+The yellow tick <M t="\langle x\rangle" /> swings back and forth. Each note spins at its own speed (its energy), so their relative phase keeps turning, and the fringes keep moving. A Fourier series, but with complex coefficients and a clock on each term.
+
+The analogy "it's just like water waves" breaks here: you never see <M t="\psi" /> itself, only <M t="|\psi|^2" />, and only one dot at a time.
+
+<Depth level="student">
+
+For <M t="\psi = c_1\varphi_1 + c_2\varphi_2" /> with real <M t="\varphi_n" />,
+
+<M display t="|\psi|^2 = |c_1|^2\varphi_1^2 + |c_2|^2\varphi_2^2 + 2\,\mathrm{Re}(\bar c_1 c_2)\,\varphi_1\varphi_2." />
+
+The last, **interference** term depends on the relative phase of <M t="c_1" /> and <M t="c_2" />. In time <M t="c_n \to c_n e^{-iE_n t/\hbar}" />, so the cross term oscillates at the beat frequency <M t="(E_2 - E_1)/\hbar" />. Because the <M t="\varphi_n" /> are orthonormal, <M t="\int|\psi|^2\,dx = |c_1|^2 + |c_2|^2" />: total probability is shared out with no interference.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**States as functions.** A wavefunction is a unit vector in <M t="L^2(\mathbb{R})" /> (equivalence classes of square-integrable functions), with <M t="\langle\varphi|\psi\rangle = \int \bar\varphi\,\psi\,dx" />. **Born rule:** <M t="|\psi(x)|^2" /> is the probability density of a position measurement. The box modes <M t="\varphi_n(x) = \sqrt{2/L}\sin(n\pi x/L)" /> form an orthonormal basis of <M t="L^2[0, L]" />, so every state expands as <M t="\psi = \sum_n c_n\varphi_n" /> with <M t="c_n = \langle\varphi_n|\psi\rangle" /> and Parseval <M t="\sum|c_n|^2 = 1" />. A plane wave <M t="e^{ikx}" /> is not in <M t="L^2(\mathbb{R})" />; it is a generalised eigenvector, and physical states are superpositions <M t="\psi(x) = (2\pi)^{-1/2}\int \hat\psi(k)e^{ikx}\,dk" /> (a Fourier integral). With <M t="L = 1" /> and <M t="\hbar = m = 1" />, <M t="E_n = n^2\pi^2/2" /> and a 1 + 2 mix has period <M t="2\pi/(E_2 - E_1) = 4/(3\pi)" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Superposition and the Born rule.** If <M t="\varphi_1, \varphi_2" /> are possible states, so is any normalised combination, and its density is
+
+<LinkedFormula
+  tex="[[density: |\psi|^2]] = \big|\,c_1 [[parts: \varphi_1]] + c_2\varphi_2\,\big|^2, \quad \psi = [[re: \mathrm{Re}\,\psi]] + i\,[[im: \mathrm{Im}\,\psi]]"
+  links={{ density: { c: 5, label: "|ψ|² — probability density" }, parts: { c: 3, label: "φₙ — a single wave" }, re: { c: 1, label: "Re ψ" }, im: { c: 2, label: "Im ψ" } }}
+/>
+
+<WaveSuperposition mode="box" title="Hover a symbol to see its part" />
+
+Probability density is <M t="|\psi|^2" />, not <M t="\psi" />: amplitudes add, then you square.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="A free particle is in a single plane wave $\psi = e^{ikx}$. What does its density $|\psi|^2$ look like?" choices={["A single sharp peak", "Flat: the same everywhere", "Fringes", "Zero everywhere"]} answer={1} hint="$|e^{i\theta}| = 1$ for every θ." explain="$|e^{ikx}|^2 = 1$ everywhere: one wave alone has no fringes. You need two." />
+
+<Exercise kind="number" prompt="A box state is $\psi = \tfrac35\varphi_1 + \tfrac{4i}{5}\varphi_2$. What is the probability of finding it in note 2?" answer={0.64} tolerance={0.005} hint="Probability is $|c_2|^2$." explain="$|4i/5|^2 = 16/25 = 0.64$. The $i$ is a phase and does not change the size." />
+
+<Exercise kind="number" prompt="In a box of length 1 (with $\hbar = m = 1$, $E_n = n^2\pi^2/2$), how long does the 1 + 2 mix take to slosh back to where it started?" answer={0.4244} tolerance={0.003} hint="Period $= 2\pi / (E_2 - E_1)$." explain="$E_2 - E_1 = 3\pi^2/2$, so the period is $2\pi / (3\pi^2/2) = 4/(3\pi) \approx 0.4244$." />
+
+<WaveSuperposition terms={[[2, 1, 0], [3, 0.5, 0]]} show="density" task={{ prompt: "Make the brightest fringe reach $|\\psi|^2 = 4$.", atLeast: 3.95, on: "peak" }} />
+
+<WaveSuperposition mode="box" show="density" task={{ prompt: "Pause, then twist the phases until the particle is most likely on the right: $\\langle x\\rangle \\ge 0.65$.", atLeast: 0.65, on: "mean" }} />
+
+</Try>
