@@ -236,6 +236,7 @@ export function TriangleSolver({
           {ok ? (
             <p className="min-w-0 font-mono text-sm tabular-nums">
               <span style={{ color: C(1) }}>a/sinA</span> = <span style={{ color: C(2) }}>b/sinB</span> = <span style={{ color: C(3) }}>c/sinC</span> = <span style={{ color: C(4) }}>{fmt(ratio)}</span>
+              {showR && <span className="text-muted"> = 2R <span style={{ color: C(4) }}>(R = {fmt(t.R)})</span></span>}
               <br />
               <span style={{ color: C(3) }}>c² {fmt(t.c * t.c, 1)}</span> = <span style={{ color: C(1) }}>a² {fmt(t.a * t.a, 1)}</span> + <span style={{ color: C(2) }}>b² {fmt(t.b * t.b, 1)}</span> − <span style={{ color: C(5) }}>2ab·cosC {fmt(corr, 1)}</span>
             </p>

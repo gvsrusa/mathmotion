@@ -81,8 +81,8 @@ export function IdentityTriangle({ mode = "pythag", theta: th0 = 35, alpha: a0 =
         desc={`α = ${alpha}°, β = ${beta}°. Right side: sinα cosβ ${fmt(p.sa_cb, 3)} plus cosα sinβ ${fmt(p.ca_sb, 3)} equals sin(α+β) ${fmt(id.sinSum, 3)}. Top: cos(α+β) ${fmt(id.cosSum, 3)} plus sinα sinβ ${fmt(p.sa_sb, 3)} equals cosα cosβ ${fmt(p.ca_cb, 3)}.`}
         controls={
           <>
-            <Slider label="α" value={alpha} min={5} max={75} step={1} onChange={setA} format={(v) => `${v}°`} />
-            <Slider label="β" value={beta} min={5} max={80} step={1} onChange={setB} format={(v) => `${v}°`} />
+            <Slider label="α" value={alpha} min={5} max={75} step={1} onChange={setA} format={(v) => `${v}°`} color={C(1)} />
+            <Slider label="β" value={beta} min={5} max={80} step={1} onChange={setB} format={(v) => `${v}°`} color={C(2)} />
             <p className="w-full font-mono text-sm tabular-nums">
               <span style={{ color: C(5) }}>sin(α+β) {fmt(id.sinSum, 3)}</span> = <span style={{ color: C(1) }}>{fmt(p.sa_cb, 3)}</span> + <span style={{ color: C(2) }}>{fmt(p.ca_sb, 3)}</span>
               <br />

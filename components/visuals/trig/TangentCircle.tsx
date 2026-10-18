@@ -87,7 +87,7 @@ export function TangentCircle({ angle = 0.6, units = "rad", graph = true, autopl
   const arc = `M${X(0.3)},${cy} A${R * 0.3},${R * 0.3} 0 ${theta > Math.PI ? 1 : 0} 0 ${X(0.3 * c)},${Y(0.3 * s)}`;
   const w = (on: boolean, base = 3) => (on ? base + 3 : base);
 
-  const GX0 = G0 - 30, GVW = GW + 40; // graph panel viewBox
+  const GX0 = G0 - 30, GVW = GW + 60; // graph panel viewBox (room for the "2π" label)
   const onPointer = (e: React.PointerEvent<SVGSVGElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     const x = ((e.clientX - r.left) / r.width) * 260;

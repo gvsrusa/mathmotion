@@ -44,9 +44,9 @@ The correction is <M t="2ab\cos C" />. Cosine is positive for narrow angles, zer
 
 Now press **Circumcircle**. Every triangle fits in exactly one circle through its three corners.
 
-<TriangleSolver circle C={[10, 9]} title="One circle through all three corners" />
+<TriangleSolver C={[10, 9]} title="One circle through all three corners" />
 
-The three ratios <M t="a/\sin A" />, <M t="b/\sin B" />, <M t="c/\sin C" /> are always equal — each is the circle's **diameter**. That is the **law of sines**: big angles sit opposite long sides.
+Drag any corner: the circle follows. The three ratios <M t="a/\sin A" />, <M t="b/\sin B" />, <M t="c/\sin C" /> are always equal — each is the circle's **diameter** <M t="2R" />. That is the **law of sines**: big angles sit opposite long sides.
 
 Analogy: a door hinge. Open it wider (bigger C) and the gap c grows. Where it breaks: the gap grows unevenly — it follows cosine, not a straight line.
 
@@ -80,7 +80,7 @@ Analogy: a door hinge. Open it wider (bigger C) and the gap c grows. Where it br
 
 <Depth level="rigorous">
 
-The inscribed angle theorem gives <M t="a = 2R\sin A" />: the chord <M t="a" /> subtends a central angle <M t="2A" />, and a chord of a circle of radius <M t="R" /> subtending <M t="2A" /> has length <M t="2R\sin A" /> (for obtuse <M t="A" /> use <M t="\sin(\pi - A) = \sin A" />). In SSA, solving the law of cosines for <M t="c" /> gives <M t="c = b\cos A \pm \sqrt{a^2 - b^2\sin^2 A}" />: no triangle if <M t="a < b\sin A" />, one if <M t="a = b\sin A" /> or <M t="a \ge b" />, two if <M t="b\sin A < a < b" /> (with <M t="A" /> acute). The law of cosines is also <M t="|\mathbf{u}-\mathbf{v}|^2 = |\mathbf{u}|^2 + |\mathbf{v}|^2 - 2\,\mathbf{u}\cdot\mathbf{v}" /> — the dot product in disguise.
+The inscribed angle theorem gives <M t="a = 2R\sin A" />: the chord <M t="a" /> subtends a central angle <M t="2A" />, and a chord of a circle of radius <M t="R" /> subtending <M t="2A" /> has length <M t="2R\sin A" /> (for obtuse <M t="A" /> use <M t="\sin(\pi - A) = \sin A" />). In SSA, solving the law of cosines for <M t="c" /> gives <M t="c = b\cos A \pm \sqrt{a^2 - b^2\sin^2 A}" />, keeping only positive roots. For acute <M t="A" />: no triangle if <M t="a < b\sin A" />, one if <M t="a = b\sin A" /> or <M t="a \ge b" />, two if <M t="b\sin A < a < b" />. For <M t="A \ge 90^\circ" />: one if <M t="a > b" />, none otherwise. The law of cosines is also <M t="|\mathbf{u}-\mathbf{v}|^2 = |\mathbf{u}|^2 + |\mathbf{v}|^2 - 2\,\mathbf{u}\cdot\mathbf{v}" /> — the dot product in disguise.
 
 </Depth>
 

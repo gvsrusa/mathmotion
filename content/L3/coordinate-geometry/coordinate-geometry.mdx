@@ -43,7 +43,7 @@ The legs are <M t="\Delta x = x_2 - x_1" /> and <M t="\Delta y = y_2 - y_1" />. 
 
 The midpoint is the **average** of the two x's and the average of the two y's: halfway across and halfway up.
 
-Now fix A as a centre and let B swing all the way round, staying the same distance away. B traces a **circle**.
+Now fix A as a centre and let B swing all the way round, staying the same distance away. Press **Swing B round A**: B traces a **circle**.
 
 <DistanceMidpoint a={[0, 0]} b={[3, 4]} circle midpoint={false} title="A circle is a distance rule" />
 
@@ -64,8 +64,13 @@ Expanding <M t="(x - 2)^2 + (y + 1)^2 = 9" /> gives <M t="x^2 + y^2 - 4x + 2y - 
 **Distance and midpoint.** For points <M t="(x_1, y_1)" /> and <M t="(x_2, y_2)" />:
 
 <LinkedFormula
-  tex="[[d: d]] = \sqrt{[[dx: (x_2 - x_1)]]^2 + [[dy: (y_2 - y_1)]]^2}, \qquad [[mid: M]] = \left(\tfrac{x_1 + x_2}{2},\ \tfrac{y_1 + y_2}{2}\right)"
-  links={{ d: { c: 5, label: "d — the distance (hypotenuse)" }, dx: { c: 1, label: "Δx — across" }, dy: { c: 2, label: "Δy — up" }, mid: { c: 3, label: "M — the midpoint" } }}
+  tex="[[d: d]] = \sqrt{[[dx: (x_2 - x_1)]]^2 + [[dy: (y_2 - y_1)]]^2}"
+  links={{ d: { c: 5, label: "d — the distance (hypotenuse)" }, dx: { c: 1, label: "Δx — across" }, dy: { c: 2, label: "Δy — up" } }}
+/>
+
+<LinkedFormula
+  tex="[[mid: M]] = \left(\tfrac{x_1 + x_2}{2},\ \tfrac{y_1 + y_2}{2}\right)"
+  links={{ mid: { c: 3, label: "M — the midpoint" } }}
 />
 
 <DistanceMidpoint a={[-2, -3]} b={[4, 5]} title="Hover a symbol to light it up" />

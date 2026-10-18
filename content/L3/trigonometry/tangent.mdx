@@ -21,13 +21,13 @@ realWorld: "Road signs that say '10% grade', wheelchair-ramp rules (at most 1 in
 
 <TangentCircle angle={1.1} graph={false} title="Stretch the radius to the wall" />
 
-Sine and cosine never get bigger than 1. But this third number, **tangent**, can be as big as you like — and at the very top of the circle it vanishes completely.
+Sine and cosine never get bigger than 1. But this third number, **tangent**, can be as big as you like — and at the very top of the circle it has no value at all.
 
 </Hook>
 
 <Play>
 
-The dashed line is a **wall** standing at <M t="x = 1" />. Stretch the radius until it hits the wall. The height where it lands (orange) is <M t="\tan\theta" />.
+The dashed upright line is a **wall** standing at <M t="x = 1" />. The radius is stretched (dashed pink) until it hits the wall. The height where it lands (orange) is <M t="\tan\theta" />. Drag the point or the θ slider.
 
 <TangentCircle angle={0.5} title="tan θ on the circle and as a graph" />
 
@@ -43,9 +43,9 @@ There are **two triangles** with the same shape. The small one has sides <M t="\
 
 <M display t="\frac{\tan\theta}{1} = \frac{\sin\theta}{\cos\theta}" />
 
-Up divided by across is exactly what a **slope** is. So <M t="\tan\theta" /> is the slope of the radius.
+Up divided by across is exactly what a **slope** is. So <M t="\tan\theta" /> is the slope of the radius. Drag the points below: the readout shows tan θ and the slope are always the same number.
 
-<SlopeExplorer p={[0, 0]} q={[4, 3]} title="Slope = rise ÷ run = tan of the angle" />
+<SlopeExplorer p={[0, 0]} q={[4, 3]} angle title="Slope = rise ÷ run = tan θ" />
 
 Analogy: a ramp. tan tells you how much the ramp rises for each step forward. Where it breaks: at 90° the "ramp" is a wall — it never moves forward at all, so "rise per step forward" has no answer. That is the asymptote on the graph.
 

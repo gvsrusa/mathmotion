@@ -135,7 +135,7 @@ export function UnitCircle({
           ))}
         {/* angle wedge + arc */}
         <path d={arcPath(26)} fill="none" stroke={col("theta")} strokeWidth={glow(links.theta.on)} {...links.theta.props} />
-        <text x={cx + 34 * Math.cos(theta / 2)} y={cy - 34 * Math.sin(theta / 2) + 4} fontSize={13} fill={col("theta")}>
+        <text x={cx + 34 * Math.cos(theta / 2)} y={cy - 34 * Math.sin(theta / 2) + 4} fontSize={showWave ? 20 : 13} fill={col("theta")}>
           θ
         </text>
         {radians && <path d={arcPath(R)} fill="none" stroke={col("arc")} strokeWidth={glow(links.arc.on) + 1} {...links.arc.props} />}
@@ -160,7 +160,7 @@ export function UnitCircle({
           <>
             <line x1={W0} x2={W0 + WW} y1={cy} y2={cy} stroke="var(--line)" />
             {[0.5, 1, 1.5, 2].map((k) => (
-              <text key={k} x={wx(k * Math.PI)} y={cy + 16} fontSize={10} textAnchor="middle" fill="var(--muted)" className="font-mono">
+              <text key={k} x={wx(k * Math.PI)} y={cy + 24} fontSize={20} textAnchor="middle" fill="var(--muted)" className="font-mono">
                 {k === 1 ? "π" : k === 2 ? "2π" : `${k}π`}
               </text>
             ))}

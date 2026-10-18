@@ -48,7 +48,7 @@ The **cross product** asks a different question: how much area do the two arrows
 
 Its length is the area, <M t="|\mathbf{u}||\mathbf{v}|\sin\theta" />. Swing <M t="\theta" /> past 180° and it flips to point down.
 
-Analogy: the dot product asks "how much do they agree?", the cross product "how much do they disagree?". Where it breaks: agreement is a plain number, but disagreement needs a direction — so the cross product only works in 3D.
+Analogy: the dot product asks "how much do they agree?", the cross product "how much do they disagree?". Where it breaks: agreement is a plain number, but the cross product's answer is an arrow that needs a third direction to point in — so it lives in 3D, not on a flat page.
 
 <Depth level="student">
 
@@ -73,6 +73,8 @@ Why do the two dot-product recipes agree? Apply the law of cosines to the triang
   tex="|[[cross: \mathbf{u}\times\mathbf{v}]]| = |[[u: \mathbf{u}]]|\,|[[v: \mathbf{v}]]|\sin[[theta: \theta]] = [[proj: \text{area}]]"
   links={{ cross: { c: 5, label: "u × v — orange arrow" }, u: { c: 1, label: "u — blue" }, v: { c: 2, label: "v — green" }, theta: { c: 4, label: "θ — the angle" }, proj: { c: 3, label: "the parallelogram" } }}
 />
+
+<DotCross mode="cross" angle={120} title="Hover a symbol: u, v, θ, area or u × v" />
 
 <Depth level="rigorous">
 

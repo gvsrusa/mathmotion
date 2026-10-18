@@ -2,12 +2,12 @@
 // @visual view
 // @height 520
 import { useState } from "react";
-import { Circle, Line, MovablePoint, Point, Text } from "mafs";
-import { Button, Frame, fmt } from "../shared";
+import { Circle, Line, MovablePoint, Point, Polyline, Text } from "mafs";
+import { Button, Frame, fmt, useRaf } from "../shared";
 import { Plane } from "../Plane";
 import { TaskBanner, useTask, type TaskSpec } from "@/components/lesson/Task";
 import { useLink } from "@/components/lesson/LessonContext";
-import { useAnnounce } from "@/components/ui/Providers";
+import { useAnnounce, useReducedMotion } from "@/components/ui/Providers";
 import { dist, midpoint, type V2 } from "@/lib/math/geometry";
 
 export type DistanceMidpointProps = {
@@ -21,12 +21,18 @@ export type DistanceMidpointProps = {
 
 const snap = ([x, y]: V2): V2 => [Math.round(x), Math.round(y)];
 const sgn = (v: number) => (v < 0 ? `− ${fmt(-v)}` : `+ ${fmt(v)}`);
+/** "(x − 2)²", or just "x²" when the shift is 0 */
+const sq = (name: string, h: number) => (h === 0 ? `${name}²` : `(${name} ${sgn(-h)})²`);
+/** a number to be squared: negatives get brackets, (−4)² not −4² */
+const par = (v: number) => (v < 0 ? `(${fmt(v)})` : fmt(v));
+const TAU = Math.PI * 2;
 
 /**
  * Distance as a hypotenuse. Drag two integer points A and B: the run Δx (slot 1) and rise Δy
  * (slot 2) are the legs of a right triangle whose hypotenuse is the distance d (slot 5).
- * `midpoint` shows M (slot 3) halfway along. `circle` turns A into a centre and sweeps B round
- * it, showing (x − h)² + (y − k)² = r² (slot 4). Props: a, b, circle, midpoint, title.
+ * `midpoint` shows M (slot 3) halfway along. `circle` draws the circle round A through B, showing
+ * (x − h)² + (y − k)² = r² (slot 4); with it on, "Swing B round A" animates B once round the
+ * circle, tracing it out. Props: a, b, circle, midpoint, title.
  * Task `on`: "d", "dx", "dy", "mx", "my" (midpoint coords), "r2" (d²).
  * Links: dx(1) dy(2) d(5) mid(3) circle(4).
  */
@@ -35,6 +41,8 @@ export function DistanceMidpoint({ a: a0 = [-3, -2], b: b0 = [3, 2], circle: c0 
   const [B, setB] = useState<V2>(b0);
   const [showC, setShowC] = useState(c0);
   const [showM, setShowM] = useState(m0);
+  const [phi, setPhi] = useState<number | null>(null); // swing progress (radians), null = idle
+  const reduced = useReducedMotion();
   const announce = useAnnounce();
   const L = { dx: useLink("dx"), dy: useLink("dy"), d: useLink("d"), mid: useLink("mid"), circle: useLink("circle") };
   const dx = B[0] - A[0];
@@ -44,6 +52,18 @@ export function DistanceMidpoint({ a: a0 = [-3, -2], b: b0 = [3, 2], circle: c0 
   const value = { d, dx, dy, mx: M[0], my: M[1], r2: d * d }[task?.on ?? "d"];
   const done = useTask(task, value);
   const corner: V2 = [B[0], A[1]];
+  const th0 = Math.atan2(dy, dx);
+  useRaf(phi !== null, (dt) => setPhi((p) => (p === null || p + dt * 1.8 >= TAU ? null : p + dt * 1.8)));
+  const swing = () => {
+    setShowC(true);
+    if (d === 0) return;
+    if (!reduced) setPhi(0);
+    announce(`B swings round A, always ${fmt(d, 3)} away: it traces a circle.`);
+  };
+  const trail: V2[] = phi === null ? [] : Array.from({ length: 61 }, (_, i) => {
+    const t = th0 + (phi * i) / 60;
+    return [A[0] + d * Math.cos(t), A[1] + d * Math.sin(t)];
+  });
 
   const moved = (na: V2, nb: V2) => {
     const ddx = nb[0] - na[0];
@@ -64,11 +84,12 @@ export function DistanceMidpoint({ a: a0 = [-3, -2], b: b0 = [3, 2], circle: c0 
           <div className="flex flex-wrap gap-2">
             <Button pressed={showM} onClick={() => setShowM((v) => !v)}>Midpoint</Button>
             <Button pressed={showC} onClick={() => setShowC((v) => !v)}>Circle round A</Button>
+            {showC && <Button pressed={phi !== null} onClick={swing}>Swing B round A</Button>}
           </div>
           <div className="w-full font-mono text-sm tabular-nums">
             <p>
-              <span style={{ color: "var(--link-5)" }}>d</span> = √(<span style={{ color: "var(--link-1)" }}>{fmt(dx)}²</span> +{" "}
-              <span style={{ color: "var(--link-2)" }}>{fmt(dy)}²</span>) = √{dx * dx + dy * dy} ≈ <span style={{ color: "var(--link-5)" }}>{fmt(d, 3)}</span>
+              <span style={{ color: "var(--link-5)" }}>d</span> = √(<span style={{ color: "var(--link-1)" }}>{par(dx)}²</span> +{" "}
+              <span style={{ color: "var(--link-2)" }}>{par(dy)}²</span>) = √{dx * dx + dy * dy} ≈ <span style={{ color: "var(--link-5)" }}>{fmt(d, 3)}</span>
             </p>
             {showM && (
               <p>
@@ -77,7 +98,7 @@ export function DistanceMidpoint({ a: a0 = [-3, -2], b: b0 = [3, 2], circle: c0 
             )}
             {showC && (
               <p style={{ color: "var(--link-4)" }}>
-                (x {sgn(-A[0])})² + (y {sgn(-A[1])})² = {dx * dx + dy * dy}
+                {sq("x", A[0])} + {sq("y", A[1])} = {dx * dx + dy * dy}
               </p>
             )}
           </div>
@@ -89,8 +110,14 @@ export function DistanceMidpoint({ a: a0 = [-3, -2], b: b0 = [3, 2], circle: c0 
       <Plane view={{ x: [-7, 7], y: [-6, 6] }} square height={380}>
         {showC && (
           <g {...g(L.circle)}>
-            <Circle center={A} radius={d} color="var(--link-4)" fillOpacity={0.06} weight={w(L.circle.on, 2)} />
+            <Circle center={A} radius={d} color="var(--link-4)" fillOpacity={0.06} weight={w(L.circle.on, 2)} strokeOpacity={phi === null ? 1 : 0.3} />
           </g>
+        )}
+        {trail.length > 1 && (
+          <>
+            <Polyline points={trail} color="var(--link-4)" weight={4} />
+            <Point x={trail[trail.length - 1][0]} y={trail[trail.length - 1][1]} color="var(--accent)" />
+          </>
         )}
         {dx !== 0 && (
           <g {...g(L.dx)}>
@@ -117,8 +144,8 @@ export function DistanceMidpoint({ a: a0 = [-3, -2], b: b0 = [3, 2], circle: c0 
             <Text x={M[0]} y={M[1]} attach={dx * dy >= 0 ? "nw" : "ne"} size={13} color="var(--link-3)">M</Text>
           </g>
         )}
-        <MovablePoint point={A} onMove={(p) => { const s = snap(p as V2); setA(s); moved(s, B); }} color="var(--ink)" />
-        <MovablePoint point={B} onMove={(p) => { const s = snap(p as V2); setB(s); moved(A, s); }} color="var(--accent)" />
+        <MovablePoint point={A} constrain={(v) => snap(v as V2)} onMove={(p) => { const s = snap(p as V2); setA(s); moved(s, B); }} color="var(--ink)" />
+        <MovablePoint point={B} constrain={(v) => snap(v as V2)} onMove={(p) => { const s = snap(p as V2); setB(s); moved(A, s); }} color="var(--accent)" />
         <Text x={A[0]} y={A[1]} attach="sw" size={14} color="var(--ink)">A</Text>
         <Text x={B[0]} y={B[1]} attach="ne" size={14} color="var(--ink)">B</Text>
       </Plane>
