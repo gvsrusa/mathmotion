@@ -145,6 +145,10 @@ function MatrixTransform2D({
   // distinct eigen-directions only (a shear has one, λI has "all", drawn as two)
   const eigDirs = eig.real ? (Math.abs(eig.vectors[0][0] * eig.vectors[1][1] - eig.vectors[0][1] * eig.vectors[1][0]) < 1e-6 ? [eig.vectors[0]] : eig.vectors) : [];
   const eigVals = eig.real ? eig.values : [NaN, NaN];
+  // A = λI: every direction is an eigen-direction (we still draw two representative lines)
+  const scalar = eig.real && Math.abs(A[0][1]) < 1e-9 && Math.abs(A[1][0]) < 1e-9 && Math.abs(A[0][0] - A[1][1]) < 1e-9;
+  // eigen-arrows start at length L and end at |λ|·L: keep the stretched tip inside the stage
+  const eigLen = Math.min(1.5, (range - 0.6) / Math.max(1e-9, ...eigVals.map((x) => (Number.isFinite(x) ? Math.abs(x) : 0))));
   const img0 = vectors[0] ? apply2(final, vectors[0].v as P2) : ([NaN, NaN] as P2);
 
   const taskValue = !task
@@ -319,10 +323,12 @@ function MatrixTransform2D({
               </span>
             )}
             {showKernel && <span className="font-mono">rank = {rk}</span>}
+            {showInverse && undo && inv && <MatrixChip m={inv} name="A⁻¹" colors={["var(--ink)", "var(--ink)"]} />}
             {showEigen &&
               (eig.real ? (
                 <span className="font-mono tabular-nums" style={{ color: "var(--link-3)" }}>
                   λ₁ = {fmt(eig.values[0])}, λ₂ = {fmt(eig.values[1])}
+                  {scalar ? " (every direction only stretches)" : ""}
                 </span>
               ) : (
                 <span className="font-mono text-muted">λ complex: every arrow turns</span>
@@ -348,7 +354,7 @@ function MatrixTransform2D({
         </g>
         {showArea && <Poly pts={square} fill={areaColor} opacity={0.3} link="det" />}
         {showArea && Math.abs(dM) > 0.15 && (
-          <Label at={centroid} color={areaColor} size={13} dy={5}>
+          <Label at={centroid} color={areaColor} size={15} dy={5}>
             {fmt(dM)}
           </Label>
         )}
@@ -358,7 +364,7 @@ function MatrixTransform2D({
             {[-3, -2, -1, 1, 2, 3].map((k) => (
               <Pt key={k} at={apply2(M, [kernel[0] * k * 0.9, kernel[1] * k * 0.9])} color="var(--bad)" />
             ))}
-            <Label at={[kernel[0] * 2.6, kernel[1] * 2.6]} color="var(--bad)" size={12}>null space</Label>
+            <Label at={[kernel[0] * 2.6, kernel[1] * 2.6]} color="var(--bad)" size={14}>null space</Label>
           </>
         )}
         {imageDir && shown >= 0.99 && <InfiniteLine p={[0, 0]} d={imageDir} color="var(--link-3)" width={3} opacity={0.8} link="image" />}
@@ -368,7 +374,7 @@ function MatrixTransform2D({
               <InfiniteLine key={i} p={[0, 0]} d={v} color="var(--link-3)" width={2} dash="8 6" opacity={0.9} link="eig" />
             ))}
             {eigDirs.map((v, i) => {
-              const Mv = apply2(M, [v[0] * 1.5, v[1] * 1.5]);
+              const Mv = apply2(M, [v[0] * eigLen, v[1] * eigLen]);
               return <Arrow key={i} to={Mv} color="var(--link-3)" width={3.5} label={eigDirs.length === 1 ? "λ" : `λ${i ? "₂" : "₁"}`} link="eig" />;
             })}
           </>

@@ -34,7 +34,7 @@ Pick any two functions for <M t="f" /> and <M t="g" />, and mix them with <M t="
 
 <Dot pose="point" say="Set a = 0 and b = 0. What curve do you get? Every vector space has this 'zero vector'." />
 
-Now turn on **samples**. A function becomes a list of numbers: its heights at a few points. A list of 8 numbers is an arrow in 8-dimensional space.
+Now drag the **samples** slider up to 8. A function becomes a list of numbers: its heights at a few points. A list of 8 numbers is an arrow in 8-dimensional space.
 
 </Play>
 
@@ -44,7 +44,7 @@ Sample more and more points: 4, 8, 24… The list grows, but adding lists works 
 
 <FunctionVectors f="sin" g="cos" ab={[1, 0.5]} samples={12} title="A function is a very long list of numbers" />
 
-A playlist is a good picture: a vector is a list of volumes, one per speaker. With two speakers, it's an arrow in the plane. A function is a sound system with a speaker at every point of the line.
+A sound mixer is a good picture: a vector is a list of volumes, one per speaker. With two speakers, it's an arrow in the plane. A function is a sound system with a speaker at every point of the line.
 
 <Dot pose="oops" say="Where the picture breaks: infinitely many entries means some sums never settle down. That needs extra care (Banach and Hilbert spaces)." />
 
@@ -65,7 +65,7 @@ The faint dotted curves are the scaled basis functions <M t="c_k x^k" />; the or
 **Vector space.** A set <M t="V" /> with an addition and a scaling by real numbers, obeying the familiar rules (commutative, associative, a zero vector, negatives, and the distributive laws). Its elements are called vectors — whatever they look like.
 
 <LinkedFormula
-  tex="[[sum: h]] = a\,[[f: f]] + b\,[[g: g]] \qquad h(x) = a\,f(x) + b\,g(x)"
+  tex="\begin{gathered}[[sum: h]] = a\,[[f: f]] + b\,[[g: g]] \\ h(x) = a\,f(x) + b\,g(x)\end{gathered}"
   links={{ f: { c: 1, label: "f — first function" }, g: { c: 2, label: "g — second function" }, sum: { c: 5, label: "h — the combination" } }}
 />
 

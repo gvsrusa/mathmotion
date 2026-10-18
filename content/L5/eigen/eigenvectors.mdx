@@ -32,7 +32,7 @@ Try the presets and drag the tips. Hunt for the yellow lines: how many are there
 
 <MatrixTransform title="Hunt for eigenvectors" matrix={[[1, 1], [0, 1]]} autoplay={false} showArea={false} showEigen presets={["shear", "stretch", "scale", "reflection", "rotation"]} task={{ prompt: "Change the matrix so its biggest stretch factor is $\\lambda_1 = 3$.", on: "lambda1", target: 3, tolerance: 0.05 }} />
 
-<Dot pose="point" say="Try Rotate 90°. Every arrow turns — so there are no yellow lines at all!" />
+<Dot pose="point" say="Try Rotate 90°. Every arrow turns — so there are no yellow lines at all! Then try Scale ×2: now every arrow only stretches." />
 
 </Play>
 
@@ -65,7 +65,7 @@ In general <M t="\lambda^2 - (\operatorname{tr} A)\lambda + \det A = 0" />, so <
   links={{ eig: { c: 3, label: "v and λ — the arrow that only stretches, and by how much" } }}
 />
 
-<MatrixTransform title="Hover v or λ" matrix={[[1, 2], [2, 1]]} showEigen showArea={false} presets={false} autoplay={false} />
+<MatrixTransform title="Hover the formula" matrix={[[1, 2], [2, 1]]} showEigen showArea={false} presets={false} autoplay={false} />
 
 Find <M t="\lambda" /> from <M t="\det(A - \lambda I) = 0" />, then <M t="\mathbf{v}" /> from <M t="(A - \lambda I)\mathbf{v} = \mathbf{0}" />.
 

@@ -167,7 +167,7 @@ export function TensorCube({
             </p>
             <p className="text-muted">
               {n}
-              <sup>{order}</sup> = {count} numbers
+              <sup>{order}</sup> = {count} number{count === 1 ? "" : "s"}
               {order >= 2 ? `, but this rank-1 tensor needs only ${n} × ${order} = ${n * order} to describe` : ""}
             </p>
           </div>

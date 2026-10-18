@@ -12,7 +12,7 @@ export type LeastSquaresFitProps = {
   title?: string;
   /** Data points (draggable, snap 0.25). Default: five points along a rough upward trend. */
   points?: [number, number][];
-  /** Start with your own line (sliders m, b) instead of the best fit (default false). */
+  /** Start with your own line (sliders m, b) instead of the best fit (default false). The best line is hidden until "best line" is pressed once. */
   tryYourOwn?: boolean;
   /** Your line's starting slope and intercept (default [0, 0]). */
   line?: [number, number];
@@ -43,6 +43,8 @@ export function LeastSquaresFit({
   const [pts, setPts] = useState<P2[]>(p0 as P2[]);
   const [mine, setMine] = useState(tryYourOwn);
   const [mb, setMb] = useState<[number, number]>(line);
+  // in "try your own" mode the best line stays hidden until the learner asks for it once
+  const [revealed, setRevealed] = useState(!tryYourOwn);
   const announce = useAnnounce();
   const best = fitLine(pts);
   const yours = lineErrors(pts, mb[0], mb[1]);
@@ -59,7 +61,9 @@ export function LeastSquaresFit({
       title={title}
       desc={
         best
-          ? `Best-fit line y = ${fmt(best.m)}x + ${fmt(best.b)}, sum of squared errors ${fmt(best.sse)}.${mine ? ` Your line has error ${fmt(yours.sse)}.` : ""}`
+          ? mine && !revealed
+            ? `Your line y = ${fmt(mb[0])}x + ${fmt(mb[1])} has squared error ${fmt(yours.sse)}. Press best line to see the best fit.`
+            : `Best-fit line y = ${fmt(best.m)}x + ${fmt(best.b)}, sum of squared errors ${fmt(best.sse)}.${mine ? ` Your line has error ${fmt(yours.sse)}.` : ""}`
           : "Need two points with different x."
       }
       controls={
@@ -68,7 +72,7 @@ export function LeastSquaresFit({
             <Button pressed={mine} onClick={() => setMine(true)}>
               your line
             </Button>
-            <Button pressed={!mine} onClick={() => setMine(false)}>
+            <Button pressed={!mine} onClick={() => { setMine(false); setRevealed(true); }}>
               best line
             </Button>
           </div>
@@ -84,7 +88,7 @@ export function LeastSquaresFit({
                 your line: y = {fmt(mb[0])}x + {fmt(mb[1])}, squared error = {fmt(yours.sse)}
               </p>
             )}
-            {best && (
+            {best && revealed && (
               <p style={{ color: "var(--accent)" }}>
                 best line: y = {fmt(best.m)}x + {fmt(best.b)}, squared error = {fmt(best.sse)}
                 {mine && <span className="text-muted">{"  "}(you are {fmt(gap)} worse)</span>}
@@ -121,7 +125,7 @@ export function LeastSquaresFit({
               />
             );
           })}
-        {mine && best && <InfiniteLine p={[0, best.b]} d={[1, best.m]} color="var(--accent)" width={1.5} dash="6 6" opacity={0.6} />}
+        {mine && best && revealed && <InfiniteLine p={[0, best.b]} d={[1, best.m]} color="var(--accent)" width={1.5} dash="6 6" opacity={0.6} />}
         {active && <InfiniteLine p={[0, active.b]} d={[1, active.m]} color={lineColor} width={3.5} link={mine ? "yours" : "fit"} />}
         {active &&
           pts.map(([x, y], i) => <Seg key={`r${i}`} a={[x, y]} b={[x, y - active.residuals[i]]} color="var(--link-1)" width={2.5} link="r" />)}

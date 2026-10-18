@@ -28,7 +28,7 @@ The squares turn into slanted diamonds. Yet the two yellow lines never tilt — 
 
 <Play>
 
-Same matrix, but now you choose the grid. Press **eigen grid**, then **Play**.
+Same matrix, but now you choose the grid. It starts on the **eigen grid**: press **Play** and watch. Then switch to **standard grid** and press **Play** again.
 
 <MatrixTransform matrix={[[2, 1], [1, 2]]} eigenGrid showEigen presets={["identity", "stretch", "shear", "rotation"]} title="Standard grid vs eigen grid" />
 
@@ -65,7 +65,7 @@ Columns of <M t="P" /> are eigenvectors, <M t="D" /> holds the eigenvalues. Powe
 **Diagonalisation.** If an <M t="n\times n" /> matrix has <M t="n" /> independent eigenvectors, then
 
 <LinkedFormula
-  tex="A = [[eig: P]]\,D\,[[eig: P^{-1}]], \qquad D = \begin{pmatrix} [[eig: \lambda_1]] & 0 \\ 0 & [[eig: \lambda_2]] \end{pmatrix}, \qquad [[det: \det A]] = \lambda_1 \lambda_2"
+  tex="\begin{gathered}A = [[eig: P]]\,D\,[[eig: P^{-1}]], \qquad D = \begin{pmatrix} [[eig: \lambda_1]] & 0 \\ 0 & [[eig: \lambda_2]] \end{pmatrix} \\ [[det: \det A]] = \lambda_1 \lambda_2\end{gathered}"
   links={{ eig: { c: 3, label: "P, λ — eigen-directions and their stretch factors (yellow)" }, det: { c: 5, label: "det A — area of the orange square" } }}
 />
 
