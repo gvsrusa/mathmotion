@@ -1,0 +1,99 @@
+---
+id: grover
+title: "Grover's Search"
+level: L9
+topic: quantum-computing
+summary: "Flip the sign of the answer, then flip every amplitude about the average. Repeat about π/4·√N times and the needle stands out of the haystack."
+prerequisites: [deutsch-jozsa]
+next: [shor-qft]
+tags: [quantum, flagship]
+depth: [intuition, student, rigorous]
+sources:
+  - "L. K. Grover, A fast quantum mechanical algorithm for database search, Proc. 28th ACM STOC (1996) 212–219"
+  - "Nielsen & Chuang, Quantum Computation and Quantum Information, ch. 6 (Cambridge, 2010)"
+  - "C. H. Bennett, E. Bernstein, G. Brassard, U. Vazirani, Strengths and weaknesses of quantum computing, SIAM J. Comput. 26 (1997) 1510–1523"
+  - "Wikipedia: Grover's algorithm (https://en.wikipedia.org/wiki/Grover%27s_algorithm)"
+realWorld: "Grover's square-root speed-up is why cryptographers recommend 256-bit keys for the quantum era: brute-forcing a 128-bit AES key would take 'only' about 2⁶⁴ Grover steps. It also speeds up any search or optimisation where you can check an answer but not find it."
+---
+
+<Hook>
+
+<Dot pose="wave" say="16 cups, one hides a coin. Classically you lift about 8 on average. Grover needs 3 looks." />
+
+<GroverBars qubits={4} sizable={false} title="Press ⏭ three times" />
+
+Every bar starts the same height: no idea where the coin is. Each **iteration** steals a little height from the wrong cups and pours it into the right one.
+
+</Hook>
+
+<Play>
+
+Tap a bar to choose the marked item. Press **① oracle**, then **② diffuse** twice — first to see the mean, then to flip about it.
+
+<GroverBars qubits={3} title="Step through Grover by hand" />
+
+<Dot pose="point" say="Keep pressing past the best number. The orange bar SHRINKS again! Too much stirring overshoots." />
+
+</Play>
+
+<See>
+
+Two moves make one iteration:
+
+1. **Oracle:** flip the sign of the marked amplitude (the Deutsch–Jozsa phase trick).
+2. **Diffusion:** replace every amplitude <M t="a" /> by <M t="2\bar a - a" /> — a mirror at the mean <M t="\bar a" />.
+
+With 2 qubits (<M t="N=4" />) one iteration is already perfect. Oracle = CZ; diffusion = H X CZ X H:
+
+<QuantumCircuit preset="grover" title="2-qubit Grover: finds |11⟩ with certainty" />
+
+The marked bar, pushed far below the mean, is mirrored far above it; the rest drop a little.
+
+**Analogy:** a seesaw — push one child down and the mirror sends them high. *Where it breaks:* the total of the squared heights stays exactly 1, so every gain is paid for by the other bars.
+
+<Depth level="student">
+
+Write the state as <M t="\cos\phi\,|\text{rest}\rangle + \sin\phi\,|w\rangle" /> with <M t="\sin\theta = 1/\sqrt N" /> at the start (<M t="\phi=\theta" />). The oracle reflects across <M t="|\text{rest}\rangle" />; diffusion reflects across the uniform state. Two reflections make a **rotation by 2θ**, so after <M t="k" /> iterations
+
+<M display t="\phi_k = (2k+1)\theta, \qquad P_k = \sin^2\big((2k+1)\theta\big)." />
+
+Stop when <M t="(2k+1)\theta \approx \pi/2" />: <M t="k \approx \frac{\pi}{4\theta} \approx \frac{\pi}{4}\sqrt N" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Grover's algorithm.** Starting from the uniform superposition over <M t="N" /> items with one marked item, <M t="k" /> oracle-plus-diffusion iterations give
+
+<LinkedFormula
+  tex="P([[marked: w]]) = \sin^2\!\big((2k+1)\theta\big), \quad \sin\theta = \tfrac{1}{\sqrt N}, \quad [[mean: \bar a]] \mapsto \text{mirror: } a \to 2[[mean: \bar a]] - a"
+  links={{ marked: { c: 5, label: "w — the marked item (orange bar)" }, mean: { c: 3, label: "ā — the mean (dashed line)" } }}
+/>
+
+<GroverBars qubits={4} sizable={false} title="Hover: marked bar and mean" />
+
+The best stopping point is <M t="k = \lfloor \tfrac{\pi}{4\theta} \rfloor \approx \tfrac{\pi}{4}\sqrt N" />.
+
+<Depth level="rigorous">
+
+**Optimality.** Bennett–Bernstein–Brassard–Vazirani (1997) proved any quantum algorithm needs <M t="\Omega(\sqrt N)" /> oracle queries to find a marked item with bounded error, so Grover is optimal up to a constant (Zalka 1999: exactly optimal). The diffusion operator is <M t="D = 2|s\rangle\langle s| - I = H^{\otimes n}(2|0\rangle\langle 0| - I)H^{\otimes n}" />; on <M t="\operatorname{span}\{|w\rangle, |s\rangle\}" /> the product <M t="D\,O_w" /> is a rotation by <M t="2\theta" />. With <M t="M" /> marked items replace <M t="1/\sqrt N" /> by <M t="\sqrt{M/N}" />; if <M t="M" /> is unknown, choose <M t="k" /> at random from growing ranges (Boyer–Brassard–Høyer–Tapp) for expected <M t="O(\sqrt{N/M})" /> queries.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="For $N = 16$, how many Grover iterations are best?" answer={3} hint="$\tfrac{\pi}{4}\sqrt{16} = \pi \approx 3.14$; take the floor." explain="$\lfloor \pi/(4\arcsin\tfrac14) \rfloor = \lfloor 3.11 \rfloor = 3$, giving $P = \sin^2(7\theta) \approx 0.961$." />
+
+<GroverBars qubits={4} task={{ prompt: "Get the marked item's probability above **90%**.", on: "prob", atLeast: 0.9 }} />
+
+<Exercise kind="choice" prompt="With $N = 4$ items, what is the success probability after ONE iteration?" choices={["$25\\%$", "$50\\%$", "$75\\%$", "$100\\%$"]} answer={3} hint="$\sin\theta = 1/2$, so $\theta = 30^\circ$. Compute $\sin^2(3\theta)$." explain="$3\theta = 90^\circ$ and $\sin^2 90^\circ = 1$ — the 2-qubit circuit above lands exactly on $|11\rangle$." />
+
+<Exercise kind="number" prompt="About how many iterations does Grover need for $N = 1{,}000{,}000$?" answer={785} tolerance={2} hint="$\tfrac{\pi}{4}\sqrt{N}$ with $\sqrt N = 1000$." explain="$\tfrac{\pi}{4}\cdot 1000 \approx 785$ — versus about 500,000 classical guesses on average." />
+
+<Exercise kind="choice" prompt="You run twice the best number of iterations. What happens?" choices={["The probability stays near 100%", "The probability drops back toward 0", "The marked bar goes negative and stays", "Nothing changes after the optimum"]} answer={1} hint="The state rotates by $2\theta$ every iteration." explain="After $2k$ iterations the angle is near $\pi$, where $\sin^2$ is small again. The rotation keeps going round." />
+
+</Try>

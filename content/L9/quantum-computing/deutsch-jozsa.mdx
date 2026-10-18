@@ -1,0 +1,95 @@
+---
+id: deutsch-jozsa
+title: "Deutsch–Jozsa"
+level: L9
+topic: quantum-computing
+summary: "A function is promised to be constant or balanced. A classical computer may need to ask it half its inputs; a quantum computer asks once and lets the wrong answers cancel."
+prerequisites: [qubits-gates, entanglement]
+next: [grover]
+tags: [quantum, history]
+depth: [intuition, student, rigorous]
+sources:
+  - "D. Deutsch & R. Jozsa, Rapid solution of problems by quantum computation, Proc. R. Soc. Lond. A 439 (1992) 553–558"
+  - "Nielsen & Chuang, Quantum Computation and Quantum Information, §1.4.3–1.4.4 (Cambridge, 2010)"
+  - "Wikipedia: Deutsch–Jozsa algorithm (https://en.wikipedia.org/wiki/Deutsch%E2%80%93Jozsa_algorithm)"
+realWorld: "Deutsch–Jozsa itself solves a made-up puzzle, but its trick — encode the answer in signs, then let a Hadamard layer add them up — is the seed of every real quantum speed-up, from Grover search to Shor's factoring and quantum chemistry simulations."
+---
+
+<Hook>
+
+<Dot pose="think" say="A black box hides f. Either every answer is the same, or exactly half are 1. Can you tell which… in ONE question?" />
+
+<GroverBars mode="interference" qubits={3} sizable={false} title="Eight signs, one sum" />
+
+Each bar is one input <M t="x" />. Tap a bar to make <M t="f(x) = 1" /> — its bar flips upside down. The dashed line is the **average**. Make half the bars point down and watch the average vanish.
+
+</Hook>
+
+<Play>
+
+Try all four buttons and some patterns of your own. When is the average biggest? When is it exactly zero?
+
+<GroverBars mode="interference" qubits={4} f="0110100110010110" title="Flip signs, watch the mean" />
+
+<Dot pose="point" say="The chance of reading 0000 is the average squared, times N. Constant: 100%. Balanced: exactly 0%." />
+
+</Play>
+
+<See>
+
+Classically you must query inputs one by one. If the first half of all <M t="2^n" /> answers agree you still can't be sure — worst case <M t="2^{n-1}+1" /> questions.
+
+The quantum circuit asks every input at once. Switch the oracle and look at the top two qubits' measurement:
+
+<QuantumCircuit preset="deutsch-jozsa" locked title="Deutsch–Jozsa with 2 input qubits" />
+
+The bottom qubit starts in <M t="|1\rangle" /> and after H it sits in <M t="|-\rangle" />. When the oracle XORs <M t="f(x)" /> into it, the bit flip turns into a **sign** on <M t="|x\rangle" /> — "phase kickback". The last Hadamards add those signs up.
+
+**Analogy:** a choir where each singer sings "+" or "−". A microphone at the front hears only the sum. *Where it breaks:* a real choir's sound is energy and can't cancel to perfect silence everywhere; amplitudes can, exactly.
+
+<Depth level="student">
+
+After the first Hadamards and the oracle the input register is
+
+<M display t="\frac{1}{\sqrt{N}}\sum_{x} (-1)^{f(x)}|x\rangle, \qquad N = 2^n." />
+
+Applying <M t="H^{\otimes n}" /> and reading the <M t="|0\dots0\rangle" /> amplitude (every row of <M t="H^{\otimes n}" /> starts with <M t="1/\sqrt N" />):
+
+<M display t="\langle 0\dots0|\,\psi\rangle = \frac{1}{N}\sum_x (-1)^{f(x)} = \begin{cases} \pm 1 & f \text{ constant} \\ 0 & f \text{ balanced.}\end{cases}" />
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Deutsch–Jozsa.** With one query to the phase oracle, the probability of measuring all zeros is the squared **mean sign** of <M t="f" />: 1 if <M t="f" /> is constant, 0 if it is balanced.
+
+<LinkedFormula
+  tex="P(0\dots0) = \Big|\,[[mean: \tfrac{1}{N}\textstyle\sum_x (-1)^{f(x)}]]\,\Big|^2"
+  links={{ mean: { c: 3, label: "mean of the ± bars (dashed line) × √N … read as an amplitude" } }}
+/>
+
+<GroverBars mode="interference" qubits={3} sizable={false} f="00001111" title="Hover the formula: the mean line" />
+
+<Depth level="rigorous">
+
+**Exact statement.** For <M t="f:\{0,1\}^n\to\{0,1\}" /> let <M t="U_f|x\rangle|y\rangle = |x\rangle|y\oplus f(x)\rangle" />. Then <M t="(H^{\otimes n}\otimes I)\,U_f\,(H^{\otimes n}\otimes H)\,|0^n\rangle|1\rangle = \Big(\sum_z \tfrac{1}{N}\sum_x (-1)^{f(x)+x\cdot z}|z\rangle\Big)\otimes|-\rangle" />, using <M t="H^{\otimes n}|x\rangle = N^{-1/2}\sum_z (-1)^{x\cdot z}|z\rangle" />. The <M t="z=0" /> coefficient is the mean sign. **Separation:** any deterministic classical algorithm needs <M t="2^{n-1}+1" /> queries in the worst case; one quantum query suffices with certainty. (A randomized classical algorithm that queries <M t="k" /> random inputs errs with probability at most <M t="2^{1-k}" />, so the exponential gap is against exact computation.)
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="$f$ is constant. What is the probability of measuring $|0\dots0\rangle$?" choices={["$0$", "$\\tfrac12$", "$1$", "$\\tfrac{1}{N}$"]} answer={2} hint="All signs agree, so the mean is $\pm1$." explain="The mean sign is $\pm 1$; squared, that is 1. The answer is certain." />
+
+<GroverBars mode="interference" qubits={3} sizable={false} title="Your turn" task={{ prompt: "Make $f$ **balanced** by tapping bars.", on: "balanced", target: 1 }} />
+
+<Exercise kind="number" prompt="An $f$ on 3 bits (not promised) has $f(x)=1$ for exactly 2 of the 8 inputs. What is $P(000)$? (decimal)" answer={0.25} tolerance={0.001} hint="Mean sign $= (6 - 2)/8$." explain="Mean $= 4/8 = 0.5$, so $P = 0.5^2 = 0.25$." />
+
+<QuantumCircuit preset="deutsch-jozsa" oracle="const0" locked title="Pick the oracle" task={{ prompt: "Choose an oracle that makes qubit 0 read **1** for sure.", on: "p1", atLeast: 0.99 }} />
+
+<Exercise kind="number" prompt="Worst case, how many classical queries prove whether an $f$ on 10 bits is constant or balanced?" answer={513} hint="Half the inputs plus one: $2^{9} + 1$." explain="512 agreeing answers could still be the first half of a balanced $f$; the 513th settles it." />
+
+</Try>

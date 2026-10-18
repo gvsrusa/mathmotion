@@ -84,6 +84,9 @@ test("reduced motion shows static key frames", async ({ page }) => {
 });
 
 test("stub lessons render with a path link", async ({ page }) => {
-  await page.goto("/learn/L9/quantum-computing/grover/");
+  // any lesson not yet written (picked dynamically so building lessons never breaks this test)
+  const stub = nodes.find((n) => !n.built);
+  test.skip(!stub, "every lesson is built");
+  await page.goto(lessonHref(stub!));
   await expect(page.getByText(/arrives in Phase 4/)).toBeVisible();
 });

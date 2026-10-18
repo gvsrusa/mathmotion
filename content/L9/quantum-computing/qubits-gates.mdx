@@ -1,0 +1,103 @@
+---
+id: qubits-gates
+title: "Qubits & Gates as Unitaries"
+level: L9
+topic: quantum-computing
+summary: "A qubit is a pair of arrows whose squared lengths add to 1. Gates are rotations that keep that total fixed — and two qubits can share one state that neither owns alone."
+prerequisites: [spin-bloch, matrix-transformations]
+next: [deutsch-jozsa, quantum-error-correction]
+tags: [quantum, flagship]
+depth: [intuition, student, rigorous]
+sources:
+  - "Nielsen & Chuang, Quantum Computation and Quantum Information, ch. 1.2–1.3 and 4.2–4.3 (Cambridge, 10th anniv. ed. 2010)"
+  - "Wikipedia: Quantum logic gate (https://en.wikipedia.org/wiki/Quantum_logic_gate)"
+  - "John Preskill, Lecture Notes for Physics 219: Quantum Computation, ch. 6 (Caltech)"
+realWorld: "Every quantum computer today — IBM's, Google's, IonQ's — is programmed as a circuit of exactly these gates. The same 2×2 matrices describe polarised light in quantum-key-distribution links that already protect some bank and government traffic."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Two coins. Flip them as often as you like — they ALWAYS agree. But neither one decided in advance." />
+
+<QuantumCircuit preset="bell" locked title="Two qubits, one shared state" />
+
+Only two outcomes ever show up: **00** and **11**, half the time each. Never 01, never 10. That is a **Bell state**, and it takes just two gates to make. Let's learn the pieces.
+
+</Hook>
+
+<Play>
+
+One qubit starts as <M t="|0\rangle" />. Pick **H** and tap the wire. Then try **X**, **Z**, a second **H**…
+
+<QuantumCircuit preset="empty" qubits={1} presets={false} title="One-qubit sandbox" />
+
+<Dot pose="point" say="Watch the blue amplitude bar: it can go NEGATIVE. The orange probability bar never can." />
+
+The blue bar is an **amplitude**. The orange bar is its square — the chance you see that answer when you look.
+
+</Play>
+
+<See>
+
+A qubit is two numbers <M t="\alpha, \beta" /> (amplitudes) for the two answers:
+
+<M display t="|\psi\rangle = \alpha|0\rangle + \beta|1\rangle = \begin{pmatrix}\alpha\\ \beta\end{pmatrix}, \qquad |\alpha|^2 + |\beta|^2 = 1" />
+
+A gate is a matrix that acts on this column. The Hadamard gate turns a sure answer into a fair coin:
+
+<FormulaMorph
+  title="H turns |0⟩ into a 50/50 qubit"
+  frames={["H | |0\\rangle", "\\tfrac{1}{\\sqrt2}\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix} | \\begin{pmatrix}1\\\\0\\end{pmatrix}", "\\tfrac{1}{\\sqrt2}\\begin{pmatrix}1\\\\1\\end{pmatrix}", "\\tfrac{1}{\\sqrt2}|0\\rangle + \\tfrac{1}{\\sqrt2}|1\\rangle"]}
+  captions={["Apply H to |0⟩…", "…as a matrix times a column…", "…gives equal amplitudes…", "…so each answer has probability ½."]}
+/>
+
+**Analogy:** amplitudes are like arrows and probability is the arrow's length squared. Gates rotate the arrows without stretching them. *Where it breaks:* arrows can point in opposite directions and **cancel** — something no ordinary probability can do. Put H twice on the sandbox wire: the two paths to <M t="|1\rangle" /> cancel and you get <M t="|0\rangle" /> back.
+
+Two qubits need four amplitudes, one per answer 00, 01, 10, 11. The **CNOT** gate flips the bottom qubit only when the top one is 1:
+
+<QuantumCircuit preset="ghz" title="H then two CNOTs: a 3-qubit GHZ state" />
+
+<Depth level="student">
+
+Joint states live in the tensor product: <M t="|a\rangle\otimes|b\rangle = |ab\rangle" />, so <M t="n" /> qubits carry <M t="2^n" /> amplitudes. In the basis <M t="|00\rangle,|01\rangle,|10\rangle,|11\rangle" /> (top qubit = left bit):
+
+<M display t="\mathrm{CNOT} = \begin{pmatrix}1&0&0&0\\0&1&0&0\\0&0&0&1\\0&0&1&0\end{pmatrix}, \qquad \mathrm{CNOT}\,(H\otimes I)\,|00\rangle = \tfrac{1}{\sqrt2}\big(|00\rangle + |11\rangle\big)." />
+
+The Bell state is **entangled**: it cannot be written as <M t="(a|0\rangle+b|1\rangle)\otimes(c|0\rangle+d|1\rangle)" />, since that would need <M t="ac \ne 0" />, <M t="bd \ne 0" /> but <M t="ad = 0" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Qubits and unitary gates.** A qubit state is a unit vector; measuring gives each answer with probability equal to its amplitude squared; a gate is a **unitary** matrix <M t="U" /> with <M t="U^\dagger U = I" />, so it keeps the total probability at 1.
+
+<LinkedFormula
+  tex="|\psi\rangle = [[amp: \alpha]]\,|0\rangle + [[amp: \beta]]\,|1\rangle, \qquad [[prob: |\alpha|^2]] + [[prob: |\beta|^2]] = 1, \qquad [[gate: U]]^\dagger [[gate: U]] = I"
+  links={{ amp: { c: 1, label: "α, β — amplitudes (blue bars)" }, prob: { c: 5, label: "|α|², |β|² — probabilities (orange bars)" }, gate: { c: 3, label: "U — a gate (boxes on the wires)" } }}
+/>
+
+<QuantumCircuit preset="bell" title="Hover a symbol: amplitudes, probabilities, gates" />
+
+<Depth level="rigorous">
+
+**Why unitary.** Measurement probabilities must sum to 1 for every state, so a gate must preserve the norm: <M t="\|U\psi\| = \|\psi\|" /> for all <M t="\psi \in \mathbb{C}^{2^n}" />. By the polarisation identity this is equivalent to preserving inner products, i.e. <M t="U^\dagger U = I" />. Every single-qubit unitary is <M t="e^{i\gamma}R_z(\phi)R_y(\theta)R_z(\lambda)" />, a rotation of the Bloch sphere up to a global phase. **Universality:** <M t="\{H, T, \mathrm{CNOT}\}" /> generates a dense subgroup of <M t="SU(2^n)" />; by Solovay–Kitaev any gate is approximated to error <M t="\varepsilon" /> with <M t="O(\log^{c}(1/\varepsilon))" /> of them. Gates are linear, so an unknown state cannot be copied (no-cloning theorem).
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Apply $H$ to $|0\rangle$ and measure. What is the probability of reading 0? (decimal)" answer={0.5} tolerance={0.01} hint="Both amplitudes are $1/\sqrt2$. Square one of them." explain="$(1/\sqrt2)^2 = 1/2$." />
+
+<Exercise kind="choice" prompt="What is $HH|0\rangle$?" choices={["$|0\\rangle$", "$|1\\rangle$", "$\\tfrac{1}{\\sqrt2}(|0\\rangle+|1\\rangle)$", "$\\tfrac{1}{\\sqrt2}(|0\\rangle-|1\\rangle)$"]} answer={0} hint="Try it in the sandbox: two H gates on one wire." explain="$H^2 = I$: the two paths to $|1\rangle$ have amplitudes $+\tfrac12$ and $-\tfrac12$ and cancel." />
+
+<Exercise kind="number" prompt="Start in $|0\rangle$, apply $X$, then $H$. What is the amplitude of $|1\rangle$? (decimal, keep the sign)" answer={-0.707} tolerance={0.01} hint="$X|0\rangle = |1\rangle$. The second column of $H$ is $\tfrac{1}{\sqrt2}(1, -1)$." explain="$H|1\rangle = \tfrac{1}{\sqrt2}(|0\rangle - |1\rangle)$, so the amplitude is $-1/\sqrt2 \approx -0.707$." />
+
+<QuantumCircuit preset="empty" qubits={2} watch="11" title="Build it" task={{ prompt: "Make the probability of reading **11** exactly 50%.", on: "prob", target: 0.5, tolerance: 0.01 }} />
+
+<Exercise kind="number" prompt="How many amplitudes does a 10-qubit state have?" answer={1024} hint="Each extra qubit doubles the number of possible answers." explain="$2^{10} = 1024$ — which is why simulating 50 qubits on a laptop is hopeless." />
+
+</Try>
