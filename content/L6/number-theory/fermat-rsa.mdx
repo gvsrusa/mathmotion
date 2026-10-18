@@ -1,0 +1,90 @@
+---
+id: fermat-rsa
+title: "Fermat's Little Theorem & RSA"
+level: L6
+topic: number-theory
+summary: "Anyone can snap a padlock shut; only the key-holder can open it. RSA builds that padlock from clock arithmetic, and Fermat's little theorem is the reason the key fits."
+prerequisites: [modular-arithmetic, euclid-algorithm]
+next: [groups, finite-fields, shor-qft]
+tags: [history]
+depth: [intuition, student, rigorous]
+sources:
+  - "R. L. Rivest, A. Shamir, L. Adleman, A method for obtaining digital signatures and public-key cryptosystems, Communications of the ACM 21(2) (1978), 120–126"
+  - "Pierre de Fermat, letter to Frénicle de Bessy, 18 October 1640"
+  - "G. H. Hardy, E. M. Wright, An Introduction to the Theory of Numbers, 6th ed. (Oxford, 2008), §6.1 (Fermat's theorem)"
+  - "Wikipedia: RSA (cryptosystem) (https://en.wikipedia.org/wiki/RSA_(cryptosystem))"
+realWorld: "Every padlock icon in your browser, every signed software update and most bank-card chips have used RSA or its descendants. Its security rests on one fact: multiplying two 300-digit primes takes a computer a microsecond, but splitting the product back apart is beyond every computer on Earth."
+---
+
+<Hook>
+
+<Dot pose="wave" say="I'll publish my padlock for the whole world. You lock a message with it. Only I can open it — even you can't undo your own lock!" />
+
+<RSAPadlock p={5} q={11} e={3} message="HI" title="A padlock made of numbers" />
+
+Press **lock**: the letter H = 8 becomes <M t="8^3 \bmod 55 = 17" />. Press **unlock**: <M t="17^{27} \bmod 55" /> lands back on 8. The public numbers (55 and 3) lock; only the secret 27 unlocks.
+
+</Hook>
+
+<Play>
+
+Choose your own primes and exponent, and type a message (letters A = 1 … Z = 26).
+
+<RSAPadlock p={7} q={13} e={5} message="MATH" title="Make your own keys" />
+
+<Dot pose="think" say="Some e values are skipped. e must share no factor with φ — otherwise no key d exists." />
+
+</Play>
+
+<See>
+
+Why does unlocking undo locking? Watch powers on a clock with a **prime** number of hours. Start at 1 and keep multiplying by <M t="a" />.
+
+<RSAPadlock mode="fermat" a={3} n={7} title="Powers on a prime clock" />
+
+On a 7-hour clock, <M t="3^6" /> lands exactly on 1 — and so does <M t="a^6" /> for **every** <M t="a" /> from 1 to 6. Try a composite like 15: most bases miss 1.
+
+That's **Fermat's little theorem**. For RSA's clock of size <M t="n = pq" /> the magic exponent is <M t="\varphi = (p-1)(q-1)" />. Choosing <M t="ed = 1 + k\varphi" /> means <M t="m^{ed} = m \cdot (m^{\varphi})^k" /> wraps back to <M t="m" />.
+
+Analogy: a padlock. Where it breaks: our primes are tiny — anyone can factor 55. Real RSA uses 300-digit primes and random padding.
+
+<Depth level="student">
+
+**Fast powers.** To get <M t="4^{13} \bmod 497" />, write <M t="13 = 8 + 4 + 1" /> and square repeatedly: <M t="4^1 = 4" />, <M t="4^2 = 16" />, <M t="4^4 = 256" />, <M t="4^8 = 256^2 \bmod 497 = 429" />. Then <M t="4^{13} = 429 \cdot 256 \cdot 4 \bmod 497 = 445" />. Four squarings instead of twelve multiplications; a 2048-bit exponent needs only about 2048 squarings.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Fermat's little theorem.** If <M t="p" /> is prime and <M t="p \nmid a" />, then <M t="a^{p-1} \equiv 1 \pmod p" />. **RSA:** public key <M t="(n, e)" />, private key <M t="d" /> with <M t="ed \equiv 1 \pmod{\varphi(n)}" />:
+
+<LinkedFormula
+  tex="[[c: c]] = [[m: m]]^{[[e: e]]} \bmod [[n: n]] \qquad [[m: m]] = [[c: c]]^{[[d: d]]} \bmod [[n: n]]"
+  links={{ m: { c: 1, label: "m — the message number" }, e: { c: 2, label: "e — public exponent" }, d: { c: 4, label: "d — private exponent" }, n: { c: 3, label: "n = pq — public modulus" }, c: { c: 5, label: "c — the locked message" } }}
+/>
+
+<RSAPadlock p={3} q={11} e={3} message="BAD" title="Hover a symbol to see its part" />
+
+<Depth level="rigorous">
+
+**Proof of Fermat.** For <M t="p \nmid a" />, the map <M t="x \mapsto ax" /> permutes the nonzero residues <M t="1, \dots, p-1" /> (it is injective because <M t="a" /> is invertible mod <M t="p" />). Multiplying all of them: <M t="a^{p-1}(p-1)! \equiv (p-1)!" />, and <M t="(p-1)!" /> is invertible, so <M t="a^{p-1} \equiv 1" />. The same argument on the units of <M t="\mathbb{Z}/n\mathbb{Z}" /> gives **Euler's theorem** <M t="a^{\varphi(n)} \equiv 1" /> when <M t="\gcd(a,n) = 1" />. **RSA correctness** for every <M t="m" />: by the Chinese remainder theorem it suffices to check mod <M t="p" /> and mod <M t="q" />; mod <M t="p" />, either <M t="p \mid m" /> (both sides 0) or <M t="m^{ed} = m (m^{p-1})^{k(q-1)} \equiv m" />. Computing <M t="d" /> needs <M t="\varphi(n)" />, which is as hard as factoring <M t="n" />. The converse of Fermat fails: Carmichael numbers such as <M t="561 = 3\cdot 11\cdot 17" /> satisfy <M t="a^{560} \equiv 1" /> for all <M t="a" /> coprime to 561.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="With $p = 3$, $q = 11$, $e = 3$: what is the private key $d$?" answer={7} hint="$\varphi = 2 \cdot 10 = 20$. Find $d$ with $3d \equiv 1 \pmod{20}$." explain="$3 \cdot 7 = 21 = 20 + 1$, so $d = 7$." />
+
+<RSAPadlock p={5} q={7} e={5} message="OK" task={{ on: "n", prompt: "Pick primes $p$ and $q$ so that the public modulus is $n = 143$.", target: 143 }} />
+
+<Exercise kind="number" prompt="Using Fermat's little theorem, find $3^{22} \bmod 11$." answer={9} hint="$3^{10} \equiv 1 \pmod{11}$, and $22 = 2 \cdot 10 + 2$." explain="$3^{22} = (3^{10})^2 \cdot 3^2 \equiv 1 \cdot 9 = 9$." />
+
+<RSAPadlock mode="fermat" a={2} n={9} task={{ on: "liar", prompt: "Find a **liar**: a composite $n$ and base $1 < a < n-1$ with $a^{n-1} \equiv 1 \pmod n$. (Try $n = 15$.)", target: 1 }} />
+
+<Exercise kind="number" prompt="Toy RSA with $n = 33$, $e = 3$: lock the message $m = 2$. What is $c$?" answer={8} hint="$c = m^e \bmod n$." explain="$2^3 = 8 < 33$, so $c = 8$." />
+
+</Try>

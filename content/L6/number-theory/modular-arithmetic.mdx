@@ -1,0 +1,92 @@
+---
+id: modular-arithmetic
+title: "Modular Arithmetic"
+level: L6
+topic: number-theory
+summary: "On a clock, 9 + 5 = 2. Arithmetic that wraps around is how computers count, how calendars work and how secret codes are built."
+prerequisites: [division, negative-numbers]
+next: [euclid-algorithm, fermat-rsa, groups]
+tags: [history]
+depth: [intuition, student, rigorous]
+sources:
+  - "Carl Friedrich Gauss, Disquisitiones Arithmeticae (1801), §§1–4 (congruences)"
+  - "G. H. Hardy, E. M. Wright, An Introduction to the Theory of Numbers, 6th ed. (Oxford, 2008), ch. 5"
+  - "Wikipedia: Modular arithmetic (https://en.wikipedia.org/wiki/Modular_arithmetic)"
+  - "Mathologer, Times Tables, Mandelbrot and the Heart of Mathematics (YouTube, 2015)"
+realWorld: "Clocks and calendars (what weekday is it in 100 days?), check digits on ISBNs, bank cards and barcodes, hash tables in every program, computer integers that overflow, and all of modern cryptography run on remainders."
+---
+
+<Hook>
+
+<Dot pose="wave" say="It's 9 o'clock. In 5 hours it will be… 2 o'clock. So 9 + 5 = 2?!" />
+
+<ModClock mode="add" n={12} a={9} b={5} nSlider={false} title="9 + 5 on a clock" />
+
+Press **Play** and watch the hand hop five hours. On a clock, numbers wrap around: after 11 comes 0 again. That is **modular arithmetic**.
+
+</Hook>
+
+<Play>
+
+Change the start, the hours to add (try negative ones!) and even the size of the clock.
+
+<ModClock mode="add" n={12} a={10} b={-3} title="Your own clock" />
+
+<Dot pose="point" say="Going back 3 hours from 10 lands on 7 — the same place as going forward 9. On a 12-clock, −3 behaves exactly like +9." />
+
+</Play>
+
+<See>
+
+Two numbers are **congruent mod n** when they land on the same hour — when they differ by a whole number of laps. <M t="14 \equiv 2 \pmod{12}" /> because <M t="14 - 2 = 12" />. Only the remainder after dividing by <M t="n" /> matters.
+
+Multiplication is repeated hopping: <M t="a \times b" /> means <M t="b" /> hops of size <M t="a" />.
+
+<ModClock mode="mul" n={12} a={5} b={7} title="Multiply by hopping" />
+
+Hops of 5 on a 12-clock visit every hour before repeating. Hops of 4 only ever touch 0, 4, 8 — because 4 and 12 share a factor.
+
+Analogy: an odometer that rolls over. Where it breaks: **division**. <M t="2x \equiv 1 \pmod{4}" /> has no answer, since even hops never reach an odd hour.
+
+<ModClock mode="table" n={10} k={3} title="Times tables as star polygons" />
+
+<Depth level="student">
+
+**Why the arithmetic is consistent.** If <M t="a \equiv a'" /> and <M t="b \equiv b' \pmod n" />, write <M t="a' = a + sn" />, <M t="b' = b + tn" />. Then <M t="a' + b' = a + b + (s+t)n" /> and <M t="a'b' = ab + (at + bs + stn)n" />, so sums and products don't care which representative you pick. Slide <M t="n" /> up to 200 with <M t="k = 2" /> above: the chords <M t="i \to 2i" /> draw a cardioid.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+<M t="a \equiv b \pmod{n}" /> means <M t="n" /> divides <M t="a - b" />. Addition and multiplication work on the remainders <M t="0, 1, \dots, n-1" />.
+
+<LinkedFormula
+  tex="[[a: a]] + [[b: b]] \equiv [[r: r]] \pmod{[[n: n]]}"
+  links={{ a: { c: 1, label: "a — where you start" }, b: { c: 2, label: "b — hops (green arcs)" }, n: { c: 3, label: "n — hours on the clock" }, r: { c: 5, label: "r — where you land" } }}
+/>
+
+<ModClock mode="add" n={12} a={9} b={5} title="Hover a symbol to see its part" />
+
+<Depth level="rigorous">
+
+Congruence mod <M t="n" /> is an equivalence relation compatible with <M t="+" /> and <M t="\times" />, so the classes form the ring <M t="\mathbb{Z}/n\mathbb{Z}" />. A class <M t="[a]" /> has a multiplicative inverse iff <M t="\gcd(a, n) = 1" /> (Bézout: <M t="ax + ny = 1" /> gives <M t="ax \equiv 1" />), so the units form a group of size <M t="\varphi(n)" />. Consequently <M t="\mathbb{Z}/n\mathbb{Z}" /> is a **field** exactly when <M t="n" /> is prime. The multiplication map <M t="x \mapsto ax" /> is a bijection iff <M t="\gcd(a,n) = 1" />; otherwise its image is the multiples of <M t="\gcd(a, n)" />.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="What is $17 + 11$ on a 12-hour clock (mod 12)?" answer={4} hint="$28$ is two full laps and a bit." explain="$28 = 2 \cdot 12 + 4$, so $28 \equiv 4 \pmod{12}$." />
+
+<Exercise kind="choice" prompt="Today is Monday. What day is it 100 days from now?" choices={["Tuesday", "Wednesday", "Thursday", "Monday"]} answer={1} hint="Weeks wrap every 7 days: find $100 \bmod 7$." explain="$100 = 14 \cdot 7 + 2$, so two days after Monday: Wednesday." />
+
+<ModClock mode="mul" n={12} a={7} b={1} nSlider={false} task={{ on: "b", prompt: "Keep $a = 7$. Find the number of hops $b$ that lands on **1**, so $7b \equiv 1 \pmod{12}$.", target: 7 }} />
+
+<Exercise kind="number" prompt="Which hour between 0 and 11 is $-3 \bmod 12$?" answer={9} hint="Go back three hours from 0." explain="$-3 + 12 = 9$." />
+
+<ModClock mode="table" n={20} k={2} task={{ on: "n", prompt: "With $k = 2$, raise $n$ to at least 100 to reveal the heart-shaped cardioid.", atLeast: 100 }} />
+
+</Try>

@@ -1,0 +1,88 @@
+---
+id: random-walks
+title: "Random Walks"
+level: L6
+topic: stochastic
+summary: "Flip a coin, step left or right, repeat. A crowd of such walkers spreads out — but only like the square root of time. The same rule explains diffusing ink, stock jitters and the gambler who always goes broke."
+prerequisites: [distributions]
+next: [heat-equation, markov-chains, clt]
+tags: [nature, finance, simulation]
+depth: [intuition, student, rigorous]
+sources:
+  - "Karl Pearson, The problem of the random walk, Nature 72 (1905), 294"
+  - "George Pólya, Über eine Aufgabe der Wahrscheinlichkeitsrechnung betreffend die Irrfahrt im Straßennetz, Mathematische Annalen 84 (1921), 149–160"
+  - "William Feller, An Introduction to Probability Theory and Its Applications, Vol. 1, 3rd ed. (Wiley, 1968), ch. III and XIV"
+  - "Wikipedia: Random walk (https://en.wikipedia.org/wiki/Random_walk)"
+realWorld: "Molecules of perfume, pollen grains in water (Brownian motion, explained by Einstein in 1905), animals foraging, and the day-to-day wiggle of share prices are modelled as random walks. Casinos rely on the gambler's-ruin formula: a tiny house edge turns a fair-looking game into near-certain loss."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Each little dot is a very confused person. Every second they take one step in a random direction. Where do they end up?" />
+
+<RandomWalk1D2D mode="2d" title="The drunkard's walk" />
+
+Press **Play**. The crowd spreads — but slower and slower. After 100 steps, the typical walker is only about **10** steps from the lamp-post.
+
+</Hook>
+
+<Play>
+
+Simplify to a line: every walker flips a coin, steps +1 or −1. The faint lines are a few walkers over time; the green bars on the right show where everyone is now.
+
+<RandomWalk1D2D mode="1d" sliders title="Walkers on a line" />
+
+<Dot pose="think" say="Slide p away from 0.5. A tiny bias wins in the end — the drift grows like n, the spread only like √n." />
+
+</Play>
+
+<See>
+
+Why √n? The position after <M t="n" /> steps is a sum <M t="S_n = X_1 + \dots + X_n" /> of ±1's. Squared, the cross terms <M t="X_iX_j" /> average to zero, leaving <M t="n" /> terms equal to 1. So the **typical** distance, the root-mean-square, is <M t="\sqrt{n}" /> — the dashed parabola.
+
+Analogy: a crowd leaving a stadium in random directions. Where it breaks: one walker can still wander far; √n describes the crowd, not a promise to anyone.
+
+A gambler is a walker too: start with 3 dollars, bet 1 on a coin each round, stop at 0 (broke) or 10 (rich).
+
+<RandomWalk1D2D mode="ruin" N={10} startMoney={3} sliders title="Gambler's ruin" />
+
+<Depth level="student">
+
+**The fair gambler's chance.** Let <M t="w_i" /> be the chance to reach <M t="N" /> from <M t="i" />. One step later you are at <M t="i \pm 1" /> with equal chance, so <M t="w_i = \tfrac12 w_{i-1} + \tfrac12 w_{i+1}" />: the <M t="w_i" /> lie on a straight line with <M t="w_0 = 0" /> and <M t="w_N = 1" />. Hence <M t="w_i = i/N" />. With 3 of 10 dollars: 30%. The expected length of the game is <M t="i(N-i) = 21" /> bets.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+A **simple random walk** adds independent ±1 steps. Its spread grows like the square root of time:
+
+<LinkedFormula
+  tex="\begin{gathered} \sqrt{\mathbb{E}\left[S_n^2\right]} = [[sqrt: \sqrt{n}]] \\ P(\text{reach } N \text{ from } i) = \frac{i}{N} \end{gathered}"
+  links={{ sqrt: { c: 5, label: "√n — the orange envelope / circle" } }}
+/>
+
+<RandomWalk1D2D mode="1d" walkers={300} seed={9} title="Hover a symbol to see its part" />
+
+<Depth level="rigorous">
+
+**Spread.** <M t="\mathbb{E}[S_n^2] = \sum_i \mathbb{E}[X_i^2] + \sum_{i \ne j}\mathbb{E}[X_i]\mathbb{E}[X_j] = n" />, and by the central limit theorem <M t="S_n/\sqrt{n} \Rightarrow \mathcal{N}(0,1)" />; rescaled in space and time, the walk converges to Brownian motion (Donsker). **Ruin** with win probability <M t="p \ne \tfrac12" />, <M t="r = q/p" />: <M t="w_i = \frac{1 - r^i}{1 - r^N}" />, by solving the recurrence or by optional stopping for the martingale <M t="r^{S_n}" />. **Recurrence (Pólya, 1921):** the simple walk on <M t="\mathbb{Z}^d" /> returns to its start with probability 1 for <M t="d = 1, 2" />, but only about 0.34 for <M t="d = 3" /> — "a drunk man will find his way home, a drunk bird may not."
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="About how far (root-mean-square) is a 1D walker from the start after 400 steps?" answer={20} tolerance={0.5} hint="Typical distance ≈ √n." explain="$\sqrt{400} = 20$ steps." />
+
+<RandomWalk1D2D mode="1d" seed={13} task={{ on: "steps", prompt: "Run the walkers all the way to n = 400 and compare the rms distance with √n.", atLeast: 400 }} />
+
+<Exercise kind="number" prompt="A fair gambler starts with 3 dollars and stops at 0 or 10. What is the chance of reaching 10? (decimal)" answer={0.3} tolerance={0.001} hint="For a fair game the chance is $i/N$." explain="$3/10 = 0.3$." />
+
+<RandomWalk1D2D mode="ruin" N={10} startMoney={3} seed={17} task={{ on: "finished", prompt: "Simulate until at least 250 of the 300 games are over, then compare the win share with 30%.", atLeast: 250 }} />
+
+<Exercise kind="choice" prompt="To double the typical distance of a random walker, you need…" choices={["twice as many steps", "four times as many steps", "eight times as many steps"]} answer={1} hint="Distance grows like $\sqrt{n}$." explain="$\sqrt{4n} = 2\sqrt{n}$." />
+
+</Try>

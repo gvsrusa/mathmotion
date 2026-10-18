@@ -1,0 +1,92 @@
+---
+id: trees-coloring
+title: "Trees & Colouring"
+level: L6
+topic: graph-theory
+summary: "Trees are graphs with no loops — the skeletons of networks. Colouring asks how few colours keep neighbours apart; for any flat map, four always suffice."
+prerequisites: [graphs]
+next: [shortest-paths, polyhedra-euler, algorithms-complexity]
+tags: [history, puzzles]
+depth: [intuition, student, rigorous]
+sources:
+  - "Kenneth Appel, Wolfgang Haken, Every planar map is four colorable, Illinois Journal of Mathematics 21 (1977), 429–567"
+  - "Reinhard Diestel, Graph Theory, 5th ed. (Springer, 2017), §1.5 Trees and §5 Colouring"
+  - "Wikipedia: Four color theorem (https://en.wikipedia.org/wiki/Four_color_theorem)"
+  - "Robin Wilson, Four Colors Suffice (Princeton University Press, 2002)"
+realWorld: "Exam timetables, radio-frequency planning and compiler register allocation are colouring problems: clashing items (shared students, overlapping signals, variables alive at once) must get different 'colours'. Trees are everywhere too: family trees, file folders, and the cheapest way to wire a network."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Colour each country so that neighbours never share a colour. How few colours can you get away with?" />
+
+<GraphNetwork preset="map" editable={false} tools={["paint"]} algorithms={[]} title="Colour the map" />
+
+Each dot is a country; a line means two countries share a border. Pick a colour, then click countries. Can you do it with three colours? With four?
+
+</Hook>
+
+<Play>
+
+First, a special kind of graph: a **tree** — connected, with no loops. Pick a start node and run **BFS** (spread out ring by ring) or **DFS** (dive deep first).
+
+<GraphNetwork preset="tree" algorithms={["bfs", "dfs", "color"]} presets={["tree", "grid", "k5", "petersen"]} source="A" title="Explore a tree" />
+
+Try deleting one edge: the tree falls into two pieces. Try adding one: you create exactly one loop. Trees sit right on that knife edge.
+
+</Play>
+
+<See>
+
+Count: the 10-node tree has **9** edges. Every tree with <M t="n" /> vertices has exactly <M t="n-1" /> edges. Remove the loops from any connected graph and the leftover tree — a **spanning tree** — still reaches everyone.
+
+Now colouring. Press **Colour**: the greedy method takes the busiest node first and gives each node the first colour its neighbours don't use.
+
+<GraphNetwork preset="map" editable={false} algorithms={["color"]} algorithm="color" autoplay title="Greedy colouring, step by step" />
+
+The centre country touches a ring of **five**. An odd ring alone needs 3 colours, and the centre touches all of them — so this map needs **4**. That fewest number is the **chromatic number** <M t="\chi" />.
+
+Analogy: colours are time slots; neighbours are exams sharing a student. Where it breaks: greedy can waste colours on a bad order — it is fast, not always optimal.
+
+<Depth level="student">
+
+**Trees are 2-colourable.** Colour a vertex by whether its distance from the root is even or odd: every edge joins consecutive levels, so its ends differ. More generally, greedy colouring never needs more than <M t="\Delta + 1" /> colours, where <M t="\Delta" /> is the largest degree, because a vertex has at most <M t="\Delta" /> coloured neighbours when its turn comes.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+A **tree** is a connected graph with no cycles. A **proper colouring** gives adjacent vertices different colours; the least number of colours is the **chromatic number** <M t="\chi(G)" />.
+
+<LinkedFormula
+  tex="\begin{gathered} \text{tree: } [[E: |E|]] = [[V: |V|]] - 1 \\ \text{planar map: } \chi \le 4 \end{gathered}"
+  links={{ E: { c: 1, label: "|E| — edges" }, V: { c: 2, label: "|V| — vertices" } }}
+/>
+
+<GraphNetwork preset="tree" editable={false} algorithms={[]} title="Hover a symbol to see its part" />
+
+**The Four Colour Theorem** (Appel & Haken, 1976): every map drawn on a plane can be coloured with four colours. It was the first major theorem proved with a computer.
+
+<Depth level="rigorous">
+
+**Trees.** For a graph <M t="T" /> on <M t="n" /> vertices the following are equivalent: <M t="T" /> is connected and acyclic; <M t="T" /> is connected with <M t="n-1" /> edges; <M t="T" /> is acyclic with <M t="n-1" /> edges; any two vertices are joined by a unique path. Proof of the edge count by induction: a finite tree with <M t="n \ge 2" /> has a leaf (the end of a longest path); deleting it leaves a tree on <M t="n-1" /> vertices. **Colouring.** Every planar graph has a vertex of degree <M t="\le 5" /> (from Euler's formula <M t="V - E + F = 2" />, which gives <M t="E \le 3V - 6" />), which yields an easy proof of the **five**-colour theorem (Heawood, 1890) by induction with Kempe chains. Four colours required checking 1,936 reducible configurations by computer; Gonthier formally verified the proof in Coq in 2005. Deciding whether <M t="\chi(G) \le 3" /> is NP-complete.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="A tree has 12 vertices. How many edges does it have?" answer={11} hint="Every tree has one edge fewer than vertices." explain="$|E| = |V| - 1 = 11$." />
+
+<GraphNetwork preset="k5" editable={true} algorithms={[]} force={false} task={{ on: "tree", prompt: "Use **delete** to remove edges until $K_5$ is a tree: still connected, no loops.", target: 1 }} />
+
+<Exercise kind="number" prompt="How many edges did you have to delete from $K_5$ (10 edges) to get a tree?" answer={6} hint="A tree on 5 vertices has 4 edges." explain="$10 - 4 = 6$ edges removed." />
+
+<GraphNetwork preset="map" editable={false} tools={["paint"]} algorithms={[]} task={{ on: "colors", prompt: "Colour every country with **at most 4** colours so no neighbours match.", atMost: 4 }} />
+
+<Exercise kind="choice" prompt="What is the chromatic number of any tree with at least one edge?" choices={["1", "2", "3", "It depends on the tree"]} answer={1} hint="Colour by the parity of the distance from the root." explain="Neighbours sit on consecutive levels, so alternating two colours by level always works, and one colour cannot (there is an edge)." />
+
+</Try>

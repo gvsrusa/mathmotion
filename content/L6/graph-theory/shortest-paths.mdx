@@ -1,0 +1,88 @@
+---
+id: shortest-paths
+title: "Shortest Paths & Networks"
+level: L6
+topic: graph-theory
+summary: "Pour water into a network of pipes and watch it spread: the order in which it reaches each junction is Dijkstra's algorithm, the engine inside every route planner."
+prerequisites: [graphs]
+next: [algorithms-complexity, linear-programming, markov-chains]
+tags: [algorithms]
+depth: [intuition, student, rigorous]
+sources:
+  - "Edsger W. Dijkstra, A note on two problems in connexion with graphs, Numerische Mathematik 1 (1959), 269–271"
+  - "Joseph B. Kruskal, On the shortest spanning subtree of a graph and the traveling salesman problem, Proc. AMS 7 (1956), 48–50"
+  - "Cormen, Leiserson, Rivest, Stein, Introduction to Algorithms, 4th ed. (MIT Press, 2022), ch. 21–22"
+  - "Wikipedia: Dijkstra's algorithm (https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm)"
+realWorld: "Map apps, internet routers (the OSPF protocol runs Dijkstra on every router), airline schedules and game characters finding their way all solve shortest-path problems thousands of times a second. Minimum spanning trees design cheap power grids, cable networks and clustering methods."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Home is on the left, School on the right. Numbers are minutes. Which way is fastest?" />
+
+<GraphNetwork preset="city" editable={false} algorithms={["dijkstra"]} algorithm="dijkstra" autoplay source="A" target="G" title="Water through the pipes" />
+
+Imagine pouring water in at **Home**. It flows along every road at the same speed. The first time water reaches School, it has followed the shortest route — orange at the end.
+
+</Hook>
+
+<Play>
+
+Your turn. Select a start node, drag the weights (select an edge, then use the slider or press + and −), and run **Dijkstra** or **BFS**.
+
+<GraphNetwork preset="grid" algorithms={["bfs", "dijkstra", "mst"]} presets={["grid", "city", "petersen", "empty"]} source="A" target="L" title="Network lab" />
+
+<Dot pose="point" say="Make one road very cheap and watch the route bend towards it." />
+
+</Play>
+
+<See>
+
+If every edge costs the same, **BFS** is enough: it visits nodes in rings — 1 hop, 2 hops, 3 hops — so the first time it meets a node is by a fewest-hops path.
+
+<GraphNetwork preset="petersen" editable={false} algorithms={["bfs"]} algorithm="bfs" source="A" title="BFS: rings of equal hops" />
+
+With weights, Dijkstra keeps a tentative distance for every node. It repeatedly **settles** the closest unsettled node — the next junction the water reaches — and updates its neighbours: "through here, could you be closer?"
+
+Analogy: the wavefront of water. Where it breaks: a **negative** weight would let water arrive *before* it left; Dijkstra fails, and Bellman–Ford is needed.
+
+<Depth level="student">
+
+**Why settling is safe.** When the closest unsettled node <M t="u" /> is settled with distance <M t="d(u)" />, any other route to <M t="u" /> must leave the settled region through some unsettled node <M t="x" /> with <M t="d(x) \ge d(u)" />, and the remaining edges cost <M t="\ge 0" />. So no route can beat <M t="d(u)" />. A different question — the cheapest set of roads connecting **everyone** — is the minimum spanning tree: **Kruskal** takes edges cheapest-first, skipping any that close a loop.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+The shortest distance <M t="d(v)" /> from the start satisfies the **Bellman equation**: the best way into <M t="v" /> is the best neighbour plus the last step.
+
+<LinkedFormula
+  tex="\begin{gathered} [[dist: d(v)]] = \min_{u \to v} \big( [[dist: d(u)]] + [[E: w(u,v)]] \big) \\ d(s) = 0 \end{gathered}"
+  links={{ dist: { c: 3, label: "d — distance labels (yellow)" }, E: { c: 1, label: "w(u,v) — edge weights (pipes)" } }}
+/>
+
+<GraphNetwork preset="city" editable={false} algorithms={["dijkstra"]} algorithm="dijkstra" source="A" title="Hover a symbol to see its part" />
+
+<Depth level="rigorous">
+
+**Dijkstra (1959).** Maintain a set <M t="S" /> of settled vertices and labels <M t="\ell(v) \ge d(v)" />. Invariant: for <M t="v \in S" />, <M t="\ell(v) = d(v)" />, and for <M t="v \notin S" />, <M t="\ell(v)" /> is the length of a shortest path whose interior lies in <M t="S" />. Adding the unsettled vertex of least label preserves the invariant when all <M t="w \ge 0" /> (argument above). With a binary heap it runs in <M t="O((|V| + |E|)\log|V|)" />. **Kruskal (1956)** is correct by the cut property: for any partition of the vertices, a cheapest edge crossing it lies in some minimum spanning tree. With union–find it runs in <M t="O(|E|\log|E|)" />.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="In the city network, what is the shortest time from Home (A) to School (G)?" answer={13} unit="min" hint="Run Dijkstra in the first picture; look at G's label." explain="A→C (2) → B (1) → D (5) → F (2) → G (3): $2+1+5+2+3 = 13$." />
+
+<GraphNetwork preset="city" algorithms={["dijkstra"]} source="A" target="G" force={false} task={{ on: "dist", prompt: "Select a road and change its weight so the fastest Home→School trip takes **10 minutes or less**.", atMost: 10 }} />
+
+<Exercise kind="number" prompt="Kruskal's minimum spanning tree of the city network has 6 edges. What is its total weight?" answer={15} hint="Take 1, 2, 2, 2, 3 … skipping anything that closes a loop." explain="B–C 1, A–C 2, D–E 2, D–F 2, F–G 3, then B–D 5 joins the two halves: $1+2+2+2+3+5 = 15$." />
+
+<Exercise kind="choice" prompt="When does plain BFS already find shortest paths?" choices={["Always", "When all edges have the same weight", "Only in trees", "Never"]} answer={1} hint="BFS counts hops." explain="BFS minimises the number of edges, which equals the distance only when every edge costs the same." />
+
+<Exercise kind="choice" prompt="Why can Dijkstra go wrong with a negative edge weight?" choices={["It runs forever", "A settled node could later get a shorter route", "It cannot store negative numbers"]} answer={1} hint="Settling assumes no later route can be cheaper." explain="With $w < 0$ a path through a farther node can come back cheaper, breaking the 'closest is final' rule. Bellman–Ford handles this." />
+
+</Try>
