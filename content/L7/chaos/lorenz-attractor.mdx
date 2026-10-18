@@ -1,0 +1,96 @@
+---
+id: lorenz-attractor
+title: "Lorenz & Strange Attractors"
+level: L7
+topic: chaos
+summary: "Three simple equations for rolling air draw a butterfly that never repeats. Two starts a millionth apart soon go completely different ways: the butterfly effect, with exact numbers."
+prerequisites: [stability]
+next: [mandelbrot-julia, numerical-methods]
+tags: [nature, history, flagship]
+depth: [intuition, student, rigorous]
+sources:
+  - "Edward N. Lorenz, Deterministic Nonperiodic Flow, J. Atmos. Sci. 20, 130–141 (1963)"
+  - "Steven H. Strogatz, Nonlinear Dynamics and Chaos, 2nd ed., ch. 9 (Westview, 2015)"
+  - "Warwick Tucker, A rigorous ODE solver and Smale's 14th problem, Found. Comput. Math. 2, 53–117 (2002)"
+  - "Wikipedia: Lorenz system (https://en.wikipedia.org/wiki/Lorenz_system)"
+realWorld: "Weather forecasts stop being useful after about two weeks because the atmosphere behaves like the Lorenz system: tiny measurement errors grow exponentially. Forecasters now run dozens of slightly nudged 'ensemble' forecasts and report how much they disagree."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Two marbles start a millionth of a step apart. Same rules. Watch how long they stay together." />
+
+<LorenzAttractor title="Two starts, one millionth apart" />
+
+The orange and blue paths start almost on top of each other. For a while they trace the same loops. Then — suddenly — one goes left while the other goes right.
+
+</Hook>
+
+<Play>
+
+In 1963 Edward Lorenz shrank a model of rising warm air down to three numbers <M t="x, y, z" /> and three rules for how fast they change.
+
+<LorenzAttractor twin={false} title="Drag to turn the butterfly" />
+
+The point loops around one wing, then flips to the other, never exactly repeating. Drag the picture to rotate, or try **Front** for the classic butterfly. Then move <M t="\rho" /> (rho) down below 20.
+
+<Dot pose="point" say="Small ρ: the path spirals into a resting point. Big ρ: endless butterfly." />
+
+</Play>
+
+<See>
+
+The yellow chart below measures the gap between the two runs on a **log scale**: each grid line is 100 times bigger.
+
+<LorenzAttractor nudge={-8} title="The gap grows by the same factor again and again" />
+
+The gap climbs in a straight line, then levels off at the size of the butterfly. Straight on a log scale means **exponential growth**: the gap multiplies by about <M t="e" /> every 1.1 time units.
+
+Analogy: two leaves dropped side by side into a rapid. Where it breaks: a river is messy, but here the rules are exact and simple — no randomness at all, yet prediction still fails.
+
+<Depth level="student">
+
+Setting all three speeds to zero gives the **equilibria**: the origin, and for <M t="\rho > 1" /> two more,
+
+<M display t="C_\pm = \left(\pm\sqrt{\beta(\rho-1)},\ \pm\sqrt{\beta(\rho-1)},\ \rho - 1\right)" />
+
+(the pink dots). For moderate <M t="\rho" /> they attract; past <M t="\rho \approx 24.74" /> they become unstable spirals and orbits wander between them forever.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The Lorenz system** (classic values <M t="\sigma = 10,\ \rho = 28,\ \beta = 8/3" />):
+
+<LinkedFormula
+  tex="\begin{aligned} \dot x &= [[sigma: \sigma]](y - x) \\ \dot y &= x([[rho: \rho]] - z) - y \\ \dot z &= xy - [[beta: \beta]]\,z \end{aligned}"
+  links={{ sigma: { c: 1, label: "σ — how fast x catches up with y" }, rho: { c: 5, label: "ρ — heating (drive)" }, beta: { c: 2, label: "β — damping of z" } }}
+/>
+
+Its long-run set is a **strange attractor**: every orbit is pulled onto it, yet on it nearby orbits separate exponentially (**sensitive dependence on initial conditions**).
+
+<LorenzAttractor autoplay={false} title="The attractor at the classic values" />
+
+<Depth level="rigorous">
+
+**Dissipation and chaos.** The divergence of the vector field is <M t="\nabla\cdot F = -(\sigma + 1 + \beta)" />, constant and negative, so phase-space volumes shrink like <M t="e^{-(\sigma+1+\beta)t}" />: the attractor has zero volume (its fractal dimension is about 2.06). The largest Lyapunov exponent at the classic values is <M t="\lambda_1 \approx 0.906" />, so errors grow like <M t="e^{0.906t}" />. Whether the numerically observed attractor truly exists was Smale's 14th problem; Tucker (2002) proved it with a computer-assisted, interval-arithmetic proof.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="With $\rho = 28$, at what height $z$ do the two centres $C_\pm$ sit?" answer={27} tolerance={0.001} hint="$z = \rho - 1$." explain="Both centres have $z = 28 - 1 = 27$." />
+
+<LorenzAttractor task={{ on: "sep", prompt: "Play until the two runs are more than **1** unit apart.", atLeast: 1 }} />
+
+<Exercise kind="choice" prompt="What happens to every path when $\rho < 1$?" choices={["It loops on the butterfly forever", "It sinks to the origin", "It flies off to infinity", "It settles on $C_+$"]} answer={1} hint="Try it: set ρ to 0.5 and press Restart." explain="For $\rho < 1$ the origin is the only equilibrium and it attracts everything: no heating, no motion." />
+
+<Exercise kind="number" prompt="An error of 0.001 doubles roughly every 0.77 time units. About how many doublings until it is about 1 unit?" answer={10} tolerance={0.5} hint="$2^{10} = 1024$." explain="$0.001 \cdot 2^{10} \approx 1$, so about 10 doublings — under 8 time units." />
+
+<Exercise kind="number" prompt="Volumes shrink at rate $\nabla\cdot F = -(\sigma + 1 + \beta)$. Compute it for the classic values (2 decimals)." answer={-13.67} tolerance={0.01} hint="$\beta = 8/3 \approx 2.667$." explain="$-(10 + 1 + 2.667) = -13.67$: every unit of volume shrinks by a factor $e^{-13.67}$ per time unit." />
+
+</Try>

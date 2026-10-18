@@ -1,0 +1,92 @@
+---
+id: mandelbrot-julia
+title: "Mandelbrot & Julia Sets"
+level: L7
+topic: chaos
+summary: "Square a complex number and add c. Repeat. Does it fly away or stay home? That one yes/no question, asked for every point, paints the Mandelbrot set — a map of infinitely many Julia sets."
+prerequisites: [complex-rotation, sequences]
+next: [holomorphic-maps]
+tags: [art, nature, flagship]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Mandelbrot set (https://en.wikipedia.org/wiki/Mandelbrot_set)"
+  - "Robert L. Devaney, An Introduction to Chaotic Dynamical Systems, 3rd ed., ch. 3 (CRC Press, 2021)"
+  - "Adrien Douady & John H. Hubbard, Itération des polynômes quadratiques complexes, C. R. Acad. Sci. Paris 294, 123–126 (1982)"
+  - "John Milnor, Dynamics in One Complex Variable, 3rd ed. (Princeton, 2006)"
+realWorld: "Fractal geometry from iterated maps is used to design compact antennas for phones, to generate realistic mountains and coastlines in films and games, and to measure how rough real coastlines, lungs and blood vessels are."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Every pixel of this picture asks one question. Click anywhere on the left one." />
+
+<FractalExplorer title="One question per pixel" />
+
+On the left: the **Mandelbrot set**. On the right: a **Julia set**. Click a point on the left, and the right picture transforms. Points inside the black-and-white shape give connected Julia sets; points outside give dust.
+
+</Hook>
+
+<Play>
+
+The rule: pick a complex number <M t="c" />, start at <M t="z_0 = 0" />, and repeat <M t="z \mapsto z^2 + c" />. Squaring a complex number doubles its angle and squares its length.
+
+<FractalExplorer show="mandelbrot" orbits title="Pick c, watch the orbit of 0" />
+
+The green dots are the orbit <M t="0, c, c^2 + c, \dots" />. If they stay near home, <M t="c" /> is coloured as **in** the set. If they cross the yellow circle of radius 2, they fly away forever.
+
+<Dot pose="point" say="Drag c slowly out of the big heart shape. Watch the orbit spiral out." />
+
+Use **Click zooms** to dive into the edge. It never gets smoother: there is always more detail.
+
+</Play>
+
+<See>
+
+Same rule, other question: fix <M t="c" />, and vary the **start** <M t="z_0" />. The starts that stay home form the **Julia set** of <M t="c" />.
+
+<FractalExplorer c={[-1, 0]} title="Mandelbrot map, Julia picture" />
+
+Try the famous values. The Basilica (<M t="c = -1" />) is in the set: its Julia set is one connected piece. Dust (<M t="0.3 + 0.5i" />) is outside: its Julia set falls apart into infinitely many specks.
+
+Analogy: the Mandelbrot set is an atlas; each point is a page with its own Julia map. Where it breaks: a real atlas has finitely many pages, and here zooming into the atlas near <M t="c" /> shows shapes that look like the Julia set of that very <M t="c" />.
+
+<Depth level="student">
+
+**Why radius 2?** If <M t="|z| > 2" /> and <M t="|z| \ge |c|" />, then <M t="|z^2 + c| \ge |z|^2 - |c| \ge |z|(|z| - 1) > |z|" />, and the factor <M t="|z| - 1 > 1" /> keeps growing, so the orbit escapes. This is why the picture colours a point by how many steps its orbit takes to leave the disc of radius 2.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Mandelbrot set**: the values of <M t="c" /> for which the orbit of 0 stays bounded. **Julia set** <M t="J_c" />: the boundary of the set of starts <M t="z_0" /> whose orbits stay bounded.
+
+<LinkedFormula
+  tex="\begin{aligned} [[z: z_{n+1}]] &= [[z: z_n]]^2 + [[c: c]] \\ M &= \{\, [[c: c]] : [[orbit: 0,\ c,\ c^2+c, \dots]] \text{ bounded} \,\} \\ &\text{bounded} \iff [[escape: |z_n| \le 2]] \text{ for all } n \end{aligned}"
+  links={{ z: { c: 1, label: "z — the probe and its orbit (blue)" }, c: { c: 5, label: "c — the parameter (orange)" }, orbit: { c: 2, label: "orbit of 0 (green)" }, escape: { c: 3, label: "escape circle |z| = 2" } }}
+/>
+
+<FractalExplorer c={[-0.391, -0.587]} title="Hover a symbol to see its part" />
+
+<Depth level="rigorous">
+
+**Fatou–Julia dichotomy.** For <M t="f_c(z) = z^2 + c" />, the filled Julia set <M t="K_c" /> is connected if and only if the critical orbit (of <M t="0" />, where <M t="f_c' = 0" />) is bounded; otherwise <M t="K_c = J_c" /> is a Cantor set. So <M t="M = \{c : J_c \text{ connected}\}" />. Douady and Hubbard proved <M t="M" /> is connected (1982); Shishikura proved its boundary has Hausdorff dimension 2 (1998). The main cardioid <M t="\{\mu/2 - \mu^2/4 : |\mu| < 1\}" /> holds the <M t="c" /> with an attracting fixed point; it meets the real line in <M t="(-3/4,\ 1/4)" />.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Take $c = 1$. The orbit of 0 is $0, 1, 2, 5, \dots$ After how many steps does it first leave the disc $|z| \le 2$?" answer={3} tolerance={0} hint="Step 1 gives 1, step 2 gives 2 (still on the circle), step 3 gives…" explain="$z_3 = 2^2 + 1 = 5 > 2$: it escapes at step 3, so $c = 1$ is not in the Mandelbrot set." />
+
+<Exercise kind="choice" prompt="Is $c = -1$ in the Mandelbrot set?" choices={["Yes: the orbit 0, −1, 0, −1, … repeats", "No: the orbit escapes", "Only for an even number of steps"]} answer={0} hint="Compute $0^2 - 1$, then $(-1)^2 - 1$." explain="$0 \to -1 \to 0 \to -1 \to \dots$ never grows, so $-1 \in M$ (its Julia set is the Basilica)." />
+
+<FractalExplorer show="both" c={[-0.123, 0.745]} task={{ on: "inside", prompt: "Pick a $c$ **outside** the Mandelbrot set and watch its Julia set turn to dust.", target: 0 }} />
+
+<Exercise kind="number" prompt="What is the largest real number $c$ in the Mandelbrot set? (decimal)" answer={0.25} tolerance={0.001} hint="On the real line, $z \mapsto z^2 + c$ has a fixed point only if $z^2 - z + c = 0$ has a real root." explain="The fixed-point equation needs $1 - 4c \ge 0$, so $c \le 1/4$. At $c = 0.25$ the orbit creeps up to $1/2$; any larger $c$ escapes." />
+
+<FractalExplorer show="mandelbrot" task={{ on: "zoom", prompt: "Zoom at least **50×** into the edge of the set (use **Click zooms** or the + key).", atLeast: 50 }} />
+
+</Try>
