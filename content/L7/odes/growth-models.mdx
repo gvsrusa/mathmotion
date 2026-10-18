@@ -1,0 +1,99 @@
+---
+id: growth-models
+title: "Exponential & Logistic Growth"
+level: L7
+topic: odes
+summary: "Rabbits with endless food double forever. Real rabbits run out of grass. One extra factor in the equation bends the explosion into an S-curve that levels off at the carrying capacity."
+prerequisites: [slope-fields, exponential-functions]
+next: [sir-model, logistic-map]
+tags: [nature]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Logistic function — in ecology (https://en.wikipedia.org/wiki/Logistic_function)"
+  - "Wikipedia: Maximum sustainable yield (https://en.wikipedia.org/wiki/Maximum_sustainable_yield)"
+  - "P.-F. Verhulst, Notice sur la loi que la population suit dans son accroissement (1838)"
+  - "Strogatz, Nonlinear Dynamics and Chaos, §2.3 and §3.7 (CRC Press, 2nd ed. 2015)"
+  - "J. D. Murray, Mathematical Biology I, ch. 1 (Springer, 3rd ed. 2002)"
+realWorld: "Fisheries set catch limits with the logistic model's maximum sustainable yield; biologists use it for bacteria in a dish and yeast in bread dough; marketers use the same S-curve for how a new phone spreads through a population."
+---
+
+<Hook>
+
+<Dot pose="think" say="Two jars of rabbits. Same start, same birth rate. Press play — why does only one jar overflow?" />
+
+<GrowthModels title="Two ways to grow" />
+
+The pink curve keeps doubling. The orange one starts the same way, then **bends** and stops at the green line. That ceiling is the most rabbits the meadow can feed.
+
+</Hook>
+
+<Play>
+
+Slide **r** (how fast rabbits breed) and **K** (how many the meadow can feed). Start above K with the **P₀** slider and watch the population shrink down to it.
+
+<GrowthModels show="logistic" title="Find the ceiling" />
+
+<Dot pose="point" say="However you set P₀ (above zero), the orange curve ends on K. K is an attractor." />
+
+</Play>
+
+<See>
+
+**Exponential growth** says: the more rabbits, the more babies. The growth rate is proportional to the population, <M t="P' = rP" />, and the solution is <M t="P = P_0e^{rt}" />. It doubles every <M t="\ln 2 / r" /> time units, forever.
+
+**Logistic growth** adds a brake: <M t="P' = rP(1 - P/K)" />. When <M t="P" /> is small the brake is off. As <M t="P \to K" /> the factor <M t="1 - P/K \to 0" /> and growth stops.
+
+The slope field shows it: every solution climbs toward <M t="P = 4" /> (here <M t="K = 4" />).
+
+<VectorField slope="y*(1 - y/4)" view={{ x: [0, 10], y: [-0.5, 6] }} arrows={16} particles={0} seeds={[[0, 0.2], [0, 1], [0, 5.5], [0, 2.5]]} seedOnClick title="Slope field of P′ = P(1 − P/4)" />
+
+Analogy: a bus filling up — easy to get on when it's empty, impossible when it's full. Where it breaks: the logistic brake is perfectly smooth and instant, but real populations respond with delays and can overshoot.
+
+<Depth level="student">
+
+Plot the rate <M t="P'" /> against <M t="P" /> (bottom graph). It is a parabola, zero at <M t="P = 0" /> and <M t="P = K" />, highest at <M t="P = K/2" /> — so the S-curve is steepest at half capacity. Now **harvest** <M t="H" /> rabbits per unit time: the parabola drops by <M t="H" />. Its two roots slide together and vanish when <M t="H = rK/4" />, the **maximum sustainable yield**. Beyond it the population collapses.
+
+<GrowthModels harvest rate show="logistic" P0={60} title="Harvesting: how much can you take?" />
+
+</Depth>
+
+<Depth level="rigorous">
+
+Separate variables: <M t="\frac{dP}{P(1-P/K)} = r\,dt" />. Partial fractions give <M t="\ln\frac{P}{K-P} = rt + c" />, hence
+
+<M display t="P(t) = \frac{K}{1 + \frac{K - P_0}{P_0}e^{-rt}}" />
+
+Linear stability: with <M t="f(P) = rP(1-P/K)" />, <M t="f'(0) = r > 0" /> (unstable) and <M t="f'(K) = -r < 0" /> (stable). With harvesting, <M t="f(P) = rP(1-P/K) - H" /> has equilibria <M t="P_\pm = \tfrac{K}{2}\big(1 \pm \sqrt{1 - 4H/(rK)}\big)" />; they merge in a **saddle-node bifurcation** at <M t="H = rK/4" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The logistic equation** (with harvesting <M t="H" />):
+
+<LinkedFormula
+  tex="\frac{dP}{dt} = [[r: r]]\,P\left(1 - \frac{P}{[[K: K]]}\right) - [[H: H]]"
+  links={{ r: { c: 1, label: "r — growth rate (the starting slope)" }, K: { c: 2, label: "K — carrying capacity" }, H: { c: 3, label: "H — harvest per unit time" } }}
+/>
+
+<GrowthModels harvest rate show="logistic" H={6} P0={40} title="Hover a symbol to see its part" />
+
+With <M t="H = 0" /> and no brake (<M t="K \to \infty" />) it becomes exponential growth <M t="P' = rP" />.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="A bacteria colony grows exponentially with $r = 0.35$ per hour. How many hours does it take to double?" answer={1.98} tolerance={0.01} unit="h" hint="Doubling time is $\ln 2 / r$." explain="$\ln 2 / 0.35 \approx 0.693 / 0.35 \approx 1.98$ hours." />
+
+<Exercise kind="number" prompt="Logistic growth with $P_0 = 10$, $r = 0.6$, $K = 100$. What is $P$ at $t = 5$?" answer={69.06} tolerance={0.5} hint="$P = K / \left(1 + \frac{K - P_0}{P_0} e^{-rt}\right)$ and $e^{-3} \approx 0.0498$." explain="$100 / (1 + 9 \times 0.0498) = 100 / 1.448 \approx 69.06$." />
+
+<Exercise kind="choice" prompt="At what population does a logistic population grow fastest?" choices={["$P = 0$", "$P = K/2$", "$P = K$", "$P = 2K$"]} answer={1} hint="The rate $rP(1 - P/K)$ is a parabola in $P$." explain="The parabola $rP(1 - P/K)$ peaks halfway between its roots 0 and K." />
+
+<GrowthModels harvest rate show="logistic" P0={60} task={{ prompt: "With $r = 0.6$ and $K = 100$, raise the harvest until the two equilibria merge into one.", on: "H", target: 15, tolerance: 0.3 }} title="Find the maximum sustainable yield" />
+
+<Exercise kind="number" prompt="A fish stock has $r = 0.8$ per year and carrying capacity $K = 500$ tonnes. What is the maximum sustainable yield (tonnes per year)?" answer={100} tolerance={0.5} unit="t/yr" hint="MSY $= rK/4$." explain="$0.8 \times 500 / 4 = 100$ tonnes per year, taken when the stock is held at $K/2 = 250$ t." />
+
+</Try>

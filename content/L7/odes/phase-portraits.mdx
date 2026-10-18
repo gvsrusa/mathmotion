@@ -1,0 +1,96 @@
+---
+id: phase-portraits
+title: "Phase Portraits"
+level: L7
+topic: odes
+summary: "Two quantities that push on each other trace curves in a plane. Draw enough of them and you get a portrait: whirlpools, fountains, drains and saddles — all decided by two eigenvalues."
+prerequisites: [harmonic-oscillator, eigenvectors]
+next: [stability]
+tags: [flagship]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Phase portrait (https://en.wikipedia.org/wiki/Phase_portrait)"
+  - "Wikipedia: Linear dynamical system — trace–determinant classification (https://en.wikipedia.org/wiki/Linear_dynamical_system)"
+  - "Strogatz, Nonlinear Dynamics and Chaos, ch. 5–6 (CRC Press, 2nd ed. 2015)"
+  - "Hirsch, Smale & Devaney, Differential Equations, Dynamical Systems, and an Introduction to Chaos, ch. 3–4 (Academic Press, 3rd ed.)"
+realWorld: "Engineers read phase portraits to check that an autopilot, a power grid or a robot arm settles instead of spiralling out of control. Ecologists, chemists and economists use them to see at a glance where a system ends up."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Every dot is a whole state of a system. The arrows say where that state goes next." />
+
+<VectorField P="y" Q="-x - 0.3*y" seeds={[[2.5, 0], [-1, 2.5]]} particles={160} title="A whirlpool in the plane" />
+
+This is a damped spring again — but drawn as a **flow**. Position across, velocity up. Every particle spirals into the middle: the spring coming to rest.
+
+</Hook>
+
+<Play>
+
+Here the flow is <M t="x' = ax + by" />, <M t="y' = cx + dy" />. Change the four numbers and tap the plane to drop trajectories.
+
+<VectorField P="a*x + b*y" Q="c*x + d*y" params={[{ name: "a", min: -2, max: 2, value: 1, step: 0.25 }, { name: "b", min: -2, max: 2, value: 0, step: 0.25 }, { name: "c", min: -2, max: 2, value: 0, step: 0.25 }, { name: "d", min: -2, max: 2, value: -1, step: 0.25 }]} seeds={[[0.3, 2.5], [-0.3, -2.5], [2.5, 0.2]]} seedOnClick particles={120} title="Build your own flow" />
+
+<Dot pose="point" say="Can you make a fountain (everything flows out)? A drain? A spinning whirlpool?" />
+
+</Play>
+
+<See>
+
+Only a handful of pictures ever appear, and two numbers of the matrix <M t="A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}" /> decide which: the **trace** <M t="\tau = a + d" /> and the **determinant** <M t="\Delta = ad - bc" />.
+
+<EquilibriumBowls show="chart" title="The trace–determinant map" />
+
+Below the τ-axis: **saddles**. Above the dashed parabola <M t="\Delta = \tau^2/4" />: **spirals**. Between: **nodes**. Left half: stable (flows in). Right half: unstable. On the positive Δ-axis: **centres** — closed loops forever.
+
+Analogy: water in a sink — drains, fountains and swirls. Where it breaks: real water can have many drains; a linear system has exactly one rest point, at the origin.
+
+<Depth level="student">
+
+Why trace and determinant? Look for straight-line solutions <M t="\mathbf x = e^{\lambda t}\mathbf v" />: then <M t="A\mathbf v = \lambda \mathbf v" />, so <M t="\lambda" /> is an eigenvalue. The characteristic polynomial is <M t="\lambda^2 - \tau\lambda + \Delta = 0" />, so
+
+<M display t="\lambda = \frac{\tau}{2} \pm \sqrt{\frac{\tau^2}{4} - \Delta}" />
+
+Real eigenvalues of the same sign → node; opposite signs (<M t="\Delta < 0" />) → saddle; complex (<M t="\tau^2 < 4\Delta" />) → spiral, with real part <M t="\tau/2" /> deciding in or out.
+
+</Depth>
+
+Nonlinear systems mix the pieces. The pendulum <M t="\theta' = \omega" />, <M t="\omega' = -\sin\theta" /> has centres at the bottom and saddles at the top (balanced upside down):
+
+<VectorField P="y" Q="-sin(x)" view={{ x: [-7, 7], y: [-3, 3] }} seeds={[[0, 1], [0, 1.8], [-6, 2.2], [6, -2.2]]} seedOnClick particles={140} title="The pendulum's phase portrait" />
+
+<Depth level="rigorous">
+
+For <M t="\mathbf x' = A\mathbf x" /> the solution is <M t="\mathbf x(t) = e^{tA}\mathbf x_0" />. If <M t="A = PJP^{-1}" /> (real Jordan form), <M t="e^{tA} = Pe^{tJ}P^{-1}" />, so the portrait is a linear image of one of: <M t="J = \mathrm{diag}(\lambda_1,\lambda_2)" /> (nodes, saddles), <M t="\begin{pmatrix}\alpha & -\beta\\ \beta & \alpha\end{pmatrix}" /> (spirals, centres; <M t="e^{tJ} = e^{\alpha t}R_{\beta t}" />), or a Jordan block (degenerate node). The origin is asymptotically stable iff <M t="\operatorname{Re}\lambda_i < 0" /> for both eigenvalues, i.e. <M t="\tau < 0 < \Delta" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Linear system** <M t="\mathbf x' = A\mathbf x" />. Its eigenvalues set the portrait:
+
+<LinkedFormula
+  tex="[[lambda: \lambda]] = \frac{[[tr: \tau]]}{2} \pm \sqrt{\frac{[[tr: \tau]]^2}{4} - [[det: \Delta]]}, \qquad \tau = a + d,\ \ \Delta = ad - bc"
+  links={{ lambda: { c: 5, label: "λ — eigenvalues (the dot on the map)" }, tr: { c: 1, label: "τ — trace" }, det: { c: 4, label: "Δ — determinant" } }}
+/>
+
+<EquilibriumBowls show="chart" matrix={[1, 2, -2, -1.5]} title="Hover a symbol to see its part" />
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="For $A = \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}$, what is the determinant $\Delta$?" answer={-2} tolerance={0.001} hint="$\Delta = ad - bc$." explain="$1\cdot 4 - 2 \cdot 3 = -2 < 0$, so the origin is a saddle." />
+
+<Exercise kind="choice" prompt="What does the portrait of $x' = y$, $y' = -4x$ look like?" choices={["stable spiral", "saddle", "centre (closed loops)", "unstable node"]} answer={2} hint="Find τ and Δ for $A = \begin{pmatrix} 0 & 1 \\ -4 & 0 \end{pmatrix}$." explain="$\tau = 0$, $\Delta = 4 > 0$: eigenvalues $\pm 2i$, pure rotation — a centre." />
+
+<EquilibriumBowls show="chart" matrix={[1, 0, 0, -1]} task={{ prompt: "Start from this saddle. Move the sliders to make a **stable spiral**.", on: "kind", target: 3 }} title="Make a stable spiral" />
+
+<Exercise kind="number" prompt="$A = \begin{pmatrix} -3 & 0 \\ 0 & -1 \end{pmatrix}$ is a stable node. Which eigenvalue sets the slow approach at the end (the one closer to 0)?" answer={-1} tolerance={0.001} hint="Diagonal matrix: the eigenvalues are on the diagonal." explain="$e^{-3t}$ dies quickly; $e^{-t}$ lingers, so trajectories come in along the eigenvector of $\lambda = -1$." />
+
+<VectorField P="y" Q="-sin(x)" view={{ x: [-7, 7], y: [-3, 3] }} particles={0} seedOnClick task={{ prompt: "Drop at least 4 pendulum trajectories: find a swinging loop and one that goes over the top.", on: "seeds", atLeast: 4 }} title="Swing or spin?" />
+
+</Try>
