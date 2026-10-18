@@ -1,0 +1,109 @@
+---
+id: derivative-applications
+title: "Optimisation, Related Rates & Motion"
+level: L4
+topic: derivatives
+summary: "Fold the biggest box, catch a falling ladder, and read a moving dot's speedometer. The derivative is the tool behind all three."
+prerequisites: [derivative-rules]
+next: [gradient-descent, growth-models, numerical-methods]
+tags: [physics]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Fermat's theorem (stationary points) (https://en.wikipedia.org/wiki/Fermat%27s_theorem_(stationary_points))"
+  - "Wikipedia: Related rates (https://en.wikipedia.org/wiki/Related_rates)"
+  - "Stewart, Calculus: Early Transcendentals, §3.9 (related rates), §4.1–4.3 (extreme values, mean value theorem, first and second derivative tests), §4.7 (optimisation problems)"
+  - "Spivak, Calculus, ch. 11 (Significance of the Derivative), Theorems 1–2 (interior extrema) and the Mean Value Theorem"
+realWorld: "Packaging engineers pick box shapes that use the least cardboard, airlines tune fuel burn for the cheapest flight, and air-traffic radar uses related rates to turn 'distance to the plane' into 'how fast it is closing in'. Your phone turns position readings into speed and acceleration in the same way."
+---
+
+<Hook>
+
+<Dot pose="think" say="Cut a square from each corner of a card and fold up the sides. Small cuts make a flat tray. Big cuts make a skinny tower. Which cut holds the most?" />
+
+<Optimizer title="Fold the biggest box" />
+
+Too little and too much both lose. Somewhere in between is a best cut, and the derivative will point right at it.
+
+</Hook>
+
+<Play>
+
+The card is 12 by 12. Cutting squares of side <M t="x" /> leaves a base <M t="(12-2x)" /> wide and a height of <M t="x" />.
+
+<Optimizer x={0.5} title="Drag the cut and watch both graphs" />
+
+The orange graph is the volume <M t="V(x)" />. The green graph is its slope <M t="V'(x)" />. While <M t="V" /> climbs, <M t="V'" /> is positive. Right at the peak, the green curve crosses zero.
+
+<Dot pose="point" say="At the top of a hill, the ground is flat for a moment. Flat means slope zero." />
+
+</Play>
+
+<See>
+
+**The analogy:** you are hiking blindfolded and can feel only the slope under your feet. Uphill means keep going, downhill means you went too far. The summit is where the ground feels flat.
+
+Where it breaks: flat ground also happens at the **bottom** of a valley, and on a flat ledge on the way up (like <M t="x^3" /> at 0). And a summit may sit at the **edge** of the map, where the ground isn't flat at all. So check flat points *and* endpoints.
+
+**Related rates.** A 5 m ladder slides down a wall. Its foot moves out at a steady 1 m/s. Does the top fall steadily too?
+
+<Optimizer mode="ladder" L={5} rate={1} x={1} title="Press play: the foot moves steadily. Does the top?" />
+
+No: the top starts slowly, then plunges faster and faster. Both ends are tied by <M t="x^2 + y^2 = 25" />. Take the derivative of both sides with respect to time and the rates become tied too.
+
+**Motion.** Position <M t="s(t)" /> has a slope: velocity <M t="v" />. Velocity has a slope: acceleration <M t="a" />.
+
+<Optimizer mode="motion" s="t^3 - 6t^2 + 9t" tMax={4} view={{ x: [-0.2, 4.2], y: [-13, 13] }} title="A dot on a track: s, v and a" />
+
+When the green velocity graph crosses zero, the dot turns around. When the arrows point the same way, the dot speeds up.
+
+<Depth level="student">
+
+**Solving the box exactly.** <M t="V(x) = x(12-2x)^2" />, so <M t="V'(x) = (12-2x)^2 - 4x(12-2x) = (12-2x)(12-6x)" />. It is zero at <M t="x = 2" /> or <M t="x = 6" />. The cut <M t="x = 6" /> leaves no base (<M t="V = 0" />). So <M t="x = 2" />, with <M t="V = 2\cdot 8 \cdot 8 = 128" />. The second derivative <M t="V''(2) = 24\cdot 2 - 96 = -48 < 0" /> confirms a peak.
+
+**The ladder.** Differentiate <M t="x^2 + y^2 = L^2" /> in <M t="t" />: <M t="2x\dot x + 2y\dot y = 0" />, so <M t="\dot y = -\frac{x}{y}\dot x" />. As <M t="y \to 0" /> this blows up. (A real ladder would leave the wall first.)
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Fermat's rule.** If a differentiable function has a maximum or minimum at an interior point, its derivative is zero there:
+
+<LinkedFormula
+  tex="[[V: V]] \text{ has a peak at } [[x: x]] \implies [[dV: V'(x)]] = 0"
+  links={{ V: { c: 5, label: "V — the volume curve" }, x: { c: 1, label: "x — the cut" }, dV: { c: 2, label: "V′(x) — slope of the volume" } }}
+/>
+
+<Optimizer x={2.6} title="Hover a symbol to see its part" />
+
+**Related rates.** When two quantities are tied by an equation, differentiate the equation in time:
+
+<LinkedFormula
+  tex="x^2 + y^2 = L^2 \;\implies\; x\,[[dxdt: \tfrac{dx}{dt}]] + y\,[[dydt: \tfrac{dy}{dt}]] = 0"
+  links={{ dxdt: { c: 1, label: "dx/dt — the foot's speed" }, dydt: { c: 2, label: "dy/dt — the top's speed" } }}
+/>
+
+<Optimizer mode="ladder" x={3.5} title="Hover the rates" />
+
+<Depth level="rigorous">
+
+**Why Fermat's rule holds.** If <M t="f" /> has a local maximum at interior <M t="c" />, then for small <M t="h > 0" />, <M t="\frac{f(c+h)-f(c)}{h} \le 0" /> and <M t="\frac{f(c-h)-f(c)}{-h} \ge 0" />. Both tend to <M t="f'(c)" />, so <M t="f'(c) = 0" />. The converse is false (<M t="x^3" /> at 0). On a closed interval <M t="[a,b]" /> a continuous <M t="f" /> attains its maximum (Extreme Value Theorem), so the candidates are critical points and the endpoints. The second-derivative test follows from the Mean Value Theorem: if <M t="f'(c) = 0" /> and <M t="f''(c) < 0" />, then <M t="f'" /> changes sign from + to − at <M t="c" />.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Optimizer task={{ prompt: "Find the cut that makes the biggest box from the 12 × 12 card.", on: "x", target: 2, tolerance: 0.05 }} />
+
+<Exercise kind="number" prompt="An 8 × 5 card. The best cut is $x = 1$. What is the biggest volume?" answer={18} hint="$V = x(8-2x)(5-2x)$." explain="$V(1) = 1 \cdot 6 \cdot 3 = 18$. (Check: $V'(x) = 12x^2 - 52x + 40 = 4(3x-10)(x-1)$, which is zero at $x = 1$.)" />
+
+<Optimizer mode="ladder" L={5} rate={1} x={1} task={{ prompt: "Slide the foot until the top is falling at 0.75 m/s ($dy/dt = -0.75$).", on: "dydt", target: -0.75, tolerance: 0.02 }} />
+
+<Exercise kind="number" prompt="A 10 m ladder. The foot is 6 m from the wall and slides out at 2 m/s. What is $dy/dt$ for the top? (m/s, negative = falling)" answer={-1.5} tolerance={0.01} hint="First find the height: $y = \sqrt{100 - 36}$. Then $dy/dt = -\frac{x}{y}\,\frac{dx}{dt}$." explain="$y = 8$, so $dy/dt = -\frac{6}{8}\cdot 2 = -1.5$ m/s." />
+
+<Exercise kind="number" prompt="The dot has $s(t) = t^3 - 6t^2 + 9t$. At what time $t > 0$ does it first stop?" answer={1} hint="Stopping means $v = s'(t) = 0$." explain="$v = 3t^2 - 12t + 9 = 3(t-1)(t-3)$, so it first stops at $t = 1$ (and again at $t = 3$)." />
+
+</Try>

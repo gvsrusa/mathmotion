@@ -1,0 +1,107 @@
+---
+id: convergence-tests
+title: "Convergence Tests"
+level: L4
+topic: series
+summary: "Add infinitely many shrinking numbers. Sometimes the total settles on a value, and sometimes it creeps upward forever. A few quick tests tell you which will happen."
+prerequisites: [taylor-series, limits]
+next: [uniform-convergence, riemann-zeta, fourier-series]
+tags: [history]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Convergence tests (https://en.wikipedia.org/wiki/Convergence_tests)"
+  - "Wikipedia: Harmonic series (mathematics) (https://en.wikipedia.org/wiki/Harmonic_series_(mathematics)), incl. Oresme's proof"
+  - "Wikipedia: Basel problem (https://en.wikipedia.org/wiki/Basel_problem)"
+  - "Stewart, Calculus: Early Transcendentals, §11.2–11.6 (series; integral, comparison, alternating series, ratio and root tests)"
+  - "Spivak, Calculus, ch. 23 (Infinite Series)"
+realWorld: "Your calculator finds sin, eˣ and ln with infinite series, and convergence tests tell its designers how many terms are enough. Banks use geometric series to price loans and pensions. Physicists check that their series converge before trusting a prediction."
+---
+
+<Hook>
+
+<Dot pose="think" say="1 + ½ + ⅓ + ¼ + … Every step is smaller than the last. So the total must stop somewhere… right?" />
+
+<PartialSums kind="harmonic" kinds={["harmonic"]} n={60} title="The harmonic series: drag N up" />
+
+The bars (the steps) shrink toward zero. But the green total keeps climbing. After 200 terms it is about 5.88; to pass 10 you need 12,367 terms. It never stops: it **diverges**.
+
+</Hook>
+
+<Play>
+
+Now try other series. Some settle on a dashed orange line, their **limit**. Others run off forever.
+
+<PartialSums n={30} title="Five series: which ones settle?" />
+
+<Dot pose="point" say="Try ½ + ¼ + ⅛ + … (geometric, r = 0.5): it settles on 2. Then try the alternating one: it zig-zags in on 0.693." />
+
+The readout also shows the **ratio** of each term to the one before. Keep an eye on it.
+
+</Play>
+
+<See>
+
+**Why the harmonic series escapes.** Group its terms. Each group adds up to at least ½, and there are infinitely many groups:
+
+<FormulaMorph
+  title="Oresme's grouping (around 1350)"
+  frames={["1 | + \\tfrac12 | + \\left(\\tfrac13 + \\tfrac14\\right) | + \\left(\\tfrac15 + \\cdots + \\tfrac18\\right) | + \\cdots", "1 | + \\tfrac12 | + \\left(\\tfrac14 + \\tfrac14\\right) | + \\left(\\tfrac18 + \\cdots + \\tfrac18\\right) | + \\cdots", "1 | + \\tfrac12 | + \\tfrac12 | + \\tfrac12 | + \\cdots = \\infty"]}
+  captions={["Group 1/3–1/4, then 1/5–1/8, then 1/9–1/16, …", "Shrink every term in a group to the smallest one.", "Each group is still ≥ ½. Infinitely many halves."]}
+/>
+
+So terms shrinking to zero is **needed**, but not **enough**. The exponent matters. Slide <M t="p" />:
+
+<PartialSums kind="p" kinds={["p"]} p={1.2} n={120} title="p-series: Σ 1/nᵖ" />
+
+The analogy: walking toward a wall with ever-shorter steps. If the steps shrink fast enough, you never reach the wall. Where it breaks: in the harmonic series the "wall" is not there at all. You walk forever.
+
+**The ratio test.** If each term is at most a fixed fraction <M t="L < 1" /> of the one before, the series behaves like a geometric series and settles. With factorials the ratio goes to 0, so it settles very fast.
+
+<PartialSums kind="factorial" kinds={["geometric", "factorial"]} n={12} title="Ratio test: geometric vs factorial" />
+
+<Depth level="student">
+
+**Integral test.** If <M t="f" /> is positive and decreasing with <M t="f(n) = a_n" />, then <M t="\sum a_n" /> and <M t="\int_1^\infty f(x)\,dx" /> both converge or both diverge. For <M t="1/x^p" /> the integral is finite exactly when <M t="p > 1" />. For <M t="p = 1" />, <M t="\int_1^N dx/x = \ln N" /> grows forever, just like <M t="S_N \approx \ln N + 0.577" />.
+
+**Alternating series test.** If <M t="b_n" /> decreases to 0, then <M t="b_1 - b_2 + b_3 - \cdots" /> converges, and the error after <M t="N" /> terms is at most <M t="b_{N+1}" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Convergence.** A series converges to <M t="S" /> when its partial sums get as close to <M t="S" /> as you like:
+
+<LinkedFormula
+  tex="\sum_{n=1}^{\infty} [[term: a_n]] = [[limit: S]] \quad\text{means}\quad [[sum: S_N]] = \sum_{n=1}^{N} a_n \;\to\; S"
+  links={{ term: { c: 1, label: "aₙ — one term (a bar)" }, sum: { c: 2, label: "S_N — the partial sum (green)" }, limit: { c: 5, label: "S — the limit (dashed line)" } }}
+/>
+
+<PartialSums kind="p" kinds={["p"]} p={2} n={40} title="Hover a symbol to see its part" />
+
+**Ratio test.** Let <M t="L = \lim_{n\to\infty} |a_{n+1}/a_n|" />. If <M t="L < 1" /> the series converges (even with absolute values); if <M t="L > 1" /> it diverges; if <M t="L = 1" /> the test can't decide. Every p-series has <M t="L = 1" />, yet some converge and some don't.
+
+<Depth level="rigorous">
+
+**Ratio test proof.** Pick <M t="r" /> with <M t="L < r < 1" />. For <M t="n \ge N" />, <M t="|a_{n+1}| \le r|a_n|" />, so <M t="|a_{N+k}| \le r^k |a_N|" />, and <M t="\sum |a_n|" /> is bounded by a convergent geometric series (comparison test). Absolute convergence implies convergence because the partial sums of <M t="\sum a_n" /> form a Cauchy sequence. If <M t="L > 1" />, the terms don't tend to 0.
+
+**Integral test proof.** For decreasing positive <M t="f" />, <M t="\int_{n}^{n+1} f \le a_n \le \int_{n-1}^{n} f" />. Summing gives <M t="\int_1^{N+1} f \le S_N \le a_1 + \int_1^N f" />, so the sum and the integral are bounded together. This gives <M t="\sum 1/n^2 \le 2" />; Euler (1734) found the exact value <M t="\pi^2/6" />.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Sum the geometric series $1 + \tfrac13 + \tfrac19 + \tfrac1{27} + \cdots$" answer={1.5} tolerance={0.001} hint="$\sum_{n\ge 0} r^n = \frac{1}{1-r}$ when $|r| < 1$." explain="$\frac{1}{1 - 1/3} = \frac32 = 1.5$." />
+
+<PartialSums kind="geometric" kinds={["geometric"]} r={0.5} task={{ prompt: "Choose the ratio $r$ so that the series sums to exactly 4.", on: "r", target: 0.75, tolerance: 0.001 }} />
+
+<Exercise kind="choice" prompt="For which $p$ does $\sum 1/n^p$ converge?" choices={["$p \\ge 0$", "$p > 0$", "$p \\ge 1$", "$p > 1$"]} answer={3} hint="$p = 1$ is the harmonic series." explain="By the integral test, $\int_1^\infty x^{-p}\,dx$ is finite exactly when $p > 1$." />
+
+<Exercise kind="choice" prompt="Apply the ratio test to $\sum n^2/2^n$." choices={["$L = \\tfrac12$: converges", "$L = 2$: diverges", "$L = 1$: the test can't decide", "$L = 0$: converges"]} answer={0} hint="$\frac{a_{n+1}}{a_n} = \frac{(n+1)^2}{n^2}\cdot\frac12$." explain="$\left(\frac{n+1}{n}\right)^2 \to 1$, so $L = \frac12 < 1$ and the series converges (to 6, in fact)." />
+
+<PartialSums kind="p" kinds={["p"]} p={2} n={10} task={{ prompt: "Add terms of $\\sum 1/n^2$ until the gap to $\\pi^2/6$ is at most 0.01.", on: "gap", atMost: 0.01 }} />
+
+</Try>
