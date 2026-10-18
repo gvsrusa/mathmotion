@@ -1,0 +1,90 @@
+---
+id: eigenvectors
+title: "Eigenvalues & Eigenvectors"
+level: L5
+topic: eigen
+summary: "When a matrix moves the plane, almost every arrow gets knocked off its line. A few special arrows only stretch — they reveal what the matrix really does."
+prerequisites: [determinant]
+next: [diagonalization, phase-portraits, operators-spectra]
+tags: [linear-algebra, flagship]
+depth: [intuition, student, rigorous]
+sources:
+  - "3Blue1Brown, Essence of Linear Algebra, ch. 14: Eigenvectors and eigenvalues (https://www.3blue1brown.com/topics/linear-algebra)"
+  - "Gilbert Strang, Introduction to Linear Algebra, 5th ed., §6.1 Introduction to Eigenvalues (Wellesley-Cambridge, 2016)"
+  - "Sheldon Axler, Linear Algebra Done Right, 4th ed., ch. 5A Invariant Subspaces (Springer, 2024)"
+  - "Wikipedia: Eigenvalues and eigenvectors (https://en.wikipedia.org/wiki/Eigenvalues_and_eigenvectors)"
+realWorld: "Google's original PageRank was an eigenvector of the web's link matrix. Engineers find the eigenvalues of a bridge to know which wobble frequencies could shake it apart, and in quantum mechanics the energies an atom can have are eigenvalues."
+---
+
+<Hook>
+
+<Dot pose="think" say="Watch the yellow arrows. Everyone else gets turned. They don't." />
+
+<MatrixTransform title="Arrows that only stretch" matrix={[[3, 1], [0, 2]]} editable={false} presets={false} showArea={false} showEigen />
+
+As the grid moves, almost every line through the origin swings to a new angle. The two dashed yellow lines stay exactly where they are. Arrows on them only get longer — by 3 on one line, by 2 on the other.
+
+</Hook>
+
+<Play>
+
+Try the presets and drag the tips. Hunt for the yellow lines: how many are there, and how much do arrows on them stretch?
+
+<MatrixTransform title="Hunt for eigenvectors" matrix={[[1, 1], [0, 1]]} autoplay={false} showArea={false} showEigen presets={["shear", "stretch", "scale", "reflection", "rotation"]} task={{ prompt: "Change the matrix so its biggest stretch factor is $\\lambda_1 = 3$.", on: "lambda1", target: 3, tolerance: 0.05 }} />
+
+<Dot pose="point" say="Try Rotate 90°. Every arrow turns — so there are no yellow lines at all!" />
+
+</Play>
+
+<See>
+
+Think of spinning a globe. Every city moves — except the North and South Poles, which sit on the spinning axis. Eigenvectors are the "poles" of a matrix. The analogy breaks because a globe's axis never stretches, while an eigenvector usually does stretch, shrink, or even reverse (a negative <M t="\lambda" />).
+
+<MatrixTransform title="A blue arrow gets knocked off its line" matrix={[[2, 1], [1, 2]]} editable={false} presets={false} showArea={false} showEigen vectors={[{ v: [1, 0.3], label: "w" }]} />
+
+The blue arrow <M t="\mathbf{w}" /> turns. The yellow ones only stretch: by <M t="\lambda_1 = 3" /> along <M t="(1,1)" /> and by <M t="\lambda_2 = 1" /> along <M t="(1,-1)" />.
+
+<Depth level="student">
+
+<M t="A\mathbf{v} = \lambda\mathbf{v}" /> means <M t="(A - \lambda I)\mathbf{v} = \mathbf{0}" /> for a nonzero <M t="\mathbf{v}" />, so <M t="A - \lambda I" /> must squash the plane: its determinant is 0. For <M t="A = \begin{pmatrix} 3 & 1 \\ 0 & 2 \end{pmatrix}" />:
+
+<M display t="\begin{gathered}\det(A - \lambda I) = (3 - \lambda)(2 - \lambda) - 0 = 0 \\ \Rightarrow\; \lambda = 3 \text{ or } 2.\end{gathered}" />
+
+In general <M t="\lambda^2 - (\operatorname{tr} A)\lambda + \det A = 0" />, so <M t="\lambda_1 + \lambda_2 = \operatorname{tr} A" /> and <M t="\lambda_1\lambda_2 = \det A" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Eigenvector and eigenvalue.** A nonzero vector that the matrix only scales, and the scale factor:
+
+<LinkedFormula
+  tex="A\,[[eig: \mathbf{v}]] = [[eig: \lambda]]\,[[eig: \mathbf{v}]], \qquad \mathbf{v} \neq \mathbf{0}"
+  links={{ eig: { c: 3, label: "v and λ — the arrow that only stretches, and by how much" } }}
+/>
+
+<MatrixTransform title="Hover v or λ" matrix={[[1, 2], [2, 1]]} showEigen showArea={false} presets={false} autoplay={false} />
+
+Find <M t="\lambda" /> from <M t="\det(A - \lambda I) = 0" />, then <M t="\mathbf{v}" /> from <M t="(A - \lambda I)\mathbf{v} = \mathbf{0}" />.
+
+<Depth level="rigorous">
+
+Let <M t="T \in \mathcal{L}(V)" />. <M t="\lambda" /> is an eigenvalue iff <M t="T - \lambda I" /> is not injective iff (finite dimension) <M t="\det(T - \lambda I) = 0" />. Eigenvectors for distinct eigenvalues are linearly independent (induction on their number). Over <M t="\mathbb{C}" /> every operator on a nonzero finite-dimensional space has an eigenvalue, by the fundamental theorem of algebra; over <M t="\mathbb{R}" /> it can fail, as rotation by 90° shows (<M t="\lambda = \pm i" />). A shear <M t="\begin{pmatrix} 1&1\\0&1 \end{pmatrix}" /> has <M t="\lambda = 1" /> twice but only one eigen-direction: it is not diagonalisable.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="What is the larger eigenvalue of $\begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$?" answer={3} hint="Try $\mathbf{v} = (1, 1)$." explain="$A(1,1) = (3,3) = 3(1,1)$. The other eigenvalue is 1, with $\mathbf{v} = (1,-1)$." />
+
+<Exercise kind="number" prompt="$A = \begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}$ has eigenvalues 5 and 2. What is $\det A$?" answer={10} hint="The product of the eigenvalues is the determinant." explain="$5 \cdot 2 = 10$, and indeed $4\cdot 3 - 1 \cdot 2 = 10$." />
+
+<Exercise kind="choice" prompt="How many real eigen-directions does a 90° rotation have?" choices={["None", "One", "Two"]} answer={0} hint="Does any arrow stay on its own line when you turn a quarter-turn?" explain="Every arrow turns by 90°, so none stays on its line. The eigenvalues are $\pm i$, not real." />
+
+<MatrixTransform title="Make a flip direction" matrix={[[2, 0], [0, 1]]} autoplay={false} showArea={false} showEigen presets={false} task={{ prompt: "Make the smaller eigenvalue $\\lambda_2 = -1$: one direction gets flipped.", on: "lambda2", target: -1, tolerance: 0.05 }} />
+
+</Try>

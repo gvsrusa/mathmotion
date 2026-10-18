@@ -1,0 +1,88 @@
+---
+id: svd
+title: "Singular Value Decomposition: Rotate, Stretch, Rotate"
+level: L5
+topic: svd
+summary: "Every matrix — even a shear, even a squash — is secretly just a turn, a stretch along the axes, and another turn. The circle becomes an ellipse and its axes tell you everything."
+prerequisites: [diagonalization, gram-schmidt]
+next: [pca]
+tags: [flagship, data]
+depth: [intuition, student, rigorous]
+sources:
+  - "Gilbert Strang, Introduction to Linear Algebra, 5th ed., §7.1–7.2 The Singular Value Decomposition (Wellesley-Cambridge, 2016)"
+  - "Lloyd N. Trefethen & David Bau III, Numerical Linear Algebra, Lectures 4–5 (SVD) (SIAM, 1997)"
+  - "Sheldon Axler, Linear Algebra Done Right, 4th ed., §7E Singular Value Decomposition (Springer, 2024)"
+  - "Wikipedia: Singular value decomposition (https://en.wikipedia.org/wiki/Singular_value_decomposition)"
+realWorld: "Image compression, Netflix-style recommendations, noise removal in audio and medical images, search engines (latent semantic analysis) and PCA in data science all keep only the biggest singular values. Robots and graphics engines use the SVD to find the nearest pure rotation to a messy matrix."
+---
+
+<Hook>
+
+<Dot pose="wave" say="A circle goes in. An ellipse comes out. Can every matrix be built from just turning and stretching?" />
+
+<SVDSteps editable={false} title="Circle → ellipse in three moves" />
+
+Press **Play**. First the circle **turns**, then it **stretches** along the axes, then it **turns** again — and lands exactly on the dashed ellipse that the matrix makes in one go.
+
+</Hook>
+
+<Play>
+
+<SVDSteps title="Your matrix, three moves" />
+
+Change **a, b, c, d**. The dashed target ellipse changes, and the three moves always reach it. Make the ellipse very thin. Then make <M t="\det A" /> negative and watch the stretch step include a flip.
+
+<Dot pose="think" say="The blue arrows v₁, v₂ start perpendicular. Do they stay perpendicular all the way?" />
+
+</Play>
+
+<See>
+
+Eigenvectors only stay on their own line — and a shear has just one. The SVD asks a better question: **which perpendicular pair of arrows stays perpendicular** after the matrix?
+
+<SVDSteps matrix={[[1, 1], [0, 1]]} editable={false} progress={3} title="A shear is a turn, a stretch, and a turn" />
+
+The shear stretches by the golden ratio <M t="\sigma_1 \approx 1.618" /> and squashes by <M t="\sigma_2 \approx 0.618" />. Their product is <M t="1 = \det A" />: no area is gained.
+
+Analogy: kneading dough — turn it, roll it flat in one direction, turn it again. It breaks when <M t="\sigma_2 = 0" />: the dough is rolled into a line, and no turning brings it back.
+
+<Depth level="student">
+
+The <M t="v_i" /> are eigenvectors of the symmetric matrix <M t="A^{\mathsf T}A" />, and <M t="\sigma_i = \sqrt{\lambda_i(A^{\mathsf T}A)}" />. Then <M t="u_i = Av_i/\sigma_i" />. For the shear, <M t="A^{\mathsf T}A = \begin{pmatrix}1&1\\1&2\end{pmatrix}" /> has eigenvalues <M t="\frac{3\pm\sqrt5}{2}" />, whose square roots are <M t="\frac{1\pm\sqrt5}{2}" /> in size: <M t="1.618" /> and <M t="0.618" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Singular value decomposition.** Every real matrix factors as
+
+<LinkedFormula
+  tex="A = [[u: U]]\,[[sigma: \Sigma]]\,[[v: V^{\mathsf T}]], \qquad [[sigma: \Sigma = \begin{pmatrix}\sigma_1 & 0 \\ 0 & \sigma_2\end{pmatrix}]], \quad \sigma_1 \ge \sigma_2 \ge 0"
+  links={{ u: { c: 2, label: "U — the final turn (green σu arrows)" }, sigma: { c: 5, label: "Σ — stretch along the axes (orange ellipse)" }, v: { c: 1, label: "Vᵀ — the first turn (blue v arrows)" } }}
+/>
+
+<SVDSteps progress={3} title="Hover the formula" />
+
+<Depth level="rigorous">
+
+**Theorem.** For <M t="A\in\mathbb{R}^{m\times n}" /> there are orthogonal <M t="U\in\mathbb{R}^{m\times m}" />, <M t="V\in\mathbb{R}^{n\times n}" /> and <M t="\Sigma" /> diagonal with <M t="\sigma_1\ge\dots\ge\sigma_p\ge0" /> (<M t="p=\min(m,n)" />) such that <M t="A=U\Sigma V^{\mathsf T}" />. Proof sketch: apply the spectral theorem to <M t="A^{\mathsf T}A = V\Lambda V^{\mathsf T}" />, set <M t="u_i = Av_i/\sigma_i" /> for <M t="\sigma_i>0" />, which are orthonormal since <M t="\langle Av_i, Av_j\rangle = \lambda_i\delta_{ij}" />, and extend to a basis. Consequences: <M t="\operatorname{rank}A" /> = number of nonzero <M t="\sigma_i" />; <M t="\|A\|_2 = \sigma_1" />; <M t="|\det A| = \prod\sigma_i" /> for square <M t="A" />; and (Eckart–Young) the best rank-<M t="k" /> approximation is <M t="\sum_{i\le k}\sigma_i u_i v_i^{\mathsf T}" />.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="The largest singular value $\sigma_1$ of the shear $\begin{pmatrix}1&1\\0&1\end{pmatrix}$? (2 decimals)" answer={1.618} tolerance={0.01} hint="It is the golden ratio $\frac{1+\sqrt5}{2}$." explain="$\sigma_1 = \frac{1+\sqrt5}{2} \approx 1.618$." />
+
+<Exercise kind="number" prompt="What is the smaller singular value of $\begin{pmatrix}3&0\\0&-2\end{pmatrix}$?" answer={2} tolerance={0.001} hint="Singular values are lengths: they are never negative. The minus sign is a flip, carried by $U$ or $V$." explain="$\sigma_1 = 3$, $\sigma_2 = |-2| = 2$." />
+
+<SVDSteps task={{ on: "progress", prompt: "Run all three moves until the circle lands on the dashed ellipse.", target: 3, tolerance: 0.01 }} />
+
+<SVDSteps matrix={[[1, 0], [0, 1]]} task={{ on: "ratio", prompt: "Use the sliders to make a thin ellipse: $\\sigma_1/\\sigma_2$ at least 4.", atLeast: 3.99 }} />
+
+<Exercise kind="number" prompt="For $A = \begin{pmatrix}1.5&1\\0&1\end{pmatrix}$, what is $\sigma_1 \sigma_2$?" answer={1.5} tolerance={0.01} hint="Turns don't change area; only $\Sigma$ does." explain="$\sigma_1\sigma_2 = |\det A| = 1.5 \cdot 1 - 1 \cdot 0 = 1.5$." />
+
+</Try>

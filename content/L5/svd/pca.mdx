@@ -1,0 +1,102 @@
+---
+id: pca
+title: "Principal Component Analysis"
+level: L5
+topic: svd
+summary: "A cloud of data points has a favourite direction: the one along which it spreads the most. Find it, keep it, and throw the rest away."
+prerequisites: [svd]
+next: [regression, loss-surfaces]
+tags: [data, statistics, applications]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Principal component analysis (https://en.wikipedia.org/wiki/Principal_component_analysis)"
+  - "I. T. Jolliffe, Principal Component Analysis, 2nd ed., ch. 1–3 (Springer, 2002)"
+  - "Gilbert Strang, Introduction to Linear Algebra, 5th ed., §7.3 Principal Component Analysis (PCA by the SVD)"
+  - "Pearson, K. (1901). On lines and planes of closest fit to systems of points in space. Philosophical Magazine 2(11): 559–572"
+realWorld: "Face recognition (\"eigenfaces\"), compressing gene-expression data from 20 000 genes down to a handful of patterns, spotting the few factors that drive stock prices, and plotting huge data sets in 2D so a human can see clusters — all start with PCA."
+---
+
+<Hook>
+
+<Dot pose="think" say="These dots are 60 people: height across, arm span up. If you could keep only ONE number per person, which direction would you measure along?" />
+
+<PCACloud showAxes={false} axis={100} title="60 points. Which way do they spread?" />
+
+Turn the yellow line. Every point casts a shadow onto it. When the shadows are bunched together you lose information; when they are spread out you keep it. One special angle keeps the most.
+
+</Hook>
+
+<Play>
+
+Press **squash to 1D**: each point slides onto your line. Now turn the line slowly and watch the yellow percentage — the share of the total spread you kept.
+
+<PCACloud axis={120} title="Squash the cloud onto a line" />
+
+<Dot pose="point" say="Find the angle with the biggest percentage. Then press 'show principal axes' to check yourself." />
+
+Make the cloud thinner with the **thickness** slider. The best line keeps almost everything: the data was secretly one-dimensional.
+
+</Play>
+
+<See>
+
+<PCACloud showAxes tilt={-20} spread={[1.6, 0.4]} axis={20} title="PC1 (orange) and PC2 (blue): axes tilted to fit the data" />
+
+The winning direction is the **first principal component**, PC1. At a right angle to it sits PC2.
+
+Think of a long loaf of bread lying crooked on a table. PC1 runs along the loaf, PC2 across it. Slicing across PC1 gives slices that are almost the same; walking along PC1 is where things change.
+
+<Dot pose="oops" say="Where the analogy breaks: PCA only finds straight directions. A banana-shaped cloud has no single straight 'along'." />
+
+To find PC1 without a dial, one matrix records the spread in every direction at once: the **covariance matrix** <M t="C" />. The spread along a unit direction <M t="\mathbf u" /> is <M t="\mathbf u^{\mathsf T} C \mathbf u" />.
+
+<Depth level="student">
+
+Centre the data (subtract the mean <M t="\bar{\mathbf x}" />) and stack the <M t="n" /> points as rows of a matrix <M t="X" />. Then
+
+<M display t="C = \frac{1}{n-1} X^{\mathsf T} X = \begin{pmatrix} \operatorname{var}(x) & \operatorname{cov}(x,y) \\ \operatorname{cov}(x,y) & \operatorname{var}(y) \end{pmatrix}" />
+
+The variance of the shadows on <M t="\mathbf u" /> is <M t="\frac{1}{n-1}\sum_i (\mathbf x_i \cdot \mathbf u)^2 = \mathbf u^{\mathsf T} C \mathbf u" />. Because <M t="C" /> is symmetric, its eigenvectors are perpendicular: those are the principal axes, and the eigenvalues are the spreads along them.
+
+</Depth>
+
+The cloud's ellipse is the SVD picture again: a circle stretched along two perpendicular directions.
+
+<SVDSteps matrix={[[1.4, 0.4], [0.7, 0.6]]} progress={3} title="Same idea: SVD stretches a circle into the data's ellipse" />
+
+</See>
+
+<NameIt>
+
+**Principal components.** The principal axes of a centred data set are the eigenvectors of its covariance matrix <M t="C" />, ordered by eigenvalue. PC1 maximises the spread of the shadows:
+
+<LinkedFormula
+  tex="\max_{|[[axis: \mathbf u]]| = 1} \; [[axis: \mathbf u]]^{\mathsf T} C\, [[axis: \mathbf u]] = \lambda_1 \quad\text{at}\quad [[axis: \mathbf u]] = [[pc1: \mathbf q_1]], \qquad [[pc2: \mathbf q_2]] \perp [[pc1: \mathbf q_1]]"
+  links={{ axis: { c: 3, label: "u — your trial axis" }, pc1: { c: 5, label: "q₁ — first principal component" }, pc2: { c: 1, label: "q₂ — second principal component" } }}
+/>
+
+<PCACloud showAxes axis={60} title="Hover a symbol to light up its part" />
+
+The share of spread PC1 keeps is <M t="\lambda_1 / (\lambda_1 + \lambda_2)" />, the "explained variance".
+
+<Depth level="rigorous">
+
+**Theorem (Rayleigh quotient).** For a real symmetric <M t="C" /> with eigenvalues <M t="\lambda_1 \ge \dots \ge \lambda_d" /> and orthonormal eigenvectors <M t="\mathbf q_k" />, <M t="\max_{|\mathbf u|=1} \mathbf u^{\mathsf T} C \mathbf u = \lambda_1" />, attained at <M t="\mathbf q_1" />. Proof: write <M t="\mathbf u = \sum c_k \mathbf q_k" /> with <M t="\sum c_k^2 = 1" />; then <M t="\mathbf u^{\mathsf T} C \mathbf u = \sum \lambda_k c_k^2 \le \lambda_1" />. Restricting to <M t="\mathbf u \perp \mathbf q_1, \dots, \mathbf q_{k-1}" /> gives <M t="\lambda_k" /> (Courant–Fischer). **Link to SVD:** if the centred data matrix is <M t="X = U\Sigma V^{\mathsf T}" />, then <M t="C = V \frac{\Sigma^2}{n-1} V^{\mathsf T}" />, so the principal axes are the right singular vectors and <M t="\lambda_k = \sigma_k^2/(n-1)" />. The first <M t="k" /> components give the best rank-<M t="k" /> approximation of <M t="X" /> in the least-squares sense (Eckart–Young), which is why PCA is the optimal linear compression.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<PCACloud axis={100} task={{ prompt: "Turn your axis until it keeps at least 88% of the spread.", atLeast: 0.88, on: "captured" }} title="Hunt for PC1" />
+
+<PCACloud showAxes axis={30} task={{ prompt: "Change the cloud so that PC1 alone explains at least 95% of the spread.", atLeast: 0.95, on: "explained" }} title="Make the data nearly one-dimensional" />
+
+<Exercise kind="number" prompt="A covariance matrix is $C = \begin{pmatrix} 3 & 1 \\ 1 & 3 \end{pmatrix}$, with eigenvalues 4 and 2. What fraction of the spread does PC1 explain? (decimal)" answer={0.667} tolerance={0.01} hint="Explained share = $\lambda_1 / (\lambda_1 + \lambda_2)$." explain="$4 / (4 + 2) = 2/3 \approx 0.667$." />
+
+<Exercise kind="choice" prompt="The points $(1,2)$, $(3,4)$, $(5,6)$ lie on one line. How much of the spread does PC1 explain?" choices={["$50\\%$", "$75\\%$", "$100\\%$", "It depends on the units"]} answer={2} hint="If all points sit on one line, how far are they from that line?" explain="Their covariance matrix is $\begin{pmatrix} 4 & 4 \\ 4 & 4 \end{pmatrix}$ with eigenvalues 8 and 0, so PC1 explains $8/8 = 100\%$." />
+
+<Exercise kind="choice" prompt="How is PC2 related to PC1?" choices={["Parallel to it", "Perpendicular to it", "At 45° to it", "No fixed relation"]} answer={1} hint="$C$ is symmetric. What does that say about its eigenvectors?" explain="Eigenvectors of a symmetric matrix for different eigenvalues are orthogonal, so PC2 ⟂ PC1." />
+
+</Try>

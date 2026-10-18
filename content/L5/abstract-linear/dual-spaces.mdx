@@ -1,0 +1,94 @@
+---
+id: dual-spaces
+title: "Dual Spaces"
+level: L5
+topic: abstract-linear
+summary: "A covector is a measuring device for vectors: a stack of evenly spaced lines. Its reading is how many lines an arrow pierces."
+prerequisites: [abstract-vector-spaces]
+next: [tensors]
+tags: [abstraction, geometry]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Dual space (https://en.wikipedia.org/wiki/Dual_space)"
+  - "Sheldon Axler, Linear Algebra Done Right, 4th ed., §3F Duality (Springer, 2024)"
+  - "Misner, Thorne & Wheeler, Gravitation, §2.5 and Box 2.1: 1-forms pictured as stacks of surfaces (Freeman, 1973)"
+  - "Wikipedia: Linear form (https://en.wikipedia.org/wiki/Linear_form)"
+realWorld: "A map's contour lines are a covector picture: the gradient of the height is a stack of level lines, and how many you cross tells you how much you climbed. Physicists use covectors for momentum and wave fronts; machine-learning libraries store gradients as covectors when they backpropagate."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Here is a strange ruler: not a stick, but a stack of lines. Drag the blue arrow and count the lines it crosses." />
+
+<DualLevelLines title="A ruler made of lines" />
+
+The yellow number is the reading. Point the arrow along the lines and the reading is 0. Point it across them and it climbs fast.
+
+</Hook>
+
+<Play>
+
+Squeeze the lines together or spread them apart with <M t="\alpha_1" /> and <M t="\alpha_2" />. Tilt them, flip them.
+
+<DualLevelLines alpha={[0.5, 1.5]} v={[1, 1]} title="Change the stack, keep the arrow" />
+
+<Dot pose="point" say="Make the lines twice as close. What happens to the reading for the same arrow? (It doubles.)" />
+
+Denser lines mean a bigger reading. The stack is a thing in its own right — a **covector** — not just another arrow.
+
+</Play>
+
+<See>
+
+Readings add up. Turn on the second vector <M t="w" />: the lines crossed by <M t="v + w" /> are the lines crossed by <M t="v" /> plus those crossed by <M t="w" />.
+
+<DualLevelLines w={[1, -1.5]} showNormal title="Covectors are linear: α(v + w) = α(v) + α(w)" />
+
+Think of contour lines on a hiking map. The arrow is your walk; the number of contours you cross is how far you climbed. Doubling the walk doubles the climb.
+
+<Dot pose="oops" say="Where the analogy breaks: real hills curve, so contours bend and bunch. A covector's lines are straight and evenly spaced everywhere." />
+
+The dashed arrow <M t="\alpha^\sharp" /> points straight across the lines. It looks like a vector, but only because we used the dot product to draw it. Without a dot product, there is no "straight across".
+
+<Depth level="student">
+
+In coordinates a covector is a **row** vector and a vector is a **column**: <M t="\alpha(v) = \begin{pmatrix}\alpha_1 & \alpha_2\end{pmatrix}\begin{pmatrix}v_1\\v_2\end{pmatrix} = \alpha_1 v_1 + \alpha_2 v_2" />. The line labelled <M t="k" /> is the set <M t="\{x : \alpha(x) = k\}" />. Its spacing is <M t="1/|\alpha|" />: denser lines, larger covector. The gradient <M t="df" /> of a function is the classic covector — the contour lines of <M t="f" />, zoomed in until they look straight.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Dual space.** The dual space <M t="V^*" /> of a vector space <M t="V" /> is the set of all linear maps <M t="\alpha : V \to \mathbb R" />. Its elements are covectors (linear forms, 1-forms). They form a vector space themselves: you can add stacks and scale them.
+
+<LinkedFormula
+  tex="[[alpha: \alpha]]([[v: v]]) = [[alpha: \alpha_1]][[v: v_1]] + [[alpha: \alpha_2]][[v: v_2]]"
+  links={{ alpha: { c: 5, label: "α — the stack of lines (covector)" }, v: { c: 1, label: "v — the arrow being measured" } }}
+/>
+
+<DualLevelLines alpha={[1, -1]} v={[2.5, 0.5]} title="Hover a symbol to light up its part" />
+
+For each basis <M t="e_1, e_2" /> of <M t="V" /> there is a **dual basis** <M t="e^1, e^2" /> of <M t="V^*" /> with <M t="e^i(e_j) = 1" /> if <M t="i = j" /> and 0 otherwise.
+
+<Depth level="rigorous">
+
+**Facts.** If <M t="\dim V = n < \infty" /> then <M t="\dim V^* = n" />, and the dual basis exists and is unique (Axler §3F). A linear map <M t="T : V \to W" /> induces the **dual map** <M t="T' : W^* \to V^*" />, <M t="T'(\beta) = \beta \circ T" />; in dual bases its matrix is the transpose of <M t="T" />'s. The map <M t="V \to V^{**}" />, <M t="v \mapsto (\alpha \mapsto \alpha(v))" /> is a natural isomorphism in finite dimensions; <M t="V \cong V^*" /> also holds but only via a chosen basis or inner product — that choice is what <M t="\alpha^\sharp" /> uses (Riesz representation). In infinite dimensions <M t="V^*" /> can be strictly larger than <M t="V" />. Under a change of basis by an invertible matrix <M t="P" />, vector coordinates change by <M t="P^{-1}" /> and covector coordinates by <M t="P^{\mathsf T}" /> — contravariant versus covariant.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<DualLevelLines task={{ prompt: "Drag $v$ so that the reading is exactly $\\alpha(v) = 3$.", target: 3, tolerance: 0.001, on: "value" }} title="Make the reading 3" />
+
+<DualLevelLines alpha={[2, 0]} v={[1, 1]} task={{ prompt: "Get a reading of 0: make the arrow run along the lines (or tilt the lines).", target: 0, tolerance: 0.001, on: "value" }} title="Make the reading 0" />
+
+<Exercise kind="number" prompt="The covector is $\alpha = (3, -1)$ and the vector is $v = (2, 4)$. What is $\alpha(v)$?" answer={2} hint="Multiply matching entries and add." explain="$3 \cdot 2 + (-1) \cdot 4 = 6 - 4 = 2$." />
+
+<Exercise kind="number" prompt="A covector reads $\alpha(v) = 2.5$. What does it read for $-2v$?" answer={-5} hint="Covectors are linear." explain="$\alpha(-2v) = -2\,\alpha(v) = -5$: twice as many lines, crossed in the opposite direction." />
+
+<Exercise kind="choice" prompt="In the dual basis, what is $e^1(e_2)$?" choices={["$0$", "$1$", "$-1$", "It depends on the basis"]} answer={0} hint="$e^i(e_j)$ is 1 only when $i = j$." explain="By definition $e^1(e_2) = 0$: the stack $e^1$ has $e_2$ running along its lines." />
+
+</Try>

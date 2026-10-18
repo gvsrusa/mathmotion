@@ -1,0 +1,90 @@
+---
+id: least-squares
+title: "Least Squares: The Best Wrong Answer"
+level: L5
+topic: orthogonality
+summary: "No line passes through all the dots. The best one makes the total area of the error squares as small as possible — and it is a projection in disguise."
+prerequisites: [inner-products, inverse-rank-null]
+next: [svd, pca]
+tags: [data, statistics]
+depth: [intuition, student, rigorous]
+sources:
+  - "Gilbert Strang, Introduction to Linear Algebra, 5th ed., §4.3 Least Squares Approximations (Wellesley-Cambridge, 2016)"
+  - "Lloyd N. Trefethen & David Bau III, Numerical Linear Algebra, Lecture 11 Least Squares Problems (SIAM, 1997)"
+  - "C. F. Gauss, Theoria Motus Corporum Coelestium (1809) — the method used to recover the dwarf planet Ceres"
+  - "Wikipedia: Least squares (https://en.wikipedia.org/wiki/Least_squares)"
+realWorld: "Every trend line in a spreadsheet, every linear regression in science and economics, GPS position fixes from too many satellites, and the training of many machine-learning models solve a least-squares problem. Gauss used it in 1801 to find the lost dwarf planet Ceres."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Five dots, one straight line. No line hits them all. So which line is the best?" />
+
+<LeastSquaresFit tryYourOwn title="Your line vs the dots" />
+
+Move the **m** and **b** sliders. Each blue bar is a miss; each pink square has area (miss)². Make the pink area as small as you can — then click **best line**.
+
+</Hook>
+
+<Play>
+
+<LeastSquaresFit title="Drag the dots" />
+
+Drag any dot. The best line jumps to follow it. Pull one dot far away and see how much the line tilts towards it: squares punish big misses hard.
+
+<Dot pose="point" say="Watch the readout: the misses of the best line always add up to exactly zero." />
+
+</Play>
+
+<See>
+
+Write "line through every point" as equations: <M t="m x_i + b = y_i" />, or <M t="A\hat{x} = y" /> with columns <M t="x" /> and <M t="1" />. Too many equations, no solution: <M t="y" /> is not in the column space of <M t="A" />.
+
+So take the **closest** reachable vector instead: the shadow of <M t="y" /> on the column space. The misses <M t="r = y - A\hat{x}" /> are then perpendicular to every column:
+
+<M display t="\begin{gathered}A^{\mathsf T}(y - A\hat{x}) = 0 \\ \Longleftrightarrow\; A^{\mathsf T}A\,\hat{x} = A^{\mathsf T}y\end{gathered}" />
+
+<LeastSquaresFit points={[[-3, -2], [-1, 1], [0, 0], [2, 1], [3, 3]]} squares={false} title="Σr = 0 and Σx·r = 0: the misses are perpendicular to both columns" />
+
+Analogy: a shadow on a floor, now in five dimensions. It breaks if the columns are dependent (all dots at the same <M t="x" />): the "floor" collapses and the best line is not unique.
+
+<Depth level="student">
+
+Example: points <M t="(0,6), (1,0), (2,0)" />. Then <M t="A^{\mathsf T}A = \begin{pmatrix}5&3\\3&3\end{pmatrix}" />, <M t="A^{\mathsf T}y = \begin{pmatrix}0\\6\end{pmatrix}" />, so <M t="m = -3,\ b = 5" />. Misses <M t="(1,-2,1)" />, squared error <M t="6" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Least squares.** The best-fit <M t="\hat{x}" /> minimises the total squared miss:
+
+<LinkedFormula
+  tex="[[fit: \hat{y} = A\hat{x}]] \ \text{ with } \ A^{\mathsf T}A\,\hat{x} = A^{\mathsf T}y, \qquad [[r: r = y - \hat{y}]] \perp \operatorname{col}(A), \qquad [[sse: \|r\|^2]] \text{ is minimal}"
+  links={{ fit: { c: 5, label: "the best-fit line (orange)" }, r: { c: 1, label: "r — the misses (blue bars)" }, sse: { c: 4, label: "‖r‖² — total area of the pink squares" } }}
+/>
+
+<LeastSquaresFit title="Hover the formula" />
+
+<Depth level="rigorous">
+
+**Theorem.** For <M t="A\in\mathbb{R}^{m\times n}" /> and <M t="y\in\mathbb{R}^m" />, <M t="\hat{x}" /> minimises <M t="\|Ax-y\|_2" /> iff <M t="A^{\mathsf T}(A\hat{x}-y)=0" />. Proof: write <M t="y = p + r" /> with <M t="p\in\operatorname{col}(A)" />, <M t="r\perp\operatorname{col}(A)" />; then <M t="\|Ax-y\|^2 = \|Ax-p\|^2+\|r\|^2" />. If <M t="\operatorname{rank}A = n" />, <M t="A^{\mathsf T}A" /> is invertible and <M t="\hat{x} = (A^{\mathsf T}A)^{-1}A^{\mathsf T}y" />; the projector is <M t="A(A^{\mathsf T}A)^{-1}A^{\mathsf T}" />. Numerically one avoids forming <M t="A^{\mathsf T}A" /> (it squares the condition number) and uses QR: <M t="R\hat{x} = Q^{\mathsf T}y" />, or the SVD when <M t="A" /> is rank-deficient (minimum-norm solution <M t="A^{+}y" />).
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Best-fit line through $(0,6)$, $(1,0)$, $(2,0)$: what is the slope $m$?" answer={-3} tolerance={0.01} hint="Solve $\begin{pmatrix}5&3\\3&3\end{pmatrix}\begin{pmatrix}m\\b\end{pmatrix} = \begin{pmatrix}0\\6\end{pmatrix}$." explain="Subtracting the equations: $2m = -6$, so $m=-3$, then $b = 5$." />
+
+<Exercise kind="number" prompt="For that line $y = -3x + 5$, what is the sum of squared misses?" answer={6} tolerance={0.01} hint="The line gives $5, 2, -1$ at $x = 0, 1, 2$." explain="Misses $1, -2, 1$; squares $1 + 4 + 1 = 6$." />
+
+<LeastSquaresFit tryYourOwn task={{ on: "gap", prompt: "With the $m$ and $b$ sliders, get within $0.2$ of the best squared error.", atMost: 0.2 }} />
+
+<LeastSquaresFit task={{ on: "m", prompt: "Drag the dots so the best-fit slope is exactly $1$.", target: 1, tolerance: 0.02 }} />
+
+<Exercise kind="choice" prompt="For the best line (with an intercept), the misses $r_i$ always…" choices={["are all zero", "add up to zero", "are all positive", "equal the slope"]} answer={1} hint="The column of ones is one of the columns $r$ must be perpendicular to." explain="$r \perp (1,1,\dots,1)$ means $\sum r_i = 0$." />
+
+</Try>

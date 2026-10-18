@@ -1,0 +1,92 @@
+---
+id: gram-schmidt
+title: "Gram–Schmidt: Straightening Arrows"
+level: L5
+topic: orthogonality
+summary: "Take any lopsided set of arrows and straighten them, one at a time, into perfect right angles of length 1 — by subtracting shadows."
+prerequisites: [inner-products]
+next: [svd]
+tags: [algorithm]
+depth: [intuition, student, rigorous]
+sources:
+  - "Gilbert Strang, Introduction to Linear Algebra, 5th ed., §4.4 Orthonormal Bases and Gram-Schmidt (Wellesley-Cambridge, 2016)"
+  - "Lloyd N. Trefethen & David Bau III, Numerical Linear Algebra, Lectures 7–8 (QR factorization, Gram–Schmidt) (SIAM, 1997)"
+  - "Sheldon Axler, Linear Algebra Done Right, 4th ed., §6B Orthonormal Bases, 6.32 Gram–Schmidt procedure (Springer, 2024)"
+  - "Wikipedia: Gram–Schmidt process (https://en.wikipedia.org/wiki/Gram%E2%80%93Schmidt_process)"
+realWorld: "Every QR factorisation inside numerical software (least-squares fitting, the eigenvalue algorithms behind Google-scale data, GPS position solving) is Gram–Schmidt's idea at heart. Signal processing builds orthogonal filters the same way, and quantum chemistry orthogonalises atomic orbitals before computing molecules."
+---
+
+<Hook>
+
+<Dot pose="wave" say="These two arrows lean on each other. Can we make them stand at a perfect right angle without losing anything they reach?" />
+
+<GramSchmidtSteps step={0} title="Two crooked arrows" />
+
+Press **Play**. Three small moves turn them into two arrows of length 1 at exactly 90°. The secret move: **remove the shadow**.
+
+</Hook>
+
+<Play>
+
+<GramSchmidtSteps v1={[2, 0.5]} v2={[1, 2]} title="Drag, then straighten" />
+
+At **start**, drag both tips anywhere. Then click **step 1**, **step 2**, **step 3**. Try putting <M t="v_2" /> almost on top of <M t="v_1" />'s line — what is left after step 2?
+
+<Dot pose="think" say="The closer v₂ leans to v₁, the shorter the yellow leftover w₂." />
+
+</Play>
+
+<See>
+
+The recipe:
+
+1. Shrink <M t="v_1" /> to length 1. Call it <M t="e_1" />.
+2. Subtract from <M t="v_2" /> its shadow on <M t="e_1" />. The leftover <M t="w_2" /> has no shadow left, so it is perpendicular.
+3. Shrink <M t="w_2" /> to length 1. Call it <M t="e_2" />.
+
+<GramSchmidtSteps v1={[2, 0]} v2={[1, 2]} step={2} title="Step 2 up close: v₂ minus its shadow" />
+
+Analogy: straightening a leaning fence post by sliding its foot until it stands upright. It breaks for a post lying flat along the fence: nothing is left to stand up (dependent vectors give <M t="w_2 = 0" />).
+
+<Depth level="student">
+
+In 3D, keep going: <M t="w_3 = v_3 - (v_3\cdot e_1)e_1 - (v_3\cdot e_2)e_2" />, then <M t="e_3 = w_3/|w_3|" />. Every step removes all shadows on the arrows already built. Example: <M t="v_1 = (1,0)" />, <M t="v_2 = (2,3)" /> gives <M t="e_1 = (1,0)" />, shadow <M t="(2,0)" />, <M t="w_2 = (0,3)" />, <M t="e_2 = (0,1)" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Gram–Schmidt process.** From independent <M t="v_1, v_2" />:
+
+<LinkedFormula
+  tex="[[e1: e_1]] = \frac{[[v1: v_1]]}{\|v_1\|}, \qquad [[w2: w_2]] = [[v2: v_2]] - [[proj: (v_2\cdot e_1)\,e_1]], \qquad [[e2: e_2]] = \frac{w_2}{\|w_2\|}"
+  links={{ e1: { c: 1, label: "e₁ — first unit arrow" }, v1: { c: 2, label: "v₁ — first input" }, w2: { c: 3, label: "w₂ — leftover after removing the shadow" }, v2: { c: 4, label: "v₂ — second input" }, proj: { c: 5, label: "the shadow of v₂ on e₁" }, e2: { c: 1, label: "e₂ — second unit arrow" } }}
+/>
+
+<GramSchmidtSteps step={2} title="Hover a symbol to find it" />
+
+The result is **orthonormal**: <M t="e_1\cdot e_2 = 0" /> and both have length 1, and they span the same plane as <M t="v_1, v_2" />.
+
+<Depth level="rigorous">
+
+**Theorem.** If <M t="v_1,\dots,v_m" /> are linearly independent in an inner-product space, then <M t="e_k = w_k/\|w_k\|" /> with <M t="w_k = v_k - \sum_{j<k}\langle v_k, e_j\rangle e_j" /> is orthonormal and <M t="\operatorname{span}(e_1,\dots,e_k) = \operatorname{span}(v_1,\dots,v_k)" /> for every <M t="k" /> (induction; <M t="w_k\ne 0" /> by independence). In matrix form this is <M t="A = QR" /> with <M t="R_{jk} = \langle v_k, e_j\rangle" /> upper triangular. Classical Gram–Schmidt loses orthogonality in floating point; the modified version (subtract each projection from the running remainder) or Householder reflections are used in practice (Trefethen–Bau, Lecture 8).
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Normalise $v_1 = (3,4)$. What is the first coordinate of $e_1$?" answer={0.6} tolerance={0.001} hint="Divide by the length $\sqrt{3^2+4^2}$." explain="$|v_1| = 5$, so $e_1 = (0.6, 0.8)$." />
+
+<Exercise kind="number" prompt="With $v_1=(1,0)$ and $v_2=(2,3)$, how long is the leftover $w_2$?" answer={3} tolerance={0.001} hint="The shadow of $v_2$ on $e_1=(1,0)$ is $(2,0)$." explain="$w_2 = (2,3)-(2,0) = (0,3)$, length 3." />
+
+<GramSchmidtSteps task={{ on: "step", prompt: "Run all three steps until $e_1$ and $e_2$ are orthonormal.", target: 3 }} />
+
+<GramSchmidtSteps v1={[3, 1]} v2={[1, 2]} task={{ on: "w2", prompt: "At **start**, drag $v_2$ onto $v_1$'s line so that nothing is left: $|w_2| = 0$.", atMost: 0.01 }} />
+
+<Exercise kind="choice" prompt="After Gram–Schmidt, what is $e_1 \cdot e_2$?" choices={["$1$", "$0$", "$|v_1|\\,|v_2|$", "it depends on $v_1, v_2$"]} answer={1} hint="Step 2 removed every bit of shadow." explain="They are perpendicular, so the dot product is $0$." />
+
+</Try>

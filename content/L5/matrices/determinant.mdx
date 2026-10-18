@@ -1,0 +1,90 @@
+---
+id: determinant
+title: "The Determinant"
+level: L5
+topic: matrices
+summary: "One number tells you how much a matrix stretches area — and whether it flips the plane over like a pancake."
+prerequisites: [matrix-transformations]
+next: [inverse-rank-null, eigenvectors]
+tags: [linear-algebra]
+depth: [intuition, student, rigorous]
+sources:
+  - "3Blue1Brown, Essence of Linear Algebra, ch. 6: The determinant (https://www.3blue1brown.com/topics/linear-algebra)"
+  - "Gilbert Strang, Introduction to Linear Algebra, 5th ed., ch. 5 Determinants (Wellesley-Cambridge, 2016)"
+  - "Sheldon Axler, Linear Algebra Done Right, 4th ed., §9C Determinants (Springer, 2024)"
+  - "Wikipedia: Determinant (https://en.wikipedia.org/wiki/Determinant)"
+realWorld: "When a physics engine or a map projection warps space, the determinant says how much each little patch grows or shrinks — that is why it appears in every change of variables in calculus, from computing the mass of a planet to the probability formulas behind machine learning."
+---
+
+<Hook>
+
+<Dot pose="think" say="The orange square starts with area 1. After the matrix acts, how big is it?" />
+
+<MatrixTransform title="Watch the orange square" matrix={[[2, 0], [0, 1.5]]} editable={false} presets={["stretch", "shear", "rotation", "reflection", "singular"]} />
+
+The number printed inside the square is its new area. This first stretch makes it 3. Shear and rotation leave it at 1. Squash makes it 0. And reflection gives **−1** — a negative area?
+
+</Hook>
+
+<Play>
+
+A linear map stretches **every** shape by the same factor, so watching one unit square is enough. That factor is the **determinant**.
+
+<MatrixTransform title="Make the square bigger" matrix={[[1, 0], [0, 1]]} autoplay={false} presets={false} task={{ prompt: "Drag $\\hat\\imath$ and $\\hat\\jmath$ until the square's area is exactly 6.", on: "det", target: 6, tolerance: 0.05 }} />
+
+<Dot pose="point" say="Now drag ĵ to the right of î. The square turns blue: it got flipped over." />
+
+</Play>
+
+<See>
+
+Picture the square as a pancake printed on one side. Stretching changes its size. Flipping turns it face-down — the sign of the determinant records which face is up. The analogy breaks in one spot: a real pancake can't be squashed flat into a line, but a matrix can, and then the area is 0.
+
+<MatrixTransform title="A reflection flips orientation" matrix={[[0, 1], [1, 0]]} presets={["reflection", "rotation", "singular"]} />
+
+In three dimensions the unit cube becomes a slanted box, and the determinant is its **volume**.
+
+<MatrixTransform dim={3} title="Volume in 3D" task={{ prompt: "Type entries until the box has volume 4 (determinant $4$).", on: "det", target: 4, tolerance: 0.01 }} />
+
+<Depth level="student">
+
+Where does <M t="ad - bc" /> come from? The parallelogram spanned by <M t="(a, c)" /> and <M t="(b, d)" /> sits inside an <M t="(a+b)\times(c+d)" /> rectangle. Cut away two triangles of area <M t="ac/2" />, two of area <M t="bd/2" /> and two rectangles of area <M t="bc" />:
+
+<M display t="(a+b)(c+d) - ac - bd - 2bc = ad - bc." />
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Determinant of a 2×2 matrix.** The signed area of the image of the unit square:
+
+<LinkedFormula
+  tex="[[det: \det A]] = \det\begin{pmatrix} a & b \\ c & d \end{pmatrix} = [[i: a]]\,[[j: d]] - [[j: b]]\,[[i: c]]"
+  links={{ det: { c: 5, label: "det A — signed area of the square" }, i: { c: 2, label: "a, c — where î lands" }, j: { c: 4, label: "b, d — where ĵ lands" } }}
+/>
+
+<MatrixTransform title="Hover the formula" matrix={[[3, 1], [1, 2]]} presets={false} autoplay={false} />
+
+Doing two maps multiplies their stretch factors: <M t="\det(AB) = \det A \cdot \det B" />. And <M t="\det A = 0" /> exactly when the map squashes the plane flat.
+
+<Depth level="rigorous">
+
+The determinant is the unique function <M t="\det: \mathbb{R}^{n\times n} \to \mathbb{R}" /> that is multilinear in the columns, alternating (two equal columns give 0) and normalised by <M t="\det I = 1" />. This forces the Leibniz formula <M t="\det A = \sum_{\sigma \in S_n} \operatorname{sgn}(\sigma) \prod_i a_{i,\sigma(i)}" />. For a linear map <M t="T" /> and any measurable set <M t="E" />, <M t="\operatorname{vol}(T(E)) = |\det T|\,\operatorname{vol}(E)" />; multiplicativity follows from uniqueness, since <M t="B \mapsto \det(AB)/\det A" /> satisfies the same three axioms when <M t="\det A \neq 0" />.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="What is $\det\begin{pmatrix} 3 & 1 \\ 1 & 2 \end{pmatrix}$?" answer={5} hint="$ad - bc$." explain="$3\cdot 2 - 1\cdot 1 = 5$: the unit square becomes a parallelogram of area 5." />
+
+<Exercise kind="choice" prompt="A matrix has determinant $-2$. What does it do to a shape?" choices={["Shrinks it to half its area", "Doubles its area and flips it over", "Squashes it flat"]} answer={1} hint="Size from $|\det|$, orientation from the sign." explain="$|-2| = 2$ doubles areas; the minus sign means orientation is reversed (a mirror image)." />
+
+<Exercise kind="number" prompt="If $\det A = 2$ and $\det B = 3$, what is $\det(AB)$?" answer={6} hint="Do $B$, then $A$. Each multiplies area." explain="Areas grow by 3, then by 2: $\det(AB) = 2 \cdot 3 = 6$." />
+
+<MatrixTransform title="Flip and double" matrix={[[1, 0], [0, 1]]} autoplay={false} presets={false} task={{ prompt: "Make a matrix with determinant $-2$: double the area and flip it.", on: "det", target: -2, tolerance: 0.05 }} />
+
+</Try>

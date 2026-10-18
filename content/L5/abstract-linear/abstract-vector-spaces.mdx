@@ -1,0 +1,96 @@
+---
+id: abstract-vector-spaces
+title: "Abstract Vector Spaces"
+level: L5
+topic: abstract-linear
+summary: "Arrows are not the only things you can add and stretch. Functions, polynomials and sound waves obey the same rules — so all of linear algebra works on them too."
+prerequisites: [span-basis, functions]
+next: [dual-spaces, banach-hilbert]
+tags: [abstraction, functions]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Vector space (https://en.wikipedia.org/wiki/Vector_space)"
+  - "Sheldon Axler, Linear Algebra Done Right, 4th ed., ch. 1B–1C and 2 (Springer, 2024)"
+  - "Gilbert Strang, Introduction to Linear Algebra, 5th ed., §3.1 Spaces of Vectors"
+  - "3Blue1Brown, Essence of Linear Algebra, ch. 16: Abstract vector spaces (https://www.3blue1brown.com/lessons/abstract-vector-spaces)"
+realWorld: "An MP3 file stores a song as a combination of basis waves; JPEG does the same for pictures with cosine patterns. Engineers can only do this because a sound or an image is a vector: you can add two and scale one, and any signal is a mix of basis signals."
+---
+
+<Hook>
+
+<Dot pose="wave" say="An arrow is a vector because you can add arrows and stretch them. Guess what else you can add and stretch?" />
+
+<FunctionVectors f="sin" g="x" ab={[1, 1]} title="Add two curves, point by point" />
+
+The orange curve is <M t="\sin x + x" />: at every <M t="x" />, add the blue height and the green height. Slide <M t="a" /> and <M t="b" /> to stretch each curve before adding. That is exactly what we do with arrows.
+
+</Hook>
+
+<Play>
+
+Pick any two functions for <M t="f" /> and <M t="g" />, and mix them with <M t="a" /> and <M t="b" />.
+
+<FunctionVectors f="cos" g="x2" ab={[1, -0.3]} title="Mix any two functions" />
+
+<Dot pose="point" say="Set a = 0 and b = 0. What curve do you get? Every vector space has this 'zero vector'." />
+
+Now turn on **samples**. A function becomes a list of numbers: its heights at a few points. A list of 8 numbers is an arrow in 8-dimensional space.
+
+</Play>
+
+<See>
+
+Sample more and more points: 4, 8, 24… The list grows, but adding lists works the same way — entry by entry. A function is like an arrow with one entry for **every** real number <M t="x" />.
+
+<FunctionVectors f="sin" g="cos" ab={[1, 0.5]} samples={12} title="A function is a very long list of numbers" />
+
+A playlist is a good picture: a vector is a list of volumes, one per speaker. With two speakers, it's an arrow in the plane. A function is a sound system with a speaker at every point of the line.
+
+<Dot pose="oops" say="Where the picture breaks: infinitely many entries means some sums never settle down. That needs extra care (Banach and Hilbert spaces)." />
+
+Polynomials have an especially neat **basis**: <M t="1, x, x^2, x^3" />. Every cubic is one mix <M t="c_0 + c_1x + c_2x^2 + c_3x^3" /> — four numbers, so a 4-dimensional space.
+
+<FunctionVectors mode="poly" coeffs={[1, 0, -0.5, 0]} title="Build a polynomial from the basis 1, x, x², x³" />
+
+<Depth level="student">
+
+The faint dotted curves are the scaled basis functions <M t="c_k x^k" />; the orange curve is their sum. The coordinates of <M t="p(x) = 1 - \tfrac12 x^2" /> in the basis <M t="(1, x, x^2, x^3)" /> are <M t="(1, 0, -\tfrac12, 0)" />. Differentiation is a linear map on this space: <M t="\tfrac{d}{dx}(c_0 + c_1x + c_2x^2 + c_3x^3) = c_1 + 2c_2x + 3c_3x^2" />, so in this basis it is a 4×4 matrix.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Vector space.** A set <M t="V" /> with an addition and a scaling by real numbers, obeying the familiar rules (commutative, associative, a zero vector, negatives, and the distributive laws). Its elements are called vectors — whatever they look like.
+
+<LinkedFormula
+  tex="[[sum: h]] = a\,[[f: f]] + b\,[[g: g]] \qquad h(x) = a\,f(x) + b\,g(x)"
+  links={{ f: { c: 1, label: "f — first function" }, g: { c: 2, label: "g — second function" }, sum: { c: 5, label: "h — the combination" } }}
+/>
+
+<FunctionVectors f="bump" g="sin" ab={[2, 0.5]} title="Hover a symbol to light up its curve" />
+
+Everything you learned — span, independence, basis, dimension, linear maps — works in any vector space.
+
+<Depth level="rigorous">
+
+**Definition.** A real vector space is a set <M t="V" /> with maps <M t="+: V \times V \to V" /> and <M t="\cdot: \mathbb R \times V \to V" /> such that <M t="(V,+)" /> is an abelian group and, for all <M t="a,b \in \mathbb R" />, <M t="u,v \in V" />: <M t="a(u+v) = au + av" />, <M t="(a+b)v = av + bv" />, <M t="(ab)v = a(bv)" />, <M t="1v = v" />. **Examples:** <M t="\mathbb R^n" />; the polynomials <M t="\mathcal P_n" /> of degree <M t="\le n" /> (dimension <M t="n+1" />); the functions <M t="\mathbb R^S" /> from any set <M t="S" /> to <M t="\mathbb R" /> with pointwise operations — <M t="\mathbb R^n" /> is the case <M t="S = \{1,\dots,n\}" />. The space of all polynomials is infinite-dimensional: no finite list spans it, since a finite list has a maximum degree. Every finite-dimensional real space of dimension <M t="n" /> is isomorphic to <M t="\mathbb R^n" /> via coordinates in a basis (Axler, §3D), which is why arrow pictures never mislead in finite dimensions.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<FunctionVectors mode="poly" target="sin" task={{ prompt: "Imitate $\\sin x$ on $[-2, 2]$ with a cubic: get the gap below 0.05.", atMost: 0.05, on: "dist" }} title="Imitate sin x with a cubic" />
+
+<FunctionVectors f="sin" g="x" task={{ prompt: "Pick $f$ and $g$ whose overlap $\\int_{-3}^{3} f g\\,dx$ (shown as $\\langle f, g\\rangle$) is 0. Hint: try an odd function with an even one.", target: 0, tolerance: 0.001, on: "inner" }} title="Find two functions with zero overlap" />
+
+<Exercise kind="number" prompt="What is the dimension of the space of polynomials of degree at most 3?" answer={4} hint="Count the basis: $1, x, x^2, x^3$." explain="The basis $1, x, x^2, x^3$ has 4 members, so the dimension is 4." />
+
+<Exercise kind="choice" prompt="Is the set of functions with $f(0) = 1$ a vector space (with the usual addition)?" choices={["Yes", "No — the zero function is missing", "No — you cannot add functions", "Only if $f$ is a polynomial"]} answer={1} hint="Add two such functions. What is the sum at 0?" explain="If $f(0) = g(0) = 1$ then $(f+g)(0) = 2$, so the set is not closed under addition, and the zero function ($0$ at $0$) is not in it." />
+
+<Exercise kind="number" prompt="Write $p(x) = 3 - 2x + 5x^3$ in the basis $1, x, x^2, x^3$. What is the coordinate on $x^2$?" answer={0} hint="Which power of $x$ is missing?" explain="Coordinates $(3, -2, 0, 5)$: there is no $x^2$ term, so its coordinate is 0." />
+
+</Try>
