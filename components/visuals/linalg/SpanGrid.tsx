@@ -116,7 +116,7 @@ export function SpanGrid({
         <Arrow to={v} color="var(--link-4)" width={4} label="v" link="v" />
         <Handle at={u} snap={0.5} onMove={setU} onEnd={() => say(u, v)} label="Tip of arrow u" color="var(--link-2)" />
         <Handle at={v} snap={0.5} onMove={setV} onEnd={() => say(u, v)} label="Tip of arrow v" color="var(--link-4)" />
-        <Label at={[-range + 0.2, range - 0.5]} anchor="start" color="var(--muted)" size={12}>
+        <Label at={[-range + 0.2, range - 0.5]} anchor="start" color="var(--muted)" size={14}>
           det[u v] = {fmt(d)}
         </Label>
       </Stage>

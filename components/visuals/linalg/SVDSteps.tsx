@@ -129,7 +129,7 @@ export function SVDSteps({ title = "Rotate, stretch, rotate", matrix = [[1.5, 1]
         <PolyLine pts={circle} color="var(--accent)" width={3} link="sigma" />
         <Arrow to={Mv1} color={p >= 2.999 ? "var(--link-2)" : "var(--link-1)"} width={4} label={p >= 2.999 ? "σ₁u₁" : "v₁"} link={p >= 2.999 ? "u" : "v"} />
         <Arrow to={Mv2} color={p >= 2.999 ? "var(--link-2)" : "var(--link-1)"} width={4} label={p >= 2.999 ? "σ₂u₂" : "v₂"} link={p >= 2.999 ? "u" : "v"} />
-        <Label at={[-anyRect + 0.1, anyRect - 0.3]} anchor="start" color="var(--muted)" size={12}>
+        <Label at={[-anyRect + 0.1, anyRect - 0.3]} anchor="start" color="var(--muted)" size={14}>
           dashed = where A sends the circle
         </Label>
       </Stage>

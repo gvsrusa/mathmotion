@@ -146,7 +146,7 @@ export function GramSchmidtSteps({ title = "Straightening two arrows", v1: a0 = 
             <Handle at={v2} onMove={setV2} label="Tip of v₂" color="var(--link-4)" snap={0.25} />
           </>
         )}
-        <Label at={[-3.85, 3.5]} anchor="start" color="var(--muted)" size={12}>
+        <Label at={[-3.85, 3.5]} anchor="start" color="var(--muted)" size={14}>
           dashed circle = length 1
         </Label>
       </Stage>

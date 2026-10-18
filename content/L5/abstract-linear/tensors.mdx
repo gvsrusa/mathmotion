@@ -19,7 +19,7 @@ realWorld: "Einstein's gravity is written with tensors, the stress inside a stee
 
 <Hook>
 
-<Dot pose="wave" say="One number. A row of numbers. A grid of numbers. What comes next?" />
+<Dot pose="wave" say="One number. A list of numbers. A grid of numbers. What comes next?" />
 
 <TensorCube order={0} title="From a single number to a cube" />
 
@@ -31,7 +31,7 @@ Click through the **order** buttons. Each new order adds one more direction you 
 
 This cube was not filled at random. Every number is a product: one number from <M t="u" />, one from <M t="v" />, one from <M t="w" />.
 
-<TensorCube title="Every cell is u_i × v_j × w_k" />
+<TensorCube title="Every cell is a product of three numbers" />
 
 <Dot pose="point" say="Change one entry of w. A whole slice of the cube changes at once!" />
 
@@ -64,7 +64,7 @@ The **outer product** <M t="u \otimes v" /> has entries <M t="(u \otimes v)_{ij}
 **Tensor (as an array).** An order-<M t="r" /> tensor is a box of numbers <M t="T_{i_1 i_2 \dots i_r}" /> with <M t="r" /> indices. The simplest are outer products of vectors:
 
 <LinkedFormula
-  tex="[[T: T_{ijk}]] = [[u: u_i]]\, [[v: v_j]]\, [[w: w_k]] \qquad [[T: T]] = [[u: u]] \otimes [[v: v]] \otimes [[w: w]]"
+  tex="\begin{gathered}[[T: T_{ijk}]] = [[u: u_i]]\, [[v: v_j]]\, [[w: w_k]] \\ [[T: T]] = [[u: u]] \otimes [[v: v]] \otimes [[w: w]]\end{gathered}"
   links={{ u: { c: 1, label: "u — first factor (index i)" }, v: { c: 2, label: "v — second factor (index j)" }, w: { c: 3, label: "w — third factor (index k)" }, T: { c: 5, label: "T — the cube of numbers" } }}
 />
 

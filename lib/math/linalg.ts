@@ -393,7 +393,7 @@ export const FN_LIBRARY: Record<string, { label: string; f: (x: number) => numbe
   sin: { label: "sin x", f: Math.sin },
   cos: { label: "cos x", f: Math.cos },
   exp: { label: "eˣ", f: Math.exp },
-  bump: { label: "e^(−x²)", f: (x) => Math.exp(-x * x) },
+  bump: { label: "e⁻ˣ²", f: (x) => Math.exp(-x * x) },
   abs: { label: "|x|", f: Math.abs },
 };
 

@@ -158,7 +158,7 @@ export function FunctionVectors({
             <line x1={X(k)} x2={X(k)} y1={0} y2={H} />
             <line x1={0} x2={W} y1={Y(k)} y2={Y(k)} />
             {Math.abs(k) < 3 && (
-              <text x={X(k)} y={Y(0) + 14} fontSize={11} fill="var(--muted)" textAnchor="middle" stroke="none">
+              <text x={X(k)} y={Y(0) + 18} fontSize={16} fill="var(--muted)" textAnchor="middle" stroke="none">
                 {k}
               </text>
             )}

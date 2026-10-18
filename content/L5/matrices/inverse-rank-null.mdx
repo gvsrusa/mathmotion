@@ -22,7 +22,7 @@ realWorld: "A camera turns the 3D world into a flat 2D photo — a squashing map
 
 <MatrixTransform title="Do, then undo" matrix={[[2, 1], [1, 1]]} editable={false} presets={false} showInverse />
 
-The undo button runs the **inverse matrix** <M t="A^{-1}" />, and the grid snaps back to where it started. Now try the same trick on a matrix that squashes the plane.
+The undo button runs the **inverse matrix** <M t="A^{-1}" /> (its numbers appear below the picture), and the grid snaps back to where it started. Now try the same trick on a matrix that squashes the plane.
 
 </Hook>
 
@@ -62,7 +62,7 @@ which is undefined exactly when <M t="ad - bc = 0" />.
 
 <LinkedFormula
   tex="\underbrace{\dim [[image: C(A)]]}_{\operatorname{rank}} + \underbrace{\dim [[kernel: N(A)]]}_{\text{nullity}} = n"
-  links={{ image: { c: 3, label: "column space — where everything lands" }, kernel: { c: 4, label: "null space — what gets crushed to 0" } }}
+  links={{ image: { c: 3, label: "column space — where everything lands" }, kernel: { c: 5, label: "null space — what gets crushed to 0 (red dashed line)" } }}
 />
 
 <MatrixTransform title="Hover to find each space" matrix={[[1, 0], [0, 0]]} editable={false} presets={false} showKernel autoplay={false} />

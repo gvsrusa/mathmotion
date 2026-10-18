@@ -63,7 +63,7 @@ Why is <M t="v-p" /> perpendicular? With <M t="p = \frac{u\cdot v}{u\cdot u}u" /
 **Inner product and projection.** For vectors <M t="u \ne 0" /> and <M t="v" />:
 
 <LinkedFormula
-  tex="[[proj: \operatorname{proj}_u v]] = \frac{[[v: v]]\cdot[[u: u]]}{u\cdot u}\,u, \qquad u\cdot v = |u|\,|v|\cos[[theta: \theta]], \qquad [[perp: v - \operatorname{proj}_u v]] \perp u"
+  tex="\begin{gathered}[[proj: \operatorname{proj}_u v]] = \frac{[[v: v]]\cdot[[u: u]]}{u\cdot u}\,u \\ u\cdot v = |u|\,|v|\cos[[theta: \theta]] \\ [[perp: v - \operatorname{proj}_u v]] \perp u\end{gathered}"
   links={{ proj: { c: 5, label: "the shadow p" }, v: { c: 4, label: "v — the arrow casting the shadow" }, u: { c: 2, label: "u — the direction of the line" }, theta: { c: 3, label: "θ — angle between u and v" }, perp: { c: 1, label: "v − p — the leftover, at a right angle" } }}
 />
 
@@ -71,7 +71,7 @@ Why is <M t="v-p" /> perpendicular? With <M t="p = \frac{u\cdot v}{u\cdot u}u" /
 
 <Depth level="rigorous">
 
-**Definition.** An inner product on a real vector space <M t="V" /> is a map <M t="\langle\cdot,\cdot\rangle : V\times V\to\mathbb{R}" /> that is bilinear, symmetric and positive definite (<M t="\langle v,v\rangle > 0" /> for <M t="v\ne 0" />). It induces the norm <M t="\|v\| = \sqrt{\langle v,v\rangle}" />. Cauchy–Schwarz, <M t="|\langle u,v\rangle| \le \|u\|\,\|v\|" />, is what makes <M t="\cos\theta := \frac{\langle u,v\rangle}{\|u\|\|v\|}" /> a legal cosine. The orthogonal projection onto a closed subspace <M t="W" /> is the unique <M t="p\in W" /> with <M t="v-p \perp W" />; for <M t="W=\operatorname{span}(u)" /> it is the formula above, and the projection matrix is <M t="P = \frac{uu^{\mathsf T}}{u^{\mathsf T}u}" />, with <M t="P^2=P=P^{\mathsf T}" />.
+**Definition.** An inner product on a real vector space <M t="V" /> is a map <M t="\langle\cdot,\cdot\rangle : V\times V\to\mathbb{R}" /> that is bilinear, symmetric and positive definite (<M t="\langle v,v\rangle > 0" /> for <M t="v\ne 0" />). It induces the norm <M t="\|v\| = \sqrt{\langle v,v\rangle}" />. Cauchy–Schwarz, <M t="|\langle u,v\rangle| \le \|u\|\,\|v\|" />, is what makes <M t="\cos\theta := \frac{\langle u,v\rangle}{\|u\|\|v\|}" /> a legal cosine. The orthogonal projection onto a finite-dimensional subspace <M t="W" /> (or a closed subspace of a Hilbert space) is the unique <M t="p\in W" /> with <M t="v-p \perp W" />; for <M t="W=\operatorname{span}(u)" /> it is the formula above, and the projection matrix is <M t="P = \frac{uu^{\mathsf T}}{u^{\mathsf T}u}" />, with <M t="P^2=P=P^{\mathsf T}" />.
 
 </Depth>
 

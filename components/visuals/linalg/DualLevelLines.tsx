@@ -7,6 +7,8 @@ import { Arrow, Handle, InfiniteLine, Label, Stage, type P2 } from "./kit";
 import { TaskBanner, useTask, type TaskSpec } from "@/components/lesson/Task";
 import { useAnnounce } from "@/components/ui/Providers";
 
+const fp = (x: number) => (x < 0 ? `(${fmt(x)})` : fmt(x));
+
 export type DualLevelLinesProps = {
   title?: string;
   /** The covector α = (α₁, α₂): α(v) = α₁v₁ + α₂v₂ (default [1, 0.5]). Sliders. */
@@ -68,7 +70,7 @@ export function DualLevelLines({ title = "A covector is a stack of lines", alpha
           <div className="w-full space-y-1 font-mono text-sm tabular-nums" aria-live="polite">
             <p>
               <span style={{ color: "var(--link-3)" }}>
-                α(v) = {fmt(a[0])}·{fmt(v[0])} + {fmt(a[1])}·{fmt(v[1])} = <b>{fmt(val)}</b>
+                α(v) = {fmt(a[0])}·{fp(v[0])} + {fp(a[1])}·{fp(v[1])} = <b>{fmt(val)}</b>
               </span>
               <span className="text-muted">{"  "}(v crosses {crossed} whole line{crossed === 1 ? "" : "s"})</span>
             </p>
@@ -95,7 +97,7 @@ export function DualLevelLines({ title = "A covector is a stack of lines", alpha
             const p = base(k);
             const off = 0.28 / (na || 1);
             return (
-              <Label key={`l${k}`} at={[p[0] + dir[0] * off * 3 + 0.05, p[1] + dir[1] * off * 3 + 0.05]} color="var(--accent)" size={11}>
+              <Label key={`l${k}`} at={[p[0] + dir[0] * off * 3 + 0.05, p[1] + dir[1] * off * 3 + 0.05]} color="var(--accent)" size={14}>
                 {k}
               </Label>
             );

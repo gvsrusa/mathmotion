@@ -3,6 +3,8 @@
 // @height 600
 import { useState } from "react";
 import { Frame, fmt } from "../shared";
+
+const fp = (x: number) => (x < 0 ? `(${fmt(x)})` : fmt(x));
 import { Arrow, Handle, InfiniteLine, Label, PolyLine, Seg, Stage, type P2 } from "./kit";
 import { angleBetween, dot, norm, proj } from "@/lib/math/linalg";
 import { TaskBanner, useTask, type TaskSpec } from "@/components/lesson/Task";
@@ -70,7 +72,7 @@ export function ProjectionShadow({ title = "A vector's shadow on a line", u: u0 
       controls={
         <div className="w-full space-y-1 font-mono text-sm tabular-nums" aria-live="polite">
           <p>
-            <span style={{ color: "var(--link-2)" }}>u</span>·<span style={{ color: "var(--link-4)" }}>v</span> = {fmt(u[0])}·{fmt(v[0])} + {fmt(u[1])}·{fmt(v[1])} ={" "}
+            <span style={{ color: "var(--link-2)" }}>u</span>·<span style={{ color: "var(--link-4)" }}>v</span> = {fmt(u[0])}·{fp(v[0])} + {fp(u[1])}·{fp(v[1])} ={" "}
             <b>{fmt(d)}</b> <span className="text-muted">({sign})</span>
           </p>
           <p>

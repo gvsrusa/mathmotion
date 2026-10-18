@@ -18,7 +18,7 @@ realWorld: "Face recognition (\"eigenfaces\"), compressing gene-expression data 
 
 <Hook>
 
-<Dot pose="think" say="These dots are 60 people: height across, arm span up. If you could keep only ONE number per person, which direction would you measure along?" />
+<Dot pose="think" say="Pretend these 60 dots are people: height across, arm span up, each measured from the average. If you could keep only ONE number per person, which direction would you measure along?" />
 
 <PCACloud showAxes={false} axis={100} title="60 points. Which way do they spread?" />
 
@@ -62,7 +62,7 @@ The variance of the shadows on <M t="\mathbf u" /> is <M t="\frac{1}{n-1}\sum_i 
 
 The cloud's ellipse is the SVD picture again: a circle stretched along two perpendicular directions.
 
-<SVDSteps matrix={[[1.4, 0.4], [0.7, 0.6]]} progress={3} title="Same idea: SVD stretches a circle into the data's ellipse" />
+<SVDSteps matrix={[[1.4, 0.4], [0.7, 0.6]]} progress={3} title="Same idea: a matrix stretches a circle into an ellipse" />
 
 </See>
 
@@ -71,7 +71,7 @@ The cloud's ellipse is the SVD picture again: a circle stretched along two perpe
 **Principal components.** The principal axes of a centred data set are the eigenvectors of its covariance matrix <M t="C" />, ordered by eigenvalue. PC1 maximises the spread of the shadows:
 
 <LinkedFormula
-  tex="\max_{|[[axis: \mathbf u]]| = 1} \; [[axis: \mathbf u]]^{\mathsf T} C\, [[axis: \mathbf u]] = \lambda_1 \quad\text{at}\quad [[axis: \mathbf u]] = [[pc1: \mathbf q_1]], \qquad [[pc2: \mathbf q_2]] \perp [[pc1: \mathbf q_1]]"
+  tex="\begin{gathered}\max_{|[[axis: \mathbf u]]| = 1} \; [[axis: \mathbf u]]^{\mathsf T} C\, [[axis: \mathbf u]] = \lambda_1 \\ \text{at } [[axis: \mathbf u]] = [[pc1: \mathbf q_1]], \qquad [[pc2: \mathbf q_2]] \perp [[pc1: \mathbf q_1]]\end{gathered}"
   links={{ axis: { c: 3, label: "u — your trial axis" }, pc1: { c: 5, label: "q₁ — first principal component" }, pc2: { c: 1, label: "q₂ — second principal component" } }}
 />
 

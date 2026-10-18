@@ -22,7 +22,7 @@ realWorld: "When a physics engine or a map projection warps space, the determina
 
 <MatrixTransform title="Watch the orange square" matrix={[[2, 0], [0, 1.5]]} editable={false} presets={["stretch", "shear", "rotation", "reflection", "singular"]} />
 
-The number printed inside the square is its new area. This first stretch makes it 3. Shear and rotation leave it at 1. Squash makes it 0. And reflection gives **−1** — a negative area?
+The number printed inside the square is its new area. This first matrix makes it 3. Shear and rotation leave it at 1 — and so does the **Stretch** button, which makes the square twice as wide but half as tall. Squash makes it 0. And reflection gives **−1** — a negative area?
 
 </Hook>
 
@@ -32,7 +32,7 @@ A linear map stretches **every** shape by the same factor, so watching one unit 
 
 <MatrixTransform title="Make the square bigger" matrix={[[1, 0], [0, 1]]} autoplay={false} presets={false} task={{ prompt: "Drag $\\hat\\imath$ and $\\hat\\jmath$ until the square's area is exactly 6.", on: "det", target: 6, tolerance: 0.05 }} />
 
-<Dot pose="point" say="Now drag ĵ to the right of î. The square turns blue: it got flipped over." />
+<Dot pose="point" say="Now drag the pink tip ĵ down below the green arrow î. The square turns blue: it got flipped over." />
 
 </Play>
 
