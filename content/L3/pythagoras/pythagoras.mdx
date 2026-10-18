@@ -1,0 +1,106 @@
+---
+id: pythagoras
+title: "The Pythagorean Theorem"
+level: L3
+topic: pythagoras
+summary: "Slide four triangles around a square and watch one big tilted square split into two smaller ones — with no area lost."
+prerequisites: [triangles, exponents-roots]
+next: [coordinate-geometry, trig-identities]
+tags: [history]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Pythagorean theorem (https://en.wikipedia.org/wiki/Pythagorean_theorem)"
+  - "Euclid, Elements, Book I, Proposition 47 (and its converse, I.48)"
+  - "J. A. Garfield, proof in the New England Journal of Education, vol. 3 (1876), p. 161"
+  - "Elisha S. Loomis, The Pythagorean Proposition (NCTM, 1968) — 367 proofs"
+realWorld: "Builders check that a corner is square with a 3-4-5 rope. Your phone's GPS, a game engine measuring how far an enemy is, and a TV's 'diagonal size' all use a² + b² = c² to turn two sideways distances into one straight-line distance."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Four triangles. One empty hole. Press Rearrange — where does the hole go?" />
+
+<PythagorasProof a={3} b={4} title="Same triangles, different hole" />
+
+The big square never changes, and neither do the four triangles. So the empty space can't change either… yet it turns from **one** tilted square into **two** smaller squares.
+
+</Hook>
+
+<Play>
+
+Pick any right triangle with the **a** and **b** sliders — the two short sides, called *legs*. The longest side, across from the square corner, is the *hypotenuse* **c**.
+
+<PythagorasProof a={2} b={5} title="Try your own triangle" />
+
+Rearrange it again and again. The three coloured numbers under the picture always balance.
+
+<Dot pose="think" say="Can you find a triangle where c comes out a whole number? (Hint: start with a = 3.)" />
+
+</Play>
+
+<See>
+
+Here is the argument in plain words.
+
+1. The outer square has side **a + b** in both pictures.
+2. Each picture has the **same four triangles** inside it.
+3. So the leftover space is the same in both.
+
+Left picture: the leftover is a square of side **c**. Right picture: two squares, sides **a** and **b**.
+
+<FormulaMorph
+  title="Counting the leftover space two ways"
+  frames={["(a+b)^2 | - | 4 \\cdot \\tfrac{1}{2}ab", "c^2 | = | (a+b)^2 | - | 4 \\cdot \\tfrac{1}{2}ab", "c^2 | = | a^2 + 2ab + b^2 | - | 2ab", "c^2 | = | a^2 + b^2"]}
+  captions={["Big square minus four triangles…", "…is the tilted square c².", "Multiply out the big square.", "The 2ab cancels. That's the theorem."]}
+/>
+
+**Analogy:** it's like pouring the same water from one tank into two tanks — the amount can't change. Where it breaks: water fits *any* shape of tank, but here the shapes are rigid squares, and that only works because the corner is exactly 90°.
+
+<Depth level="student">
+
+Try it on a triangle that is **not** right-angled — say sides 4, 5, 6. Then <M t="4^2 + 5^2 = 41" /> but <M t="6^2 = 36" />. The rule fails, so the square corner really matters. Bigger than 90° makes <M t="c^2" /> too big; smaller makes it too small (that's the Law of Cosines, coming later).
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The Pythagorean Theorem.** In a right triangle with legs <M t="a" />, <M t="b" /> and hypotenuse <M t="c" />:
+
+<LinkedFormula
+  tex="[[a: a]]^2 + [[b: b]]^2 = [[c: c]]^2"
+  links={{ a: { c: 1, label: "a — first leg (its square)" }, b: { c: 2, label: "b — second leg (its square)" }, c: { c: 5, label: "c — hypotenuse (the tilted square)" } }}
+/>
+
+<PythagorasProof a={5} b={12} title="Hover a symbol to light up its square" />
+
+It works the other way too (the **converse**): if three lengths satisfy <M t="a^2 + b^2 = c^2" />, the triangle they make has a right angle.
+
+<Depth level="rigorous">
+
+**Euclid I.47** proves the theorem by dropping a perpendicular from the right angle and showing each leg-square has the same area as one rectangle of the hypotenuse-square (the "windmill" figure). **I.48** proves the converse: build a right triangle with legs <M t="a, b" />; its hypotenuse is <M t="\sqrt{a^2+b^2} = c" />, so by SSS it is congruent to the original, whose angle is therefore right.
+
+**Garfield's trapezoid (1876).** Put two copies of the triangle and one isosceles right triangle of legs <M t="c" /> together into a trapezoid with parallel sides <M t="a, b" /> and height <M t="a+b" />. Computing its area two ways:
+
+<M display t="\tfrac{1}{2}(a+b)(a+b) = 2\cdot\tfrac{1}{2}ab + \tfrac{1}{2}c^2 \;\Longrightarrow\; a^2 + b^2 = c^2." />
+
+The rearrangement proof above needs only that the inner quadrilateral is a square: its sides are all <M t="c" />, and each of its angles is <M t="180^\circ - (\alpha + \beta) = 90^\circ" /> since the two acute angles of a right triangle sum to <M t="90^\circ" />.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<PythagorasProof a={1} b={1} task={{ prompt: "Set the legs so the hypotenuse is exactly $c = 5$.", target: 5, tolerance: 0.001 }} />
+
+<PythagorasProof a={1} b={1} task={{ prompt: "Now find legs that give $c = 10$ exactly.", target: 10, tolerance: 0.001 }} />
+
+<Exercise kind="number" prompt="A 13 m ladder leans on a wall. Its foot is 5 m from the wall. How high up the wall does it reach?" answer={12} tolerance={0.01} unit="m" hint="The ladder is the hypotenuse: $5^2 + h^2 = 13^2$." explain="$h^2 = 169 - 25 = 144$, so $h = 12$ m." />
+
+<Exercise kind="number" prompt="A square has side 1. How long is its diagonal? (2 decimals)" answer={1.414} tolerance={0.01} hint="The diagonal splits the square into two right triangles with legs 1 and 1." explain="$c^2 = 1^2 + 1^2 = 2$, so $c = \sqrt{2} \approx 1.41$." />
+
+<Exercise kind="choice" prompt="Which three lengths make a right triangle?" choices={["$4, 5, 6$", "$6, 7, 9$", "$7, 24, 25$", "$2, 3, 4$"]} answer={2} hint="Use the converse: check whether the two short sides squared add up to the longest side squared." explain="$7^2 + 24^2 = 49 + 576 = 625 = 25^2$. The others miss: $41 \ne 36$, $85 \ne 81$, $13 \ne 16$." />
+
+</Try>

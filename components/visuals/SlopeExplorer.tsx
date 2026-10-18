@@ -1,0 +1,97 @@
+"use client";
+import { useState } from "react";
+import { Line, MovablePoint, Polyline, Text } from "mafs";
+import { Frame, fmt } from "./shared";
+import { Plane } from "./Plane";
+import { lineThrough } from "@/lib/math/numbers";
+import { TaskBanner, useTask, type TaskSpec } from "@/components/lesson/Task";
+import { useLink } from "@/components/lesson/LessonContext";
+import { useAnnounce } from "@/components/ui/Providers";
+
+type P = [number, number];
+const snap = (v: P): P => [Math.round(v[0]), Math.round(v[1])];
+
+export type SlopeExplorerProps = { p?: P; q?: P; title?: string; task?: TaskSpec & { on: "m" | "b" } };
+
+/** Two draggable points define a line; slope drawn as a staircase. Links: "m" (rise/run), "b" (intercept), "rise", "run". */
+export function SlopeExplorer({ p: p0 = [-2, -1], q: q0 = [2, 1], title = "Slope as stairs", task }: SlopeExplorerProps) {
+  const [p, setP] = useState<P>(p0);
+  const [q, setQ] = useState<P>(q0);
+  const announce = useAnnounce();
+  const line = lineThrough(p, q);
+  const done = useTask(task, line ? (task?.on === "b" ? line.b : line.m) : NaN);
+  const rise = useLink("rise");
+  const run = useLink("run");
+  const bL = useLink("b");
+  const mL = useLink("m");
+
+  const moved = (np: P, nq: P) => {
+    const l = lineThrough(np, nq);
+    announce(l ? `Slope ${fmt(l.m)}, crosses the y-axis at ${fmt(l.b)}.` : "Vertical line: the slope is undefined.");
+  };
+  // staircase of unit "run" steps from p to q
+  const steps: P[] = [];
+  if (line && q[0] !== p[0]) {
+    const dir = Math.sign(q[0] - p[0]);
+    let x = p[0];
+    steps.push([x, p[1]]);
+    while (x !== q[0]) {
+      const y = p[1] + line.m * (x - p[0]);
+      steps.push([x + dir, y]);
+      steps.push([x + dir, y + line.m * dir]);
+      x += dir;
+    }
+  }
+
+  return (
+    <Frame
+      title={title}
+      desc={line ? `Line through (${p}) and (${q}): y = ${fmt(line.m)}x + ${fmt(line.b)}.` : "Vertical line."}
+      controls={
+        <p className="font-mono text-base tabular-nums">
+          {line ? (
+            <>
+              y ={" "}
+              <span style={{ color: "var(--link-5)" }} className={mL.on ? "underline" : ""}>
+                {fmt(line.m)}
+              </span>
+              x +{" "}
+              <span style={{ color: "var(--link-4)" }} className={bL.on ? "underline" : ""}>
+                {fmt(line.b)}
+              </span>
+              <span className="text-muted">
+                {"   "}slope = <span style={{ color: "var(--link-2)" }}>rise {fmt(q[1] - p[1])}</span> /{" "}
+                <span style={{ color: "var(--link-1)" }}>run {fmt(q[0] - p[0])}</span>
+              </span>
+            </>
+          ) : (
+            <span className="text-bad">Vertical line — slope undefined (run = 0)</span>
+          )}
+        </p>
+      }
+    >
+      <TaskBanner task={task} done={done} />
+      <Plane view={{ x: [-6, 6], y: [-5, 5] }}>
+        {line && <Line.ThroughPoints point1={p} point2={q} color="var(--link-5)" weight={mL.on ? 5 : 3} />}
+        {steps.length > 1 && <Polyline points={steps} color="var(--muted)" weight={1.5} />}
+        {line && (
+          <>
+            <g {...(run.props as React.SVGProps<SVGGElement>)}>
+              <Line.Segment point1={p} point2={[q[0], p[1]]} color="var(--link-1)" weight={run.on ? 6 : 3} />
+            </g>
+            <g {...(rise.props as React.SVGProps<SVGGElement>)}>
+              <Line.Segment point1={[q[0], p[1]]} point2={q} color="var(--link-2)" weight={rise.on ? 6 : 3} />
+            </g>
+            <g {...(bL.props as React.SVGProps<SVGGElement>)}>
+              <Text x={0} y={line.b} attach="w" size={13} color="var(--link-4)">
+                b
+              </Text>
+            </g>
+          </>
+        )}
+        <MovablePoint point={p} onMove={(v) => { const s = snap(v); setP(s); moved(s, q); }} color="var(--accent)" />
+        <MovablePoint point={q} onMove={(v) => { const s = snap(v); setQ(s); moved(p, s); }} color="var(--accent)" />
+      </Plane>
+    </Frame>
+  );
+}

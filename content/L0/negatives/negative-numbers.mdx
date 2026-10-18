@@ -1,0 +1,108 @@
+---
+id: negative-numbers
+title: "Negative Numbers"
+level: L0
+topic: negatives
+summary: "Every number has a mirror twin on the other side of zero. Ride the elevator below ground, and find out why minus times minus flips back to plus."
+prerequisites: [addition-subtraction]
+next: [coordinate-plane, equations, absolute-value, number-systems]
+tags: [kids]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Negative number (https://en.wikipedia.org/wiki/Negative_number)"
+  - "Wikipedia: Integer (https://en.wikipedia.org/wiki/Integer)"
+  - "Brahmagupta, Brāhmasphuṭasiddhānta (628 CE) — earliest surviving rules for arithmetic with negative numbers ('debts')"
+  - "I. M. Gelfand & A. Shen, Algebra (Birkhäuser, 1993) — why (−1)(−1) = 1"
+realWorld: "Winter temperatures below 0 °C, floors below ground in car parks, bank balances in overdraft, depths below sea level, golf scores under par, and the minus button on every calculator. Without negatives, 3 − 5 would have no answer."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Drag my dot to the right. Who is that ghost on the other side of zero?" />
+
+<NumberLine mirror min={-10} max={10} value={3} title="Every number has a mirror twin" />
+
+Zero is a mirror. Every number on the right has a twin on the left, the same distance away. The left-side twins are the **negative numbers**.
+
+</Hook>
+
+<Play>
+
+Ride the elevator! Ground floor is 0. Floors above are positive. The car park floors **below ground** are negative: −1, −2, −3…
+
+<NumberLine vertical min={-5} max={8} value={0} title="The elevator" />
+
+<Dot pose="point" say="Press the down arrow from 0. One floor down is −1, not 'nothing'!" />
+
+Going **down** is subtracting. Going **up** is adding. From floor 2, go down 5: you pass ground and land on −3.
+
+</Play>
+
+<See>
+
+On a flat number line, subtracting is hopping **left**. Start at 3 and hop 5 to the left. Where do you land?
+
+<NumberLine min={-6} max={6} start={3} value={-2} title="3 − 5 as five hops left" />
+
+You crossed zero and kept going. So <M t="3 - 5 = -2" />.
+
+<FormulaMorph
+  title="Subtracting = adding the mirror twin"
+  frames={["3 | - | 5", "3 | + | (-5)", "-2"]}
+  captions={["Take away 5…", "…is the same as adding −5: five hops left.", "You land on −2."]}
+/>
+
+**Debt analogy.** A negative is like money you owe. Have 3 dollars, spend 5: you owe 2, so your balance is −2. Paying off a debt (subtracting a negative) makes you richer.
+
+**Where it breaks:** what is debt **times** debt? Owing × owing means nothing. The mirror explains it: multiplying by −1 **flips** across zero. Flip twice and you are back where you started.
+
+<NumberLine mirror min={-6} max={6} value={-4} title="Flip −4 across zero: you get 4" />
+
+<Depth level="student">
+
+**Order.** Further left is smaller. So <M t="-8 < -3" />, even though 8 is bigger than 3. Colder is further down the thermometer.
+
+**Subtracting a negative.** <M t="5 - (-2) = 5 + 2 = 7" />. Taking away a debt of 2 leaves you 2 better off.
+
+**Multiplying.** <M t="(-2) \times 3 = -6" /> (three debts of 2). <M t="(-2) \times (-3) = 6" />: the second minus flips the answer back across zero.
+
+</Depth>
+
+<Depth level="rigorous">
+
+Why <M t="(-1)(-1) = 1" /> is forced, not chosen: using the distributive law,
+<M display t="0 = (-1)\cdot 0 = (-1)\big(1 + (-1)\big) = -1 + (-1)(-1)" />
+so <M t="(-1)(-1)" /> is the number that adds to <M t="-1" /> to make 0, which is <M t="1" />. Any number system that keeps the distributive law must obey this rule.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Every number** <M t="a" /> **has an opposite** <M t="-a" />: the same distance from zero, on the other side. Together they cancel.
+
+<LinkedFormula
+  tex="[[pos: a]] + ([[neg: -a]]) = 0"
+  links={{ pos: { c: 1, label: "a — the number" }, neg: { c: 4, label: "−a — its mirror twin" } }}
+/>
+
+<NumberLine mirror link="pos" linkColorSlot={1} min={-10} max={10} value={6} title="Hover a symbol: the number and its twin" />
+
+The whole numbers together with their mirror twins and zero are called the **integers**: …, −3, −2, −1, 0, 1, 2, 3, …
+
+</NameIt>
+
+<Try>
+
+<NumberLine vertical min={-5} max={8} start={2} value={2} task={{ prompt: "You are on floor 2. Go down 5 floors.", target: -3 }} title="Elevator trip" />
+
+<Exercise kind="number" prompt="It is 4 °C. The temperature drops by 9 degrees. What is it now?" answer={-5} unit="°C" hint="Hop 9 to the left from 4. You pass zero after 4 hops." explain="$4 - 9 = -5$, so it is $-5$ °C." />
+
+<Exercise kind="choice" prompt="Which is colder?" choices={["$-8$ °C", "$-3$ °C"]} answer={0} hint="Colder means further down the thermometer." explain="$-8$ is further below zero than $-3$, so $-8 < -3$." />
+
+<Exercise kind="number" prompt="Work out $-3 - (-7)$." answer={4} hint="Subtracting a negative is the same as adding: $-3 + 7$." explain="$-3 - (-7) = -3 + 7 = 4$. Removing a debt of 7 from someone who owes 3 leaves them 4 ahead." />
+
+<Exercise kind="choice" prompt="What is $(-2) \times (-3)$?" choices={["$-6$", "$6$", "$-5$", "$1$"]} answer={1} hint="Two minus signs: flip, then flip back." explain="$2 \times 3 = 6$, and two flips across zero bring you back to the positive side: $6$." />
+
+</Try>

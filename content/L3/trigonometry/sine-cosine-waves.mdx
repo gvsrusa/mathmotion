@@ -1,0 +1,110 @@
+---
+id: sine-cosine-waves
+title: "Sine & Cosine Waves"
+level: L3
+topic: trigonometry
+summary: "A point runs round a circle. Shine a light from the side and its shadow bobs up and down — and draws a wave."
+prerequisites: [radians-unit-circle, functions]
+next: [tangent, trig-identities, polar-coordinates, euler-formula]
+tags: [flagship, music]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Sine and cosine (https://en.wikipedia.org/wiki/Sine_and_cosine)"
+  - "Wikipedia: Sine wave (https://en.wikipedia.org/wiki/Sine_wave)"
+  - "Stewart, Redlin & Watson, Precalculus: Mathematics for Calculus, §5.2–5.3 (Trigonometric functions of real numbers; graphs)"
+  - "Gelfand & Saul, Trigonometry (Birkhäuser, 2001)"
+realWorld: "Every pure musical note is a sine wave: concert A vibrates the air 440 times a second. Wall-socket electricity, ocean tides, radio, Wi-Fi and the swing of a pendulum all follow sine and cosine, so engineers describe them with just two numbers — how tall (amplitude) and how often (period)."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Watch the point go round and round. Now look right — why is it drawing a wiggle?" />
+
+<UnitCircle wave="sin" autoplay angle={0} title="Round and round makes up and down" />
+
+Nothing here moves in a wave. The point just goes in a circle. Yet its height, plotted over time, makes the most famous curve in science.
+
+</Hook>
+
+<Play>
+
+Drag the point yourself. Watch its **up–down shadow** (the vertical line). That height is called **sine**. Its **left–right shadow** (the horizontal line) is called **cosine**.
+
+<UnitCircle wave="sin" angle={0.7} title="Drag the point, follow its height" />
+
+<Dot pose="think" say="Where is the point when the wave is at its highest? Its lowest? When does the wave cross the middle?" />
+
+Top of the circle → top of the wave. Bottom of the circle → bottom of the wave. Crossing the middle line happens at the far left and far right of the circle.
+
+</Play>
+
+<See>
+
+Now trace **both** shadows at once. The cosine wave is the same shape as the sine wave — just started a quarter-turn earlier.
+
+<UnitCircle wave="both" angle={1.2} title="Two shadows, two waves" />
+
+Analogy: a Ferris wheel. Your height above the middle is sine; how far left or right of the hub you are is cosine. Where it breaks: a real wheel stops, but these waves keep going forever — angle 7 is just angle <M t="7 - 2\pi" /> again, one lap later.
+
+Now stretch the wave. **A** sets how tall it is (amplitude). **B** sets how fast it repeats.
+
+<FunctionPlot exprs={["A*sin(B*x)"]} params={[{ name: "A", min: 0, max: 3, value: 1 }, { name: "B", min: 0.5, max: 4, step: 0.1, value: 1 }]} view={{ x: [-0.5, 7], y: [-3.5, 3.5] }} title="Amplitude and period" />
+
+Double **B** and the wave fits twice into the same space: period <M t="\tfrac{2\pi}{B}" />.
+
+<FormulaMorph
+  title="Cosine is sine, shifted"
+  frames={["\\cos\\theta", "\\cos\\theta | = | \\sin\\left(\\theta + \\tfrac{\\pi}{2}\\right)", "\\cos^2\\theta | + | \\sin^2\\theta | = | 1"]}
+  captions={["The left–right shadow…", "…is the up–down shadow a quarter-turn ahead.", "And the two shadows are legs of a right triangle with hypotenuse 1 — Pythagoras."]}
+/>
+
+<Depth level="student">
+
+Key values to know by heart (angles in radians):
+
+<M display t="\begin{array}{c|ccccc} \theta & 0 & \tfrac{\pi}{6} & \tfrac{\pi}{4} & \tfrac{\pi}{3} & \tfrac{\pi}{2} \\ \hline \sin\theta & 0 & \tfrac{1}{2} & \tfrac{\sqrt2}{2} & \tfrac{\sqrt3}{2} & 1 \\ \cos\theta & 1 & \tfrac{\sqrt3}{2} & \tfrac{\sqrt2}{2} & \tfrac{1}{2} & 0 \end{array}" />
+
+The general wave is <M t="y = A\sin(B(x - C)) + D" />: amplitude <M t="|A|" />, period <M t="2\pi/|B|" />, shift <M t="C" /> right and <M t="D" /> up.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Sine and cosine.** The point on the unit circle at angle <M t="\theta" /> is
+
+<LinkedFormula
+  tex="P([[theta: \theta]]) = \big([[cos: \cos\theta]],\ [[sin: \sin\theta]]\big)"
+  links={{ theta: { c: 5, label: "θ — the angle" }, cos: { c: 1, label: "cos θ — left–right shadow" }, sin: { c: 2, label: "sin θ — up–down shadow" } }}
+/>
+
+<UnitCircle wave="both" angle={2.4} title="Hover a symbol to see its part" />
+
+Plot <M t="\sin\theta" /> against <M t="\theta" /> and you get the sine wave, repeating every <M t="2\pi" />.
+
+**Teaser — tangent.** Divide the two shadows: <M t="\tan\theta = \tfrac{\sin\theta}{\cos\theta}" />. It's the slope of the radius, shown as the dashed line hitting the upright line on the right.
+
+<UnitCircle tan angle={0.6} title="tan θ: the slope of the radius" />
+
+<Depth level="rigorous">
+
+Defined this way, <M t="\sin" /> and <M t="\cos" /> are functions on all of <M t="\mathbb{R}" /> with period <M t="2\pi" />, range <M t="[-1, 1]" />, and <M t="\sin(-\theta) = -\sin\theta" />, <M t="\cos(-\theta) = \cos\theta" />. They are the unique solutions of <M t="y'' = -y" /> with <M t="(y(0), y'(0)) = (0, 1)" /> and <M t="(1, 0)" /> respectively — which is why springs and pendulums (small swings) oscillate sinusoidally. The tangent is undefined where <M t="\cos\theta = 0" />, i.e. <M t="\theta = \tfrac{\pi}{2} + k\pi" />.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<UnitCircle wave="sin" angle={0} task={{ on: "sin", prompt: "Move the point so that $\\sin\\theta = 1$ (the top of the wave).", target: 1, tolerance: 0.005 }} />
+
+<UnitCircle wave="cos" angle={0.3} task={{ on: "cos", prompt: "Make $\\cos\\theta = -1$.", target: -1, tolerance: 0.005 }} />
+
+<FunctionPlot exprs={["A*sin(B*x)"]} params={[{ name: "A", min: 0, max: 3, value: 1 }, { name: "B", min: 0.5, max: 4, step: 0.1, value: 1 }]} view={{ x: [-0.5, 7], y: [-3.5, 3.5] }} title="Squeeze the wave" task={{ on: "B", prompt: "Set B so the wave repeats every $\\pi$ (period $\\pi$).", target: 2, tolerance: 0.05 }} />
+
+<Exercise kind="number" prompt="What is $\sin\frac{\pi}{6}$? (decimal)" answer={0.5} tolerance={0.01} hint="$\frac{\pi}{6}$ is 30°. The height at 30° is half the radius." explain="$\sin 30^\circ = \frac{1}{2} = 0.5$." />
+
+<Exercise kind="choice" prompt="What are the amplitude and period of $y = 3\sin(2x)$?" choices={["amplitude 2, period $3\\pi$", "amplitude 3, period $\\pi$", "amplitude 3, period $2\\pi$", "amplitude 6, period $\\pi$"]} answer={1} hint="Amplitude is the number in front; period is $2\pi$ divided by the number multiplying $x$." explain="Amplitude $= 3$; period $= \frac{2\pi}{2} = \pi$." />
+
+</Try>

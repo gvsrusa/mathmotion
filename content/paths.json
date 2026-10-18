@@ -1,0 +1,7 @@
+[
+  { "id": "road-to-euler", "title": "Road to Euler's Formula", "blurb": "From counting to e^{iπ} = −1 — the shortest route through the 12 built lessons.", "target": "euler-formula" },
+  { "id": "road-to-quantum-computing", "title": "Road to Quantum Computing", "blurb": "Complex numbers, linear algebra and probability, ending at qubits and Shor's algorithm.", "target": "shor-qft" },
+  { "id": "math-for-ml", "title": "Math for Machine Learning", "blurb": "Functions, derivatives, gradients, matrices and probability up to backpropagation.", "target": "backpropagation" },
+  { "id": "math-for-physics", "title": "Math for Physics", "blurb": "Calculus, vectors and differential equations up to the Schrödinger equation.", "target": "schrodinger-equation" },
+  { "id": "kids-6-10", "title": "Kids 6–10", "blurb": "Counting, operations, fractions, shapes and negative numbers — playful and hands-on.", "target": "decimals-percent", "extra": ["negative-numbers", "symmetry-patterns", "measurement", "factors-primes"] }
+]

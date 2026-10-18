@@ -1,0 +1,74 @@
+import Link from "next/link";
+import { HeroScene } from "@/components/ui/HeroScene";
+import { LazyExplain as ExplainThis } from "@/components/ui/LazyExplain";
+import { lessonHref, levels, nodes } from "@/lib/curriculum";
+import { t } from "@/lib/i18n";
+
+export default function Home() {
+  const built = nodes.filter((n) => n.built);
+  const first = built[0];
+  return (
+    <div className="mx-auto max-w-6xl px-4">
+      <section className="pt-8 text-center sm:pt-12">
+        <h1 className="font-mono text-3xl font-bold sm:text-6xl">
+          Why does <span className="text-accent">e<sup>iπ</sup> = −1</span>?
+        </h1>
+        <p className="mx-auto mt-4 max-w-2xl text-lg text-muted">{t("hero.sub")}</p>
+        <HeroScene />
+        <div className="mt-2 flex flex-wrap justify-center gap-3">
+          <Link href={lessonHref(first)} className="rounded-xl bg-accent px-6 py-3 font-semibold text-accent-ink">
+            {t("hero.start")}
+          </Link>
+          <Link href="/map/" className="rounded-xl border border-line px-6 py-3 font-semibold hover:border-accent">
+            {t("hero.map")}
+          </Link>
+          <Link href="/learn/L4/euler/euler-formula/" className="rounded-xl px-6 py-3 text-accent underline">
+            {t("hero.flagship")}
+          </Link>
+        </div>
+      </section>
+
+      <section aria-labelledby="levels-h" className="mt-20">
+        <h2 id="levels-h" className="font-mono text-xs uppercase tracking-[0.25em] text-accent">
+          From counting to quantum
+        </h2>
+        <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {levels.map((l) => {
+            const count = nodes.filter((n) => n.level === l.id).length;
+            return (
+              <li key={l.id}>
+                <Link href={`/map/?level=${l.id}`} className="block h-full rounded-xl border border-line bg-surface p-4 hover:border-accent">
+                  <span className="font-mono text-accent">{l.id}</span>
+                  <span className="mt-1 block font-semibold">{l.title}</span>
+                  <span className="mt-1 block text-sm text-muted">{l.blurb}</span>
+                  <span className="mt-2 block font-mono text-xs text-muted">{count} topics</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+
+      <section aria-labelledby="built-h" className="mt-16">
+        <h2 id="built-h" className="font-mono text-xs uppercase tracking-[0.25em] text-accent">
+          Ready to play
+        </h2>
+        <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {built.map((n) => (
+            <li key={n.id}>
+              <Link href={lessonHref(n)} className="block rounded-xl border border-line bg-surface p-4 hover:border-accent">
+                <span className="font-mono text-xs text-muted">{n.level} · {n.topicTitle}</span>
+                <span className="mt-1 block font-semibold">{n.title.replace("e^{iπ}", "e^iπ")}</span>
+                <span className="mt-1 block text-sm text-muted">{n.visual}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <div className="my-16">
+        <ExplainThis />
+      </div>
+    </div>
+  );
+}

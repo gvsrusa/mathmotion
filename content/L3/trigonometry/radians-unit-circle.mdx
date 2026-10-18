@@ -1,0 +1,98 @@
+---
+id: radians-unit-circle
+title: "Radians & the Unit Circle"
+level: L3
+topic: trigonometry
+summary: "Measure an angle with the circle's own ruler: bend the radius around the edge and count how many fit."
+prerequisites: [pi-circumference, coordinate-plane]
+next: [sine-cosine-waves, polar-coordinates]
+tags: [flagship]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Radian (https://en.wikipedia.org/wiki/Radian)"
+  - "Wikipedia: Unit circle (https://en.wikipedia.org/wiki/Unit_circle)"
+  - "Stewart, Redlin & Watson, Precalculus: Mathematics for Calculus, §6.1 (Angle measure)"
+  - "BIPM, The International System of Units (SI Brochure, 9th ed., 2019), Table 4 — the radian"
+realWorld: "A bike computer turns wheel spins into distance with s = rθ. Car speedometers, satellite orbits, robot arms and every game engine's rotate() function measure angles in radians, because then distance along a curve is just radius × angle — no conversion factor needed."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Take the radius, bend it like a noodle, lay it on the rim. How many noodles go all the way round?" />
+
+<UnitCircle radians angle={1} title="One radius, bent onto the rim" />
+
+The little ticks mark 1, 2, 3, 4, 5, 6 radius-lengths. Six fit… plus a little leftover. That leftover is hiding a famous number.
+
+</Hook>
+
+<Play>
+
+Drag the orange point. The coloured arc along the rim is the **distance travelled**, called **s**. On this circle the radius is 1, so **s** also counts how many radius-lengths you have walked.
+
+<UnitCircle radians angle={0.5} title="Walk along the rim" />
+
+<Dot pose="point" say="Walk exactly halfway round. Read off s. Recognise it?" />
+
+Halfway round is **s ≈ 3.14** — that's <M t="\pi" />. All the way round is <M t="2\pi \approx 6.28" />, which is why six ticks fit with a bit to spare.
+
+</Play>
+
+<See>
+
+**Degrees** chop a turn into 360 slices — a choice made by Babylonian astronomers, not by the circle. **Radians** let the circle measure itself: angle = how many radii of rim you walked.
+
+Analogy: a radian is like measuring a running track in "track-widths" instead of metres. Where it breaks: the radius isn't a fixed ruler — on a bigger circle it's longer, so the *arc* grows, but the *ratio* (the angle) stays the same.
+
+<FormulaMorph
+  title="Half a turn, two languages"
+  frames={["\\text{half turn}", "180^\\circ | = | \\pi \\text{ rad}", "1^\\circ | = | \\tfrac{\\pi}{180} \\text{ rad}", "1 \\text{ rad} | = | \\tfrac{180^\\circ}{\\pi} \\approx 57.3^\\circ"]}
+  captions={["Half a turn of the circle…", "…is 180 degrees, or π radius-lengths of rim.", "Divide both sides by 180: degrees → radians.", "Divide by π instead: one radian is about 57.3°."]}
+/>
+
+Switch the dial to degrees and walk to the same spots: 90° is <M t="\tfrac{\pi}{2}" />, 180° is <M t="\pi" />, 360° is <M t="2\pi" />.
+
+<UnitCircle units="deg" radians angle={1.5708} title="Same circle, read in degrees" />
+
+<Depth level="student">
+
+**Unit circle points.** The point at angle <M t="\theta" /> on the unit circle has coordinates <M t="(\cos\theta, \sin\theta)" />. Some you can read off without a calculator: <M t="\theta = 0 \to (1, 0)" />, <M t="\theta = \tfrac{\pi}{2} \to (0, 1)" />, <M t="\theta = \pi \to (-1, 0)" />, <M t="\theta = \tfrac{3\pi}{2} \to (0, -1)" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Radian measure.** An angle in radians is arc length divided by radius:
+
+<LinkedFormula
+  tex="[[theta: \theta]] = \frac{[[arc: s]]}{[[radius: r]]}"
+  links={{ theta: { c: 5, label: "θ — the angle, in radians" }, arc: { c: 3, label: "s — arc length along the rim" }, radius: { c: 4, label: "r — radius" } }}
+/>
+
+<UnitCircle radians angle={2.2} title="Hover a symbol to see its part" />
+
+Flip it round and you get the bike-wheel formula <M t="s = r\theta" />. On the unit circle (<M t="r = 1" />), angle and arc length are the same number.
+
+<Depth level="rigorous">
+
+Because <M t="\theta = s/r" /> is a length over a length, the radian is **dimensionless**; the SI defines <M t="1\ \text{rad} = 1\ \text{m}/\text{m}" />. Radians are what make calculus clean: <M t="\lim_{x\to 0} \frac{\sin x}{x} = 1" /> and <M t="\frac{d}{dx}\sin x = \cos x" /> hold only in radians. In degrees, <M t="\frac{d}{dx}\sin x^\circ = \frac{\pi}{180}\cos x^\circ" /> — the conversion factor leaks into every derivative. The sector area <M t="A = \tfrac{1}{2} r^2 \theta" /> also needs <M t="\theta" /> in radians.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<UnitCircle radians angle={0} task={{ on: "theta", prompt: "Set $\\theta$ to a quarter turn, $\\pi/2$.", target: 1.5708, tolerance: 0.05 }} />
+
+<UnitCircle radians angle={0} task={{ on: "theta", prompt: "Make the arc exactly one radius long: $\\theta = 1$.", target: 1, tolerance: 0.03 }} />
+
+<Exercise kind="number" prompt="Convert $120^\circ$ to radians (decimal)." answer={2.094} tolerance={0.01} hint="Multiply by $\frac{\pi}{180}$." explain="$120 \cdot \frac{\pi}{180} = \frac{2\pi}{3} \approx 2.094$." />
+
+<Exercise kind="number" prompt="Convert $3$ radians to degrees (nearest degree)." answer={172} tolerance={0.6} unit="°" hint="Multiply by $\frac{180}{\pi}$, about 57.3." explain="$3 \cdot \frac{180}{\pi} \approx 171.9^\circ$ — just short of a half turn, since $3 < \pi$." />
+
+<Exercise kind="number" prompt="A pizza has radius 10 cm. A slice has angle $0.5$ rad. How long is its crust edge?" answer={5} tolerance={0.01} unit="cm" hint="Use $s = r\theta$." explain="$s = 10 \times 0.5 = 5$ cm." />
+
+</Try>

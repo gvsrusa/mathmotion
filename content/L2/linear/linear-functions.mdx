@@ -1,0 +1,111 @@
+---
+id: linear-functions
+title: "Linear Functions"
+level: L2
+topic: linear
+summary: "Every straight line is a staircase: how steep each step is, and where you start. Two numbers, m and b, describe all of them."
+prerequisites: [coordinate-plane, equations, ratios-rates]
+next: [systems-of-equations, inequalities, functions, sequences, derivatives]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Linear function (calculus) (https://en.wikipedia.org/wiki/Linear_function_(calculus))"
+  - "Wikipedia: Slope (https://en.wikipedia.org/wiki/Slope)"
+  - "OpenStax, College Algebra 2e, §4.1 Linear Functions (Rice University, 2021)"
+  - "I. M. Gelfand, E. G. Glagoleva & E. E. Shnol, Functions and Graphs (Birkhäuser, 1990)"
+realWorld: "A taxi fare (a fixed starting fee plus a price per kilometre), a phone plan, converting °C to °F, a road's gradient sign, or a wheelchair ramp's legal maximum steepness — anything that changes by the same amount for every equal step is a line y = mx + b."
+---
+
+<Hook>
+
+<Dot pose="wave" say="A staircase, a ski slope and a taxi meter walk into a graph… they're all the same equation!" />
+
+<SlopeExplorer title="Drag the points — can you make the stairs go downhill?" />
+
+Drag either orange point. The grey staircase follows the line. Steeper stairs, steeper line. Can you make it go down instead of up?
+
+</Hook>
+
+<Play>
+
+Watch the two coloured pieces. The blue piece is the **run** — how far you walk across. The green piece is the **rise** — how far you climb.
+
+<SlopeExplorer p={[-3, -2]} q={[1, 2]} title="Rise and run" />
+
+<Dot pose="think" say="Make the line flat. How much do you rise then? And what if both points are straight above each other?" />
+
+A flat line has rise 0. Two points stacked vertically have run 0 — the explorer says the slope is **undefined**. You cannot divide by zero steps.
+
+</Play>
+
+<See>
+
+**Slope** is rise divided by run: how much you climb for **each one step** across. Every step of the staircase is the same size — that is what makes it a straight line.
+
+<FormulaMorph
+  title="From stairs to a formula"
+  frames={["\\text{slope} | = | \\frac{\\text{rise}}{\\text{run}}", "m | = | \\frac{y_2 - y_1}{x_2 - x_1}", "m | = | \\frac{3 - 1}{4 - 0}", "m | = | \\frac{2}{4} | = | 0.5"]}
+  captions={["Climb divided by walk.", "With two points (x₁, y₁) and (x₂, y₂).", "Points (0, 1) and (4, 3).", "Half a unit up for every unit across."]}
+/>
+
+**Taxi analogy.** A ride costs 3 dollars to start, plus 2 dollars per kilometre. Cost = 2 × distance + 3. The **2** is the slope (cost per step). The **3** is where you start, at distance 0.
+
+Slide **m** and **b** below. **m** tilts the line. **b** lifts it up or down without tilting.
+
+<FunctionPlot exprs={["m*x+b"]} params={[{ name: "m", min: -3, max: 3, step: 0.5, value: 1 }, { name: "b", min: -4, max: 4, step: 0.5, value: 0 }]} title="y = m·x + b" />
+
+**Where the analogies break:** real stairs come in whole steps, but a line is smooth — at x = 0.5 you are halfway up a step. And a taxi can't drive −2 km, but a line keeps going left forever.
+
+<Depth level="student">
+
+**Same slope anywhere.** Pick any two points on a line: rise ÷ run always gives the same <M t="m" />. That is the test for "straight".
+
+**Proportional vs linear.** When <M t="b = 0" /> the line passes through the origin and y is proportional to x (a ratio, like <M t="y = 3x" />). A non-zero <M t="b" /> shifts it.
+
+**Parallel lines** have the same <M t="m" /> and different <M t="b" />. They never meet.
+
+**Finding the equation.** Through <M t="(1, 5)" /> with slope 2: <M t="5 = 2 \cdot 1 + b" />, so <M t="b = 3" /> and <M t="y = 2x + 3" />.
+
+</Depth>
+
+<Depth level="rigorous">
+
+A function <M t="f:\mathbb{R}\to\mathbb{R}" /> has the form <M t="f(x) = mx + b" /> exactly when its difference quotient is constant: <M t="\frac{f(x_2) - f(x_1)}{x_2 - x_1} = m" /> for all <M t="x_1 \neq x_2" />. (Fix <M t="x_1 = 0" /> to get <M t="f(x) = mx + f(0)" />.) In linear algebra "linear" is stricter — <M t="f(x+y) = f(x) + f(y)" /> — which forces <M t="b = 0" />; the general <M t="mx + b" /> is called **affine**. Vertical lines <M t="x = c" /> are not graphs of functions at all.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**A linear function** has a straight-line graph. It is fixed by two numbers: its slope and its starting height.
+
+<LinkedFormula
+  tex="y = [[m: m]]\,x + [[b: b]]"
+  links={{ m: { c: 5, label: "m — slope: rise per one step of run" }, b: { c: 4, label: "b — y-intercept: where the line crosses the y-axis" } }}
+/>
+
+<LinkedFormula
+  tex="[[m: m]] = \frac{[[rise: \text{rise}]]}{[[run: \text{run}]]}"
+  links={{ m: { c: 5, label: "m — slope" }, rise: { c: 2, label: "rise — change in y" }, run: { c: 1, label: "run — change in x" } }}
+/>
+
+<SlopeExplorer p={[-2, 1]} q={[2, 3]} title="Hover a symbol to see its part" />
+
+Positive <M t="m" /> climbs to the right, negative <M t="m" /> goes downhill, and <M t="m = 0" /> is flat.
+
+</NameIt>
+
+<Try>
+
+<SlopeExplorer task={{ on: "m", prompt: "Make the slope exactly $2$: rise 2 for every 1 step of run.", target: 2 }} title="Steepen the stairs" />
+
+<SlopeExplorer p={[0, 1]} q={[2, 2]} task={{ on: "b", prompt: "Move the line so it crosses the y-axis at $-2$.", target: -2 }} title="Shift the start" />
+
+<Exercise kind="number" prompt="What is the slope of the line through $(1, 2)$ and $(3, 8)$?" answer={3} hint="Rise = $8 - 2$. Run = $3 - 1$." explain="$m = \frac{8 - 2}{3 - 1} = \frac{6}{2} = 3$." />
+
+<Exercise kind="number" prompt="A taxi charges $y = 2x + 3$ dollars for $x$ km. How much is a 5 km ride?" answer={13} unit="dollars" hint="Put $x = 5$ into the rule." explain="$2 \cdot 5 + 3 = 10 + 3 = 13$ dollars." />
+
+<Exercise kind="choice" prompt="What is the slope of a horizontal line?" choices={["$0$", "$1$", "undefined", "it depends on the line"]} answer={0} hint="How much does a flat line rise per step?" explain="A horizontal line has rise 0 for any run, so $m = \frac{0}{\text{run}} = 0$. (It is the vertical line whose slope is undefined.)" />
+
+</Try>

@@ -1,0 +1,108 @@
+---
+id: counting
+title: "Counting & Subitizing"
+level: L0
+topic: number-sense
+summary: "Some numbers you can see in a blink. Bigger ones get easy when the dots line up in fives."
+prerequisites: []
+next: [place-value, addition-subtraction, even-odd]
+tags: [kids]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Subitizing (https://en.wikipedia.org/wiki/Subitizing)"
+  - "Wikipedia: Counting (https://en.wikipedia.org/wiki/Counting)"
+  - "Kaufman, Lord, Reese & Volkmann, 'The discrimination of visual number', American Journal of Psychology 62 (1949) — coined the word 'subitize'"
+  - "Gelman & Gallistel, The Child's Understanding of Number (Harvard University Press, 1978) — the counting principles"
+realWorld: "You subitize every time you read the dots on a dice without counting, glance at how many cookies are left, or see how many fingers a friend holds up. Grouping in fives and tens is how tally marks, coins, egg boxes and ten-frames in school make big counts quick."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Quick! How many dots? Don't count one by one…" />
+
+<DotGroups count={13} title="How many? Now press 'Group in fives'" />
+
+Scattered, it is hard to tell. Press the button. The dots jump into fives — and the answer pops out!
+
+</Hook>
+
+<Play>
+
+Some groups are so small you just **see** how many. No counting needed. That magic has a name: **subitizing** (say it: SOO-bi-ty-zing).
+
+Try it. The dots flash, then hide. How many did you see?
+
+<DotGroups flash count={4} title="Flash! How many did you see?" />
+
+<Dot pose="think" say="Little groups like 3 or 4 are easy. Bigger ones? Look for small groups inside!" />
+
+Now make your own. Slide to pick how many dots, then group them in fives.
+
+<DotGroups count={8} max={20} title="Make dots, then group them" />
+
+</Play>
+
+<See>
+
+Your hand has five fingers. That is why fives feel so friendly! A full group is like a full hand.
+
+<FormulaMorph
+  title="Ten fingers, two hands"
+  frames={["1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1", "5 | + | 5", "10"]}
+  captions={["Ten ones: slow to count.", "Two full hands of five…", "…make ten."]}
+/>
+
+Counting on is like hopping. Start at 5 (one full hand). Drag the dot to 8. Each hop says the next number: 6, 7, 8.
+
+<NumberLine min={0} max={10} start={5} value={8} title="Count on from 5" />
+
+But careful: fingers stop at ten. Numbers never stop. There is always one more!
+
+<Depth level="student">
+
+Three rules make counting work:
+
+1. Say **one** number for **each** thing — no skipping, no double-counting.
+2. Always say the numbers in the same order: 1, 2, 3, …
+3. The **last** number you say is how many there are.
+
+And a fourth surprise: it does not matter **which** dot you start with. The total stays the same.
+
+</Depth>
+
+<Depth level="rigorous">
+
+Counting a set means pairing its things one-to-one with the numbers <M t="1, 2, \dots, n" />. The answer is well defined because two different lists cannot both be paired perfectly with the same set: by the pigeonhole principle there is no one-to-one pairing between <M t="\{1,\dots,n\}" /> and <M t="\{1,\dots,m\}" /> when <M t="n \neq m" />. Studies find adults subitize reliably only up to about 4 items.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Grouping makes counting quick.** Count the full fives, then add the extra dots.
+
+<LinkedFormula
+  tex="[[fives: 5 + 5]] + [[more: 3]] = [[total: 13]]"
+  links={{ fives: { c: 1, label: "two full groups of five" }, more: { c: 2, label: "the extra dots" }, total: { c: 5, label: "how many in all" } }}
+/>
+
+<DotGroups count={13} title="Group these and check the sum" />
+
+**Subitizing** means seeing a small amount at a glance. **Counting** means saying one number for each thing. The last number tells how many.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="One full group of five, and 3 more dots. How many dots?" answer={8} hint="Start at 5. Count on: 6, 7, …" explain="5 and 3 more: 6, 7, 8. There are 8 dots." />
+
+<NumberLine min={0} max={10} start={4} value={4} task={{ prompt: "Start at 4. Hop 3 more. Where do you land?", target: 7 }} title="Hop and count on" />
+
+<Exercise kind="choice" prompt="You count the same dots again, but start with a different dot. What happens?" choices={["You get a bigger number", "You get the same number", "You get a smaller number"]} answer={1} hint="Did any dots appear or disappear?" explain="The dots did not change, so the count does not change. You can start anywhere!" />
+
+<Exercise kind="number" prompt="Two full hands of five. How many fingers?" answer={10} hint="5 and 5 more." explain="5 + 5 = 10 fingers." />
+
+<Exercise kind="choice" prompt="Which can you see in a blink, without counting?" choices={["3 dots", "17 dots"]} answer={0} hint="Small groups are easy to see at a glance." explain="3 is small enough to subitize. 17 is too many — group it in fives: 5 + 5 + 5 + 2." />
+
+</Try>

@@ -1,0 +1,106 @@
+---
+id: complex-rotation
+title: "Complex Numbers as Rotations"
+level: L2
+topic: complex-intro
+summary: "Multiplying by −1 spins a number halfway round. So what spins it a quarter of the way? Meet i."
+prerequisites: [negative-numbers, coordinate-plane, quadratics]
+next: [euler-formula, mandelbrot-julia]
+tags: [history]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Imaginary unit (https://en.wikipedia.org/wiki/Imaginary_unit)"
+  - "Wikipedia: Complex number — Polar form and multiplication (https://en.wikipedia.org/wiki/Complex_number)"
+  - "Tristan Needham, Visual Complex Analysis, ch. 1 (Oxford, 1997)"
+  - "Paul J. Nahin, An Imaginary Tale: The Story of √−1 (Princeton, 1998)"
+realWorld: "Electrical engineers describe AC current as a rotating arrow and use i (they call it j) to handle the 90° lag of capacitors and coils. Radio, Wi-Fi and phone signals are stored as complex numbers, and game engines and phone gyroscopes use their 4-D cousins, quaternions, to rotate objects without glitches."
+---
+
+<Hook>
+
+<Dot pose="think" say="What number, times itself, gives −1? Every number you know fails. Unless… numbers can turn." />
+
+<NumberLine min={-5} max={5} value={3} mirror title="Times −1 flips you across zero" />
+
+Drag the point. Its mirror image is the same number times **−1**. Flipping across zero is the same as spinning the whole line **halfway round**.
+
+</Hook>
+
+<Play>
+
+A half turn twice is a full turn — back where you started. That's why <M t="(-1) \times (-1) = 1" />.
+
+So what would **half of a half turn** be? A **quarter turn**: 90°. It lifts the number line straight up, off the line, into a new direction. Mathematicians call that quarter-turn **i**.
+
+<ComplexPlane z={[2, 0]} title="Press × i to turn a quarter" />
+
+<Dot pose="point" say="Press × i once: the arrow points up. Twice: it points left — that's −2!" />
+
+Two quarter turns make a half turn, and a half turn is multiplying by −1. So <M t="i \times i = -1" />.
+
+</Play>
+
+<See>
+
+Here is the cycle as you keep pressing × i:
+
+<FormulaMorph
+  title="Four quarter-turns make a lap"
+  frames={["i | \\cdot | i", "i^2 | = | -1", "i^3 | = | -i", "i^4 | = | 1", "i^5 | = | i"]}
+  captions={["Two quarter-turns…", "…make a half turn: i² = −1.", "Three quarter-turns point straight down.", "Four bring you home: i⁴ = 1.", "Then the cycle starts again."]}
+/>
+
+Every point on this flat plane is a **complex number** <M t="a + bi" />: go <M t="a" /> right, then <M t="b" /> up. The old number line is just the horizontal axis.
+
+Analogy: **i** is a 90° turn signal on a car. Where it breaks: a car turns and keeps its speed, but multiplying by most complex numbers turns **and** stretches.
+
+<Depth level="student">
+
+Multiplying by <M t="i" /> really is a quarter-turn, for any point:
+
+<M display t="i\,(a + bi) = ai + bi^2 = -b + ai." />
+
+The point <M t="(a, b)" /> moves to <M t="(-b, a)" /> — exactly where a 90° counter-clockwise turn sends it. Try <M t="(2, 1) \to (-1, 2)" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Multiplying complex numbers.** Every complex number is an arrow with a **length** and an **angle**. To multiply two of them:
+
+<LinkedFormula
+  tex="|[[zw: zw]]| = |[[z: z]]|\,|[[w: w]]|, \qquad \text{angle}([[zw: zw]]) = \text{angle}([[z: z]]) + \text{angle}([[w: w]])"
+  links={{ z: { c: 1, label: "z — the arrow you start with" }, w: { c: 2, label: "w — the multiplier" }, zw: { c: 5, label: "z·w — the product arrow" } }}
+/>
+
+Drag **w** below and watch **z·w** turn by w's angle and stretch by w's length.
+
+<ComplexPlane z={[2, 1]} w={[1, 1]} movableW title="Drag w: turn and stretch" />
+
+The number <M t="i" /> has length 1 and angle 90°, so it turns without stretching. And <M t="i" /> solves <M t="x^2 + 1 = 0" /> — the quadratic with no real roots.
+
+<Depth level="rigorous">
+
+Formally, <M t="\mathbb{C} = \mathbb{R}^2" /> with <M t="(a,b)(c,d) = (ac - bd,\ ad + bc)" />. Multiplication by <M t="w = c + di" /> is the linear map with matrix <M t="\begin{pmatrix} c & -d \\ d & c \end{pmatrix} = |w|\begin{pmatrix} \cos\varphi & -\sin\varphi \\ \sin\varphi & \cos\varphi \end{pmatrix}" />, a rotation by <M t="\varphi = \arg w" /> scaled by <M t="|w|" />. Hence <M t="|zw| = |z||w|" /> and <M t="\arg(zw) \equiv \arg z + \arg w \pmod{2\pi}" />.
+
+**History.** Cardano met square roots of negatives solving cubics (*Ars Magna*, 1545); Bombelli computed with them in 1572; Descartes called them "imaginary" (1637). The rotation picture came from Wessel (1799) and Argand (1806), and Gauss made it mainstream.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<ComplexPlane z={[3, 0]} task={{ on: "turns", prompt: "Press $\\times i$ until $z$ points straight left.", target: 2 }} />
+
+<ComplexPlane z={[1, 1]} w={[1, 0]} movableW task={{ on: "angle", prompt: "Drag $w$ so that $z \\cdot w$ points straight up ($90^\\circ$).", target: 90, tolerance: 1 }} />
+
+<Exercise kind="choice" prompt="What is $i^3$?" choices={["$1$", "$i$", "$-1$", "$-i$"]} answer={3} hint="Three quarter-turns from 1, counter-clockwise." explain="$i^3 = i^2 \cdot i = -1 \cdot i = -i$ — the arrow points straight down." />
+
+<Exercise kind="choice" prompt="What is $i^{10}$?" choices={["$1$", "$i$", "$-1$", "$-i$"]} answer={2} hint="Every 4 quarter-turns is a full lap. What's left after removing laps?" explain="$10 = 4 + 4 + 2$, so $i^{10} = i^2 = -1$." />
+
+<Exercise kind="number" prompt="Multiply $(2 + i)(1 + i)$. What is the imaginary part of the answer?" answer={3} tolerance={0.01} hint="Expand like a quadratic, then replace $i^2$ with $-1$." explain="$2 + 2i + i + i^2 = 2 + 3i - 1 = 1 + 3i$. Check the angles: $26.6^\circ + 45^\circ = 71.6^\circ$, the angle of $1 + 3i$." />
+
+</Try>

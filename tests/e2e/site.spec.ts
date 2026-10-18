@@ -1,0 +1,62 @@
+import { expect, test } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+const ROUTES = ["/", "/map/", "/paths/", "/playground/", "/symbols/", "/history/", "/components/", "/learn/L4/euler/euler-formula/", "/learn/L0/number-sense/counting/", "/learn/L9/quantum-computing/grover/"];
+
+for (const r of ROUTES) {
+  test(`axe: ${r}`, async ({ page }) => {
+    await page.goto(r);
+    await page.waitForTimeout(1200);
+    const res = await new AxeBuilder({ page }).analyze();
+    const summary = res.violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`);
+    expect(summary).toEqual([]);
+  });
+}
+
+test("no horizontal scroll at 375px", async ({ page }, info) => {
+  test.skip(info.project.name !== "mobile");
+  for (const r of ROUTES) {
+    await page.goto(r);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, r).toBeLessThanOrEqual(1);
+  }
+});
+
+test("search: ∇ finds gradient, divergence, curl", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: /Search/ }).click();
+  await page.getByRole("searchbox", { name: "Search" }).fill("∇");
+  await expect(page.getByRole("link", { name: /The Gradient/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Divergence & Curl/ })).toBeVisible();
+});
+
+test("map: path to Euler lists steps; list view works", async ({ page }) => {
+  await page.goto("/map/?target=euler-formula");
+  await expect(page.getByRole("heading", { name: /Path to Euler/ })).toBeVisible();
+  await page.getByRole("button", { name: "List view" }).click();
+  await expect(page.getByRole("link", { name: "Grover's Search" })).toBeVisible();
+});
+
+test("explain this: plots a function and links a lesson", async ({ page }) => {
+  await page.goto("/playground/");
+  const box = page.getByRole("textbox", { name: "Explain this" });
+  await box.fill("e^{i\\pi}");
+  await expect(page.getByRole("link", { name: /Euler's Formula/ }).first()).toBeVisible();
+});
+
+test("theme toggle switches to light", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Theme/ }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+});
+
+test("works offline after first load", async ({ page, context }) => {
+  await page.goto("/");
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.waitForFunction(async () => (await caches.keys()).length > 0 && (await caches.open((await caches.keys())[0]).then((c) => c.keys())).length > 150, null, { timeout: 30000 });
+  await context.setOffline(true);
+  await page.goto("/learn/L4/euler/euler-formula/");
+  await expect(page.locator("h1")).toContainText("Euler");
+  await context.setOffline(false);
+});

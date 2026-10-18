@@ -1,0 +1,111 @@
+---
+id: euler-formula
+title: "Euler's Formula: e^{iπ} = −1"
+level: L4
+topic: euler
+summary: "Spin a point around a circle, watch time stretch it into a spiral, then build the same spiral from an infinite sum. They all land on −1."
+prerequisites: [taylor-series, complex-rotation, sine-cosine-waves, exponential-functions]
+next: [fourier-series, holomorphic-maps, complex-vector-spaces]
+tags: [flagship, complex, history]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Euler's formula (https://en.wikipedia.org/wiki/Euler%27s_formula)"
+  - "Tristan Needham, Visual Complex Analysis, ch. 2 (Oxford, 1997)"
+  - "Stewart, Calculus: Early Transcendentals, §11.10 (Taylor series of eˣ, sin, cos)"
+realWorld: "Every AC power grid, radio, Wi-Fi signal, MRI scan and quantum computer uses e^(iθ) to describe things that spin or wave. Engineers write a wave as a rotating arrow because multiplying arrows is far easier than juggling sines and cosines."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Watch these arrows. Each one is smaller than the last… where do they stop?" />
+
+<SeriesBuilder mode="complex" autoplay terms={1} title="An infinite sum of arrows" />
+
+Three of the most famous numbers in math — <M t="e" />, <M t="i" /> and <M t="\pi" /> — meet in one tiny sentence:
+
+<M display t="e^{i\pi} = -1" />
+
+That looks impossible. Raising a number to an *imaginary* power? Landing on a plain, negative number? Let's see why it has to be true.
+
+</Hook>
+
+<Play>
+
+Start with something you already know: a point running around a circle of radius 1.
+
+<UnitCircle wave="both" angle={0.8} title="Spin the point" />
+
+Drag the orange point. Its **left–right shadow** is <M t="\cos\theta" /> (blue). Its **up–down shadow** is <M t="\sin\theta" /> (green). Press play and the shadows draw waves.
+
+<Dot pose="point" say="Try θ = π: halfway round. Where is the point? (Hint: on the left, at −1.)" />
+
+</Play>
+
+<See>
+
+Now add **time**. Let the point keep spinning while it also slides forward. The path becomes a spiral — a helix.
+
+<Helix3D />
+
+Click **End-on**: time vanishes and you see the circle again. **Side** shows only the height — a sine wave. **Top** shows only left–right — a cosine wave. One spinning arrow holds both waves.
+
+In the complex plane, the point at angle <M t="\theta" /> is the number <M t="\cos\theta + i\sin\theta" />. Euler's claim is that this point is *also* <M t="e^{i\theta}" />.
+
+Why would <M t="e" /> know anything about circles? Because of its recipe. <M t="e^x" /> is an infinite sum:
+
+<M display t="e^{x} = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \frac{x^4}{4!} + \cdots" />
+
+Put in <M t="x = i\theta" />. Every power of <M t="i" /> turns 90° more (<M t="i, -1, -i, 1, \dots" />), so each term is an arrow turned a quarter-turn from the one before, and shrinking fast.
+
+<SeriesBuilder mode="complex" terms={3} title="Add the terms of e^{iθ} one at a time" />
+
+<Depth level="student">
+
+Split the sum into even and odd terms. The even terms are real and form the series for <M t="\cos\theta" />; the odd terms all carry an <M t="i" /> and form the series for <M t="\sin\theta" />:
+
+<M display t="e^{i\theta} = \underbrace{\left(1 - \frac{\theta^2}{2!} + \frac{\theta^4}{4!} - \cdots\right)}_{\cos\theta} + i\underbrace{\left(\theta - \frac{\theta^3}{3!} + \frac{\theta^5}{5!} - \cdots\right)}_{\sin\theta}" />
+
+</Depth>
+
+<FormulaMorph
+  title="From the circle to −1"
+  frames={["\\cos\\pi | + | i | \\sin\\pi", "(-1) | + | i | \\cdot 0", "-1", "e^{i\\pi} | = | -1", "e^{i\\pi} | + | 1 | = | 0"]}
+  captions={["The point at angle π…", "…has cos π = −1 and sin π = 0…", "…so it is just −1.", "Euler's identity.", "Five constants, one line: e, i, π, 1, 0."]}
+/>
+
+</See>
+
+<NameIt>
+
+**Euler's formula.** For every real number <M t="\theta" />:
+
+<LinkedFormula
+  tex="e^{i[[theta: \theta]]} = [[cos: \cos\theta]] + i\,[[sin: \sin\theta]]"
+  links={{ theta: { c: 5, label: "θ — the angle" }, cos: { c: 1, label: "cos θ — horizontal shadow" }, sin: { c: 2, label: "sin θ — vertical shadow" } }}
+/>
+
+<UnitCircle angle={2.2} title="Hover a symbol to see its part" />
+
+At <M t="\theta = \pi" /> this gives **Euler's identity** <M t="e^{i\pi} = -1" />.
+
+<Depth level="rigorous">
+
+**Definition used.** For complex <M t="z" />, <M t="e^{z} := \sum_{n=0}^{\infty} \frac{z^n}{n!}" />, which converges absolutely for every <M t="z" /> (ratio test). Absolute convergence lets us reorder terms, so separating even and odd powers of <M t="i\theta" /> is legal; the two pieces are the Maclaurin series of <M t="\cos" /> and <M t="\sin" />, which converge to them on all of <M t="\mathbb{R}" />. An alternative proof: <M t="f(\theta) = e^{-i\theta}(\cos\theta + i\sin\theta)" /> has <M t="f'(\theta) = 0" /> and <M t="f(0)=1" />, so <M t="f \equiv 1" />.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Where does $e^{i\pi/2}$ land?" choices={["$1$", "$i$", "$-1$", "$-i$"]} answer={1} hint="Turn a quarter of the way round the circle, counter-clockwise." explain="A quarter-turn is straight up: $\cos\frac{\pi}{2} + i\sin\frac{\pi}{2} = i$." />
+
+<Exercise kind="number" prompt="What is the real part of $e^{i\pi/3}$? (decimal)" answer={0.5} tolerance={0.01} hint="The real part is $\cos\theta$. 60° is π/3." explain="$\cos 60^\circ = 0.5$." />
+
+<SeriesBuilder mode="complex" terms={2} task={{ prompt: "Add terms until the partial sum is within a hair of −1 (use at least 9 terms).", atLeast: 9 }} />
+
+<Exercise kind="choice" prompt="What is $e^{2\pi i}$?" choices={["$0$", "$-1$", "$1$", "$2\\pi$"]} answer={2} hint="A full turn brings the point back to where it started." explain="One full lap: $\cos 2\pi + i \sin 2\pi = 1$." />
+
+<Exercise kind="number" prompt="How long is the arrow $e^{i\theta}$ for any θ?" answer={1} hint="Where does the point live?" explain="It always sits on the unit circle: $|e^{i\theta}| = \sqrt{\cos^2\theta + \sin^2\theta} = 1$." />
+
+</Try>

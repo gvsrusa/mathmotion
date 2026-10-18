@@ -1,0 +1,119 @@
+---
+id: taylor-series
+title: "Taylor Series"
+level: L4
+topic: series
+summary: "Your calculator can only add and multiply — so how does it know sin 2? It fakes the curve with a polynomial, matching it one derivative at a time until the fake is perfect."
+prerequisites: [derivative-rules, sigma-notation]
+next: [euler-formula, convergence-tests, numerical-methods]
+tags: [flagship]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Taylor series (https://en.wikipedia.org/wiki/Taylor_series)"
+  - "Wikipedia: Taylor's theorem (https://en.wikipedia.org/wiki/Taylor%27s_theorem)"
+  - "Wikipedia: Radius of convergence (https://en.wikipedia.org/wiki/Radius_of_convergence)"
+  - "Stewart, Calculus: Early Transcendentals, §11.10–11.11 (Taylor and Maclaurin series; applications)"
+  - "Spivak, Calculus, ch. 20 (Approximation by polynomial functions) and ch. 24"
+realWorld: "Calculators, phone chips and game engines compute sin, cos and eˣ with short polynomials — they only know how to add and multiply. Physicists use the first couple of Taylor terms all the time: a pendulum's 'sin θ ≈ θ' and Einstein's energy E ≈ mc² + ½mv² at low speed are both Taylor approximations."
+---
+
+<Hook>
+
+<Dot pose="think" say="A polynomial only knows +, − and ×. Can it pretend to be a wave?" />
+
+<SeriesBuilder mode="real" fn="sin" degree={1} title="Drag the degree up. Watch the orange polynomial hug the wave." />
+
+At degree 1 the fake is a straight line. Push the slider: the orange curve wraps around more and more of the blue wave. Polynomials can impersonate sine!
+
+</Hook>
+
+<Play>
+
+Switch between <M t="\sin x" />, <M t="\cos x" /> and <M t="e^x" />, and drag the degree.
+
+<SeriesBuilder mode="real" fn="cos" degree={2} title="Polynomials hugging a curve" />
+
+Notice where the hug starts: always in the **middle**, at <M t="x = 0" />. Each extra degree peels the polynomial away from the curve a little later. The readout at <M t="x = 2" /> shows the gap shrinking.
+
+<Dot pose="point" say="eˣ is the hardest to fool far away — it shoots up so fast. But even it gives in." />
+
+</Play>
+
+<See>
+
+How do we *build* the polynomial? Like a tailor fitting a suit: take one measurement at a time at <M t="x = 0" />.
+
+1. **Height.** Match <M t="f(0)" />. For <M t="\cos" />, that's 1: a flat line.
+2. **Slope.** Match <M t="f'(0)" /> too. For <M t="\cos" /> the slope is 0, so nothing changes.
+3. **Bend.** Match the curvature <M t="f''(0) = -1" />: add <M t="-\tfrac{x^2}{2}" />.
+
+<SeriesBuilder mode="real" fn="cos" degree={0} title="Degree 0 → 2 → 4: one more measurement each time" />
+
+Each new term fixes one more derivative without spoiling the earlier ones, because <M t="x^n" /> and its first <M t="n-1" /> derivatives are all 0 at <M t="x = 0" />. Here is <M t="\sin x" /> growing:
+
+<FormulaMorph
+  title="sin x, one term at a time"
+  frames={["\\sin x | \\approx | x", "\\sin x | \\approx | x | - | \\frac{x^3}{3!}", "\\sin x | \\approx | x | - | \\frac{x^3}{3!} | + | \\frac{x^5}{5!}", "\\sin x | \\approx | x | - | \\frac{x^3}{3!} | + | \\frac{x^5}{5!} | - | \\frac{x^7}{7!} | + | \\cdots", "\\sin x | = | \\sum_{n=0}^{\\infty} | \\frac{(-1)^n\\,x^{2n+1}}{(2n+1)!}"]}
+  captions={["Match height and slope: sin x ≈ x.", "Match the 3rd derivative: subtract x³/6.", "Match the 5th: add x⁵/120.", "Signs alternate; factorials make terms shrink fast.", "Infinitely many terms: equal for every x."]}
+/>
+
+Where the tailor analogy breaks: a suit fitted at the waist can fit **nowhere else**. Here is <M t="\tfrac{1}{1+x^2}" /> (blue) with its degree-10 polynomial (orange). The curve is smooth everywhere, yet past <M t="|x| = 1" /> the polynomial flies off — and more terms only make it worse.
+
+<FunctionPlot exprs={["1/(1+x^2)", "1 - x^2 + x^4 - x^6 + x^8 - x^10"]} view={{ x: [-2, 2], y: [-1, 2] }} title="Smooth curve, but the series breaks at |x| = 1" />
+
+</See>
+
+<NameIt>
+
+**Taylor series** (at 0 it's also called a Maclaurin series). Pick the coefficients so that every derivative at 0 matches:
+
+<LinkedFormula
+  tex="[[f: f(x)]] \approx [[poly: f(0) + f'(0)\,x + \frac{f''(0)}{2!}\,x^2 + \cdots + \frac{f^{(N)}(0)}{N!}\,x^N]]"
+  links={{ f: { c: 1, label: "f — the true curve" }, poly: { c: 5, label: "the Taylor polynomial of degree N" } }}
+/>
+
+<SeriesBuilder mode="real" fn="exp" degree={3} title="Hover a symbol to see its part" />
+
+For <M t="e^x" /> every derivative at 0 is 1, so <M t="e^x = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \cdots" />.
+
+<Depth level="student">
+
+**Where the factorial comes from.** Write <M t="p(x) = c_0 + c_1x + c_2x^2 + \cdots" />. Differentiating <M t="n" /> times kills lower terms and turns <M t="c_n x^n" /> into <M t="n!\,c_n" /> plus terms that vanish at 0. So <M t="p^{(n)}(0) = n!\,c_n" />, and matching <M t="f^{(n)}(0)" /> forces
+
+<M display t="c_n = \frac{f^{(n)}(0)}{n!}." />
+
+Centred at <M t="a" /> instead of 0, replace <M t="x^n" /> by <M t="(x-a)^n" /> and <M t="f^{(n)}(0)" /> by <M t="f^{(n)}(a)" />.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Taylor's theorem (Lagrange remainder).** If <M t="f" /> has <M t="N+1" /> derivatives on an interval containing 0 and <M t="x" />, then <M t="f(x) = P_N(x) + R_N(x)" /> with
+
+<M display t="R_N(x) = \frac{f^{(N+1)}(\xi)}{(N+1)!}\,x^{N+1}\quad\text{for some } \xi \text{ between } 0 \text{ and } x." />
+
+For <M t="\sin" />, <M t="|f^{(N+1)}| \le 1" />, so <M t="|R_N(x)| \le \frac{|x|^{N+1}}{(N+1)!} \to 0" /> for every real <M t="x" />: the series converges to <M t="\sin x" /> everywhere. Same for <M t="\cos" /> and <M t="e^x" />.
+
+**Radius of convergence.** A power series <M t="\sum c_n x^n" /> converges for <M t="|x| < R" /> and diverges for <M t="|x| > R" />, where <M t="1/R = \limsup |c_n|^{1/n}" />. For <M t="\frac{1}{1+x^2} = \sum (-1)^n x^{2n}" />, <M t="R = 1" />: the geometric series fails once <M t="x^2 \ge 1" />. The real curve shows no reason; the reason is complex — <M t="1+z^2 = 0" /> at <M t="z = \pm i" />, a distance 1 from 0. And convergence is not the whole story: <M t="e^{-1/x^2}" /> (with value 0 at 0) has every derivative 0 at 0, so its Taylor series is identically 0 and converges everywhere — to the wrong function.
+
+</Depth>
+
+**Teaser — the bridge to Euler.** What if <M t="x" /> is an *imaginary* number? Feed <M t="i\theta" /> into the series for <M t="e^x" />: each term turns a quarter-turn and the partial sums spiral in on a point of the unit circle.
+
+<SeriesBuilder mode="complex" terms={1} autoplay title="The eˣ series with x = iθ: arrows spiral onto the circle" />
+
+</NameIt>
+
+<Try>
+
+<SeriesBuilder mode="real" fn="sin" degree={1} task={{ prompt: "Raise the degree until the polynomial is within 0.01 of $\\sin 2$ (watch the readout at $x = 2$).", on: "error", fn: "sin", atMost: 0.01 }} />
+
+<Exercise kind="number" prompt="Use the degree-2 Taylor polynomial of $e^x$, $1 + x + \frac{x^2}{2}$, to estimate $e^{0.5}$." answer={1.625} tolerance={0.0005} hint="$1 + 0.5 + \frac{0.25}{2}$." explain="$1 + 0.5 + 0.125 = 1.625$. The true value is $e^{0.5} \approx 1.6487$ — close, from only three terms." />
+
+<Exercise kind="number" prompt="What is the coefficient of $x^5$ in the Taylor series of $\sin x$? (decimal)" answer={0.008333} tolerance={0.00001} hint="Coefficient $= \frac{f^{(5)}(0)}{5!}$. The derivatives of $\sin$ cycle $\cos, -\sin, -\cos, \sin, \cos$." explain="$f^{(5)} = \cos$, so $f^{(5)}(0) = 1$ and the coefficient is $\frac{1}{5!} = \frac{1}{120} \approx 0.008333$." />
+
+<SeriesBuilder mode="real" fn="exp" degree={2} task={{ prompt: "$e^x$ is harder to fake: raise the degree until the polynomial is within 0.01 of $e^2$ at $x = 2$.", on: "error", fn: "exp", atMost: 0.01 }} />
+
+<Exercise kind="choice" prompt="The series $1 - x^2 + x^4 - x^6 + \cdots$ equals $\frac{1}{1+x^2}$ for which $x$?" choices={["Every real $x$", "Only $|x| < 1$", "Only $x \\ge 0$", "Only $x = 0$"]} answer={1} hint="It's a geometric series with ratio $-x^2$." explain="A geometric series converges only when its ratio has size below 1: $x^2 < 1$, so $|x| < 1$. The radius of convergence is 1 — even though $\frac{1}{1+x^2}$ itself is perfectly smooth." />
+
+</Try>

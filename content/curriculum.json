@@ -1,0 +1,398 @@
+{
+  "levels": [
+    { "id": "L0", "title": "Foundations", "blurb": "Counting, shapes and the first big ideas (age 4+)" },
+    { "id": "L1", "title": "Pre-Algebra", "blurb": "Arithmetic in depth: order, ratios, powers" },
+    { "id": "L2", "title": "Algebra", "blurb": "Unknowns, equations, functions" },
+    { "id": "L3", "title": "Geometry & Trigonometry", "blurb": "Shapes, circles, angles and waves" },
+    { "id": "L4", "title": "Calculus", "blurb": "Change, accumulation and infinite sums" },
+    { "id": "L5", "title": "Linear Algebra", "blurb": "Vectors, matrices and transformations" },
+    { "id": "L6", "title": "Discrete, Logic & Probability", "blurb": "Proof, counting, chance and data" },
+    { "id": "L7", "title": "Dynamics & Applied Math", "blurb": "Differential equations, chaos, optimisation" },
+    { "id": "L8", "title": "Pure Mathematics", "blurb": "Analysis, algebra, topology, geometry" },
+    { "id": "L9", "title": "Frontier & Quantum", "blurb": "Physics, quantum computing and open problems" }
+  ],
+  "topics": [
+    { "id": "number-sense", "level": "L0", "title": "Counting & number sense", "lessons": [
+      { "id": "counting", "title": "Counting & Subitizing", "pre": [], "visual": "dots that group themselves", "tags": ["kids"] }
+    ]},
+    { "id": "place-value", "level": "L0", "title": "Place value & bases", "lessons": [
+      { "id": "place-value", "title": "Place Value", "pre": ["counting"], "visual": "base-10 blocks and abacus", "tags": ["kids"] },
+      { "id": "number-bases", "title": "Other Bases & Binary", "pre": ["place-value"], "visual": "binary blocks", "tags": ["kids"] }
+    ]},
+    { "id": "operations", "level": "L0", "title": "The four operations", "lessons": [
+      { "id": "addition-subtraction", "title": "Addition & Subtraction", "pre": ["counting"], "visual": "number-line hops", "tags": ["kids"] },
+      { "id": "multiplication", "title": "Multiplication", "pre": ["addition-subtraction"], "visual": "arrays and area", "tags": ["kids"] },
+      { "id": "division", "title": "Division", "pre": ["multiplication"], "visual": "sharing and grouping", "tags": ["kids"] }
+    ]},
+    { "id": "fractions-decimals", "level": "L0", "title": "Fractions, decimals, percent", "lessons": [
+      { "id": "fractions", "title": "Fractions", "pre": ["division"], "visual": "pizza and bar models", "tags": ["kids"] },
+      { "id": "decimals-percent", "title": "Decimals & Percentages", "pre": ["fractions", "place-value"], "visual": "10×10 grid", "tags": ["kids", "finance"] }
+    ]},
+    { "id": "negatives", "level": "L0", "title": "Negative numbers", "lessons": [
+      { "id": "negative-numbers", "title": "Negative Numbers", "pre": ["addition-subtraction"], "visual": "number-line mirror and elevator", "tags": ["kids"] }
+    ]},
+    { "id": "shapes-measure", "level": "L0", "title": "Shapes, patterns, measurement", "lessons": [
+      { "id": "shapes", "title": "Shapes", "pre": [], "visual": "sorting shapes by sides", "tags": ["kids"] },
+      { "id": "symmetry-patterns", "title": "Symmetry & Patterns", "pre": ["shapes"], "visual": "mirror lines", "tags": ["kids", "art"] },
+      { "id": "measurement", "title": "Measurement, Time & Money", "pre": ["counting", "shapes"], "visual": "rulers, clocks and coins", "tags": ["kids", "finance"] }
+    ]},
+    { "id": "number-patterns", "level": "L0", "title": "Even, odd, factors, primes", "lessons": [
+      { "id": "even-odd", "title": "Even & Odd", "pre": ["counting"], "visual": "pairing dots", "tags": ["kids"] },
+      { "id": "factors-primes", "title": "Factors & Primes", "pre": ["multiplication", "even-odd"], "visual": "Sieve of Eratosthenes", "tags": ["kids"] },
+      { "id": "lcm-gcd", "title": "LCM & GCD", "pre": ["factors-primes"], "visual": "overlapping skip-counts", "tags": [] }
+    ]},
+
+    { "id": "order-of-operations", "level": "L1", "title": "Order of operations", "lessons": [
+      { "id": "order-of-operations", "title": "Order of Operations", "pre": ["multiplication", "division"], "visual": "expression tree", "tags": [] }
+    ]},
+    { "id": "ratios", "level": "L1", "title": "Ratios & proportions", "lessons": [
+      { "id": "ratios-rates", "title": "Ratios, Rates & Proportions", "pre": ["fractions"], "visual": "scaling rectangles", "tags": ["finance"] }
+    ]},
+    { "id": "powers", "level": "L1", "title": "Exponents & roots", "lessons": [
+      { "id": "exponents-roots", "title": "Exponents & Roots", "pre": ["multiplication"], "visual": "squares and cubes growing", "tags": [] },
+      { "id": "scientific-notation", "title": "Scientific Notation", "pre": ["exponents-roots", "decimals-percent"], "visual": "powers-of-10 zoom", "tags": ["nature"] }
+    ]},
+    { "id": "number-systems", "level": "L1", "title": "Integers, rationals, irrationals", "lessons": [
+      { "id": "number-systems", "title": "Integers, Rationals & Irrationals", "pre": ["negative-numbers", "fractions", "exponents-roots"], "visual": "√2 on the number line via a diagonal", "tags": ["history"] }
+    ]},
+    { "id": "basic-stats", "level": "L1", "title": "Basic statistics", "lessons": [
+      { "id": "mean-median-mode", "title": "Mean, Median & Mode", "pre": ["division"], "visual": "balancing blocks", "tags": [] },
+      { "id": "charts", "title": "Charts & Graphs", "pre": ["mean-median-mode"], "visual": "bar to pie morph", "tags": [] }
+    ]},
+
+    { "id": "variables-equations", "level": "L2", "title": "Variables & equations", "lessons": [
+      { "id": "variables", "title": "Variables as Boxes", "pre": ["order-of-operations"], "visual": "boxes holding numbers", "tags": [] },
+      { "id": "equations", "title": "Equations as Balance Scales", "pre": ["variables", "negative-numbers"], "visual": "balance scale", "tags": [] }
+    ]},
+    { "id": "linear", "level": "L2", "title": "Linear equations & graphs", "lessons": [
+      { "id": "coordinate-plane", "title": "The Coordinate Plane", "pre": ["negative-numbers"], "visual": "two number lines crossing", "tags": [] },
+      { "id": "linear-functions", "title": "Linear Functions", "pre": ["coordinate-plane", "equations", "ratios-rates"], "visual": "slope as stairs", "tags": [] },
+      { "id": "systems-of-equations", "title": "Systems of Equations", "pre": ["linear-functions"], "visual": "intersecting lines", "tags": [] }
+    ]},
+    { "id": "inequalities", "level": "L2", "title": "Inequalities & absolute value", "lessons": [
+      { "id": "inequalities", "title": "Inequalities", "pre": ["linear-functions"], "visual": "shaded regions", "tags": [] },
+      { "id": "absolute-value", "title": "Absolute Value", "pre": ["negative-numbers", "coordinate-plane"], "visual": "distance folding at zero", "tags": [] }
+    ]},
+    { "id": "polynomials", "level": "L2", "title": "Polynomials & quadratics", "lessons": [
+      { "id": "polynomials", "title": "Polynomials & Factoring", "pre": ["variables", "exponents-roots"], "visual": "algebra tiles", "tags": [] },
+      { "id": "quadratics", "title": "Quadratics", "pre": ["polynomials", "linear-functions"], "visual": "parabola and literally completing the square", "tags": ["history"] }
+    ]},
+    { "id": "functions", "level": "L2", "title": "Functions", "lessons": [
+      { "id": "functions", "title": "Functions as Machines", "pre": ["linear-functions"], "visual": "input → machine → output", "tags": [] },
+      { "id": "domain-range", "title": "Domain & Range", "pre": ["functions"], "visual": "shadows on the axes", "tags": [] },
+      { "id": "composition-inverses", "title": "Composition & Inverses", "pre": ["functions"], "visual": "mirror in y = x", "tags": [] }
+    ]},
+    { "id": "exp-log", "level": "L2", "title": "Exponentials & logarithms", "lessons": [
+      { "id": "exponential-functions", "title": "Exponential Growth & Decay", "pre": ["functions", "exponents-roots"], "visual": "doubling bacteria", "tags": ["nature", "finance"] },
+      { "id": "logarithms", "title": "Logarithms", "pre": ["exponential-functions", "composition-inverses"], "visual": "how many multiplications?", "tags": ["history"] }
+    ]},
+    { "id": "sequences", "level": "L2", "title": "Sequences & series", "lessons": [
+      { "id": "sequences", "title": "Arithmetic & Geometric Sequences", "pre": ["linear-functions", "exponents-roots"], "visual": "staircases", "tags": ["nature"] },
+      { "id": "sigma-notation", "title": "Sigma Notation & Series", "pre": ["sequences"], "visual": "stacking terms", "tags": [] }
+    ]},
+    { "id": "complex-intro", "level": "L2", "title": "Complex numbers", "lessons": [
+      { "id": "complex-rotation", "title": "Complex Numbers as Rotations", "pre": ["negative-numbers", "coordinate-plane", "quadratics"], "visual": "i as a 90° turn", "tags": ["history"] }
+    ]},
+
+    { "id": "euclidean", "level": "L3", "title": "Euclidean geometry", "lessons": [
+      { "id": "points-lines-angles", "title": "Points, Lines & Angles", "pre": ["shapes"], "visual": "rotating rays", "tags": ["history"] },
+      { "id": "triangles", "title": "Triangles, Congruence & Similarity", "pre": ["points-lines-angles", "ratios-rates"], "visual": "stretching triangles", "tags": [] }
+    ]},
+    { "id": "pythagoras", "level": "L3", "title": "Pythagoras", "lessons": [
+      { "id": "pythagoras", "title": "The Pythagorean Theorem", "pre": ["triangles", "exponents-roots"], "visual": "rearrangement proof", "tags": ["history"] }
+    ]},
+    { "id": "circles", "level": "L3", "title": "Circles & π", "lessons": [
+      { "id": "pi-circumference", "title": "π and the Circumference", "pre": ["measurement", "ratios-rates"], "visual": "unrolling the circle", "tags": ["history"] },
+      { "id": "circle-area", "title": "Area of a Circle", "pre": ["pi-circumference"], "visual": "slice and rearrange into a rectangle", "tags": [] }
+    ]},
+    { "id": "area-volume", "level": "L3", "title": "Area, volume, polyhedra", "lessons": [
+      { "id": "area-volume", "title": "Area & Volume (Cavalieri)", "pre": ["triangles", "multiplication"], "visual": "sliding coin stacks", "tags": [] },
+      { "id": "polyhedra-euler", "title": "Polyhedra & V − E + F = 2", "pre": ["area-volume"], "visual": "flattening solids", "tags": ["history"] }
+    ]},
+    { "id": "transformations", "level": "L3", "title": "Transformations & tessellations", "lessons": [
+      { "id": "geometric-transformations", "title": "Translate, Rotate, Reflect, Dilate", "pre": ["coordinate-plane", "symmetry-patterns"], "visual": "moving shapes", "tags": ["art"] },
+      { "id": "tessellations", "title": "Tessellations", "pre": ["geometric-transformations"], "visual": "tiling the plane", "tags": ["art"] }
+    ]},
+    { "id": "constructions", "level": "L3", "title": "Constructions", "lessons": [
+      { "id": "compass-straightedge", "title": "Compass & Straightedge", "pre": ["points-lines-angles"], "visual": "construction simulator", "tags": ["history", "puzzles"] }
+    ]},
+    { "id": "coordinate-geometry", "level": "L3", "title": "Coordinate geometry & conics", "lessons": [
+      { "id": "coordinate-geometry", "title": "Distance, Midpoint & Circles", "pre": ["coordinate-plane", "pythagoras"], "visual": "distance as a hypotenuse", "tags": [] },
+      { "id": "conic-sections", "title": "Conic Sections", "pre": ["coordinate-geometry", "quadratics"], "visual": "slicing a cone in 3D", "tags": ["history"] }
+    ]},
+    { "id": "trigonometry", "level": "L3", "title": "Trigonometry", "lessons": [
+      { "id": "radians-unit-circle", "title": "Radians & the Unit Circle", "pre": ["pi-circumference", "coordinate-plane"], "visual": "θ = s / r on a rotating radius", "tags": ["flagship"] },
+      { "id": "sine-cosine-waves", "title": "Sine & Cosine Waves", "pre": ["radians-unit-circle", "functions"], "visual": "unit circle projections tracing waves", "tags": ["flagship", "music"] },
+      { "id": "tangent", "title": "Tangent as Slope", "pre": ["sine-cosine-waves", "linear-functions"], "visual": "tan = sin / cos on the circle", "tags": [] },
+      { "id": "trig-identities", "title": "Identities as Geometry", "pre": ["sine-cosine-waves", "pythagoras"], "visual": "sin² + cos² = 1 as a triangle", "tags": [] },
+      { "id": "laws-sines-cosines", "title": "Laws of Sines & Cosines", "pre": ["trig-identities", "triangles"], "visual": "flexing triangles", "tags": [] },
+      { "id": "polar-coordinates", "title": "Polar Coordinates", "pre": ["radians-unit-circle"], "visual": "roses and spirals", "tags": ["nature"] }
+    ]},
+    { "id": "vectors-geom", "level": "L3", "title": "Vectors in 2D & 3D", "lessons": [
+      { "id": "vectors", "title": "Vectors", "pre": ["coordinate-plane", "pythagoras"], "visual": "arrows that add tip-to-tail", "tags": [] },
+      { "id": "dot-cross-product", "title": "Dot & Cross Products", "pre": ["vectors", "trig-identities"], "visual": "projection and parallelogram area", "tags": [] }
+    ]},
+
+    { "id": "limits", "level": "L4", "title": "Limits & continuity", "lessons": [
+      { "id": "limits", "title": "Limits", "pre": ["functions"], "visual": "zoom-in microscope", "tags": [] },
+      { "id": "continuity", "title": "Continuity", "pre": ["limits"], "visual": "drawing without lifting the pen", "tags": [] },
+      { "id": "epsilon-delta", "title": "The ε–δ Game", "pre": ["limits", "absolute-value"], "visual": "challenger vs. defender bands", "tags": ["puzzles"] }
+    ]},
+    { "id": "derivatives", "level": "L4", "title": "Derivatives", "lessons": [
+      { "id": "derivatives", "title": "Derivatives", "pre": ["limits", "linear-functions"], "visual": "secant becomes tangent", "tags": ["history"] },
+      { "id": "derivative-rules", "title": "Derivative Rules as Stories", "pre": ["derivatives"], "visual": "growing rectangles for the product rule", "tags": [] },
+      { "id": "derivative-applications", "title": "Optimisation, Related Rates & Motion", "pre": ["derivative-rules"], "visual": "box folding and ladders", "tags": [] }
+    ]},
+    { "id": "integrals", "level": "L4", "title": "Integrals", "lessons": [
+      { "id": "integrals", "title": "Integrals as Area", "pre": ["derivatives", "sigma-notation"], "visual": "Riemann rectangles converging", "tags": ["history"] },
+      { "id": "ftc", "title": "Fundamental Theorem of Calculus", "pre": ["integrals"], "visual": "area accumulator linked to slope", "tags": [] },
+      { "id": "integration-techniques", "title": "Substitution, Parts, Partial Fractions", "pre": ["ftc", "derivative-rules"], "visual": "integration by parts as area", "tags": [] }
+    ]},
+    { "id": "series", "level": "L4", "title": "Taylor series", "lessons": [
+      { "id": "taylor-series", "title": "Taylor Series", "pre": ["derivative-rules", "sigma-notation"], "visual": "polynomials hugging a curve", "tags": ["flagship"] },
+      { "id": "convergence-tests", "title": "Convergence Tests", "pre": ["taylor-series", "limits"], "visual": "partial sums settling", "tags": [] }
+    ]},
+    { "id": "euler", "level": "L4", "title": "Euler's formula", "lessons": [
+      { "id": "euler-formula", "title": "Euler's Formula: e^{iπ} = −1", "pre": ["taylor-series", "complex-rotation", "sine-cosine-waves", "exponential-functions"], "visual": "rotating point, helix, series spiral to −1", "tags": ["flagship", "history"] }
+    ]},
+    { "id": "multivariable", "level": "L4", "title": "Multivariable calculus", "lessons": [
+      { "id": "partial-derivatives", "title": "Partial Derivatives", "pre": ["derivatives", "vectors"], "visual": "surface slices", "tags": [] },
+      { "id": "gradient", "title": "The Gradient", "pre": ["partial-derivatives"], "visual": "uphill arrows", "tags": [] },
+      { "id": "multiple-integrals", "title": "Double & Triple Integrals", "pre": ["integrals", "partial-derivatives"], "visual": "stacked columns under a surface", "tags": [] },
+      { "id": "jacobian", "title": "The Jacobian", "pre": ["multiple-integrals"], "visual": "grid warping", "tags": [] }
+    ]},
+    { "id": "vector-calculus", "level": "L4", "title": "Vector calculus", "lessons": [
+      { "id": "divergence-curl", "title": "Divergence & Curl", "pre": ["gradient"], "visual": "fluid and paddle-wheel sims", "tags": [] },
+      { "id": "line-surface-integrals", "title": "Line & Surface Integrals", "pre": ["multiple-integrals", "divergence-curl"], "visual": "work along a path", "tags": [] },
+      { "id": "green-stokes-gauss", "title": "Green, Stokes & Gauss", "pre": ["line-surface-integrals"], "visual": "circulation adding up", "tags": [] }
+    ]},
+    { "id": "parametric", "level": "L4", "title": "Parametric & polar calculus", "lessons": [
+      { "id": "parametric-curves", "title": "Parametric Curves & Arc Length", "pre": ["derivatives", "integrals", "polar-coordinates"], "visual": "a pen moving in time", "tags": ["art"] }
+    ]},
+
+    { "id": "vector-spaces", "level": "L5", "title": "Vectors, span & basis", "lessons": [
+      { "id": "span-basis", "title": "Span, Independence & Basis", "pre": ["vectors", "systems-of-equations"], "visual": "a grid built from two arrows", "tags": [] }
+    ]},
+    { "id": "matrices", "level": "L5", "title": "Matrices as transformations", "lessons": [
+      { "id": "matrix-transformations", "title": "Matrices as Transformations", "pre": ["span-basis", "geometric-transformations"], "visual": "live grid deformation", "tags": [] },
+      { "id": "determinant", "title": "The Determinant", "pre": ["matrix-transformations"], "visual": "area scaling", "tags": [] },
+      { "id": "inverse-rank-null", "title": "Inverse, Rank & Null Space", "pre": ["determinant"], "visual": "squashing the plane", "tags": [] }
+    ]},
+    { "id": "eigen", "level": "L5", "title": "Eigenvalues", "lessons": [
+      { "id": "eigenvectors", "title": "Eigenvalues & Eigenvectors", "pre": ["determinant"], "visual": "arrows that only stretch", "tags": [] },
+      { "id": "diagonalization", "title": "Diagonalisation", "pre": ["eigenvectors", "inverse-rank-null"], "visual": "change of basis", "tags": [] }
+    ]},
+    { "id": "orthogonality", "level": "L5", "title": "Orthogonality", "lessons": [
+      { "id": "inner-products", "title": "Inner Products & Projections", "pre": ["dot-cross-product", "span-basis"], "visual": "shadows on a line", "tags": [] },
+      { "id": "gram-schmidt", "title": "Gram–Schmidt", "pre": ["inner-products"], "visual": "straightening arrows", "tags": [] },
+      { "id": "least-squares", "title": "Least Squares", "pre": ["inner-products", "inverse-rank-null"], "visual": "best-fit line as projection", "tags": [] }
+    ]},
+    { "id": "svd", "level": "L5", "title": "SVD & PCA", "lessons": [
+      { "id": "svd", "title": "Singular Value Decomposition", "pre": ["diagonalization", "gram-schmidt"], "visual": "rotate–stretch–rotate", "tags": [] },
+      { "id": "pca", "title": "Principal Component Analysis", "pre": ["svd"], "visual": "point cloud axes", "tags": [] }
+    ]},
+    { "id": "abstract-linear", "level": "L5", "title": "Abstract vector spaces", "lessons": [
+      { "id": "abstract-vector-spaces", "title": "Abstract Vector Spaces", "pre": ["span-basis", "functions"], "visual": "functions as vectors", "tags": [] },
+      { "id": "dual-spaces", "title": "Dual Spaces", "pre": ["abstract-vector-spaces"], "visual": "stacks of level lines", "tags": [] },
+      { "id": "tensors", "title": "Tensors", "pre": ["dual-spaces", "matrix-transformations"], "visual": "multi-index cubes", "tags": [] }
+    ]},
+
+    { "id": "logic-proof", "level": "L6", "title": "Logic & proof", "lessons": [
+      { "id": "logic", "title": "Logic & Truth Tables", "pre": ["variables"], "visual": "switching circuits", "tags": [] },
+      { "id": "proofs", "title": "Proofs", "pre": ["logic"], "visual": "proof-tree builder", "tags": ["history"] },
+      { "id": "induction", "title": "Induction", "pre": ["proofs", "sequences"], "visual": "falling dominoes", "tags": [] }
+    ]},
+    { "id": "sets", "level": "L6", "title": "Sets & infinity", "lessons": [
+      { "id": "set-theory", "title": "Sets & Venn Diagrams", "pre": ["logic"], "visual": "Venn diagrams", "tags": [] },
+      { "id": "relations-functions", "title": "Relations & Functions", "pre": ["set-theory", "functions"], "visual": "arrow diagrams", "tags": [] },
+      { "id": "cardinality", "title": "Cardinality & Cantor's Diagonal", "pre": ["relations-functions", "number-systems"], "visual": "Hilbert's hotel and the diagonal", "tags": ["puzzles", "history"] }
+    ]},
+    { "id": "combinatorics", "level": "L6", "title": "Combinatorics", "lessons": [
+      { "id": "permutations-combinations", "title": "Permutations & Combinations", "pre": ["multiplication", "factors-primes"], "visual": "arranging beads", "tags": [] },
+      { "id": "pascals-triangle", "title": "Pascal's Triangle", "pre": ["permutations-combinations"], "visual": "paths on a grid", "tags": ["nature", "history"] },
+      { "id": "pigeonhole", "title": "The Pigeonhole Principle", "pre": ["permutations-combinations"], "visual": "pigeons and boxes", "tags": ["puzzles"] }
+    ]},
+    { "id": "graph-theory", "level": "L6", "title": "Graph theory", "lessons": [
+      { "id": "graphs", "title": "Graphs & Königsberg", "pre": ["logic"], "visual": "the seven bridges", "tags": ["history", "puzzles"] },
+      { "id": "trees-coloring", "title": "Trees & Colouring", "pre": ["graphs"], "visual": "four-colour maps", "tags": [] },
+      { "id": "shortest-paths", "title": "Shortest Paths & Networks", "pre": ["graphs"], "visual": "Dijkstra wavefront", "tags": [] }
+    ]},
+    { "id": "number-theory", "level": "L6", "title": "Number theory", "lessons": [
+      { "id": "modular-arithmetic", "title": "Modular Arithmetic", "pre": ["division", "negative-numbers"], "visual": "clock arithmetic", "tags": [] },
+      { "id": "euclid-algorithm", "title": "Euclid's Algorithm & Diophantine Equations", "pre": ["lcm-gcd", "modular-arithmetic"], "visual": "rectangles cut into squares", "tags": ["history"] },
+      { "id": "prime-distribution", "title": "Distribution of Primes", "pre": ["factors-primes", "logarithms"], "visual": "prime spirals", "tags": [] },
+      { "id": "fermat-rsa", "title": "Fermat's Little Theorem & RSA", "pre": ["modular-arithmetic", "euclid-algorithm"], "visual": "padlock exponent wheel", "tags": [] }
+    ]},
+    { "id": "probability", "level": "L6", "title": "Probability", "lessons": [
+      { "id": "probability-basics", "title": "Sample Spaces & Probability", "pre": ["fractions", "set-theory"], "visual": "dice grids", "tags": [] },
+      { "id": "conditional-bayes", "title": "Conditional Probability & Bayes", "pre": ["probability-basics"], "visual": "area diagrams", "tags": [] },
+      { "id": "monty-hall", "title": "The Monty Hall Problem", "pre": ["conditional-bayes"], "visual": "simulated doors", "tags": ["puzzles"] },
+      { "id": "distributions", "title": "Random Variables & Distributions", "pre": ["probability-basics", "pascals-triangle"], "visual": "Galton board to the normal curve", "tags": [] },
+      { "id": "clt", "title": "Central Limit Theorem", "pre": ["distributions", "mean-median-mode"], "visual": "live sampling sim", "tags": [] }
+    ]},
+    { "id": "statistics", "level": "L6", "title": "Statistics", "lessons": [
+      { "id": "sampling-ci", "title": "Sampling & Confidence Intervals", "pre": ["clt"], "visual": "nets catching the true mean", "tags": [] },
+      { "id": "hypothesis-tests", "title": "Hypothesis Tests", "pre": ["sampling-ci"], "visual": "tail areas", "tags": [] },
+      { "id": "regression", "title": "Regression", "pre": ["hypothesis-tests", "linear-functions"], "visual": "springs pulling a line", "tags": [] }
+    ]},
+    { "id": "stochastic", "level": "L6", "title": "Markov chains & random walks", "lessons": [
+      { "id": "markov-chains", "title": "Markov Chains", "pre": ["conditional-bayes", "matrix-transformations"], "visual": "hopping between states", "tags": [] },
+      { "id": "random-walks", "title": "Random Walks", "pre": ["distributions"], "visual": "drunkard's walk", "tags": ["nature", "finance"] }
+    ]},
+    { "id": "computation", "level": "L6", "title": "Algorithms & computability", "lessons": [
+      { "id": "algorithms-complexity", "title": "Algorithms & Complexity", "pre": ["logic", "logarithms"], "visual": "racing sorts", "tags": [] },
+      { "id": "boolean-algebra", "title": "Boolean Algebra", "pre": ["logic"], "visual": "logic gates", "tags": [] },
+      { "id": "automata", "title": "Automata", "pre": ["boolean-algebra", "graphs"], "visual": "state machines", "tags": [] },
+      { "id": "turing-machines", "title": "Turing Machines & Computability", "pre": ["automata"], "visual": "Turing machine sim", "tags": ["history"] },
+      { "id": "godel-incompleteness", "title": "Gödel's Incompleteness (Intuitive)", "pre": ["turing-machines", "proofs"], "visual": "a sentence that talks about itself", "tags": ["history", "puzzles"] }
+    ]},
+
+    { "id": "odes", "level": "L7", "title": "Ordinary differential equations", "lessons": [
+      { "id": "slope-fields", "title": "Slope Fields & Euler's Method", "pre": ["derivatives", "integrals"], "visual": "flowing particles", "tags": [] },
+      { "id": "growth-models", "title": "Exponential & Logistic Growth", "pre": ["slope-fields", "exponential-functions"], "visual": "populations hitting a ceiling", "tags": ["nature"] },
+      { "id": "harmonic-oscillator", "title": "The Harmonic Oscillator", "pre": ["slope-fields", "sine-cosine-waves"], "visual": "spring and pendulum", "tags": ["music"] },
+      { "id": "phase-portraits", "title": "Phase Portraits", "pre": ["harmonic-oscillator", "eigenvectors"], "visual": "flows in the plane", "tags": [] }
+    ]},
+    { "id": "systems-stability", "level": "L7", "title": "Systems & stability", "lessons": [
+      { "id": "stability", "title": "Systems & Stability", "pre": ["phase-portraits"], "visual": "balls in bowls", "tags": [] },
+      { "id": "lotka-volterra", "title": "Lotka–Volterra", "pre": ["stability"], "visual": "foxes and rabbits", "tags": ["nature"] },
+      { "id": "sir-model", "title": "SIR Epidemic Model", "pre": ["stability", "growth-models"], "visual": "outbreak curves", "tags": [] }
+    ]},
+    { "id": "pdes", "level": "L7", "title": "Partial differential equations", "lessons": [
+      { "id": "heat-equation", "title": "The Heat Equation", "pre": ["partial-derivatives", "slope-fields"], "visual": "animated heat grid", "tags": [] },
+      { "id": "wave-equation", "title": "The Wave Equation", "pre": ["heat-equation", "sine-cosine-waves"], "visual": "vibrating string", "tags": ["music"] },
+      { "id": "laplace-equation", "title": "Laplace's Equation", "pre": ["heat-equation"], "visual": "soap-film surfaces", "tags": [] },
+      { "id": "separation-of-variables", "title": "Separation of Variables", "pre": ["wave-equation"], "visual": "standing waves", "tags": [] }
+    ]},
+    { "id": "fourier", "level": "L7", "title": "Fourier & Laplace", "lessons": [
+      { "id": "fourier-series", "title": "Fourier Series & Epicycles", "pre": ["euler-formula", "integrals"], "visual": "epicycles drawing any shape", "tags": ["music", "art"] },
+      { "id": "fourier-transform", "title": "Fourier Transform", "pre": ["fourier-series"], "visual": "winding a signal around a circle", "tags": ["music"] },
+      { "id": "laplace-transform", "title": "Laplace Transform", "pre": ["fourier-transform", "slope-fields"], "visual": "decaying spirals", "tags": [] }
+    ]},
+    { "id": "numerics-optimization", "level": "L7", "title": "Numerical methods & optimisation", "lessons": [
+      { "id": "numerical-methods", "title": "Numerical Methods", "pre": ["slope-fields", "taylor-series"], "visual": "Newton's method zig-zags", "tags": [] },
+      { "id": "gradient-descent", "title": "Gradient Descent", "pre": ["gradient"], "visual": "a ball rolling down a landscape", "tags": [] },
+      { "id": "linear-programming", "title": "Linear Programming", "pre": ["inequalities", "systems-of-equations"], "visual": "feasible polygon", "tags": ["finance"] }
+    ]},
+    { "id": "chaos", "level": "L7", "title": "Chaos & fractals", "lessons": [
+      { "id": "logistic-map", "title": "Logistic Map & Bifurcation", "pre": ["growth-models", "sequences"], "visual": "bifurcation diagram", "tags": ["nature"] },
+      { "id": "lorenz-attractor", "title": "Lorenz & Strange Attractors", "pre": ["stability"], "visual": "butterfly attractor in 3D", "tags": [] },
+      { "id": "mandelbrot-julia", "title": "Mandelbrot & Julia Sets", "pre": ["complex-rotation", "sequences"], "visual": "fractal explorer", "tags": ["art", "nature"] }
+    ]},
+    { "id": "games-information", "level": "L7", "title": "Game & information theory", "lessons": [
+      { "id": "game-theory", "title": "Game Theory & Nash Equilibrium", "pre": ["probability-basics", "matrix-transformations"], "visual": "payoff matrices", "tags": ["finance", "puzzles"] },
+      { "id": "information-theory", "title": "Information & Entropy", "pre": ["logarithms", "probability-basics"], "visual": "twenty questions", "tags": [] }
+    ]},
+    { "id": "ml-math", "level": "L7", "title": "Math of machine learning", "lessons": [
+      { "id": "loss-surfaces", "title": "Loss Surfaces", "pre": ["gradient-descent", "regression"], "visual": "training as a hike", "tags": [] },
+      { "id": "backpropagation", "title": "Backprop as the Chain Rule", "pre": ["loss-surfaces", "derivative-rules"], "visual": "gradients flowing backwards", "tags": [] },
+      { "id": "convolution", "title": "Convolution", "pre": ["integrals", "matrix-transformations"], "visual": "sliding kernels over images", "tags": [] }
+    ]},
+
+    { "id": "real-analysis", "level": "L8", "title": "Real analysis", "lessons": [
+      { "id": "sequences-completeness", "title": "Sequences & Completeness", "pre": ["epsilon-delta", "cardinality"], "visual": "nested intervals", "tags": [] },
+      { "id": "compactness", "title": "Compactness", "pre": ["sequences-completeness"], "visual": "finite subcovers", "tags": [] },
+      { "id": "uniform-convergence", "title": "Uniform Convergence", "pre": ["sequences-completeness", "convergence-tests"], "visual": "ε-tube around a limit", "tags": [] },
+      { "id": "measure-lebesgue", "title": "Measure & Lebesgue Integration", "pre": ["uniform-convergence", "integrals"], "visual": "slicing horizontally", "tags": [] }
+    ]},
+    { "id": "complex-analysis", "level": "L8", "title": "Complex analysis", "lessons": [
+      { "id": "holomorphic-maps", "title": "Holomorphic Maps", "pre": ["euler-formula", "partial-derivatives"], "visual": "domain colouring and conformal grids", "tags": ["art"] },
+      { "id": "cauchy-integral", "title": "Cauchy's Integral Formula", "pre": ["holomorphic-maps", "line-surface-integrals"], "visual": "loops shrinking around a point", "tags": [] },
+      { "id": "residues", "title": "Residues", "pre": ["cauchy-integral"], "visual": "poles as whirlpools", "tags": [] },
+      { "id": "riemann-zeta", "title": "Riemann Zeta & the Riemann Hypothesis", "pre": ["residues", "prime-distribution"], "visual": "the critical strip", "tags": ["history"] }
+    ]},
+    { "id": "abstract-algebra", "level": "L8", "title": "Abstract algebra", "lessons": [
+      { "id": "groups", "title": "Groups", "pre": ["geometric-transformations", "modular-arithmetic", "proofs"], "visual": "symmetries, Cayley tables, Rubik's cube", "tags": ["puzzles"] },
+      { "id": "rings-fields", "title": "Rings & Fields", "pre": ["groups", "polynomials"], "visual": "number systems as structures", "tags": [] },
+      { "id": "finite-fields", "title": "Finite Fields", "pre": ["rings-fields", "fermat-rsa"], "visual": "clock arithmetic grids", "tags": [] },
+      { "id": "galois-theory", "title": "Galois Theory: Why No Quintic Formula", "pre": ["rings-fields", "quadratics"], "visual": "shuffling roots", "tags": ["history"] }
+    ]},
+    { "id": "topology", "level": "L8", "title": "Topology", "lessons": [
+      { "id": "open-sets-continuity", "title": "Open Sets & Continuity", "pre": ["continuity", "set-theory"], "visual": "rubber-sheet neighbourhoods", "tags": [] },
+      { "id": "homeomorphism", "title": "Homeomorphism", "pre": ["open-sets-continuity"], "visual": "coffee mug ↔ donut morph", "tags": [] },
+      { "id": "mobius-klein", "title": "Möbius Strip & Klein Bottle", "pre": ["homeomorphism"], "visual": "one-sided surfaces", "tags": ["art", "puzzles"] },
+      { "id": "fundamental-group", "title": "Fundamental Group & Homology", "pre": ["homeomorphism", "groups"], "visual": "loops that cannot shrink", "tags": [] },
+      { "id": "knot-theory", "title": "Knot Theory", "pre": ["homeomorphism"], "visual": "untangling knots", "tags": ["puzzles"] }
+    ]},
+    { "id": "differential-geometry", "level": "L8", "title": "Differential geometry", "lessons": [
+      { "id": "curves-surfaces", "title": "Curves, Surfaces & Curvature", "pre": ["parametric-curves", "partial-derivatives"], "visual": "osculating circles", "tags": [] },
+      { "id": "theorema-egregium", "title": "Theorema Egregium", "pre": ["curves-surfaces"], "visual": "the pizza fold", "tags": ["history"] },
+      { "id": "manifolds", "title": "Manifolds & Tangent Bundles", "pre": ["curves-surfaces", "open-sets-continuity"], "visual": "atlases of charts", "tags": [] },
+      { "id": "geodesics-connections", "title": "Geodesics & Connections", "pre": ["manifolds"], "visual": "parallel transport on a sphere", "tags": [] }
+    ]},
+    { "id": "functional-analysis", "level": "L8", "title": "Functional analysis", "lessons": [
+      { "id": "banach-hilbert", "title": "Normed, Banach & Hilbert Spaces", "pre": ["abstract-vector-spaces", "sequences-completeness", "inner-products"], "visual": "unit balls of different norms", "tags": [] },
+      { "id": "operators-spectra", "title": "Operators & Spectra", "pre": ["banach-hilbert", "eigenvectors"], "visual": "infinite matrices", "tags": [] }
+    ]},
+    { "id": "algebraic-geometry", "level": "L8", "title": "Algebraic & number-theoretic geometry", "lessons": [
+      { "id": "varieties", "title": "Varieties as Zero Sets", "pre": ["rings-fields", "conic-sections"], "visual": "curves cut out by equations", "tags": [] },
+      { "id": "elliptic-curves", "title": "Elliptic Curves", "pre": ["varieties", "groups"], "visual": "chord-and-tangent addition", "tags": [] },
+      { "id": "algebraic-number-theory", "title": "Algebraic Number Theory", "pre": ["rings-fields", "euclid-algorithm"], "visual": "Gaussian integer lattice", "tags": [] },
+      { "id": "analytic-number-theory", "title": "Analytic Number Theory", "pre": ["riemann-zeta"], "visual": "prime counting staircase", "tags": [] }
+    ]},
+    { "id": "lie-representation", "level": "L8", "title": "Lie groups & representations", "lessons": [
+      { "id": "representation-theory", "title": "Representation Theory", "pre": ["groups", "matrix-transformations"], "visual": "symmetries as matrices", "tags": [] },
+      { "id": "lie-groups", "title": "Lie Groups & Lie Algebras (SO(3), SU(2))", "pre": ["representation-theory", "manifolds"], "visual": "rotating a sphere", "tags": [] }
+    ]},
+    { "id": "category-theory", "level": "L8", "title": "Category theory", "lessons": [
+      { "id": "categories", "title": "Categories, Functors & Natural Transformations", "pre": ["groups", "relations-functions"], "visual": "objects and arrows diagrams", "tags": [] }
+    ]},
+    { "id": "foundations", "level": "L8", "title": "Set-theoretic foundations & logic", "lessons": [
+      { "id": "zfc-ordinals", "title": "ZFC, Ordinals & Cardinals", "pre": ["cardinality", "proofs"], "visual": "the ordinal staircase", "tags": [] },
+      { "id": "axiom-of-choice", "title": "Axiom of Choice & Banach–Tarski", "pre": ["zfc-ordinals", "measure-lebesgue"], "visual": "one ball becomes two", "tags": ["puzzles"] },
+      { "id": "model-proof-type-theory", "title": "Model, Proof & Type Theory", "pre": ["godel-incompleteness", "zfc-ordinals"], "visual": "worlds satisfying axioms", "tags": [] }
+    ]},
+
+    { "id": "classical-mechanics", "level": "L9", "title": "Classical mechanics math", "lessons": [
+      { "id": "lagrangian-hamiltonian", "title": "Lagrangian & Hamiltonian Mechanics", "pre": ["harmonic-oscillator", "partial-derivatives"], "visual": "phase-space flow", "tags": ["physics"] },
+      { "id": "symplectic-geometry", "title": "Symplectic Geometry", "pre": ["lagrangian-hamiltonian", "manifolds"], "visual": "area-preserving flows", "tags": ["physics"] }
+    ]},
+    { "id": "relativity", "level": "L9", "title": "Relativity math", "lessons": [
+      { "id": "special-relativity", "title": "Minkowski Spacetime & Lorentz Transforms", "pre": ["matrix-transformations", "pythagoras"], "visual": "tilting light-cone diagrams", "tags": ["physics"] },
+      { "id": "general-relativity", "title": "Metric, Tensors & Curved Spacetime", "pre": ["special-relativity", "tensors", "geodesics-connections"], "visual": "rubber sheet to proper geodesics", "tags": ["physics"] }
+    ]},
+    { "id": "quantum-mechanics", "level": "L9", "title": "Quantum mechanics math", "lessons": [
+      { "id": "complex-vector-spaces", "title": "Complex Vector Spaces & Bra-Ket", "pre": ["euler-formula", "inner-products"], "visual": "kets as arrows with phase", "tags": ["physics", "quantum"] },
+      { "id": "wavefunctions-superposition", "title": "Wavefunctions & Superposition", "pre": ["complex-vector-spaces", "fourier-series"], "visual": "adding waves", "tags": ["physics", "quantum"] },
+      { "id": "operators-observables", "title": "Operators, Observables & Eigenstates", "pre": ["wavefunctions-superposition", "eigenvectors"], "visual": "measurement as projection", "tags": ["physics", "quantum"] },
+      { "id": "uncertainty", "title": "Commutators & Uncertainty", "pre": ["operators-observables", "fourier-transform"], "visual": "squeezing a wave packet", "tags": ["physics", "quantum"] },
+      { "id": "schrodinger-equation", "title": "The Schrödinger Equation", "pre": ["operators-observables", "wave-equation"], "visual": "wave packets, particle in a box, tunnelling", "tags": ["physics", "quantum"] },
+      { "id": "spin-bloch", "title": "Spin, Pauli Matrices & the Bloch Sphere", "pre": ["operators-observables"], "visual": "Bloch sphere", "tags": ["physics", "quantum"] },
+      { "id": "entanglement", "title": "Entanglement & Tensor Products", "pre": ["spin-bloch", "tensors"], "visual": "linked coins", "tags": ["physics", "quantum"] },
+      { "id": "density-matrices", "title": "Density Matrices & Measurement", "pre": ["entanglement", "probability-basics"], "visual": "mixed vs. pure states inside the Bloch ball", "tags": ["physics", "quantum"] }
+    ]},
+    { "id": "quantum-computing", "level": "L9", "title": "Quantum computing math", "lessons": [
+      { "id": "qubits-gates", "title": "Qubits & Gates as Unitaries", "pre": ["spin-bloch", "matrix-transformations"], "visual": "circuit simulator", "tags": ["quantum"] },
+      { "id": "deutsch-jozsa", "title": "Deutsch–Jozsa", "pre": ["qubits-gates", "entanglement"], "visual": "interference cancelling answers", "tags": ["quantum"] },
+      { "id": "grover", "title": "Grover's Search", "pre": ["deutsch-jozsa"], "visual": "amplitude amplification bars", "tags": ["quantum"] },
+      { "id": "shor-qft", "title": "Shor's Algorithm & the QFT", "pre": ["grover", "fourier-transform", "fermat-rsa"], "visual": "period finding", "tags": ["quantum"] },
+      { "id": "quantum-error-correction", "title": "Quantum Error Correction", "pre": ["qubits-gates", "finite-fields"], "visual": "repetition codes", "tags": ["quantum"] }
+    ]},
+    { "id": "qft", "level": "L9", "title": "Quantum field theory math (intuitive)", "lessons": [
+      { "id": "fields-fock-space", "title": "Fields & Fock Space", "pre": ["schrodinger-equation", "special-relativity"], "visual": "a mattress of springs", "tags": ["physics", "quantum"] },
+      { "id": "path-integrals-feynman", "title": "Path Integrals & Feynman Diagrams", "pre": ["fields-fock-space", "lagrangian-hamiltonian"], "visual": "summing over all paths", "tags": ["physics", "quantum"] },
+      { "id": "renormalization", "title": "The Renormalisation Idea", "pre": ["path-integrals-feynman"], "visual": "zooming out of a lattice", "tags": ["physics"] }
+    ]},
+    { "id": "gauge-symmetry", "level": "L9", "title": "Gauge theory & symmetry", "lessons": [
+      { "id": "noether-theorem", "title": "Symmetry & Noether's Theorem", "pre": ["lagrangian-hamiltonian", "lie-groups"], "visual": "conserved quantities from symmetry", "tags": ["physics", "history"] },
+      { "id": "gauge-fiber-bundles", "title": "Gauge Theory & Fibre Bundles", "pre": ["noether-theorem", "geodesics-connections"], "visual": "a twisted ribbon over a circle", "tags": ["physics"] }
+    ]},
+    { "id": "strings", "level": "L9", "title": "String & M-theory math (intuitive)", "lessons": [
+      { "id": "extra-dimensions", "title": "Extra Dimensions & Calabi–Yau Manifolds", "pre": ["manifolds", "general-relativity"], "visual": "a garden hose from far away", "tags": ["physics"] },
+      { "id": "dualities-susy", "title": "Dualities, Supersymmetry & Mirror Symmetry", "pre": ["extra-dimensions", "fields-fock-space"], "visual": "two shapes, one physics", "tags": ["physics"] }
+    ]},
+    { "id": "quantum-geometry", "level": "L9", "title": "Quantum geometry & topology", "lessons": [
+      { "id": "noncommutative-geometry", "title": "Noncommutative Geometry", "pre": ["operators-spectra", "manifolds"], "visual": "coordinates that do not commute", "tags": ["quantum"] },
+      { "id": "tqft-quantum-groups", "title": "TQFT & Quantum Groups", "pre": ["categories", "knot-theory", "fields-fock-space"], "visual": "cobordism pants", "tags": ["quantum"] },
+      { "id": "anyons-jones", "title": "Topological Phases, Anyons & the Jones Polynomial", "pre": ["tqft-quantum-groups", "quantum-error-correction"], "visual": "braiding particles", "tags": ["quantum"] }
+    ]},
+    { "id": "modern-frontiers", "level": "L9", "title": "Modern frontiers", "lessons": [
+      { "id": "langlands", "title": "The Langlands Program", "pre": ["representation-theory", "algebraic-number-theory", "analytic-number-theory"], "visual": "a bridge between continents", "tags": ["history"] },
+      { "id": "homotopy-type-theory", "title": "Homotopy Type Theory & Higher Categories", "pre": ["model-proof-type-theory", "fundamental-group", "categories"], "visual": "paths between proofs", "tags": [] },
+      { "id": "condensed-perfectoid", "title": "Condensed Math, p-adics & Perfectoid Spaces", "pre": ["algebraic-number-theory", "compactness"], "visual": "p-adic fractal trees", "tags": [] },
+      { "id": "millennium-problems", "title": "Millennium Prize Problems", "pre": ["riemann-zeta", "algorithms-complexity", "fundamental-group", "elliptic-curves"], "visual": "seven locked doors, one open", "tags": ["history", "puzzles"] },
+      { "id": "proof-assistants-ai", "title": "Proof Assistants (Lean) & AI-Assisted Math", "pre": ["model-proof-type-theory"], "visual": "a proof checked step by step", "tags": [] },
+      { "id": "philosophy-of-math", "title": "Is Math Invented or Discovered?", "pre": ["godel-incompleteness"], "visual": "Platonism vs. formalism", "tags": ["history"] }
+    ]}
+  ]
+}

@@ -1,0 +1,109 @@
+---
+id: integrals
+title: "Integrals as Area"
+level: L4
+topic: integrals
+summary: "How do you measure the area under a curve when no formula fits it? Chop it into rectangles, then chop finer — the staircase melts into the exact answer."
+prerequisites: [derivatives, sigma-notation]
+next: [ftc, multiple-integrals, slope-fields]
+tags: [history]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Integral (https://en.wikipedia.org/wiki/Integral)"
+  - "Wikipedia: Riemann sum (https://en.wikipedia.org/wiki/Riemann_sum)"
+  - "Wikipedia: Riemann integral (https://en.wikipedia.org/wiki/Riemann_integral)"
+  - "Stewart, Calculus: Early Transcendentals, §5.1–5.2 (Areas and distances; the definite integral)"
+  - "Spivak, Calculus, ch. 13 (Integrals: upper and lower sums)"
+realWorld: "A car's trip computer adds up speed × tiny time slices to get distance — that's an integral. Engineers integrate to find how much water a dam holds back, doctors integrate drug concentration over time to get the total dose a patient absorbed, and every physics engine in a video game integrates velocity to move objects frame by frame."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Rectangles are easy: width × height. Curves are hard. So… cheat with rectangles?" />
+
+<RiemannSum expr="x^2" a={0} b={2} n={2} mode="left" title="Slide n up. Watch the staircase melt into the curve." />
+
+Two fat rectangles miss a lot of area. A hundred skinny ones miss almost nothing. Where is the total heading?
+
+</Hook>
+
+<Play>
+
+Under the orange curve <M t="y = x^2" />, from 0 to 2, we stack <M t="n" /> rectangles. Each has width <M t="\Delta x" /> ("a little bit of x") and height taken from the curve.
+
+<RiemannSum expr="x^2" a={0} b={2} n={4} mode="left" title="Try left, mid and right" />
+
+Try **left**, **right** and **mid**: they pick each rectangle's height at its left edge, right edge, or middle. Left undershoots, right overshoots. Push <M t="n" /> up and all three crowd toward one number: about **2.6667**.
+
+<Dot pose="point" say="With n = 4: left gives 1.75, right gives 3.75, mid gives 2.625. The true area is trapped between left and right." />
+
+</Play>
+
+<See>
+
+Analogy: **paying for a curvy carpet** by the square tile. Big tiles waste carpet at the edges; tiny tiles fit almost perfectly. The exact area is the price when the tiles are infinitely small.
+
+Where the analogy breaks: a carpet can't be negative, but area **below** the x-axis counts as negative.
+
+<RiemannSum expr="sin(x)" a={0} b={6.2832} n={12} mode="mid" view={{ x: [-0.5, 6.8], y: [-1.5, 1.5] }} title="sin x over a full wave: the dips cancel the bumps" />
+
+Over a full wave of <M t="\sin x" />, the rectangles below the axis have negative height, so the total is 0. The integral measures **signed** area.
+
+Now watch the notation grow out of the picture. The Σ ("add them all up") becomes a stretched S — the integral sign:
+
+<FormulaMorph
+  title="From a sum of rectangles to an integral"
+  frames={["\\sum_{i=1}^{n} | f(x_i) | \\Delta x", "\\lim_{n\\to\\infty} | \\sum_{i=1}^{n} | f(x_i) | \\Delta x", "\\int_0^2 | f(x) | dx", "\\int_0^2 | x^2 | dx | = | \\tfrac{8}{3}"]}
+  captions={["n rectangles: height × width, added up.", "Let the rectangles get infinitely thin…", "…Σ becomes ∫ and Δx becomes dx.", "For x² from 0 to 2 the area is exactly 8/3 ≈ 2.667."]}
+/>
+
+<Depth level="student">
+
+**Why 8/3?** With right endpoints, <M t="\Delta x = 2/n" /> and <M t="x_i = 2i/n" />, so
+
+<M display t="\sum_{i=1}^{n}\left(\frac{2i}{n}\right)^2\frac{2}{n} = \frac{8}{n^3}\sum_{i=1}^{n} i^2 = \frac{8}{n^3}\cdot\frac{n(n+1)(2n+1)}{6} \;\to\; \frac{8\cdot 2}{6} = \frac{8}{3}." />
+
+**A teaser of what comes next.** Let <M t="A(x)" /> be the area under <M t="t^2" /> from 0 to <M t="x" />. Nudge <M t="x" /> by <M t="h" />: you add a thin sliver of width <M t="h" /> and height about <M t="x^2" />, so <M t="\frac{A(x+h) - A(x)}{h} \approx x^2" />. The **slope** of the area function is the original curve! Here <M t="A(x) = x^3/3" />, and <M t="A(2) = 8/3" />. That is the Fundamental Theorem of Calculus.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The definite integral** of <M t="f" /> from <M t="a" /> to <M t="b" /> is the limit of Riemann sums as the rectangles get thinner:
+
+<LinkedFormula
+  tex="[[area: \int_a^b f(x)\,dx]] = \lim_{n \to \infty} \sum_{i=1}^{n} f(x_i)\,[[dx: \Delta x]], \qquad \Delta x = \frac{b-a}{n}"
+  links={{ area: { c: 1, label: "the area — sum of all rectangles" }, dx: { c: 3, label: "Δx — width of one rectangle" } }}
+/>
+
+<RiemannSum expr="x^2" a={0} b={2} n={8} mode="mid" title="Hover a symbol to see its part" />
+
+Here <M t="x_i" /> is any sample point inside the i-th strip — left, right or mid. For a continuous <M t="f" />, every choice gives the same limit.
+
+<Depth level="rigorous">
+
+**Riemann's definition.** For a partition <M t="P: a = x_0 < x_1 < \dots < x_n = b" />, let <M t="U(f,P) = \sum M_i\,\Delta x_i" /> and <M t="L(f,P) = \sum m_i\,\Delta x_i" />, where <M t="M_i, m_i" /> are the sup and inf of <M t="f" /> on <M t="[x_{i-1}, x_i]" />. <M t="f" /> is **Riemann integrable** when <M t="\sup_P L(f,P) = \inf_P U(f,P)" />; that common value is <M t="\int_a^b f" />. Every Riemann sum lies between <M t="L" /> and <M t="U" />, so all tagging choices converge together.
+
+**Theorem.** Every continuous <M t="f" /> on <M t="[a,b]" /> is integrable (uniform continuity makes <M t="U - L" /> as small as we like). Bounded functions with finitely many jumps are integrable too; the indicator of the rationals on <M t="[0,1]" /> is not (<M t="L = 0" />, <M t="U = 1" /> for every partition) — Lebesgue's theory fixes that.
+
+**Error.** For the midpoint rule with <M t="|f''| \le K" />, the error is at most <M t="\frac{K(b-a)^3}{24n^2}" />. For <M t="x^2" /> on <M t="[0,2]" /> that bound is exactly <M t="\frac{2}{3n^2}" />.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Using 4 left rectangles under $y = x^2$ from 0 to 2, what total area do you get?" answer={1.75} tolerance={0.001} hint="$\Delta x = 0.5$; heights $f(0), f(0.5), f(1), f(1.5)$." explain="$(0 + 0.25 + 1 + 2.25)\times 0.5 = 1.75$ — an undershoot, since $x^2$ is rising." />
+
+<RiemannSum expr="x^2" a={0} b={2} n={4} mode="left" task={{ prompt: "Get the error below 0.01. (Tip: left rectangles can't do it even with n = 100 — try another sample point.)", on: "error", atMost: 0.01 }} />
+
+<RiemannSum expr="sin(x)" a={0} b={3.1416} n={2} mode="left" view={{ x: [-0.3, 3.5], y: [-0.3, 1.3] }} task={{ prompt: "One arch of $\\sin x$: make the rectangles add up to 2 (within 0.01).", on: "sum", target: 2, tolerance: 0.01 }} />
+
+<Exercise kind="number" prompt="What is the exact value of $\int_0^2 x^2\,dx$? (decimal is fine)" answer={2.6667} tolerance={0.001} hint="It is a fraction with denominator 3." explain="$\int_0^2 x^2\,dx = \frac{8}{3} \approx 2.6667$." />
+
+<Exercise kind="choice" prompt="Let $A(x)$ be the area under $y = t^2$ from $0$ to $x$. How fast is $A$ growing at $x = 2$?" choices={["$\\frac{8}{3}$", "$4$", "$2$", "$8$"]} answer={1} hint="Nudging $x$ adds a thin sliver whose height is the curve's height there." explain="The rate of change of the area is the height of the curve: $A'(2) = 2^2 = 4$. (That's the Fundamental Theorem of Calculus.)" />
+
+</Try>

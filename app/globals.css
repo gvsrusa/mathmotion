@@ -1,0 +1,112 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+@import "mafs/core.css";
+
+/* ---- Design tokens: dark-first (Animation vs. Math), one accent ---- */
+:root {
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #0b0b0b;
+  --surface-2: #151515;
+  --grid: #161616;
+  --line: #2a2a2a;
+  --ink: #ffffff;
+  --muted: #a3a3a3;
+  --accent: #ff7a00;
+  --accent-ink: #000000;
+  /* Okabe–Ito colour-blind-safe palette for linked symbols */
+  --link-1: #56b4e9;
+  --link-2: #009e73;
+  --link-3: #f0e442;
+  --link-4: #cc79a7;
+  --link-5: var(--accent); /* slot 5 = the accent, so formulas match accent-coloured visuals */
+  --ok: #009e73;
+  --bad: #d55e00;
+  --dur-fast: 150ms;
+  --dur: 400ms;
+  --font-glyph: var(--font-mono), ui-monospace, monospace;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #fbfaf7;
+  --surface: #ffffff;
+  --surface-2: #f1efe9;
+  --grid: #ebe8e1;
+  --line: #d6d2c8;
+  --ink: #111111;
+  --muted: #555555;
+  --accent: #c25400;
+  --accent-ink: #ffffff;
+  --link-1: #0072b2;
+  --link-2: #007a5a;
+  --link-3: #8a7a00;
+  --link-4: #a8487f;
+}
+
+:root[data-motion="reduce"] {
+  --dur-fast: 0ms;
+  --dur: 0ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) {
+    --dur-fast: 0ms;
+    --dur: 0ms;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-ok: var(--ok);
+  --color-bad: var(--bad);
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, monospace;
+}
+
+html { background: var(--bg); }
+body {
+  background-color: var(--bg);
+  /* faint grid, like the reference video's paper */
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 40px 40px;
+  color: var(--ink);
+}
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+::selection { background: var(--accent); color: var(--accent-ink); }
+
+/* Mafs theme bridge */
+.MafsView {
+  --mafs-bg: var(--surface);
+  --mafs-fg: var(--ink);
+  --mafs-origin-color: var(--muted);
+  --mafs-line-color: var(--grid);
+  --mafs-orange: var(--accent);
+  --mafs-blue: var(--link-1);
+  --mafs-green: var(--link-2);
+  --mafs-yellow: var(--link-3);
+  --mafs-pink: var(--link-4);
+  --mafs-red: var(--bad);
+  border-radius: 12px;
+  touch-action: none;
+}
+
+/* Linked formula symbols */
+.mm-formula [data-link] { cursor: pointer; border-radius: 3px; transition: background var(--dur-fast), color var(--dur-fast); }
+.mm-formula [data-link]:focus-visible { outline: 2px solid currentColor; }
+.mm-formula [data-link].is-active { background: color-mix(in srgb, currentColor 22%, transparent); }
+
+.katex { font-size: 1.15em; }
+.prose-mm p { max-width: 60ch; line-height: 1.65; }
+.prose-mm p + p { margin-top: 0.75rem; }
+
+input[type="range"] { accent-color: var(--accent); }
