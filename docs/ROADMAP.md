@@ -27,7 +27,7 @@ Total nodes: 215.
 | p3-f | logistic-map, lorenz-attractor, mandelbrot-julia (**FractalExplorer**, now in Playground), game-theory, information-theory, loss-surfaces, backpropagation, convolution | ✅ merged |
 | p3-g | sequences-completeness, compactness, uniform-convergence, measure-lebesgue, holomorphic-maps, cauchy-integral, residues, riemann-zeta | ✅ merged |
 | p3-h | groups, rings-fields, finite-fields, galois-theory, open-sets-continuity, homeomorphism, mobius-klein, fundamental-group, knot-theory | ⏳ |
-| p3-i | curves-surfaces, theorema-egregium, manifolds, geodesics-connections, representation-theory, lie-groups, banach-hilbert, operators-spectra (+ generic **ParametricSurface3D**) | ⏳ |
+| p3-i | curves-surfaces, theorema-egregium, manifolds, geodesics-connections, representation-theory, lie-groups, banach-hilbert, operators-spectra (+ generic **ParametricSurface3D**) | ✅ merged |
 | p3-j | varieties, elliptic-curves, algebraic-number-theory, analytic-number-theory, categories, zfc-ordinals, axiom-of-choice, model-proof-type-theory | ✅ merged |
 
 ⏳ = an agent was working on it when this was written. On resume, check each branch:
