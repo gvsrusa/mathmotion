@@ -10,6 +10,7 @@ brief; §8 defines Phases 1–4)._
 | 1 MVP | scaffold, design system, mascot, core visuals, Knowledge Map (all 215 nodes), 12 lessons | ✅ done |
 | 2 | rest of L0–L4, L5 linear algebra, L6 probability & statistics (89 lessons) + playground tools | ✅ done, tested, pushed |
 | 3 | L6 discrete/logic/computation, L7 applied, L8 pure (81 lessons) | ✅ done, tested (447 e2e incl. per-lesson axe), pushed |
+| 1.1 | review (spaced repetition), daily challenge, progress page, badges, level emblems, 3 playground tools — see `docs/IMPROVEMENT-PLAN.md` | ✅ done on branch `v1.1-features` |
 | 4 | L9 frontier & quantum (33 lessons) + quantum circuit simulator + paths polish | ✅ done, tested (523 e2e incl. per-lesson axe on all 215), pushed — 1.0.0 |
 
 Built lessons are whatever MDX exists under `content/` (`npm run gen` prints the count).

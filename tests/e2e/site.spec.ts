@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-const ROUTES = ["/", "/map/", "/paths/", "/playground/", "/symbols/", "/history/", "/components/", "/learn/L4/euler/euler-formula/", "/learn/L0/number-sense/counting/", "/learn/L9/quantum-computing/grover/",
+const ROUTES = ["/", "/me/", "/review/", "/map/", "/paths/", "/playground/", "/symbols/", "/history/", "/components/", "/learn/L4/euler/euler-formula/", "/learn/L0/number-sense/counting/", "/learn/L9/quantum-computing/grover/",
   // one lesson per Phase-2 package
   "/learn/L0/place-value/place-value/", "/learn/L1/order-of-operations/order-of-operations/", "/learn/L2/polynomials/quadratics/",
   "/learn/L3/constructions/compass-straightedge/", "/learn/L3/vectors-geom/dot-cross-product/", "/learn/L4/integrals/ftc/",
@@ -78,4 +78,23 @@ test("works offline after first load", async ({ page, context }) => {
   await page.goto("/learn/L4/euler/euler-formula/");
   await expect(page.locator("h1")).toContainText("Euler");
   await context.setOffline(false);
+});
+
+test("review: finished lessons feed the queue; progress page shows the badge", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() =>
+    localStorage.setItem("mm:progress", JSON.stringify({ completed: ["counting"], xp: 50, days: [], last: "counting", review: {}, reviewed: 0 })),
+  );
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: /Continue: Counting/ })).toBeVisible();
+  await page.goto("/review/");
+  await expect(page.getByText(/Question 1 of \d+/)).toBeVisible();
+  // first button of the session card = first choice, or "Check" on an empty answer — both grade it
+  await page.getByTestId("exercise").nth(1).getByRole("button").first().click();
+  await page.getByRole("button", { name: /Next|Finish/ }).click();
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("mm:progress")!));
+  expect(stored.reviewed).toBe(1);
+  expect(Object.keys(stored.review)[0]).toMatch(/^counting#/);
+  await page.goto("/me/");
+  await expect(page.getByText(/First lesson/)).toBeVisible();
 });

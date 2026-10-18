@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.0 — Learning loop & graphics — 2026-10-18
+
+Plan and research: `docs/IMPROVEMENT-PLAN.md`.
+- **Review** (`/review`): all 698 lesson exercises extracted at build time; Leitner spaced
+  repetition (1/2/4/8/16 days), interleaved across lessons, 10 per session, "show answer".
+- **Daily challenge** on `/review`, drawn from lessons you've done or can start now.
+- **My progress** (`/me`): stats, "continue where you left off", ready-next lessons, level
+  progress rings, 12-week activity heatmap, 19 badges (derived from progress, nothing new stored).
+- Home: "Continue" bar for returning learners; generative SVG emblem per level on the level cards.
+- Lesson-complete particle burst (off under reduced motion); map rings pulse on ready-next lessons.
+- Playground: Fourier drawing machine (Epicycles), Lorenz attractor, Bloch sphere, plus a tool jump-nav.
+
 ## 1.0.0 — Phase 4: L9 frontier & quantum — the full curriculum — 2026-10-18
 
 - 33 new lessons (all 215 built): Lagrangian/Hamiltonian mechanics, symplectic geometry, special

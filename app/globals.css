@@ -110,3 +110,21 @@ body {
 .prose-mm p + p { margin-top: 0.75rem; }
 
 input[type="range"] { accent-color: var(--accent); }
+
+/* Lesson-complete burst (CompleteButton); hidden when motion is reduced. */
+@keyframes spark {
+  from { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.3); opacity: 0; }
+}
+.spark { animation: spark 700ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards; }
+[data-motion="reduce"] .spark { display: none; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion="full"]) .spark { display: none; } }
+
+/* Knowledge map: lessons ready to learn next breathe gently. */
+@keyframes ready-pulse { 50% { opacity: 0.25; } }
+.ready-pulse { animation: ready-pulse 2.4s ease-in-out infinite; }
+[data-motion="reduce"] .ready-pulse { animation: none; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion="full"]) .ready-pulse { animation: none; } }
+
+/* In-page jump targets (playground nav) clear the sticky header. */
+h2[id$="-h"] { scroll-margin-top: 7rem; }

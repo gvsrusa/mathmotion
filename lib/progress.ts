@@ -1,9 +1,22 @@
 "use client";
 import { useSyncExternalStore } from "react";
 
-export type Progress = { completed: string[]; xp: number; days: string[] };
+/** Leitner box (1–5) and next due day of one review card (an exercise id). */
+export type Card = { box: number; due: string };
+export type Progress = {
+  completed: string[];
+  xp: number;
+  days: string[];
+  /** Last lesson opened, for "Continue". */
+  last?: string;
+  review: Record<string, Card>;
+  /** Total review answers given (for badges). */
+  reviewed: number;
+  /** Day the daily challenge was last solved. */
+  daily?: string;
+};
 const KEY = "mm:progress";
-const EMPTY: Progress = { completed: [], xp: 0, days: [] };
+const EMPTY: Progress = { completed: [], xp: 0, days: [], review: {}, reviewed: 0 };
 const listeners = new Set<() => void>();
 let cache: { raw: string | null; value: Progress } = { raw: null, value: EMPTY };
 
@@ -29,7 +42,7 @@ function write(p: Progress) {
   listeners.forEach((l) => l());
 }
 
-const today = () => new Date().toISOString().slice(0, 10);
+export const today = () => new Date().toISOString().slice(0, 10);
 
 /** Consecutive days ending today (or yesterday) on which the learner earned XP. */
 export function streak(days: string[], now = today()): number {
@@ -46,7 +59,7 @@ export function streak(days: string[], now = today()): number {
 
 export function addXp(amount: number) {
   const p = read();
-  const days = p.days.includes(today()) ? p.days : [...p.days, today()].slice(-60);
+  const days = p.days.includes(today()) ? p.days : [...p.days, today()].slice(-120);
   write({ ...p, xp: p.xp + amount, days });
 }
 
@@ -55,6 +68,21 @@ export function completeLesson(id: string) {
   if (p.completed.includes(id)) return;
   write({ ...p, completed: [...p.completed, id] });
   addXp(50);
+}
+
+export function visitLesson(id: string) {
+  const p = read();
+  if (p.last !== id) write({ ...p, last: id });
+}
+
+export function saveCard(id: string, card: Card) {
+  const p = read();
+  write({ ...p, review: { ...p.review, [id]: card }, reviewed: p.reviewed + 1 });
+}
+
+export function solveDaily() {
+  const p = read();
+  if (p.daily !== today()) write({ ...p, daily: today() });
 }
 
 export function useProgress(): Progress {

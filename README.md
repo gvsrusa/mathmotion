@@ -29,6 +29,7 @@ app/                     routes (static export)
   map/                   Knowledge Map (galaxy + list view, "path to X")
   learn/[level]/[topic]/[lesson]/   lessons (MDX)
   playground/ symbols/ history/ paths/ components/ (gallery)
+  me/ review/            progress dashboard; spaced-repetition review + daily challenge
 components/
   visuals/               reusable visuals (NumberLine, UnitCircle, FunctionPlot, RiemannSum,
                          SeriesBuilder, ComplexPlane, Helix3D, FormulaMorph, LinkedFormula,

@@ -5,6 +5,7 @@ import { byId, lessonHref, levels, nodes, pathTo, successors, topics, type Node 
 import { ringRadius } from "@/lib/curriculum";
 import type { Pos, TopicLabel } from "@/lib/mapLayout";
 import { useProgress } from "@/lib/progress";
+import { readyNext } from "@/lib/stats";
 import { useAnnounce } from "./Providers";
 import { t } from "@/lib/i18n";
 
@@ -14,6 +15,7 @@ type Cam = { k: number; x: number; y: number };
 export function KnowledgeMap({ pos, topicLabels }: { pos: Pos[]; topicLabels: TopicLabel[] }) {
   const P = useMemo(() => new Map(pos.map((p) => [p.id, p])), [pos]);
   const done = new Set(useProgress().completed);
+  const ready = new Set(readyNext(done, nodes, Infinity).map((n) => n.id));
   const announce = useAnnounce();
   const [cam, setCam] = useState<Cam>({ k: 1, x: 0, y: 0 });
   const [sel, setSel] = useState<string | null>(null);
@@ -198,6 +200,7 @@ export function KnowledgeMap({ pos, topicLabels }: { pos: Pos[]; topicLabels: To
                 const dim = (sel && !related.has(n.id) && !onPath.has(n.id)) || (target && !onPath.has(n.id) && !related.has(n.id));
                 return (
                   <g key={n.id} transform={`translate(${p.x} ${p.y})`} opacity={dim ? 0.25 : 1} onClick={() => choose(n.id)} className="cursor-pointer">
+                    {ready.has(n.id) && <circle r={fs(11)} fill="none" stroke="#ff7a00" strokeWidth={fs(1.5)} className="ready-pulse" />}
                     <circle
                       r={fs(n.built ? 6 : 3.5)}
                       fill={isDone ? "#ff7a00" : n.built ? "#ff7a00" : "#0b0b0b"}
@@ -230,6 +233,7 @@ export function KnowledgeMap({ pos, topicLabels }: { pos: Pos[]; topicLabels: To
             <li><span className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-[#ff7a00]/75" />{t("map.legend.built")}</li>
             <li><span className="mr-1 inline-block h-2.5 w-2.5 rounded-full border border-[#777]" />{t("map.legend.stub")}</li>
             <li><span className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-[#ff7a00] shadow-[0_0_8px_#ff7a00]" />{t("map.legend.done")}</li>
+            <li><span className="mr-1 inline-block h-2.5 w-2.5 rounded-full border border-[#ff7a00]" />{t("map.legend.ready")}</li>
           </ul>
         </div>
       ) : (

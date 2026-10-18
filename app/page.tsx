@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { HeroScene } from "@/components/ui/HeroScene";
+import { ContinueBanner } from "@/components/ui/ContinueBanner";
+import { Emblem } from "@/components/ui/Emblem";
 import { LazyExplain as ExplainThis } from "@/components/ui/LazyExplain";
 import { lessonHref, levels, nodes } from "@/lib/curriculum";
 import { t } from "@/lib/i18n";
@@ -14,6 +16,7 @@ export default function Home() {
           Why does <span className="text-accent">e<sup>iπ</sup> = −1</span>?
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-lg text-muted">{t("hero.sub")}</p>
+        <ContinueBanner />
         <HeroScene />
         <div className="mt-2 flex flex-wrap justify-center gap-3">
           <Link href={lessonHref(first)} className="rounded-xl bg-accent px-6 py-3 font-semibold text-accent-ink">
@@ -37,7 +40,8 @@ export default function Home() {
             const count = nodes.filter((n) => n.level === l.id).length;
             return (
               <li key={l.id}>
-                <Link href={`/map/?level=${l.id}`} className="block h-full rounded-xl border border-line bg-surface p-4 hover:border-accent">
+                <Link href={`/map/?level=${l.id}`} className="group relative block h-full overflow-hidden rounded-xl border border-line bg-surface p-4 hover:border-accent">
+                  <Emblem level={l.id} size={64} className="absolute -right-2 -top-2 text-muted opacity-40 transition-opacity duration-(--dur) group-hover:opacity-100" />
                   <span className="font-mono text-accent">{l.id}</span>
                   <span className="mt-1 block font-semibold">{l.title}</span>
                   <span className="mt-1 block text-sm text-muted">{l.blurb}</span>

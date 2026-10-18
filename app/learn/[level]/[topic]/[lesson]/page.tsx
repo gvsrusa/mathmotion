@@ -6,7 +6,7 @@ import { loadLesson } from "@/lib/content";
 import { LessonProvider } from "@/components/lesson/LessonContext";
 import { DepthToggle, LessonMascot } from "@/components/lesson/Steps";
 import { STEPS } from "@/lib/lesson";
-import { CompleteButton } from "@/components/lesson/CompleteButton";
+import { CompleteButton, TrackVisit } from "@/components/lesson/CompleteButton";
 import { Mascot } from "@/components/visuals/Mascot";
 import { tex } from "@/components/lesson/MathText";
 import { t } from "@/lib/i18n";
@@ -89,6 +89,7 @@ export default async function LessonPage({ params }: { params: Promise<Params> }
   const { content, frontmatter: fm } = await loadLesson(n);
   return (
     <LessonProvider>
+      <TrackVisit id={n.id} />
       <article className="mx-auto max-w-3xl px-4 pb-24 pt-8">
         <header className="mb-2">
           {crumbs}

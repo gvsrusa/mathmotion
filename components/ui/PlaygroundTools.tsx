@@ -1,6 +1,6 @@
 "use client";
 import { useDeferredValue, useState } from "react";
-import { FractalExplorer, GeometryBoard, GraphNetwork, MatrixTransform, ProbabilitySim, QuantumCircuit, Surface3D, VectorField } from "@/components/visuals";
+import { BlochSphere, Epicycles, FractalExplorer, GeometryBoard, GraphNetwork, LorenzAttractor, MatrixTransform, ProbabilitySim, QuantumCircuit, Surface3D, VectorField } from "@/components/visuals";
 import { LessonProvider } from "@/components/lesson/LessonContext";
 
 function Field({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
@@ -75,6 +75,21 @@ export function PlaygroundTools() {
           <h2 id="qc-h" className="text-xl font-semibold">Quantum circuit simulator</h2>
           <p className="mt-1 text-sm text-muted">Up to 10 qubits: tap a wire to place gates, or load Bell, GHZ, Deutsch–Jozsa, Grover or QFT.</p>
           <QuantumCircuit title="Build a circuit" />
+        </section>
+        <section aria-labelledby="epi-h">
+          <h2 id="epi-h" className="text-xl font-semibold">Fourier drawing machine</h2>
+          <p className="mt-1 text-sm text-muted">Pick ✎ Draw and sketch any loop — spinning circles redraw it. More circles, sharper copy.</p>
+          <Epicycles preset="heart" n={20} title="Draw with circles" />
+        </section>
+        <section aria-labelledby="lor-h">
+          <h2 id="lor-h" className="text-xl font-semibold">Lorenz attractor</h2>
+          <p className="mt-1 text-sm text-muted">Two almost identical starts drift apart: the butterfly effect. Change σ, ρ, β and watch the wings.</p>
+          <LorenzAttractor title="Chaos in 3D" />
+        </section>
+        <section aria-labelledby="bloch-h">
+          <h2 id="bloch-h" className="text-xl font-semibold">Bloch sphere</h2>
+          <p className="mt-1 text-sm text-muted">One qubit is a point on a sphere. Apply gates and measure.</p>
+          <BlochSphere theta={60} phi={120} title="A single qubit" />
         </section>
         <section aria-labelledby="prob-h">
           <h2 id="prob-h" className="text-xl font-semibold">Probability simulator</h2>

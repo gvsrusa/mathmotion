@@ -9,6 +9,7 @@ import { t } from "@/lib/i18n";
 const NAV = [
   ["/map/", "nav.map"],
   ["/paths/", "nav.paths"],
+  ["/review/", "nav.review"],
   ["/playground/", "nav.playground"],
   ["/symbols/", "nav.symbols"],
   ["/history/", "nav.history"],
@@ -43,12 +44,10 @@ export function Header() {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2">
-          {p.xp > 0 && (
-            <span className="font-mono text-xs text-muted" title={days ? t("ui.streak", { days }) : undefined}>
-              {t("ui.xp", { xp: p.xp })}
-              {days > 1 && ` · 🔥${days}`}
-            </span>
-          )}
+          <Link href="/me/" aria-current={path.startsWith("/me/") ? "page" : undefined} className="font-mono text-xs text-muted hover:text-ink aria-[current=page]:text-accent" title={days ? t("ui.streak", { days }) : undefined}>
+            {p.xp > 0 ? t("ui.xp", { xp: p.xp }) : t("nav.me")}
+            {days > 1 && ` · 🔥${days}`}
+          </Link>
           <SearchDialog />
           <button
             type="button"

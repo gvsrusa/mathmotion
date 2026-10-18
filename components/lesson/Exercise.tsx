@@ -32,6 +32,8 @@ type Props = {
   hint?: string;
   /** Shown after a correct answer: the "why". */
   explain?: string;
+  /** Called on every check (review mode grades the first one). */
+  onResult?: (ok: boolean) => void;
 } & (
   | { kind: "number"; answer: number; tolerance?: number; unit?: string }
   | { kind: "choice"; choices: string[]; answer: number }
@@ -55,6 +57,7 @@ export function Exercise(props: Props) {
       ok = choice === props.answer;
     }
     setState(ok ? "ok" : "bad");
+    props.onResult?.(ok);
     if (ok) solve(id);
     else react("think", "Close! Peek at the hint?");
   }
