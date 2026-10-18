@@ -1,0 +1,107 @@
+---
+id: banach-hilbert
+title: "Normed, Banach & Hilbert Spaces"
+level: L8
+topic: functional-analysis
+summary: "Change how you measure length and the 'unit circle' becomes a diamond or a square. Add completeness and angles, and functions become points in an infinite-dimensional space."
+prerequisites: [abstract-vector-spaces, sequences-completeness, inner-products]
+next: [operators-spectra, complex-vector-spaces]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Erwin Kreyszig, Introductory Functional Analysis with Applications (Wiley, 1978), ch. 1–3"
+  - "Haïm Brezis, Functional Analysis, Sobolev Spaces and Partial Differential Equations (Springer, 2011), ch. 1, 4 and 5"
+  - "Walter Rudin, Real and Complex Analysis, 3rd ed. (McGraw-Hill, 1987), ch. 4"
+  - "Wikipedia: Lp space (https://en.wikipedia.org/wiki/Lp_space)"
+realWorld: "MRI scanners run faster thanks to compressed sensing, which minimises the ℓ¹ norm: the diamond's sharp corners favour sparse answers. JPEG and MP3 store a picture or a song by its coordinates in an orthonormal basis and throw away the small ones. Quantum states are unit vectors in a Hilbert space."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Which shape is a circle? A taxi driver, a chess king and a crow all disagree!" />
+
+<NormBalls p={1} title="Three different 'circles'" />
+
+A circle is everything at distance 1 from the centre. But "distance" is a choice. Measure it the taxi way — blocks east plus blocks north — and the circle is a diamond.
+
+</Hook>
+
+<Play>
+
+Slide <M t="p" />. At <M t="p = 1" /> you get the taxi diamond, at <M t="p = 2" /> the ordinary round circle, and as <M t="p \to \infty" /> a square: the chess king's distance, the bigger of the two steps. Drag <M t="x" /> and read its length in every norm.
+
+<NormBalls p={3} />
+
+<Dot pose="point" say="Is there a point that is inside the square but outside the diamond?" />
+
+The analogy "a norm is just a way to measure distance" breaks below <M t="p = 1" />: the shape caves in, and the triangle inequality fails — no longer a norm.
+
+</Play>
+
+<See>
+
+A **norm** <M t="\|x\|" /> is any length that is zero only at 0, scales (<M t="\|cx\| = |c|\,\|x\|" />) and obeys the triangle inequality. A vector space with a norm is a **normed space**.
+
+Functions are vectors too, but in infinitely many dimensions new things can go wrong. These ramps get closer and closer in the **average** (<M t="L^2" />) sense, yet the sup distance between neighbours stays at ¼ — and their limit is a jump, not a continuous function.
+
+<NormBalls mode="cauchy" n={5} m={10} />
+
+So continuous functions with the <M t="L^2" /> norm have holes: a Cauchy sequence with no limit inside the space. A normed space with no holes is a **Banach space**.
+
+<Depth level="student">
+
+Finite-dimensional norms are all equivalent: in <M t="\mathbb{R}^n" />, <M t="\|x\|_\infty \le \|x\|_2 \le \|x\|_1 \le n\,\|x\|_\infty" />, so they agree on which sequences converge. In infinite dimensions they can disagree: for the ramps <M t="f_n" />, <M t="\|f_n - f_{2n}\|_2 \to 0" /> but <M t="\|f_n - f_{2n}\|_\infty = \tfrac14" />. With the sup norm <M t="C[0,1]" /> is complete; with the <M t="L^2" /> norm its completion is <M t="L^2[0,1]" />.
+
+</Depth>
+
+Some norms come from an **inner product** — a way to measure angles. Drag <M t="x" /> and <M t="y" />: the parallelogram law holds for every pair only when <M t="p = 2" />.
+
+<NormBalls p={2} parallelogram title="Only p = 2 has angles" />
+
+A complete space whose norm comes from an inner product is a **Hilbert space**. There, sines and cosines are perpendicular axes, and a function's Fourier coefficients are its coordinates.
+
+<NormBalls mode="fourier" terms={3} />
+
+<Depth level="rigorous">
+
+**Banach spaces.** <M t="\ell^p" /> (<M t="1 \le p \le \infty" />) and <M t="L^p(\mu)" /> are complete (Riesz–Fischer); Minkowski's inequality gives the triangle inequality, and Hölder's <M t="\sum |x_i y_i| \le \|x\|_p \|y\|_q" /> with <M t="\tfrac1p + \tfrac1q = 1" /> identifies <M t="(\ell^p)^* = \ell^q" /> for <M t="1 \le p < \infty" />. **Jordan–von Neumann:** a norm comes from an inner product iff it satisfies <M t="\|x+y\|^2 + \|x-y\|^2 = 2\|x\|^2 + 2\|y\|^2" />, then recovered by polarisation. **Hilbert spaces:** the projection theorem (closest points in closed convex sets exist and are unique), the Riesz representation <M t="H^* \cong H" />, and orthonormal bases: for <M t="(e_k)" /> complete in <M t="H" />, <M t="x = \sum \langle x, e_k\rangle e_k" /> and Parseval <M t="\|x\|^2 = \sum |\langle x, e_k\rangle|^2" />. Every separable infinite-dimensional Hilbert space is isometric to <M t="\ell^2" /> (Brezis ch. 5).
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The <M t="\ell^p" /> norm and its unit ball.** For <M t="1 \le p < \infty" />:
+
+<LinkedFormula
+  tex="[[x: \|x\|_p]] = \left( |x_1|^p + |x_2|^p \right)^{1/p}"
+  links={{ x: { c: 4, label: "‖x‖ₚ — the length of x" } }}
+/>
+
+<LinkedFormula
+  tex="[[ball: B_p]] = \{ x : \|x\|_p \le 1 \}"
+  links={{ ball: { c: 5, label: "Bₚ — the unit ball" } }}
+/>
+
+<NormBalls p={1.5} x={[0.6, 0.6]} title="Hover a symbol to see its part" />
+
+A **Banach space** is a complete normed space; a **Hilbert space** is a Banach space whose norm comes from an inner product, <M t="\|x\| = \sqrt{\langle x, x\rangle}" />.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="What is the taxi length $\|(3, -4)\|_1$?" answer={7} tolerance={0} hint="Add the absolute values." explain="$|3| + |-4| = 7$ — longer than the crow's $\|(3,-4)\|_2 = 5$." />
+
+<Exercise kind="number" prompt="What is the chess-king length $\|(3, -4)\|_\infty$?" answer={4} tolerance={0} hint="Take the biggest absolute value." explain="$\max(3, 4) = 4$: a king needs 4 moves." />
+
+<NormBalls p={1} task={{ prompt: "Drag $x$ onto the edge of the diamond: make $\\|x\\|_1 = 1$.", target: 1, tolerance: 0.03, on: "norm" }} />
+
+<Exercise kind="choice" prompt="For which $p$ does the $\ell^p$ norm satisfy the parallelogram law (so it comes from an inner product)?" choices={["$p = 1$", "$p = 2$", "$p = 3$", "$p = \\infty$"]} answer={1} hint="Drag $x$ and $y$ in the parallelogram demo and watch the gap." explain="Only $p = 2$: then $\|x\|_2^2 = x \cdot x$." />
+
+<NormBalls mode="cauchy" task={{ prompt: "Keep $m = 2n$ and make the ramps closer than $0.03$ in $L^2$.", atMost: 0.03, on: "dist2" }} />
+
+<NormBalls mode="fourier" task={{ prompt: "Add Fourier terms until the square wave's $L^2$ error is below $0.5$.", atMost: 0.5, on: "error" }} />
+
+</Try>

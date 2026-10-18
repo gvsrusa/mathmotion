@@ -1,0 +1,99 @@
+---
+id: representation-theory
+title: "Representation Theory"
+level: L8
+topic: lie-representation
+summary: "Turn every symmetry into a matrix, and hard questions about groups become linear algebra. Traces — characters — tell you everything."
+prerequisites: [groups, matrix-transformations]
+next: [lie-groups, langlands]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Jean-Pierre Serre, Linear Representations of Finite Groups (Springer GTM 42, 1977), ch. 1–2"
+  - "William Fulton & Joe Harris, Representation Theory: A First Course (Springer GTM 129, 1991), ch. 1–2"
+  - "Michael Artin, Algebra, 2nd ed. (Pearson, 2011), ch. 10"
+  - "Wikipedia: Character table (https://en.wikipedia.org/wiki/Character_table)"
+realWorld: "Chemists classify how molecules vibrate with character tables: ammonia NH₃ has the triangle's symmetry group, and its table predicts which vibrations show up in infrared spectra. Crystallographers, particle physicists (quarks fill out representations of SU(3)) and signal engineers (the Fourier transform is the representation theory of rotations of a circle) use the same tool."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Tap a symmetry. The triangle moves… and a matrix appears. Every move is secretly a matrix!" />
+
+<RepMatrices table={false} title="Symmetries of a triangle" />
+
+A triangle has six symmetries: three turns (including "do nothing") and three flips. Each one moves every arrow in the plane, so each is a 2×2 matrix.
+
+</Hook>
+
+<Play>
+
+Make several moves in a row. The total is again one of the six symmetries, and its matrix is the product of the matrices.
+
+<RepMatrices />
+
+<Dot pose="point" say="Try r then s, and then s then r. Same answer?" />
+
+The corner numbers give a second way to write each move: a 3×3 table of 0s and 1s saying which corner goes where. Same group, different matrices — two **representations**.
+
+</Play>
+
+<See>
+
+A representation is a dictionary: group elements become matrices, and composing moves becomes multiplying matrices. Like any translation it can lose detail: the "sign" dictionary sends turns to 1 and flips to −1 and forgets the rest.
+
+Some representations are built from smaller ones. In the corner table, the vector (1, 1, 1) never moves — that line is a tiny 1-dimensional representation hiding inside. What is left over is exactly the 2×2 picture. Pieces that cannot be split further are **irreducible**.
+
+The **character** — the trace of each matrix — is the fingerprint. For the corner table it just counts the corners that stay put.
+
+<Depth level="student">
+
+Characters are constant on conjugacy classes, so for <M t="D_3" /> list them on <M t="\{e\}, \{r, r^2\}, \{s, rs, r^2s\}" />. The corner (permutation) character is <M t="(3, 0, 1)" />, the standard one is <M t="(2, -1, 0)" />. Multiplicities come from the inner product <M t="\langle \chi, \psi \rangle = \frac{1}{|G|}\sum_g \chi(g)\overline{\psi(g)}" />: <M t="\langle \chi_{\text{perm}}, \chi_{\text{std}} \rangle = \frac16(3\cdot 2 + 2\cdot 0 \cdot (-1) + 3 \cdot 1 \cdot 0) = 1" />, so <M t="\text{perm} = \text{trivial} \oplus \text{standard}" />.
+
+</Depth>
+
+Switch to the square's rotations <M t="C_4" />: the 2×2 turn by 90° cannot be split over the real numbers, but over complex numbers it splits into two 1×1 pieces <M t="e^{\pm i\pi/2}" />. That splitting, done for a circle instead of a square, is the Fourier transform.
+
+<RepMatrices group="C4" groups={["C4", "D4"]} show="standard" title="Turns of a square" />
+
+<Depth level="rigorous">
+
+A representation of a group <M t="G" /> on a vector space <M t="V" /> over <M t="\mathbb{C}" /> is a homomorphism <M t="\rho : G \to GL(V)" />. **Maschke:** for finite <M t="G" /> every representation is a direct sum of irreducibles (average any inner product over <M t="G" /> to make <M t="\rho" /> unitary; orthogonal complements of invariant subspaces are invariant). **Schur:** a <M t="G" />-map between irreducibles is 0 or an isomorphism, and <M t="\operatorname{End}_G(V) = \mathbb{C}" /> for irreducible <M t="V" />. Consequences: irreducible characters are orthonormal for <M t="\langle\cdot,\cdot\rangle" />, their number equals the number of conjugacy classes, <M t="\sum_i (\dim V_i)^2 = |G|" />, and <M t="V \cong W" /> iff <M t="\chi_V = \chi_W" /> (Serre ch. 2). The regular representation contains each irreducible <M t="V_i" /> exactly <M t="\dim V_i" /> times.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Representation and character.** A representation assigns each symmetry a matrix so that composition becomes multiplication; its character records traces:
+
+<LinkedFormula
+  tex="[[rho: \rho(gh)]] = \rho(g)\,\rho(h)"
+  links={{ rho: { c: 5, label: "ρ — the matrix of a symmetry" } }}
+/>
+
+<LinkedFormula
+  tex="[[chi: \chi(g)]] = \operatorname{tr} \rho(g)"
+  links={{ chi: { c: 3, label: "χ — its trace (the character)" } }}
+/>
+
+<RepMatrices show="standard" table={false} title="Hover a symbol to see its part" />
+
+Two representations are the same (up to a change of basis) exactly when their characters agree.
+
+</NameIt>
+
+<Try>
+
+<RepMatrices table={false} show="standard" task={{ prompt: "Apply moves until the total matrix has trace $-1$.", target: -1, tolerance: 0.01, on: "trace" }} />
+
+<Exercise kind="number" prompt="For the triangle group $D_3$, how many copies of the trivial representation are in the corner (permutation) representation? Use $\langle \chi_{\text{perm}}, 1\rangle = \frac16 \sum_g \chi_{\text{perm}}(g)$ with $\chi_{\text{perm}} = (3, 0, 0, 1, 1, 1)$." answer={1} tolerance={0} hint="Add the six values and divide by 6." explain="$(3 + 0 + 0 + 1 + 1 + 1)/6 = 1$: the one fixed line spanned by $(1, 1, 1)$." />
+
+<RepMatrices group="D4" table={false} task={{ prompt: "In the square group $D_4$, find a symmetry that fixes exactly 2 corners.", target: 2, tolerance: 0, on: "fixed" }} />
+
+<Exercise kind="number" prompt="$D_4$ has 8 elements and 5 irreducible representations; four have dimension 1. What is the dimension $d$ of the fifth?" answer={2} tolerance={0} hint="$\sum (\dim)^2 = |G|$." explain="$1 + 1 + 1 + 1 + d^2 = 8$, so $d = 2$ — the square's own 2×2 picture." />
+
+<Exercise kind="choice" prompt="The 90° turn $r$ of a square has matrix $\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$. What are its eigenvalues?" choices={["$1$ and $-1$", "$i$ and $-i$", "$0$ and $0$", "$2$ and $0$"]} answer={1} hint="Its characteristic polynomial is $\lambda^2 + 1$." explain="$\lambda^2 + 1 = 0$ gives $\pm i$: no real eigenvector, so the turn is irreducible over $\mathbb{R}$ but splits over $\mathbb{C}$." />
+
+</Try>
