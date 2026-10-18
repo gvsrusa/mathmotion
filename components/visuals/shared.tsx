@@ -25,7 +25,7 @@ export function Frame({
       className={`not-prose my-6 rounded-2xl border border-line bg-surface p-3 sm:p-4 ${className ?? ""}`}
     >
       {title && (
-        <figcaption id={`${id}-t`} className="mb-2 font-mono text-xs uppercase tracking-widest text-muted">
+        <figcaption id={`${id}-t`} className="mb-2 font-mono text-xs tracking-wider text-muted">
           {title}
         </figcaption>
       )}
@@ -74,7 +74,7 @@ export function Slider({
         value={value}
         aria-valuetext={format(value)}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="min-w-0 flex-1"
+        className="min-h-11 min-w-0 flex-1"
       />
       <output className="w-16 shrink-0 text-right font-mono tabular-nums">{format(value)}</output>
     </label>
@@ -87,7 +87,7 @@ export function Button({ children, onClick, pressed }: { children: React.ReactNo
       type="button"
       onClick={onClick}
       aria-pressed={pressed}
-      className="rounded-lg border border-line px-3 py-1.5 text-sm hover:border-accent aria-pressed:border-accent aria-pressed:text-accent"
+      className="min-h-11 rounded-lg border border-line px-3 py-1.5 text-sm hover:border-accent aria-pressed:border-accent aria-pressed:text-accent"
     >
       {children}
     </button>

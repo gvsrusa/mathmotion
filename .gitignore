@@ -49,3 +49,4 @@ next-env.d.ts
 *.gen.ts
 *.gen.tsx
 *.gen.json
+docs/audit/automated.partial.json

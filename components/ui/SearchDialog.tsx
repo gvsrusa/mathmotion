@@ -54,7 +54,9 @@ export function SearchDialog() {
             setSel(0);
           }}
           onKeyDown={(e) => {
-            if (e.key === "ArrowDown") setSel((s) => Math.min(hits.length - 1, s + 1));
+            // a search input's Escape only clears its text; close the palette in one press
+            if (e.key === "Escape") close();
+            else if (e.key === "ArrowDown") setSel((s) => Math.min(hits.length - 1, s + 1));
             else if (e.key === "ArrowUp") setSel((s) => Math.max(0, s - 1));
             else if (e.key === "Enter" && hits[sel]) {
               (document.getElementById(`hit-${sel}`) as HTMLAnchorElement | null)?.click();
