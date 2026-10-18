@@ -1,0 +1,96 @@
+---
+id: area-volume
+title: "Area & Volume (Cavalieri)"
+level: L3
+topic: area-volume
+summary: "Push a stack of coins so it leans or wiggles: the amount of metal never changes. That one idea gives the volume of prisms, cylinders, cones and pyramids."
+prerequisites: [triangles, multiplication]
+next: [polyhedra-euler, integrals, multiple-integrals]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Cavalieri's principle (https://en.wikipedia.org/wiki/Cavalieri%27s_principle)"
+  - "B. Cavalieri, Geometria indivisibilibus continuorum (Bologna, 1635)"
+  - "Euclid, Elements XII.7 and XII.10 (pyramid = ⅓ prism, cone = ⅓ cylinder), proofs by Eudoxus' method of exhaustion"
+  - "Stewart, Calculus: Early Transcendentals, §6.2 (volumes by slicing)"
+realWorld: "Engineers find the volume of a dam, a leaning tower or a ship's hull by adding up cross-sections — the same idea a CT scanner and a 3D printer use, slice by slice."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Two stacks of the same coins. One leans. Which one has more metal?" />
+
+<CavalieriStack shear={0.3} kinds={["cylinder"]} title="Same coins, different stack" />
+
+Slide the **slant** and **wiggle** sliders. The right-hand stack bends and sways… but the volume under the picture doesn't move. Every coin is still there, the same size, at the same height.
+
+</Hook>
+
+<Play>
+
+Try other shapes. A cone is a stack of coins that shrink as they go up; a pyramid is a stack of shrinking square tiles.
+
+<CavalieriStack kind="cone" shear={0.2} title="Lean any stack" />
+
+More **coins** make the stack smoother. The coin total creeps toward the exact volume, and slanting never changes it.
+
+<Dot pose="think" say="A flat parallelogram is a 'slanted rectangle' made of thin strips. What is its area?" />
+
+</Play>
+
+<See>
+
+The same trick works in 2D. Slice a rectangle into thin strips and slide them sideways: you get a parallelogram with the **same base, same height, same area**. So a parallelogram's area is <M t="\text{base} \times \text{height}" />, and a triangle — half a parallelogram — is <M t="\tfrac12 bh" />.
+
+In 3D, any stack whose slices all have area <M t="B" /> (a prism or cylinder, straight or leaning) has volume <M t="B \times h" />.
+
+<CavalieriStack kinds={["cylinder", "cone"]} kind="cone" coins={30} title="A cone is one third of its cylinder" />
+
+Switch between **cylinder** and **cone** with the same radius and height. The cone's volume is always exactly **one third** of the cylinder's.
+
+**Analogy:** a deck of cards. Push it into a slant and it's still 52 cards' worth of cardboard. Where it breaks: real cards have thickness, so the edge is jagged; Cavalieri's slices are infinitely thin, so the slanted edge is perfectly smooth.
+
+<Depth level="student">
+
+Why one third? Cut a cube of side 1 into three identical square pyramids that meet at one corner — each has base 1 and height 1, and volume <M t="\tfrac13" />. A pyramid's slices shrink like <M t="(1 - h/H)^2" />; adding them up gives <M t="\tfrac13" /> of the prism. A cone's circular slices shrink the same way, so it gets the same <M t="\tfrac13" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Cavalieri's principle.** If two solids have the same height and, at every level, slices of equal area, then they have equal volume. Hence
+
+<LinkedFormula
+  tex="[[V: V]] = [[base: B]] \times [[h: h]] \qquad\text{and}\qquad V_{\text{cone}} = \tfrac13\,[[base: B]]\,[[h: h]]"
+  links={{ V: { c: 5, label: "V — the volume (the slid stack)" }, base: { c: 1, label: "B — area of one slice (the base)" }, h: { c: 2, label: "h — the height" } }}
+/>
+
+<CavalieriStack kind="prism" shear={0.25} title="Hover a symbol to find its part" />
+
+For a cylinder <M t="B = \pi r^2" />, so <M t="V = \pi r^2 h" />; for a cone <M t="V = \tfrac13 \pi r^2 h" />.
+
+<Depth level="rigorous">
+
+**Cavalieri via integration.** If a solid lies between heights <M t="0" /> and <M t="H" /> with cross-sectional area <M t="A(z)" />, Fubini's theorem gives <M t="V = \int_0^H A(z)\,dz" />. Two solids with <M t="A_1 \equiv A_2" /> therefore have equal volume — shearing <M t="(x, y, z) \mapsto (x + f(z), y, z)" /> preserves each slice (and has Jacobian determinant 1).
+
+**Cones and pyramids.** A cone or pyramid of base area <M t="B" /> and height <M t="H" /> has <M t="A(z) = B(1 - z/H)^2" />, so <M t="V = B\int_0^H (1 - z/H)^2\,dz = \tfrac13 BH" />. Euclid (XII.7, XII.10) proved the same results by Eudoxus' method of exhaustion; Dehn (1900) showed that, unlike in 2D, a limit argument cannot be avoided: a regular tetrahedron is not scissors-congruent to a cube.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="A can is a cylinder with radius 2 cm and height 5 cm. What is its volume? (1 decimal)" answer={62.8} tolerance={0.1} unit="cm³" hint="$V = \pi r^2 h$." explain="$\pi \times 4 \times 5 = 20\pi \approx 62.8$ cm³." />
+
+<Exercise kind="number" prompt="An ice-cream cone has radius 3 cm and height 4 cm. What is its volume? (1 decimal)" answer={37.7} tolerance={0.1} unit="cm³" hint="A cone is one third of its cylinder: $\tfrac13 \pi r^2 h$." explain="$\tfrac13 \pi \times 9 \times 4 = 12\pi \approx 37.7$ cm³." />
+
+<Exercise kind="choice" prompt="A straight stack of 20 coins is pushed into a leaning tower. Its volume…" choices={["gets bigger", "gets smaller", "stays the same", "depends on the lean"]} answer={2} hint="Did any coin change size, or go missing?" explain="Each slice keeps its area and height, so by Cavalieri the volume stays the same." />
+
+<CavalieriStack kind="cone" kinds={["cone"]} H={2} task={{ prompt: "Make a cone whose volume is $\\pi \\approx 3.14$.", on: "volume", target: 3.1416, tolerance: 0.01 }} />
+
+<Exercise kind="number" prompt="A square pyramid has a 6 m × 6 m base and is 5 m tall. What is its volume?" answer={60} tolerance={0.01} unit="m³" hint="$\tfrac13 \times \text{base area} \times \text{height}$." explain="$\tfrac13 \times 36 \times 5 = 60$ m³." />
+
+</Try>

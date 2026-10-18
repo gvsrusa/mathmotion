@@ -1,0 +1,98 @@
+---
+id: geometric-transformations
+title: "Translate, Rotate, Reflect, Dilate"
+level: L3
+topic: transformations
+summary: "Four moves — slide, turn, flip, stretch — and every one has a simple coordinate rule. Stack them up and two flips make a turn."
+prerequisites: [coordinate-plane, symmetry-patterns]
+next: [tessellations, matrix-transformations, groups]
+tags: [art]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Transformation (geometry) (https://en.wikipedia.org/wiki/Transformation_(geometry))"
+  - "Wikipedia: Euclidean plane isometry (https://en.wikipedia.org/wiki/Euclidean_plane_isometry)"
+  - "F. Klein, Erlangen Program: Vergleichende Betrachtungen über neuere geometrische Forschungen (1872)"
+  - "H. S. M. Coxeter, Introduction to Geometry, 2nd ed., ch. 3 (Wiley, 1969)"
+realWorld: "Every animation, video game and phone photo editor moves pictures with exactly these four rules — sprites slide, wheels turn, a selfie gets mirrored, and pinch-to-zoom is a dilation."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Grab the yellow dot and turn the angle slider. The orange flag spins around it!" />
+
+<TransformPlayground mode="rotate" title="Turn the flag" />
+
+The blue flag is the original; the orange one is its **image**. Every point of the flag moved, yet the flag kept its exact shape and size.
+
+</Hook>
+
+<Play>
+
+Try all four moves with the buttons under the grid.
+
+<TransformPlayground mode="translate" title="Slide, turn, flip, stretch" />
+
+- **Translate** — slide every point by the same arrow.
+- **Rotate** — turn around a centre point.
+- **Reflect** — flip over a mirror line.
+- **Dilate** — stretch or shrink from a centre.
+
+<Dot pose="think" say="Which moves keep the flag the same size? Which one turns it into its mirror image?" />
+
+</Play>
+
+<See>
+
+Each move has a coordinate rule, shown in orange under the grid. Sliding by <M t="(3, -1)" /> sends <M t="(x, y) \mapsto (x+3,\, y-1)" />. Flipping in the y-axis sends <M t="(x, y) \mapsto (-x, y)" />. A quarter-turn sends <M t="(x, y) \mapsto (-y, x)" />.
+
+Now **compose**: reflect in the y-axis, press **Keep**, then reflect in the line y = x.
+
+<TransformPlayground mode="reflect" modes={["reflect", "rotate"]} title="Two flips make a turn" />
+
+The flag comes back un-mirrored — turned a quarter-turn clockwise: 90°, exactly twice the 45° angle between the two mirrors.
+
+**Analogy:** a transformation is like a stamp being moved before it presses down: slide it, spin it, flip it over, or use a bigger stamp. Where it breaks: a real stamp can't be flipped *through* the paper — a reflection is the move that no sliding or turning can copy.
+
+<Depth level="student">
+
+- **Translate** by <M t="(a, b)" />: <M t="(x, y) \mapsto (x+a,\, y+b)" />. Keeps size and handedness.
+- **Rotate** 90° about O: <M t="(x, y) \mapsto (-y,\, x)" />. Keeps size and handedness.
+- **Reflect** in y = x: <M t="(x, y) \mapsto (y,\, x)" />. Keeps size, flips handedness.
+- **Dilate** ×k from O: <M t="(x, y) \mapsto (kx,\, ky)" />. Lengths ×k, areas ×k².
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Isometries and similarities.** A transformation that keeps every distance is an **isometry** (translations, rotations, reflections and their combinations). A **dilation** by factor <M t="k" /> multiplies every distance by <M t="|k|" />. A quarter-turn about the origin, for example:
+
+<LinkedFormula
+  tex="[[pre: (x,\,y)]] \;\longmapsto\; [[img: (-y,\,x)]]"
+  links={{ pre: { c: 1, label: "the original point (blue flag)" }, img: { c: 5, label: "its image (orange flag)" } }}
+/>
+
+<TransformPlayground mode="rotate" modes={["rotate"]} title="Hover a symbol: original or image" />
+
+<Depth level="rigorous">
+
+Every isometry of the Euclidean plane has the form <M t="x \mapsto Ax + b" /> with <M t="A" /> orthogonal (<M t="A^{\mathsf T}A = I" />, so <M t="\det A = \pm 1" />); <M t="\det A = -1" /> exactly when orientation is reversed. **Classification:** each is a translation, a rotation, a reflection or a glide reflection, and each is a product of at most three reflections. Two reflections in lines meeting at angle <M t="\theta" /> give a rotation by <M t="2\theta" /> about their intersection; in parallel lines a distance <M t="d" /> apart, a translation by <M t="2d" />. The isometries form the group <M t="E(2)" />; adding dilations gives the similarity group. Klein's Erlangen Program (1872) defines a geometry by the group of transformations it ignores.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<TransformPlayground mode="rotate" modes={["rotate"]} goal={[{ type: "rotate", deg: 180 }]} task={{ prompt: "Turn the flag about the origin so it lands exactly on the dashed target.", on: "match", atMost: 0.01 }} />
+
+<Exercise kind="number" prompt="Rotate the point $(3, 1)$ a quarter-turn (90° counter-clockwise) about the origin. What is the new $x$-coordinate?" answer={-1} tolerance={0} hint="A quarter-turn sends $(x, y)$ to $(-y, x)$." explain="$(3, 1) \mapsto (-1, 3)$, so $x = -1$." />
+
+<Exercise kind="choice" prompt="Which move can change a shape's size?" choices={["Translation", "Rotation", "Reflection", "Dilation"]} answer={3} hint="Three of these are isometries — they keep every length." explain="Only a dilation multiplies lengths (by $|k|$)." />
+
+<TransformPlayground mode="reflect" modes={["reflect", "translate"]} goal={[{ type: "reflect", axis: "y" }, { type: "translate", dx: 0, dy: -4 }]} task={{ prompt: "Reflect in the y-axis, press Keep, then slide to hit the dashed target.", on: "match", atMost: 0.01 }} />
+
+<Exercise kind="number" prompt="A shape of area 2 is dilated by scale factor 3. What is the area of the image?" answer={18} tolerance={0} hint="Lengths grow ×3 in both directions." explain="Area scales by $k^2 = 9$: $2 \times 9 = 18$." />
+
+</Try>

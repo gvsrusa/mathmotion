@@ -1,0 +1,98 @@
+---
+id: pi-circumference
+title: "π and the Circumference"
+level: L3
+topic: circles
+summary: "Roll a wheel once and lay its rim flat: it is always a little more than three diameters long. That 'little more than three' is π."
+prerequisites: [measurement, ratios-rates]
+next: [circle-area, radians-unit-circle]
+tags: [history]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Pi (https://en.wikipedia.org/wiki/Pi)"
+  - "Archimedes, Measurement of a Circle, Proposition 3 (c. 250 BC), in T. L. Heath, The Works of Archimedes (Cambridge, 1897)"
+  - "P. Beckmann, A History of π (St. Martin's Press, 1971)"
+  - "J. H. Lambert, Mémoire sur quelques propriétés remarquables des quantités transcendantes (1761) — π is irrational"
+realWorld: "A bike computer turns 'wheel turns' into kilometres by multiplying by π × the wheel's diameter. The same rule sizes pipes, running tracks, tyres, gears and the orbits of satellites."
+---
+
+<Hook>
+
+<Dot pose="wave" say="I'll roll this wheel exactly once. How many of its diameters fit along the track?" />
+
+<CircleUnroll d={1.5} autoplay title="Roll the wheel once" />
+
+The orange rim peels off onto the ground. The blue sticks are each one **diameter** long. Three sticks fit… and there's a tiny bit left over. That leftover never goes away.
+
+</Hook>
+
+<Play>
+
+Change the wheel's size with the **d** slider, then roll it again.
+
+<CircleUnroll d={0.8} title="Big wheel, small wheel" />
+
+Watch the number under the picture: circumference ÷ diameter. Tiny wheel or giant wheel, it always says **3.14159…**
+
+<Dot pose="think" say="Why would a bigger wheel have exactly the same ratio? (Hint: zoom in on a photo — nothing changes shape.)" />
+
+</Play>
+
+<See>
+
+That number is so important it gets its own letter: **π** ("pie"). It is the same for every circle because every circle is just a zoomed copy of every other circle.
+
+But how do we *know* its digits? About 2,250 years ago, Archimedes trapped the circle between two polygons.
+
+<CircleUnroll mode="squeeze" sides={6} title="Archimedes squeezes π" />
+
+The green hexagon fits **inside** the circle; its perimeter is exactly 3 diameters. The pink one fits **outside**; its perimeter is bigger than π. Add more sides and the two squeeze together. With 96 sides, Archimedes showed <M t="3\tfrac{10}{71} < \pi < 3\tfrac{1}{7}" />.
+
+**Analogy:** π is like the exchange rate between "straight" and "round": one diameter buys you π of rim. Where it breaks: an exchange rate is set by people, but nobody chose π — and its digits never repeat or end.
+
+<Depth level="student">
+
+Since <M t="d = 2r" />, the rule also reads <M t="C = 2\pi r" />. And because <M t="\pi" /> is a fixed ratio, circumference grows in **direct proportion** to the diameter: double the wheel, double the distance per turn.
+
+For a circle of diameter 1, an inscribed regular <M t="n" />-gon has perimeter <M t="n\sin\frac{\pi}{n}" /> and the circumscribed one <M t="n\tan\frac{\pi}{n}" />. For <M t="n = 6" />: <M t="6\sin 30^\circ = 3" /> and <M t="6\tan 30^\circ \approx 3.46" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Circumference.** For every circle with diameter <M t="d" /> (and radius <M t="r = d/2" />):
+
+<LinkedFormula
+  tex="[[C: C]] = \pi\,[[d: d]] = 2\pi r"
+  links={{ C: { c: 5, label: "C — the rim, unrolled" }, d: { c: 1, label: "d — the diameter" } }}
+/>
+
+<CircleUnroll d={1.2} title="Hover a symbol to see its part" />
+
+<M display t="\pi = \frac{C}{d} = 3.14159\,26535\,89793\ldots" />
+
+<Depth level="rigorous">
+
+**Why the ratio is constant.** Define the length of a curve as the supremum of the lengths of inscribed polygonal paths. A dilation by factor <M t="k" /> multiplies every polygon length by <M t="k" />, hence the supremum too; any two circles are related by a dilation, so <M t="C/d" /> is the same for all circles. Call it <M t="\pi" />.
+
+**Archimedes' bounds.** For a circle of diameter 1, convexity gives <M t="p_n < \pi < P_n" /> with <M t="p_n = n\sin(\pi/n)" />, <M t="P_n = n\tan(\pi/n)" />. Doubling <M t="n" /> follows the harmonic–geometric mean recursion <M t="P_{2n} = \frac{2p_nP_n}{p_n+P_n}" />, <M t="p_{2n} = \sqrt{p_n P_{2n}}" />, and both sequences converge to <M t="\pi" /> since <M t="P_n - p_n = O(n^{-2})" />. Lambert (1761) proved <M t="\pi" /> irrational; Lindemann (1882) proved it transcendental.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="A unicycle wheel has diameter 0.7 m. How far does it travel in one full turn? (2 decimals)" answer={2.2} tolerance={0.01} unit="m" hint="One turn lays down one circumference: $C = \pi d$." explain="$C = \pi \times 0.7 \approx 2.199$ m, about 2.20 m." />
+
+<Exercise kind="number" prompt="A tree trunk measures 31.4 cm around. About how wide (diameter) is it?" answer={10} tolerance={0.05} unit="cm" hint="Undo the multiplication: $d = C \div \pi$." explain="$d = 31.4 \div \pi \approx 9.995$, so about 10 cm." />
+
+<Exercise kind="choice" prompt="A regular hexagon fits inside a circle of diameter 1. What is the hexagon's perimeter?" choices={["$2$", "$3$", "$\\pi$", "$4$"]} answer={1} hint="Each side of the hexagon equals the radius, $\tfrac{1}{2}$." explain="Six sides of length $\tfrac{1}{2}$: perimeter $3$ — a bit less than the circle's $\pi$." />
+
+<CircleUnroll mode="squeeze" sides={6} task={{ prompt: "Add sides until the outside and inside perimeters differ by less than $0.01$.", on: "gap", atMost: 0.01 }} />
+
+<CircleUnroll d={0.5} task={{ prompt: "Choose the diameter whose wheel has circumference about $4.40$.", on: "C", target: 4.398, tolerance: 0.02 }} />
+
+</Try>

@@ -1,0 +1,93 @@
+---
+id: polyhedra-euler
+title: "Polyhedra & V − E + F = 2"
+level: L3
+topic: area-volume
+summary: "Count the corners, edges and faces of any solid without holes. Corners minus edges plus faces is always 2 — flatten the solid into a map to see why."
+prerequisites: [area-volume]
+next: [graphs, homeomorphism, tessellations]
+tags: [history]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Euler characteristic (https://en.wikipedia.org/wiki/Euler_characteristic)"
+  - "L. Euler, Elementa doctrinae solidorum, Novi Commentarii Academiae Scientiarum Petropolitanae 4 (1758)"
+  - "I. Lakatos, Proofs and Refutations (Cambridge University Press, 1976)"
+  - "D. S. Richeson, Euler's Gem: The Polyhedron Formula and the Birth of Topology (Princeton, 2008)"
+  - "Euclid, Elements XIII.18 (there are exactly five regular solids)"
+realWorld: "3D artists and game engines check a mesh with V − E + F: a wrong answer means a hole or a broken surface. Chemists use it to predict the shapes of carbon cages like the 60-atom 'buckyball'."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Count a cube's corners, take away its edges, add its faces. 8 − 12 + 6 = …?" />
+
+<Polyhedron3D solid="cube" title="Spin the cube" />
+
+The answer is **2**. Odd. Now pick a completely different solid from the menu and do it again.
+
+</Hook>
+
+<Play>
+
+Use **Count V**, **Count E** and **Count F** to number the corners (*vertices*), edges and faces. Drag the solid to see the back.
+
+<Polyhedron3D solid="dodecahedron" autoplay={false} title="Count anything" />
+
+Tetrahedron, prism, pyramid, the 20-faced icosahedron… the counts change wildly, but <M t="V - E + F" /> keeps landing on 2.
+
+<Dot pose="think" say="Is it a coincidence? Press Flatten and watch what the solid turns into." />
+
+</Play>
+
+<See>
+
+**Flatten** pokes a hole in the front face and stretches the solid flat, like pressing a rubber ball onto a table. You get a **map**: dots, lines and regions. The front face becomes the region *outside* the map — it still counts as a face.
+
+<Polyhedron3D solid="cube" flat={1} show="F" autoplay={false} title="A solid becomes a map" />
+
+Now erase map lines one at a time. Erasing a line that separates two regions merges them: **E** drops by 1 and **F** drops by 1, so <M t="V - E + F" /> doesn't change. Keep going until no loops are left: a tree with <M t="V" /> dots and <M t="V - 1" /> lines, and one region. Then <M t="V - (V-1) + 1 = 2" />.
+
+**Analogy:** it's like a bank balance where every move is a deposit and a withdrawal of the same amount — the balance can't change. Where it breaks: a doughnut-shaped solid (with a hole through it) can't be flattened this way, and its balance is 0, not 2.
+
+<Depth level="student">
+
+The formula also explains why there are only **five** regular solids. If <M t="q" /> regular <M t="p" />-gons meet at each corner, their angles must add up to less than 360°, which leaves only (3,3), (3,4), (3,5), (4,3), (5,3): tetrahedron, octahedron, icosahedron, cube, dodecahedron. Euler's formula then fixes their counts: <M t="pF = 2E = qV" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Euler's polyhedron formula.** For every convex polyhedron (in fact, any solid without holes):
+
+<LinkedFormula
+  tex="[[V: V]] - [[E: E]] + [[F: F]] = 2"
+  links={{ V: { c: 1, label: "V — vertices (corners)" }, E: { c: 5, label: "E — edges" }, F: { c: 2, label: "F — faces" } }}
+/>
+
+<Polyhedron3D solid="icosahedron" autoplay={false} title="Hover a letter to light up those parts" />
+
+<Depth level="rigorous">
+
+**Statement.** For a connected planar graph, <M t="V - E + F = 2" /> (counting the unbounded face). The surface of a convex polyhedron, projected from a point just outside one face (a Schlegel diagram), is such a graph, which gives the theorem for polyhedra. **Proof** by induction on <M t="E - V + 1" />: a tree has <M t="E = V - 1" />, <M t="F = 1" />; otherwise some edge lies on a cycle, so by the Jordan curve theorem it borders two distinct faces, and deleting it lowers <M t="E" /> and <M t="F" /> by one each.
+
+**Topology.** <M t="\chi = V - E + F" /> is a topological invariant of the surface: <M t="\chi = 2" /> for the sphere, <M t="0" /> for the torus, <M t="2 - 2g" /> for a surface with <M t="g" /> holes. Lakatos' *Proofs and Refutations* tells how "counterexamples" (picture frames, stellated solids) forced mathematicians to say exactly what a polyhedron is.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="An icosahedron has 12 vertices and 30 edges. How many faces does it have?" answer={20} tolerance={0} hint="Solve $12 - 30 + F = 2$." explain="$F = 2 - 12 + 30 = 20$ triangular faces." />
+
+<Exercise kind="number" prompt="A soccer ball pattern has 60 corners and 90 seams (edges). How many patches (faces)?" answer={32} tolerance={0} hint="Use $V - E + F = 2$." explain="$F = 2 - 60 + 90 = 32$: 12 pentagons and 20 hexagons." />
+
+<Exercise kind="choice" prompt="A prism built on an $n$-sided polygon has how many faces?" choices={["$n$", "$n + 1$", "$n + 2$", "$2n$"]} answer={2} hint="Count the sides around, then the top and the bottom." explain="$n$ side rectangles, plus top and bottom: $n + 2$. Check: $V = 2n$, $E = 3n$, so $2n - 3n + (n+2) = 2$." />
+
+<Polyhedron3D solid="tetrahedron" autoplay={false} task={{ prompt: "Find a solid in the menu with exactly 12 vertices.", on: "V", target: 12 }} />
+
+<Polyhedron3D solid="cube" autoplay={false} task={{ prompt: "Flatten a solid all the way into a map.", on: "flat", atLeast: 1 }} />
+
+</Try>

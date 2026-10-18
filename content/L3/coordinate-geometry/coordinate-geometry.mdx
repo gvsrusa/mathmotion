@@ -1,0 +1,95 @@
+---
+id: coordinate-geometry
+title: "Distance, Midpoint & Circles"
+level: L3
+topic: coordinate-geometry
+summary: "The straight-line distance between two points is the hypotenuse of a right triangle. Halfway is an average. And a circle is just 'every point at the same distance'."
+prerequisites: [coordinate-plane, pythagoras]
+next: [conic-sections, vectors, polar-coordinates]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Euclidean distance (https://en.wikipedia.org/wiki/Euclidean_distance)"
+  - "R. Descartes, La Géométrie, appendix to Discours de la méthode (1637)"
+  - "Stewart, Redlin and Watson, Precalculus, 7th ed., §1.1 and §1.9 (distance, midpoint, circles)"
+realWorld: "A phone map finds 'as the crow flies' distance with the distance formula, a game checks whether a player is inside a circle around an enemy with (x − h)² + (y − k)² < r², and GPS finds you where several such circles meet."
+---
+
+<Hook>
+
+<Dot pose="wave" say="The treasure is 6 blocks east and 4 blocks north. How far is it in a straight line?" />
+
+<DistanceMidpoint a={[-3, -2]} b={[3, 2]} midpoint={false} title="As the crow flies" />
+
+Walking along the streets is 6 + 4 = 10 blocks. Flying straight is shorter — the orange line. It's the long side of a right triangle, so Pythagoras knows how long it is.
+
+</Hook>
+
+<Play>
+
+Drag **A** and **B** anywhere on the grid.
+
+<DistanceMidpoint a={[-4, 1]} b={[2, -3]} title="Drag the points" />
+
+The blue leg is how far you move **across** (Δx), the green leg how far **up** (Δy). The orange hypotenuse is the distance. The yellow **M** always sits exactly halfway.
+
+<Dot pose="think" say="Can you place A and B so the distance is a whole number but the line is slanted?" />
+
+</Play>
+
+<See>
+
+The legs are <M t="\Delta x = x_2 - x_1" /> and <M t="\Delta y = y_2 - y_1" />. Pythagoras gives <M t="d^2 = \Delta x^2 + \Delta y^2" />.
+
+The midpoint is the **average** of the two x's and the average of the two y's: halfway across and halfway up.
+
+Now fix A as a centre and let B swing all the way round, staying the same distance away. B traces a **circle**.
+
+<DistanceMidpoint a={[0, 0]} b={[3, 4]} circle midpoint={false} title="A circle is a distance rule" />
+
+Every point <M t="(x, y)" /> on it is 5 from the centre, so <M t="x^2 + y^2 = 25" />. Move the centre and the equation shifts with it.
+
+**Analogy:** a circle is a dog on a leash tied to a post — it can wander anywhere, but never farther than the leash. Where it breaks: the dog can also stand *inside* the circle; the circle itself is only the points where the leash is tight.
+
+<Depth level="student">
+
+Expanding <M t="(x - 2)^2 + (y + 1)^2 = 9" /> gives <M t="x^2 + y^2 - 4x + 2y - 4 = 0" />. To go backwards, **complete the square**: group the x-terms and y-terms and add the right constants to both sides. Then read off the centre <M t="(2, -1)" /> and the radius <M t="3" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Distance and midpoint.** For points <M t="(x_1, y_1)" /> and <M t="(x_2, y_2)" />:
+
+<LinkedFormula
+  tex="[[d: d]] = \sqrt{[[dx: (x_2 - x_1)]]^2 + [[dy: (y_2 - y_1)]]^2}, \qquad [[mid: M]] = \left(\tfrac{x_1 + x_2}{2},\ \tfrac{y_1 + y_2}{2}\right)"
+  links={{ d: { c: 5, label: "d — the distance (hypotenuse)" }, dx: { c: 1, label: "Δx — across" }, dy: { c: 2, label: "Δy — up" }, mid: { c: 3, label: "M — the midpoint" } }}
+/>
+
+<DistanceMidpoint a={[-2, -3]} b={[4, 5]} title="Hover a symbol to light it up" />
+
+**Circle.** The circle with centre <M t="(h, k)" /> and radius <M t="r" /> is <M t="(x - h)^2 + (y - k)^2 = r^2" />.
+
+<Depth level="rigorous">
+
+In an orthonormal coordinate system the Euclidean distance <M t="d(P, Q) = \lVert Q - P \rVert_2" /> follows from Pythagoras applied to the axis-parallel right triangle; in <M t="\mathbb{R}^n" /> it extends to <M t="\sqrt{\sum (q_i - p_i)^2}" />. It is a **metric**: <M t="d \ge 0" /> with equality iff <M t="P = Q" />, symmetric, and satisfies the triangle inequality <M t="d(P, R) \le d(P, Q) + d(Q, R)" /> (Cauchy–Schwarz). The midpoint is the unique <M t="M" /> with <M t="d(P, M) = d(M, Q) = \tfrac12 d(P, Q)" />. A circle is a level set <M t="\{X : d(X, C) = r\}" />; the general equation <M t="x^2 + y^2 + Dx + Ey + F = 0" /> is a circle iff <M t="D^2 + E^2 > 4F" />.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="How far apart are $(1, 2)$ and $(4, 6)$?" answer={5} tolerance={0} hint="$\Delta x = 3$, $\Delta y = 4$." explain="$\sqrt{3^2 + 4^2} = \sqrt{25} = 5$." />
+
+<Exercise kind="number" prompt="What is the $x$-coordinate of the midpoint of $(-2, 3)$ and $(6, -1)$?" answer={2} tolerance={0} hint="Average the two x-values." explain="$\frac{-2 + 6}{2} = 2$ (the midpoint is $(2, 1)$)." />
+
+<DistanceMidpoint a={[-3, -2]} b={[3, 2]} task={{ prompt: "Drag the points so they are exactly 5 apart.", on: "d", target: 5, tolerance: 0.000001 }} />
+
+<Exercise kind="choice" prompt="What are the centre and radius of $(x - 2)^2 + (y + 1)^2 = 9$?" choices={["centre $(2, 1)$, radius 9", "centre $(2, -1)$, radius 3", "centre $(-2, 1)$, radius 3", "centre $(-2, -1)$, radius 9"]} answer={1} hint="Match to $(x - h)^2 + (y - k)^2 = r^2$. Note $y + 1 = y - (-1)$." explain="$h = 2$, $k = -1$, $r = \sqrt9 = 3$." />
+
+<DistanceMidpoint a={[-3, -2]} b={[3, 2]} task={{ prompt: "Move the points so the midpoint M has $x = 1.5$.", on: "mx", target: 1.5, tolerance: 0.000001 }} />
+
+</Try>
