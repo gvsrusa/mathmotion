@@ -1,0 +1,109 @@
+---
+id: general-relativity
+title: "Metric, Tensors & Curved Spacetime"
+level: L9
+topic: relativity
+summary: "Start with the famous rubber sheet, then throw it away. In Einstein's gravity nothing pulls: planets and light just go as straight as they can through curved spacetime."
+prerequisites: [special-relativity, tensors, geodesics-connections]
+next: [extra-dimensions]
+tags: [physics]
+depth: [intuition, student, rigorous]
+sources:
+  - "S. M. Carroll, Spacetime and Geometry (Addison-Wesley, 2004; Cambridge, 2019), ch. 3 (curvature) and ch. 5 (Schwarzschild geodesics)"
+  - "C. W. Misner, K. S. Thorne, J. A. Wheeler, Gravitation (W. H. Freeman, 1973), ch. 25 (orbits in Schwarzschild)"
+  - "J. B. Hartle, Gravity: An Introduction to Einstein's General Relativity (Addison-Wesley, 2003), ch. 9"
+  - "Wikipedia: Schwarzschild geodesics (https://en.wikipedia.org/wiki/Schwarzschild_geodesics)"
+realWorld: "Your phone's GPS works only because engineers correct the satellites' clocks for curved spacetime: they tick about 38 microseconds a day faster than clocks on the ground, which would add roughly 10 km of position error per day. Astronomers also use the bending of light by galaxies (gravitational lensing) as a telescope to weigh dark matter."
+---
+
+<Hook>
+
+<Dot pose="wave" say="A heavy ball dents a stretchy sheet, and a marble rolls around it. That's gravity... right?" />
+
+<RubberSheetGeodesics toggle={false} gravity="gr" title="The rubber-sheet picture" />
+
+You have probably seen this picture. It is a good start. But look closer: what pulls the marble *down* into the dent? Gravity. The sheet uses gravity to explain gravity.
+
+</Hook>
+
+<Play>
+
+Slide **sheet → map**. The sheet flattens into a map of space seen from above, and the orange path becomes what Einstein's theory predicts. The green dashed path is Newton's.
+
+<RubberSheetGeodesics />
+
+<Dot pose="point" say="Launch the planet slower or closer. Watch the orange ellipse slowly turn around the mass." />
+
+Newton's ellipse closes on itself. Einstein's ellipse **precesses**: its closest point creeps forward each orbit. Mercury does exactly this, by 43 arcseconds per century more than Newton allows.
+
+</Play>
+
+<See>
+
+Now switch to **light rays**. In Einstein's picture light bends by about <M t="4M/b" />, where <M t="b" /> is how far the ray would miss the mass. A Newtonian "light bullet" bends only half as much.
+
+<RubberSheetGeodesics mode="light" toggle={false} morph={1} title="Light rays passing a black hole" />
+
+Where does the extra half come from? The rubber sheet only curves *space*. Real gravity also curves *time*: clocks near a mass tick slower. That is where the analogy breaks for good.
+
+<Depth level="student">
+
+**The metric** is a machine that turns small coordinate steps into real distances and times. In flat spacetime (with <M t="c = 1" />), <M t="ds^2 = -dt^2 + dx^2 + dy^2 + dz^2" />. Around a mass <M t="M" /> (with <M t="G = c = 1" />) Schwarzschild found, in the orbital plane,
+
+<M display t="ds^2 = -\left(1 - \frac{2M}{r}\right)dt^2 + \frac{dr^2}{1 - \frac{2M}{r}} + r^2\,d\varphi^2." />
+
+The factor in front of <M t="dt^2" /> slows clocks; the one in front of <M t="dr^2" /> stretches space. At <M t="r = 2M" /> (the yellow ring) the first factor hits zero: the event horizon. For the Sun, <M t="2GM/c^2 \approx 2.95" /> km, far inside the Sun itself.
+
+</Depth>
+
+A **geodesic** is the straightest possible path in a curved space, like a great circle on a globe. Planets and light rays are geodesics of spacetime. No force pulls them; the geometry steers them.
+
+<Depth level="rigorous">
+
+**Geodesics.** On a Lorentzian manifold <M t="(\mathcal M, g)" /> with Levi-Civita connection, a geodesic satisfies
+
+<M display t="\frac{d^2x^\mu}{d\lambda^2} + \Gamma^\mu_{\alpha\beta}\frac{dx^\alpha}{d\lambda}\frac{dx^\beta}{d\lambda} = 0, \qquad \Gamma^\mu_{\alpha\beta} = \tfrac12 g^{\mu\nu}(\partial_\alpha g_{\nu\beta} + \partial_\beta g_{\nu\alpha} - \partial_\nu g_{\alpha\beta})." />
+
+Einstein's equations <M t="G_{\mu\nu} = 8\pi T_{\mu\nu}" /> link the curvature (Einstein tensor, built from the Riemann tensor) to matter; Schwarzschild is the unique spherically symmetric vacuum solution (Birkhoff). Its Killing fields <M t="\partial_t, \partial_\varphi" /> give conserved <M t="E = (1 - 2M/r)\dot t" /> and <M t="L = r^2\dot\varphi" />. With <M t="u = 1/r" /> the orbit equation is
+
+<M display t="u'' + u = \frac{\mu M}{L^2} + 3Mu^2, \qquad \mu = 1 \text{ (matter)},\ 0 \text{ (light)}," />
+
+Newton's Binet equation plus the term <M t="3Mu^2" />. The visual integrates exactly this as a central-force problem in proper time, whose conserved energy is <M t="(E^2 - \mu)/2" />. Perturbing about the Newtonian ellipse gives a perihelion advance <M t="\Delta\varphi \approx 6\pi M^2/L^2" /> per orbit; for light, the deflection is <M t="4M/b + O(M^2/b^2)" />. Rays with <M t="b < 3\sqrt3\,M" /> are captured (photon sphere at <M t="r = 3M" />).
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The Schwarzschild metric** (with <M t="G = c = 1" />, orbital plane) tells spacetime how to measure itself around a mass <M t="M" />:
+
+<LinkedFormula
+  tex="ds^2 = -\Big([[horizon: 1 - \tfrac{2M}{r}]]\Big)dt^2 + \frac{dr^2}{[[horizon: 1 - \tfrac{2M}{r}]]} + r^2 d\varphi^2"
+  links={{ horizon: { c: 3, label: "1 − 2M/r — vanishes at the horizon r = 2M (yellow ring)" } }}
+/>
+
+Free bodies follow its **geodesics**, the straightest paths:
+
+<LinkedFormula
+  tex="\frac{d^2 [[gr: x^\mu]]}{d\tau^2} + [[sheet: \Gamma^\mu_{\alpha\beta}]]\,\frac{dx^\alpha}{d\tau}\frac{dx^\beta}{d\tau} = 0"
+  links={{ gr: { c: 5, label: "x^μ(τ) — the orange geodesic" }, sheet: { c: 1, label: "Γ — how the curved grid steers it" } }}
+/>
+
+<RubberSheetGeodesics morph={1} toggle={false} title="Hover a symbol to see its part" />
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="The Sun has $GM/c^2 \approx 1.477$ km. What is its Schwarzschild radius $r_s = 2GM/c^2$, in km?" answer={2.95} tolerance={0.05} unit="km" hint="Just double it." explain="$r_s = 2 \times 1.477 \approx 2.95$ km. Squeeze the whole Sun inside that and it becomes a black hole." />
+
+<RubberSheetGeodesics mode="light" toggle={false} morph={1} task={{ prompt: "Aim the light ray so close that it falls into the black hole.", target: 1, on: "captured" }} />
+
+<Exercise kind="choice" prompt="Compared with a Newtonian 'light bullet', how much does general relativity bend starlight passing the Sun?" choices={["The same", "Twice as much", "Half as much", "Not at all"]} answer={1} hint="Space is curved, and so is time." explain="GR gives $4GM/(c^2 b)$, twice Newton's $2GM/(c^2 b)$: about 1.75″ at the Sun's edge, confirmed by Eddington in 1919." />
+
+<Exercise kind="number" prompt="In units with $G = c = 1$, a light ray passes a mass $M = 1$ with impact parameter $b = 20$. Use the weak-field formula $4M/b$: by how many radians does it bend?" answer={0.2} tolerance={0.005} unit="rad" hint="$4 \times 1 / 20$." explain="$4/20 = 0.2$ rad, about 11.5°. Far from the mass the formula is excellent; close in, the exact geodesic bends more." />
+
+<RubberSheetGeodesics toggle={false} morph={1} task={{ prompt: "Change the orbit until its perihelion advances at least $60^\\circ$ per orbit.", atLeast: 60, on: "precession" }} />
+
+</Try>

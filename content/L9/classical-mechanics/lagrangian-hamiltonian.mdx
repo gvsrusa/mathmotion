@@ -1,0 +1,104 @@
+---
+id: lagrangian-hamiltonian
+title: "Lagrangian & Hamiltonian Mechanics"
+level: L9
+topic: classical-mechanics
+summary: "Forget forces. Write down one energy expression, and the whole motion of a pendulum, a planet or a molecule falls out of it, as a flow through phase space."
+prerequisites: [harmonic-oscillator, partial-derivatives]
+next: [symplectic-geometry, noether-theorem, path-integrals-feynman]
+tags: [physics]
+depth: [intuition, student, rigorous]
+sources:
+  - "V. I. Arnold, Mathematical Methods of Classical Mechanics, 2nd ed. (Springer GTM 60, 1989), ch. 3 (Lagrangian) and ch. 9 (Hamiltonian)"
+  - "H. Goldstein, C. Poole, J. Safko, Classical Mechanics, 3rd ed. (Addison-Wesley, 2002), ch. 1–2 and 8"
+  - "L. D. Landau, E. M. Lifshitz, Mechanics, 3rd ed. (Course of Theoretical Physics vol. 1), §1–2, §40"
+  - "Wikipedia: Hamiltonian mechanics (https://en.wikipedia.org/wiki/Hamiltonian_mechanics)"
+realWorld: "Robot arms, satellites and video-game physics engines are programmed with Lagrangians because you only write the energy once, in whatever angles are convenient, and the equations of motion come out automatically. Hamilton's version is the starting point of quantum mechanics and of the simulators that model proteins and planets."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Each orange dot is a different pendulum. Watch the swarm swirl, but never cross itself." />
+
+<PhaseSpaceFlow autoplay toggle={false} r={0.5} q0={1.2} title="A swarm of pendulums" />
+
+Newton says: find every force, then add them up. In 1788 Lagrange found a shortcut. Write down **one number** built from energy, and the whole motion falls out of it.
+
+</Hook>
+
+<Play>
+
+Every point on this map is a complete snapshot of a pendulum: its angle <M t="q" /> (across) and its momentum <M t="p" /> (up). Tap the map to drop a new blob of pendulums, then press play.
+
+<PhaseSpaceFlow scene />
+
+<Dot pose="point" say="Put the blob above the dashed pink curve. The pendulums stop swinging and loop over the top!" />
+
+Think of the map as a "save game": one point stores everything you need to replay the future. The analogy breaks in one way: this map is not space. A pendulum moves along a curve, but its snapshot moves on a flat sheet of (angle, momentum).
+
+</Play>
+
+<See>
+
+Each dot slides along a pink curve and never jumps to another: those curves are **energy levels**. Kinetic energy <M t="T" /> (motion) and potential energy <M t="V" /> (height) trade back and forth, but <M t="T + V" /> stays fixed.
+
+Lagrange's recipe uses the *difference* instead, the **Lagrangian** <M t="L = T - V" />. Of all paths between two moments, nature picks the one where the total of <M t="L" /> over time (the **action**) is stationary. That one rule gives the equation of motion:
+
+<FormulaMorph
+  title="From one number to the pendulum's motion"
+  frames={["L | = | \\tfrac12\\dot q^2 | - | \\omega^2(1-\\cos q)", "\\frac{d}{dt}\\frac{\\partial L}{\\partial \\dot q} | = | \\frac{\\partial L}{\\partial q}", "\\frac{d}{dt}\\dot q | = | -\\omega^2 \\sin q", "\\ddot q | = | -\\omega^2 \\sin q"]}
+  captions={["Write the energy once: motion minus height.", "The Euler–Lagrange equation: the condition for stationary action.", "Take the two partial derivatives.", "Newton's pendulum equation, with no forces drawn."]}
+/>
+
+<Depth level="student">
+
+**Hamilton's version.** Define the momentum <M t="p = \partial L / \partial \dot q" /> (here <M t="p = \dot q" />) and the **Hamiltonian** <M t="H = p\dot q - L" />, a *Legendre transform*. For the pendulum, <M t="H = \tfrac12 p^2 + \omega^2(1 - \cos q)" />: the total energy. One second-order equation becomes two first-order ones:
+
+<M display t="\dot q = \frac{\partial H}{\partial p} = p, \qquad \dot p = -\frac{\partial H}{\partial q} = -\omega^2 \sin q." />
+
+For a spring, <M t="H = \tfrac12 p^2 + \tfrac12\omega^2 q^2" />: the levels are ellipses. Flip the toggle above to see them.
+
+</Depth>
+
+The blob in the picture is a cloud of pendulums with slightly different starts. Hamilton's equations push every dot at once, like water flowing on the map.
+
+<SpringPendulum mode="pendulum" toggle={false} x0={2.6} T={20} title="One pendulum, its swing and its phase trace" />
+
+<Depth level="rigorous">
+
+**Action principle.** For a configuration manifold <M t="Q" /> and <M t="L : TQ \to \mathbb{R}" />, the action <M t="S[q] = \int_{t_0}^{t_1} L(q, \dot q, t)\,dt" /> on paths with fixed endpoints has first variation <M t="\delta S = \int \left(\frac{\partial L}{\partial q} - \frac{d}{dt}\frac{\partial L}{\partial \dot q}\right)\delta q\,dt" /> after integrating by parts (boundary terms vanish). So <M t="\delta S = 0" /> for all variations iff the Euler–Lagrange equations hold (Arnold §12).
+
+**Legendre transform.** If the fibre Hessian <M t="\partial^2 L/\partial \dot q^i \partial \dot q^j" /> is non-degenerate (e.g. <M t="L = \tfrac12 g_{ij}\dot q^i\dot q^j - V" />), <M t="\dot q \mapsto p = \partial L/\partial \dot q" /> is a local diffeomorphism <M t="TQ \to T^*Q" />, and with <M t="H(q,p) = p\cdot\dot q - L" /> the Euler–Lagrange equations are equivalent to Hamilton's equations on the cotangent bundle. <M t="H" /> is conserved when it has no explicit time dependence, since <M t="\dot H = \partial_t H" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Hamilton's equations.** For position <M t="q" />, momentum <M t="p" /> and energy function <M t="H(q,p)" />:
+
+<LinkedFormula
+  tex="\dot{[[q: q]]} = \frac{\partial [[H: H]]}{\partial [[p: p]]}, \qquad \dot{[[p: p]]} = -\frac{\partial [[H: H]]}{\partial [[q: q]]}"
+  links={{ q: { c: 1, label: "q — position (angle)" }, p: { c: 2, label: "p — momentum" }, H: { c: 4, label: "H — energy; its level curves" } }}
+/>
+
+<PhaseSpaceFlow system="oscillator" toggle={false} q0={1.5} r={0.3} title="Hover a symbol to see its part" />
+
+They come from the **Lagrangian** <M t="L = T - V" /> through <M t="p = \partial L/\partial \dot q" /> and <M t="H = p\dot q - L" />.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="A spring has $H = \tfrac12 p^2 + \tfrac12 q^2$. What is $H$ at $q = 1$, $p = 1$?" answer={1} tolerance={0.001} hint="Add the two halves." explain="$\tfrac12 \cdot 1 + \tfrac12 \cdot 1 = 1$. This energy level is the circle $p^2 + q^2 = 2$." />
+
+<Exercise kind="choice" prompt="A pendulum of length $\ell$ and mass $m$ has $L = \tfrac12 m\ell^2\dot\theta^2 + mg\ell\cos\theta$. What is the momentum $p_\theta = \partial L/\partial\dot\theta$?" choices={["$m\\dot\\theta$", "$m\\ell^2\\dot\\theta$", "$mg\\ell\\sin\\theta$", "$\\tfrac12 m\\ell^2\\dot\\theta^2$"]} answer={1} hint="Differentiate with respect to $\dot\theta$ only; the cosine term has no $\dot\theta$." explain="$\partial L/\partial\dot\theta = m\ell^2\dot\theta$: the angular momentum about the pivot." />
+
+<PhaseSpaceFlow toggle={false} scene={false} task={{ prompt: "Move the blob so its pendulums go over the top: make the centre's energy $H \\ge 2.1$ (above the dashed separatrix).", atLeast: 2.1, on: "energy" }} />
+
+<Exercise kind="number" prompt="A pendulum with $H = \tfrac12 p^2 + (1 - \cos q)$ is let go from rest at $q = \pi/2$. What is $|p|$ at the bottom, $q = 0$? (decimal)" answer={1.414} tolerance={0.01} hint="Energy is conserved: $H$ at the start equals $H$ at the bottom." explain="At the start $H = 0 + (1 - 0) = 1$. At the bottom $V = 0$, so $\tfrac12 p^2 = 1$ and $p = \sqrt 2 \approx 1.414$." />
+
+<Exercise kind="choice" prompt="For $H = \tfrac12 p^2 + \tfrac14 q^4$, what is $\dot p$?" choices={["$p$", "$q^3$", "$-q^3$", "$-\\tfrac14 q^4$"]} answer={2} hint="$\dot p = -\partial H / \partial q$." explain="$\partial H/\partial q = q^3$, so $\dot p = -q^3$: the force always pulls back toward $q = 0$." />
+
+</Try>
