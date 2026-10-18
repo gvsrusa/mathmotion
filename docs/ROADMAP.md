@@ -44,7 +44,7 @@ partial — either finish it or re-run the package (prompts below).
 | p4-c | spin-bloch (**BlochSphere**), entanglement, density-matrices | ✅ merged |
 | p4-d | qubits-gates, deutsch-jozsa, grover, shor-qft, quantum-error-correction (+ **QuantumCircuit** → Playground) | ⏳ |
 | p4-e | fields-fock-space, path-integrals-feynman, renormalization, noether-theorem, gauge-fiber-bundles | ⏳ |
-| p4-f | extra-dimensions, dualities-susy, noncommutative-geometry, tqft-quantum-groups, anyons-jones | ⏳ |
+| p4-f | extra-dimensions, dualities-susy, noncommutative-geometry, tqft-quantum-groups, anyons-jones | ✅ merged |
 | p4-g | langlands, homotopy-type-theory, condensed-perfectoid, millennium-problems, proof-assistants-ai, philosophy-of-math | ✅ merged |
 
 Note: schrodinger-equation moved from p4-c to p4-b (it needs WavePacket).
