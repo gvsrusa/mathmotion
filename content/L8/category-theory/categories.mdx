@@ -1,0 +1,95 @@
+---
+id: categories
+title: "Categories, Functors & Natural Transformations"
+level: L8
+topic: category-theory
+summary: "Forget what things are made of. Keep only the arrows between them and the rule for following two arrows in a row. That is a category — and it turns out to be the grammar of all of mathematics."
+prerequisites: [groups, relations-functions]
+next: [tqft-quantum-groups, homotopy-type-theory]
+tags: [abstraction, programming]
+depth: [intuition, student, rigorous]
+sources:
+  - "E. Riehl, Category Theory in Context (Dover, 2016; free at https://math.jhu.edu/~eriehl/context.pdf), ch. 1 (categories, functors, naturality) and ch. 2 (Yoneda)"
+  - "S. Mac Lane, Categories for the Working Mathematician, 2nd ed. (Springer GTM 5), ch. I"
+  - "S. Eilenberg, S. Mac Lane, General theory of natural equivalences, Trans. AMS 58 (1945) 231–294"
+  - "P. Wadler, Theorems for free!, FPCA 1989 (why every polymorphic list function is natural)"
+  - "Wikipedia: Category theory (https://en.wikipedia.org/wiki/Category_theory)"
+realWorld: "Functional programming languages (Haskell, Scala, Swift, Rust iterators) are built on functors and natural transformations — 'map' is a functor, and functions like reverse are natural. Category theory also organises database migrations, quantum circuit diagrams and the design of compilers."
+---
+
+<Hook>
+
+<Dot pose="wave" say="No numbers. No shapes. Just dots and arrows. Click one arrow, then another that starts where the first ended." />
+
+<CategoryDiagram preset="square" title="Just arrows" />
+
+Following <M t="f" /> then <M t="g" /> gets you from <M t="A" /> to <M t="D" />. So does <M t="h" /> then <M t="k" />. Do the two routes give the **same** arrow? In this diagram they do: the square **commutes**.
+
+</Hook>
+
+<Play>
+
+Switch the category. In **two diagonals** the routes land on different arrows <M t="d" /> and <M t="e" />. Turn on **identity loops**: following an identity changes nothing. In **one object** every arrow is a rotation of a triangle.
+
+<CategoryDiagram preset="square-x" />
+
+<Dot pose="point" say="A group is just a category with one dot where every arrow can be undone." />
+
+**Analogy:** a category is like a subway map: stations are objects, rides are arrows, and two rides in a row make a longer ride. *Where it breaks:* on the subway two different routes between the same stations are always "the same trip" to you; in a category they can be genuinely different arrows.
+
+</Play>
+
+<See>
+
+A **functor** is a map between categories that keeps the arrows' shape: if <M t="w" /> is "<M t="u" /> then <M t="v" />", then <M t="F(w)" /> must be "<M t="F(u)" /> then <M t="F(v)" />". Below, the square does not commute — so be careful where you send <M t="w" />.
+
+<CategoryDiagram mode="functor" />
+
+A **natural transformation** compares two functors, one arrow per object, so that every square commutes. For lists, "reverse" is natural: reverse then add 1 to each entry equals add 1 then reverse. "Sort" is not — try <M t="x \mapsto -x" />.
+
+<CategoryDiagram mode="natural" eta="sort" f="neg" />
+
+<Depth level="student">
+
+Here the functor is <M t="\mathrm{List}" />: it sends a set <M t="X" /> to lists of elements of <M t="X" />, and a function <M t="f" /> to <M t="\mathrm{map}\,f" />. A component <M t="\eta_X : \mathrm{List}\,X \to \mathrm{List}\,X" /> is natural when it never looks *inside* the elements — it only rearranges, copies or drops positions. Sorting looks inside (it compares), so it breaks naturality.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Category, functor, natural transformation** (Eilenberg & Mac Lane, 1945). A category has objects, arrows <M t="f : A \to B" />, identities and an associative composition. A functor <M t="F" /> preserves composition and identities. A natural transformation <M t="\eta : F \Rightarrow G" /> makes this square commute for every <M t="f : X \to Y" />:
+
+<LinkedFormula
+  tex="[[eta: \eta_Y]] \circ [[fmap: F f]] = [[fmap: G f]] \circ [[eta: \eta_X]]"
+  links={{ eta: { c: 2, label: "η — the component arrows (down)" }, fmap: { c: 1, label: "the functors applied to f (across)" } }}
+/>
+
+<CategoryDiagram mode="natural" eta="reverse" f="dbl" title="Hover a symbol" />
+
+The laws: <M t="h \circ (g \circ f) = (h \circ g) \circ f" />, <M t="f \circ \mathrm{id}_A = f = \mathrm{id}_B \circ f" />, <M t="F(g \circ f) = F(g) \circ F(f)" /> and <M t="F(\mathrm{id}_A) = \mathrm{id}_{F A}" />.
+
+<Depth level="rigorous">
+
+**Definitions** (Riehl, ch. 1). A category <M t="\mathsf{C}" /> consists of a class of objects, sets <M t="\mathsf{C}(A, B)" /> of arrows, identities and composition maps <M t="\mathsf{C}(B,C) \times \mathsf{C}(A,B) \to \mathsf{C}(A,C)" />, associative and unital. Examples: <M t="\mathsf{Set}" />, <M t="\mathsf{Grp}" />, <M t="\mathsf{Top}" />; a poset (at most one arrow <M t="a \to b" />, iff <M t="a \le b" />); a monoid (one object). A functor <M t="F : \mathsf{C} \to \mathsf{D}" /> maps objects and arrows preserving sources, targets, composition and identities (e.g. the fundamental group <M t="\pi_1 : \mathsf{Top}_* \to \mathsf{Grp}" />). Natural transformations are the arrows of the functor category <M t="\mathsf{D}^{\mathsf{C}}" />; an invertible one is a natural isomorphism, e.g. <M t="V \cong V^{**}" /> for finite-dimensional vector spaces, which — unlike <M t="V \cong V^*" /> — needs no choice of basis.
+
+**Yoneda lemma.** For <M t="F : \mathsf{C} \to \mathsf{Set}" />, <M t="\mathrm{Nat}(\mathsf{C}(A, -), F) \cong F(A)" />, naturally in <M t="A" /> and <M t="F" />: an object is determined by its arrows. Wadler's "free theorem" is the parametricity analogue: any polymorphic <M t="r : \forall X.\ \mathrm{List}\,X \to \mathrm{List}\,X" /> satisfies <M t="r \circ \mathrm{map} f = \mathrm{map} f \circ r" />. The checker above tests the square on three lists and four maps — evidence, not a proof; `sort` and `remove duplicates` use order or equality of elements and so fall outside the theorem.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<CategoryDiagram preset="square" goal="d" task={{ on: "goal", prompt: "Click a path of two arrows that composes to the diagonal $d$.", target: 1 }} />
+
+<Exercise kind="choice" prompt="In the category with two diagonals, $g \circ f = d$ and $k \circ h = e$. Does the square commute?" choices={["Yes", "No"]} answer={1} hint="Commuting means both routes give the same arrow." explain="The routes give $d \neq e$, so the square does not commute." />
+
+<CategoryDiagram mode="functor" task={{ on: "functor", prompt: "Fix $F$ so it is a valid functor that hits three different objects of $D$.", atLeast: 3 }} />
+
+<CategoryDiagram mode="natural" eta="reverse" f="inc" task={{ on: "broken", prompt: "Find a component $\\eta$ and a map $f$ for which the naturality square fails.", target: 1 }} />
+
+<Exercise kind="number" prompt="The rotations of an equilateral triangle form a one-object category. How many arrows does it have (including the identity)?" answer={3} hint="Rotate by 0°, 120°, 240°." explain="Three arrows $\mathrm{id}, r_1, r_2$ with $r_1 \circ r_1 = r_2$ and $r_1 \circ r_2 = \mathrm{id}$: the group $\mathbb{Z}/3$." />
+
+</Try>

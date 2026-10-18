@@ -1,0 +1,93 @@
+---
+id: algebraic-number-theory
+title: "Algebraic Number Theory"
+level: L8
+topic: algebraic-geometry
+summary: "Five is prime — until you let i into the room. Then 5 = (2 + i)(2 − i). New number systems break old primes apart, and the way they break explains which numbers are sums of two squares."
+prerequisites: [rings-fields, euclid-algorithm]
+next: [langlands, condensed-perfectoid]
+tags: [number-theory, history]
+depth: [intuition, student, rigorous]
+sources:
+  - "K. Ireland, M. Rosen, A Classical Introduction to Modern Number Theory, 2nd ed. (Springer GTM 84), ch. 1 §4 (ℤ[i]), ch. 8 §3, ch. 12 (algebraic number theory)"
+  - "I. Stewart, D. Tall, Algebraic Number Theory and Fermat's Last Theorem, 4th ed. (CRC, 2015), ch. 3–5"
+  - "Wikipedia: Gaussian integer (https://en.wikipedia.org/wiki/Gaussian_integer)"
+  - "Wikipedia: Fermat's theorem on sums of two squares (https://en.wikipedia.org/wiki/Fermat%27s_theorem_on_sums_of_two_squares)"
+  - "D. Zagier, A one-sentence proof that every prime p ≡ 1 (mod 4) is a sum of two squares, Amer. Math. Monthly 97 (1990) 144"
+realWorld: "Algebraic number theory is how Wiles proved Fermat's Last Theorem, and it underlies modern cryptography (lattice- and isogeny-based schemes) and error-correcting codes. Gaussian integers themselves turn up in signal processing, where a complex number with integer parts is a point of a QAM radio constellation."
+---
+
+<Hook>
+
+<Dot pose="oops" say="5 is prime. Everybody knows that. …Right?" />
+
+<GaussianLattice z={[5, 0]} title="Five, broken in two" />
+
+Allow numbers <M t="a + bi" /> with whole-number <M t="a, b" /> — the **Gaussian integers**. Then <M t="(2+i)(2-i) = 4 - i^2 = 5" />. Five is no longer prime. But <M t="2 + i" /> is, and so is <M t="3" />. The orange dots are the new primes.
+
+</Hook>
+
+<Play>
+
+Tap any lattice point (or focus the square and use arrow keys). You get its **norm** <M t="a^2 + b^2" /> — its squared distance from 0, the dashed circle — and its factorisation into Gaussian primes.
+
+<GaussianLattice z={[3, 4]} />
+
+<Dot pose="point" say="The primes make a snowflake: turn by 90° or flip across an axis and the pattern stays the same." />
+
+**Analogy:** primes are like atoms. Enlarging the number system is like smashing atoms in an accelerator: some split (5, 13, 17), some don't (3, 7, 11), and 2 does something odd. *Where it breaks:* atoms split into *different* particles; here the two pieces <M t="2+i" /> and <M t="2-i" /> are mirror twins.
+
+</Play>
+
+<See>
+
+Which ordinary primes split? Exactly those that are a **sum of two squares**: if <M t="p = a^2 + b^2" /> then <M t="p = (a+bi)(a-bi)" />. Slide <M t="n" /> and count the lattice points on the circle <M t="x^2 + y^2 = n" />.
+
+<GaussianLattice mode="squares" n={25} title="Who is a sum of two squares?" />
+
+Try 3, 7, 21: no dots. Try 5, 13, 25, 65: lots. Odd primes on the circle always leave 1 when divided by 4.
+
+<Depth level="student">
+
+**Why norms help.** <M t="N(z) = z\bar z = a^2 + b^2" /> is multiplicative: <M t="N(zw) = N(z)N(w)" />. So if <M t="z = uv" /> then <M t="N(u)" /> divides <M t="N(z)" />. If <M t="N(z)" /> is a rational prime, <M t="z" /> cannot factor except as unit times <M t="z" />: it is a Gaussian prime. And <M t="3" /> is prime because <M t="N(u) = 3" /> has no solution — 3 is not a sum of two squares.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Splitting of primes in ℤ[i]** (Fermat, Gauss). For a rational prime <M t="p" />:
+
+<LinkedFormula
+  tex="\begin{aligned} [[norm: N(a + bi)]] &= a^2 + b^2 \\ p = (a + bi)(a - bi) &\iff p = a^2 + b^2 \\ &\iff p = 2 \ \text{or}\ p \equiv 1 \!\!\pmod 4 \end{aligned}"
+  links={{ norm: { c: 3, label: "norm — the dashed circle" } }}
+/>
+
+<GaussianLattice z={[3, 2]} title="Hover the norm" />
+
+Primes <M t="p \equiv 3 \pmod 4" /> stay prime (**inert**), <M t="p \equiv 1" /> **split** into a conjugate pair, and <M t="2 = -i(1+i)^2" /> **ramifies**. Units: <M t="\pm 1, \pm i" />.
+
+<Depth level="rigorous">
+
+**ℤ[i] is a UFD** (Ireland–Rosen 1.4). For <M t="z, w \neq 0" /> pick <M t="q" /> the Gaussian integer nearest to <M t="z/w" />; then <M t="N(z - qw) \le \tfrac12 N(w) < N(w)" />, so <M t="\mathbb{Z}[i]" /> is Euclidean, hence a PID, hence a UFD. **Two squares:** if <M t="p \equiv 1 \ (4)" />, Wilson's theorem gives <M t="x = ((p-1)/2)!" /> with <M t="x^2 \equiv -1 \ (p)" />, so <M t="p \mid (x + i)(x - i)" /> but divides neither factor; thus <M t="p" /> is not prime in a UFD, so <M t="p = \pi\bar\pi" /> and <M t="p = N(\pi) = a^2 + b^2" />. Consequently <M t="r_2(n) = 4(d_1(n) - d_3(n))" />, where <M t="d_j" /> counts divisors <M t="\equiv j \ (4)" />.
+
+**Beyond ℤ[i].** In <M t="\mathbb{Z}[\sqrt{-5}]" />, <M t="6 = 2 \cdot 3 = (1+\sqrt{-5})(1-\sqrt{-5})" /> with all four factors irreducible: unique factorisation fails. Kummer and Dedekind restored it for **ideals**: in the ring of integers <M t="\mathcal{O}_K" /> of a number field every nonzero ideal factors uniquely into prime ideals (a Dedekind domain), and the failure for elements is measured by the finite **class group** <M t="\mathrm{Cl}(K)" />. How a prime <M t="p" /> splits in <M t="\mathcal{O}_K" /> is governed by reciprocity laws — the doorway to the Langlands program.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="What is the norm $N(3 + 2i)$?" answer={13} hint="$a^2 + b^2$." explain="$9 + 4 = 13$, a rational prime — so $3 + 2i$ is a Gaussian prime." />
+
+<Exercise kind="choice" prompt="Which of these ordinary primes is still prime in $\mathbb{Z}[i]$?" choices={["$2$", "$5$", "$7$", "$13$"]} answer={2} hint="Which one is not a sum of two squares?" explain="$7 \equiv 3 \pmod 4$ is not $a^2 + b^2$, so it stays prime. $2 = -i(1+i)^2$, $5 = (2+i)(2-i)$, $13 = (3+2i)(3-2i)$." />
+
+<GaussianLattice z={[5, 0]} task={{ on: "norm", prompt: "Select a Gaussian prime whose norm is $13$.", target: 13 }} />
+
+<GaussianLattice mode="squares" n={25} task={{ on: "r2", prompt: "Find an $n$ whose circle passes through exactly $16$ lattice points. (Hint: multiply two primes that split.)", target: 16 }} />
+
+<Exercise kind="number" prompt="How many lattice points $(x, y) \in \mathbb{Z}^2$ lie on $x^2 + y^2 = 5$?" answer={8} hint="$5 = 1^2 + 2^2$. Count every sign and order." explain="$(\pm1, \pm2)$ and $(\pm2, \pm1)$: $8$ points, matching $r_2(5) = 4(2 - 0) = 8$." />
+
+</Try>

@@ -1,0 +1,97 @@
+---
+id: model-proof-type-theory
+title: "Model, Proof & Type Theory"
+level: L8
+topic: foundations
+summary: "Three ways to say a statement is true: it holds in every world (models), it follows by rules a machine can check (proofs), or it is a type with a program inside (types). Here you drive a tiny proof checker."
+prerequisites: [godel-incompleteness, zfc-ordinals]
+next: [homotopy-type-theory, proof-assistants-ai]
+tags: [logic, programming]
+depth: [intuition, student, rigorous]
+sources:
+  - "B. C. Pierce et al., Software Foundations, vol. 1: Logical Foundations (https://softwarefoundations.cis.upenn.edu/), chapters Basics, Induction, Logic, ProofObjects"
+  - "The Univalent Foundations Program, Homotopy Type Theory: Univalent Foundations of Mathematics (2013, https://homotopytypetheory.org/book/), ch. 1 (type theory) and §1.11 (propositions as types)"
+  - "H. B. Enderton, A Mathematical Introduction to Logic, 2nd ed. (Academic Press, 2001), ch. 2 (soundness, completeness, compactness)"
+  - "M. H. Sørensen, P. Urzyczyn, Lectures on the Curry–Howard Isomorphism (Elsevier, 2006), ch. 1–4"
+  - "J. Avigad, K. Buzzard, R. Y. Lewis, P. Massot, Mathematics in Lean (https://leanprover-community.github.io/mathematics_in_lean/)"
+realWorld: "Proof assistants such as Lean, Coq/Rocq and Isabelle check proofs line by line. They verified the Four Colour Theorem, the Kepler conjecture and the CompCert C compiler, and mathematicians now formalise new research (the Liquid Tensor Experiment) — while AI systems learn to write proofs a checker can trust."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Meet a referee that never gets tired and can't be bluffed. Try to prove p → p." />
+
+<ProofChecker start="id" puzzles={["id", "mp", "orl"]} title="A referee for proofs" />
+
+Above the turnstile <M t="\vdash" /> is what you know; below it, what you must show. Each button is a **tactic**, a legal move. Pick a wrong one and the checker tells you why.
+
+</Hook>
+
+<Play>
+
+Prove <M t="p \to (p \to q) \to q" />: if it rains, and rain makes the ground wet, then the ground is wet. Use **intro** to assume things, **apply** to work backwards, **exact** to finish.
+
+<ProofChecker start="mp" />
+
+<Dot pose="point" say="Watch the proof term on the right fill in. Your proof IS a little program." />
+
+**Analogy:** a proof is a recipe and the checker is a strict cook who tries every step. *Where it breaks:* a cook can taste the soup at the end; a checker never "tastes" truth — it only checks that each step follows the rules.
+
+</Play>
+
+<See>
+
+**Three views of one formula.** *Models:* the truth table shows <M t="p \land q \to q \land p" /> is true in every row — every possible world. *Proofs:* the tactics derive it by rules. *Types:* the finished term <M t="\lambda h.\ \langle h.2, h.1\rangle" /> is a program that swaps a pair.
+
+<ProofChecker start="swap" puzzles={["swap", "trans"]} />
+
+Checking examples is not proving. For numbers, <M t="0 + n = n" /> holds for <M t="n = 0, \dots, 5" />, but only **induction** covers every <M t="n" />. Notice <M t="n + 0 = n" /> is *true by definition* (rfl), while <M t="0 + n = n" /> needs work.
+
+<ProofChecker start="zeroadd" puzzles={["add0", "zeroadd"]} title="Induction on ℕ" />
+
+<Depth level="student">
+
+Here <M t="+" /> is defined by recursion on the **right** argument: <M t="n + 0 = n" /> and <M t="n + \mathrm{succ}\,m = \mathrm{succ}(n + m)" />. So <M t="n + 0" /> computes to <M t="n" /> immediately. For <M t="0 + n" /> nothing computes until we split on <M t="n" />: the case <M t="0" /> is rfl, and in the case <M t="\mathrm{succ}\,k" /> we unfold to <M t="\mathrm{succ}(0 + k)" /> and rewrite with the induction hypothesis <M t="0 + k = k" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Soundness and completeness** (Gödel, 1929) tie proofs to models; **Curry–Howard** ties proofs to programs:
+
+<LinkedFormula
+  tex="\begin{aligned} [[hyp: \Gamma]] \vdash [[goal: \varphi]] &\iff [[model: \Gamma \vDash \varphi]] \\ [[term: t]] : \varphi &\quad \text{(program } t \text{ of type } \varphi\text{)} \end{aligned}"
+  links={{ hyp: { c: 1, label: "Γ — hypotheses" }, goal: { c: 5, label: "φ — the goal" }, model: { c: 3, label: "true in every model" }, term: { c: 2, label: "the proof term" } }}
+/>
+
+<ProofChecker start="trans" title="Hover a symbol" />
+
+Propositions are types, proofs are programs: <M t="A \to B" /> is a function type, <M t="A \land B" /> a pair type, <M t="A \lor B" /> a tagged union, and induction is recursion.
+
+<Depth level="rigorous">
+
+**Model theory** (Enderton, ch. 2). A structure <M t="\mathfrak{M}" /> satisfies <M t="\varphi" /> (<M t="\mathfrak{M} \vDash \varphi" />); <M t="\Gamma \vDash \varphi" /> means every model of <M t="\Gamma" /> satisfies <M t="\varphi" />. For first-order logic, soundness and Gödel's completeness give <M t="\Gamma \vdash \varphi \iff \Gamma \vDash \varphi" />; compactness and Löwenheim–Skolem follow, producing non-standard models of Peano arithmetic and a countable model of ZFC — "worlds satisfying the axioms" that differ from the intended one. Incompleteness says no consistent, recursively axiomatised theory containing PA proves all truths of <M t="\mathbb{N}" />, so different models disagree on some sentences.
+
+**Proof theory.** Gentzen's cut elimination normalises derivations; his 1936 consistency proof of PA uses transfinite induction up to <M t="\varepsilon_0 = \sup\{\omega, \omega^\omega, \omega^{\omega^\omega}, \dots\}" />, exactly what PA cannot prove.
+
+**Type theory.** Simply typed <M t="\lambda" />-terms correspond to natural-deduction proofs of intuitionistic propositional logic (Sørensen–Urzyczyn); β-reduction is cut elimination. Dependent types <M t="\Pi_{x:A}B(x)" /> and <M t="\Sigma_{x:A}B(x)" /> express <M t="\forall" /> and <M t="\exists" />; Lean's calculus of inductive constructions adds inductive types such as <M t="\mathbb{N}" /> with recursors (the <M t="\mathrm{Nat.rec}" /> above). The logic is constructive: Peirce's law <M t="((p \to q) \to p) \to p" /> is a tautology in every Boolean model yet has no closed λ-term, so Lean takes it via the classical axiom. HoTT reads types as spaces and equality proofs as paths.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<ProofChecker task={{ on: "solved", prompt: "Finish proofs of at least three different statements.", atLeast: 3 }} />
+
+<Exercise kind="choice" prompt="The goal is $p \to q$. What does the tactic **intro** do?" choices={["Proves $q$", "Adds $h : p$ to the hypotheses and leaves the goal $q$", "Turns the goal into $p$", "Fails: there are no hypotheses"]} answer={1} hint="To prove 'if $p$ then $q$', assume $p$." explain="intro moves $p$ above the line as a new hypothesis; you then prove $q$. The proof term gains a $\lambda h.$" />
+
+<Exercise kind="choice" prompt="Under Curry–Howard, which program is a proof of $p \to p$?" choices={["$\\lambda h.\\ h$", "$\\lambda h.\\ \\langle h, h \\rangle$", "$\\mathrm{rfl}$", "$\\lambda h.\\ \\mathrm{Or.inl}\\ h$"]} answer={0} hint="A function from $p$ to $p$." explain="The identity function $\lambda h.\ h$ has type $p \to p$. The others have types $p \to p \land p$, $a = a$ and $p \to p \lor q$." />
+
+<ProofChecker start="zeroadd" puzzles={["zeroadd"]} task={{ on: "solved", prompt: "Prove $0 + n = n$ by induction (induction n; rfl; unfold; rw ih).", target: 1 }} />
+
+<Exercise kind="number" prompt="A formula has 4 propositional variables. How many rows does its truth table need to check every model?" answer={16} hint="Each variable is true or false independently." explain="$2^4 = 16$ valuations." />
+
+</Try>

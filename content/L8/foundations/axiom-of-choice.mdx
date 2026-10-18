@@ -1,0 +1,93 @@
+---
+id: axiom-of-choice
+title: "Axiom of Choice & Banach–Tarski"
+level: L8
+topic: foundations
+summary: "Cut a ball into five pieces, slide and turn them, and get two balls of the same size. The trick lives in a tree of words — and in one innocent-looking axiom about choosing."
+prerequisites: [zfc-ordinals, measure-lebesgue]
+next: [model-proof-type-theory]
+tags: [puzzles, infinity]
+depth: [intuition, student, rigorous]
+sources:
+  - "S. Wagon, G. Tomkowicz, The Banach–Tarski Paradox, 2nd ed. (Cambridge, 2016), ch. 1–4 (free groups, the Hausdorff paradox, the paradox for the ball)"
+  - "T. Jech, The Axiom of Choice (Dover, 2008), ch. 1–2; T. Jech, Set Theory, ch. 5"
+  - "S. Banach, A. Tarski, Sur la décomposition des ensembles de points en parties respectivement congruentes, Fund. Math. 6 (1924) 244–277"
+  - "R. M. Solovay, A model of set-theory in which every set of reals is Lebesgue measurable, Ann. of Math. 92 (1970) 1–56"
+  - "Wikipedia: Banach–Tarski paradox (https://en.wikipedia.org/wiki/Banach%E2%80%93Tarski_paradox)"
+realWorld: "No one will duplicate gold this way — the pieces can't be cut from real matter. But the paradox is why probability and physics use measure theory: it marks exactly which sets can safely be given a size. Choice-like principles (Zorn's lemma) also guarantee every vector space has a basis, which functional analysis and quantum mechanics rely on."
+---
+
+<Hook>
+
+<Dot pose="oops" say="One ball. Five pieces. No stretching. Two balls. Wait… WHAT?" />
+
+<BanachTarski depth={5} title="One group becomes two" />
+
+This tree is the engine inside the paradox. Press **play**: two of the four coloured pieces slide and grow into a whole tree. The other two do the same. One tree has become two.
+
+</Hook>
+
+<Play>
+
+Every point of the tree is a **word** in four moves: <M t="a" /> (right), <M t="a^{-1}" /> (left), <M t="b" /> (up), <M t="b^{-1}" /> (down) — a move followed by its opposite cancels. Walk a word with the buttons. Its **first letter** decides its colour.
+
+<BanachTarski depth={5} />
+
+<Dot pose="point" say="Walk a⁻¹ then press a… you're back at e. Now look where a sends ALL the green words." />
+
+**Analogy:** a hotel with infinitely many rooms can house twice its guests by moving everyone from room n to room 2n. *Where it breaks:* the hotel only uses counting. Banach–Tarski keeps **distances** fixed — every piece is moved rigidly — which is why it shocks us.
+
+</Play>
+
+<See>
+
+**From words to a ball.** Two rotations of a sphere, by <M t="\arccos\tfrac13" /> about two perpendicular axes, behave exactly like <M t="a" /> and <M t="b" />: no word except the empty one brings the sphere back. So the sphere splits into **orbits**, each a copy of the tree.
+
+Now pick **one point from each orbit** — uncountably many choices made all at once. Sorting every point by "which word moves the chosen point here" copies the four pieces onto the sphere. Extend along radii to the ball, patch countably many points, and five pieces become two balls.
+
+<BanachTarski depth={6} assembled title="Both copies rebuilt" />
+
+<Depth level="student">
+
+**The key identity.** Let <M t="S(x)" /> be the reduced words starting with <M t="x" />. If <M t="w \in S(a^{-1})" /> then <M t="w = a^{-1}v" /> where <M t="v" /> doesn't start with <M t="a" />, so <M t="aw = v" />. Every word not starting with <M t="a" /> arises this way, hence <M t="a\,S(a^{-1}) = F_2 \setminus S(a)" /> and <M t="F_2 = S(a) \cup a\,S(a^{-1})" />. Same for <M t="b" />. Four pieces (plus <M t="\{e\}" />) make two copies.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The Axiom of Choice.** Every family of non-empty sets has a choice function. **Banach–Tarski** (1924): a solid ball in <M t="\mathbb{R}^3" /> can be split into five pieces that reassemble, by rotations and translations, into two balls identical to the first. The engine:
+
+<LinkedFormula
+  tex="\begin{aligned} F_2 &= [[Sa: S(a)]] \cup a \cdot [[SA: S(a^{-1})]] \\ &= [[Sb: S(b)]] \cup b \cdot [[SB: S(b^{-1})]] \end{aligned}"
+  links={{ Sa: { c: 1, label: "S(a): words starting with a" }, SA: { c: 2, label: "S(a⁻¹)" }, Sb: { c: 3, label: "S(b)" }, SB: { c: 4, label: "S(b⁻¹)" } }}
+/>
+
+<BanachTarski depth={5} title="Hover a piece" />
+
+**The honest note.** The pieces are **non-measurable**: no notion of volume applies to them. If they had volumes, adding them up would give <M t="V = 2V" />. Choice lets such sets exist; it cannot let you draw one.
+
+<Depth level="rigorous">
+
+**Choice and its equivalents** (Jech). Over ZF, AC is equivalent to Zorn's lemma and to the well-ordering theorem; it is independent of ZF (Gödel's <M t="L" /> satisfies AC, Cohen's models refute it). **Vitali:** choosing one representative of each coset of <M t="\mathbb{Q}" /> in <M t="\mathbb{R}" /> yields a set <M t="V \subset [0,1]" /> whose countably many rational translates tile an interval, so <M t="V" /> cannot have Lebesgue measure.
+
+**Banach–Tarski** (Wagon–Tomkowicz, ch. 3). The rotations <M t="\rho, \sigma" /> by <M t="\arccos\frac13" /> about the <M t="z" />- and <M t="x" />-axes generate a free group <M t="F_2 \le SO(3)" /> (the checker verifies no reduced word of length ≤ 8 is the identity; the proof works mod 3). <M t="F_2" /> acts freely on <M t="S^2 \setminus D" />, with <M t="D" /> the countable set of fixed points; a choice set <M t="M" /> of orbit representatives transports the paradoxical decomposition of <M t="F_2" /> to <M t="S^2 \setminus D" />, then <M t="S^2" />, then <M t="B^3 \setminus \{0\}" /> and <M t="B^3" />, using 5 pieces (the minimum). Without AC the paradox can fail: in Solovay's model of ZF + DC every set of reals is Lebesgue measurable. In <M t="\mathbb{R}^2" /> there is no such paradox for area, because the isometry group of the plane is amenable (Banach), while the free subgroup makes <M t="SO(3)" /> non-amenable.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<BanachTarski depth={5} task={{ on: "copies", prompt: "Rebuild both copies of the free group.", target: 2 }} />
+
+<Exercise kind="number" prompt="How many reduced words of length 3 are there in $F_2$?" answer={36} hint="4 choices for the first letter, then 3 each time (you may not undo the last move)." explain="$4 \cdot 3 \cdot 3 = 36$; in general $4 \cdot 3^{n-1}$ words of length $n$." />
+
+<BanachTarski depth={5} task={{ on: "piece", prompt: "Walk a word that lies in $S(b^{-1})$, the pink piece.", target: 4 }} />
+
+<Exercise kind="choice" prompt="Left-multiply by $a$: where does the word $a^{-1}b$ go?" choices={["$a^{-1}b$ again", "$b$, in $S(b)$", "$ab$, in $S(a)$", "$e$"]} answer={1} hint="$a \cdot a^{-1} = e$ cancels." explain="$a \cdot a^{-1}b = b$. That is how $a\,S(a^{-1})$ covers everything outside $S(a)$." />
+
+<Exercise kind="choice" prompt="Why doesn't Banach–Tarski contradict the fact that rigid motions keep volume?" choices={["The pieces are stretched a little", "The pieces have no volume at all: they are non-measurable", "The second ball is hollow", "It only works for infinitely many pieces"]} answer={1} hint="What would volume additivity give?" explain="If the five pieces had volumes, additivity would force $V = 2V$. Choice builds pieces to which Lebesgue measure assigns no value." />
+
+</Try>

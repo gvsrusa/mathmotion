@@ -1,0 +1,111 @@
+---
+id: varieties
+title: "Varieties as Zero Sets"
+level: L8
+topic: algebraic-geometry
+summary: "An equation is a pair of scissors: it cuts a shape out of the plane. Algebraic geometry studies the shapes that polynomials cut — and how many times two of them must cross."
+prerequisites: [rings-fields, conic-sections]
+next: [elliptic-curves]
+tags: [geometry, algebra]
+depth: [intuition, student, rigorous]
+sources:
+  - "D. Cox, J. Little, D. O'Shea, Ideals, Varieties, and Algorithms, 4th ed. (Springer, 2015), ch. 1 (affine varieties), ch. 4 (Nullstellensatz), ch. 8 §7 (Bézout's theorem)"
+  - "W. Fulton, Algebraic Curves (2008 edition, free online), ch. 1 and ch. 5 §3 (https://dept.math.lsa.umich.edu/~wfulton/CurveBook.pdf)"
+  - "Wikipedia: Algebraic variety (https://en.wikipedia.org/wiki/Algebraic_variety)"
+  - "Wikipedia: Bézout's theorem (https://en.wikipedia.org/wiki/B%C3%A9zout%27s_theorem)"
+  - "W. E. Lorensen, H. E. Cline, Marching cubes, SIGGRAPH '87 (the 2D version, marching squares, draws the curves here)"
+realWorld: "Every curve in a font, a car body or an animated film is a piece of a zero set; robot arms and GPS solve systems of polynomial equations to find where things are; and the cryptography that protects your phone runs on one special zero set — the elliptic curve."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Watch: one equation, and a heart falls out of the plane." />
+
+<ZeroSets title="A heart cut out by an equation" curves={["(x^2 + y^2 - 1)^3 - x^2*y^3"]} view={[-1.6, 1.6, -1.4, 1.8]} />
+
+Each point of the plane either makes the expression **zero** or it doesn't. Paint only the points where it is exactly zero, and a shape appears. Algebraic geometry is the study of these shapes.
+
+</Hook>
+
+<Play>
+
+Drag the **probe**. The readout tells you the value of <M t="f(x,y) = x^2 + y^2 - r^2" /> there: positive outside, negative inside, zero exactly on the circle. Change <M t="r" /> and the circle grows.
+
+<ZeroSets curves={["x^2 + y^2 - r^2"]} params={[{ name: "r", min: 0.2, max: 2.8, value: 2 }]} />
+
+<Dot pose="point" say="Look at the shading. The curve is the coastline between the pink sea (f > 0) and the blue sea (f < 0)." />
+
+**Analogy:** an equation is a stencil. Lay it on the plane and only the points that fit show through. *Where it breaks:* the stencil <M t="x^2 + y^2 + 1 = 0" /> lets nothing through on paper, yet over the complex numbers it is a perfectly good circle. Algebra sees more points than our eyes do.
+
+</Play>
+
+<See>
+
+Two equations at once means the points that satisfy **both**: where the curves cross. A line meets a circle at most twice. Slide <M t="m" /> and <M t="c" /> and count the orange dots.
+
+<ZeroSets title="A circle and a line" curves={["x^2 + y^2 - 4", "y - m*x - c"]} params={[{ name: "m", min: -3, max: 3, value: 0.5 }, { name: "c", min: -3, max: 3, value: 0.5 }]} shade={false} />
+
+Higher degree, more crossings. Two ellipses can meet four times (<M t="2 \times 2" />). A cubic and a line: three times (<M t="3 \times 1" />). Try the gallery — some curves even have a **node** (self-crossing) or a **cusp** (a sharp point).
+
+<ZeroSets
+  title="A gallery of zero sets"
+  curves={["x^2/2.25 + y^2 - 1", "x^2 + y^2/2.25 - 1"]}
+  shade={false}
+  presets={[
+    { label: "two ellipses", curves: ["x^2/2.25 + y^2 - 1", "x^2 + y^2/2.25 - 1"] },
+    { label: "cubic & line", curves: ["y - x^3 + x", "y - k*x"], params: [{ name: "k", min: -2, max: 2, value: 0.3 }] },
+    { label: "node", curves: ["y^2 - x^2*(x + 1)"] },
+    { label: "cusp", curves: ["y^2 - x^3"] },
+    { label: "two axes", curves: ["x*y"] },
+    { label: "lemniscate", curves: ["(x^2 + y^2)^2 - 4*(x^2 - y^2)"] }
+  ]}
+/>
+
+<Depth level="student">
+
+The shape belongs to the equation, not to how you write it. <M t="V(xy)" /> is the union of the two axes, because <M t="xy = 0" /> exactly when <M t="x = 0" /> or <M t="y = 0" />. In general products become unions and systems become intersections:
+
+<M display t="V(fg) = V(f) \cup V(g), \qquad V(f, g) = V(f) \cap V(g)." />
+
+Any polynomial combination <M t="af + bg" /> also vanishes on <M t="V(f,g)" />, so a variety really depends on the **ideal** <M t="\langle f, g \rangle" /> those combinations form.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Affine variety.** For polynomials <M t="f_1, \dots, f_s" /> with coefficients in a field <M t="k" />:
+
+<LinkedFormula
+  tex="\begin{aligned} V([[f: f_1]], \dots, [[g: f_s]]) &= \{\, (x, y) \in k^2 : f_1 = \cdots = f_s = 0 \,\} \\ \#\big([[f: V(f)]] \cap [[g: V(g)]]\big) &\le [[meet: \deg f \cdot \deg g]] \end{aligned}"
+  links={{ f: { c: 1, label: "first curve" }, g: { c: 2, label: "second curve" }, meet: { c: 5, label: "Bézout's bound — the orange dots" } }}
+/>
+
+<ZeroSets title="Hover a symbol" curves={["x^2 + y^2 - 4", "x*y - 1"]} shade={false} />
+
+**Bézout's theorem.** Two plane curves of degrees <M t="d" /> and <M t="e" /> with no common piece meet in at most <M t="de" /> points — and in exactly <M t="de" /> once you count complex points, points at infinity, and tangencies with multiplicity.
+
+<Depth level="rigorous">
+
+**Ideals and varieties** (Cox–Little–O'Shea, ch. 1 & 4). For an ideal <M t="I \subseteq k[x_1,\dots,x_n]" /> put <M t="V(I) = \{a \in k^n : f(a) = 0\ \forall f \in I\}" />, and for <M t="X \subseteq k^n" /> put <M t="I(X) = \{f : f|_X = 0\}" />. The *Hilbert basis theorem* says <M t="k[x_1,\dots,x_n]" /> is Noetherian, so every <M t="I" /> is finitely generated and every variety is cut out by finitely many equations. Over an algebraically closed field the *Nullstellensatz* gives <M t="I(V(J)) = \sqrt{J}" />, so <M t="V" /> and <M t="I" /> are inverse bijections between varieties and radical ideals; irreducible varieties correspond to prime ideals and points to maximal ideals <M t="\langle x_1 - a_1, \dots, x_n - a_n \rangle" />. Varieties are the closed sets of the Zariski topology.
+
+**Bézout** (Fulton, ch. 5). If <M t="F, G \in k[X,Y,Z]" /> are homogeneous of degrees <M t="d, e" /> with no common factor and <M t="k = \bar k" />, then <M t="\sum_{P} I(P, F \cap G) = de" />, summing intersection multiplicities over <M t="P \in \mathbb{P}^2" />. Over <M t="\mathbb{R}" /> in an affine window we only see some of these points, which is why the counter can show fewer than <M t="de" />: e.g. two concentric circles meet only at the two circular points <M t="[1 : \pm i : 0]" /> at infinity, each with multiplicity 2. The picture here is numerical: marching squares finds cells where <M t="f" /> changes sign (it misses double components such as <M t="(x-y)^2" />), and Newton's method refines crossings.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="How many points do the circle $x^2 + y^2 = 4$ and the line $y = x$ share?" answer={2} hint="Substitute $y = x$: $2x^2 = 4$." explain="$x = \pm\sqrt 2$, giving $(\sqrt2, \sqrt2)$ and $(-\sqrt2, -\sqrt2)$." />
+
+<ZeroSets curves={["x^2 + y^2 - 4"]} task={{ on: "probe", prompt: "Drag the probe onto the circle, so that $|f| < 0.05$.", atMost: 0.05 }} />
+
+<ZeroSets curves={["x^2 + y^2 - 4", "y - m*x - c"]} params={[{ name: "m", min: -3, max: 3, value: 0.5 }, { name: "c", min: -3, max: 3, value: 0.5 }]} shade={false} task={{ on: "meet", prompt: "Move the line so it misses the circle completely (0 real meeting points).", target: 0 }} />
+
+<Exercise kind="choice" prompt="Bézout's bound for a circle (degree 2) and a cubic curve (degree 3) is…" choices={["$5$", "$6$", "$8$", "$9$"]} answer={1} hint="Multiply the degrees." explain="$2 \cdot 3 = 6$ points, counted over $\mathbb{C}$ with multiplicity in the projective plane." />
+
+<Exercise kind="choice" prompt="What does the zero set of $xy$ look like?" choices={["A hyperbola", "The two coordinate axes", "A single point", "Nothing"]} answer={1} hint="When is a product zero?" explain="$xy = 0$ exactly when $x = 0$ or $y = 0$: $V(xy) = V(x) \cup V(y)$, the two axes." />
+
+</Try>
