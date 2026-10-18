@@ -132,6 +132,36 @@ export function sampleShadow(f: Fn, a: number, b: number, n = 600, cap = 1e6) {
   return { min, max, pieces, range };
 }
 
+/**
+ * Outputs of f on an unbounded tail: x ≥ from (dir = 1) or x ≤ from (dir = −1), sampled geometrically
+ * out to |x − from| ≈ 10⁸. Returns the span [lo, hi] of finite outputs (|y| ≤ cap) and, for each end,
+ * whether it is only *approached* far out (an asymptote such as 1/x → 0, so that value is never
+ * reached and the range end is open). Null if f has no finite output on the tail.
+ */
+export function tailShadow(f: Fn, from: number, dir: 1 | -1, cap = 1e6) {
+  const ys: number[] = [];
+  for (let k = 0; k <= 80; k++) {
+    let y: number;
+    try {
+      y = f(from + dir * (10 ** (k / 10) - 1));
+    } catch {
+      y = NaN;
+    }
+    if (Number.isFinite(y) && Math.abs(y) <= cap) ys.push(y);
+  }
+  if (!ys.length) return null;
+  let lo = Math.min(...ys);
+  let hi = Math.max(...ys);
+  const last = ys[ys.length - 1];
+  const settled = ys.length > 3 && Math.abs(last - ys[ys.length - 2]) < 1e-6 * (1 + Math.abs(last));
+  const limit = Math.abs(last) < 1e-6 ? 0 : last;
+  const loOpen = settled && last === lo && ys[ys.length - 2] !== last;
+  const hiOpen = settled && last === hi && ys[ys.length - 2] !== last;
+  if (loOpen) lo = limit;
+  if (hiOpen) hi = limit;
+  return { lo, hi, loOpen, hiOpen };
+}
+
 /** Apply machines in order: compose([f, g])(x) = g(f(x)). Returns every intermediate value. */
 export function runChain(fs: Fn[], x: number): number[] {
   const vals = [x];

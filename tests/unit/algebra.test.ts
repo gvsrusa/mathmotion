@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   angleAt, angleType, arithSum, arithTerm, ccwAngle, congruentSSS, discriminant, doublingTime, expandBinomials,
   factorPairs, failsHorizontalLineTest, fromVertex, geomSum, geomTerm, logBase, mirrorPoint, overtake, partialSums,
-  powerSteps, quadRoots, runChain, sampleShadow, scaleAbout, similarityRatio, terms, tileCounts, transversalAngles,
+  powerSteps, quadRoots, runChain, sampleShadow, tailShadow, scaleAbout, similarityRatio, terms, tileCounts, transversalAngles,
   triAngles, triArea, triSides, vertexOf,
 } from "@/lib/math/algebra";
 
@@ -143,5 +143,27 @@ describe("shadow edges", () => {
     expect(r.range[0][1]).toBeCloseTo(-1 / 6, 9);
     expect(r.range[1][0]).toBeCloseTo(1 / 6.1, 9);
     expect(sampleShadow((x) => x * x - 2, -6, 6).range).toEqual([[-2, 34]]);
+  });
+});
+
+describe("shadow tails", () => {
+  it("1/x approaches 0 on both tails without reaching it", () => {
+    const r = tailShadow((x) => 1 / x, 6, 1)!;
+    expect(r.lo).toBe(0);
+    expect(r.loOpen).toBe(true);
+    expect(r.hi).toBeCloseTo(1 / 6, 9);
+    expect(r.hiOpen).toBe(false);
+    const l = tailShadow((x) => 1 / x, -6, -1)!;
+    expect(l.hi).toBe(0);
+    expect(l.hiOpen).toBe(true);
+    expect(l.lo).toBeCloseTo(-1 / 6, 9);
+  });
+  it("x² − 2 just keeps growing (no asymptote)", () => {
+    const r = tailShadow((x) => x * x - 2, 6, 1)!;
+    expect(r.lo).toBe(34);
+    expect(r.loOpen || r.hiOpen).toBe(false);
+  });
+  it("no outputs → null", () => {
+    expect(tailShadow(Math.sqrt, -1, -1)).toBeNull();
   });
 });

@@ -86,7 +86,7 @@ A sequence is a function <M t="a: \mathbb{N}_{\ge 1} \to \mathbb{R}" />. Arithme
 
 <Exercise kind="number" prompt="What is the 5th term of $2, 6, 18, \dots$?" answer={162} hint="Each term is 3 times the last." explain="$2 \cdot 3^4 = 162$." />
 
-<SequenceStairs kind="geom" a={1} k={1.5} n={3} maxN={8} editable task={{ prompt: "Make the n-th step exactly 64 tall — for example, the 6th step.", on: "term", target: 64 }} />
+<SequenceStairs kind="geom" a={1} k={1.5} n={3} maxN={8} editable task={{ prompt: "Make the n-th step exactly 64 tall. (Hint: with a = 1 and r = 2, which step is 64?)", on: "term", target: 64 }} />
 
 <Exercise kind="choice" prompt="What kind of sequence is $1, 4, 9, 16, 25$?" choices={["arithmetic", "geometric", "neither"]} answer={2} hint="Check the differences, then the ratios." explain="Differences 3, 5, 7, 9 aren't constant; ratios 4, 2.25, 1.78… aren't either. They are the square numbers." />
 

@@ -52,6 +52,7 @@ export function FunctionMachine({
   const [t, setT] = useState(ms.length + 1); // ball position: 0 = at input, ms.length + 1 = done
   const [playing, setPlaying] = useState(false);
   const [log, setLog] = useState<[number, number][]>([]);
+  const [fed, setFed] = useState(false); // has the current input been fed through? (output shows only then)
   const reduced = useReducedMotion();
   const announce = useAnnounce();
   const ex = useExprModule();
@@ -60,7 +61,7 @@ export function FunctionMachine({
   const vals = runChain(fns, x);
   const out = vals[vals.length - 1];
   const tested = new Set(log.map((r) => r[0])).size;
-  const done = useTask(task, task?.on === "input" ? x : task?.on === "tested" ? tested : out);
+  const done = useTask(task, task?.on === "input" ? x : task?.on === "tested" ? tested : fed ? out : NaN);
   const li = useLink("input");
   const lo = useLink("output");
   const lr = useLink("rule");
@@ -68,6 +69,7 @@ export function FunctionMachine({
   const finish = () => {
     setPlaying(false);
     setT(chain.length + 1);
+    setFed(true);
     setLog((l) => [[x, out] as [number, number], ...l.filter((r) => r[0] !== x)].slice(0, 8));
     announce(`Input ${fmt(x)} gives output ${Number.isFinite(out) ? fmt(out, 3) : "none — not allowed"}.`);
   };
@@ -91,6 +93,10 @@ export function FunctionMachine({
   const ballX = gap * (Math.min(t, n) + 0.5);
   const stage = Math.min(n, Math.floor(t + 0.5)); // which value the ball carries
   const atRest = t >= n + 1;
+  // a chain of machines is drawn wider and shrinks more on a phone: use bigger type so it stays ≥ ~11 px
+  const big = n > 1;
+  const fs = { small: big ? 22 : 15, ball: big ? 22 : 18, ballLong: big ? 16 : 14, name: big ? 26 : 20 };
+  const labelSize = (len: number) => (len > 9 ? 16 : len > 6 ? (big ? 21 : 18) : big ? 26 : 20);
 
   return (
     <Frame
@@ -98,10 +104,10 @@ export function FunctionMachine({
       desc={`${chain.map((m) => (m.hidden ? "a mystery machine" : `${m.name ?? "f"}(x) = ${pretty(m.rule)}`)).join(", then ")}. Input ${fmt(x)} gives ${show(out)}.`}
       controls={
         <>
-          <Slider label="input x" value={x} min={min} max={max} step={step} onChange={(v) => { setX(v); setPlaying(false); setT(n + 1); }} color="var(--link-1)" />
+          <Slider label="input x" value={x} min={min} max={max} step={step} onChange={(v) => { setX(v); setPlaying(false); setT(n + 1); setFed(false); }} color="var(--link-1)" />
           <Button onClick={feed}>▶ Feed it in</Button>
           {swappable && n > 1 && (
-            <Button onClick={() => { setOrder((o) => [...o].reverse()); setLog([]); setT(n + 1); }}>⇄ Swap order</Button>
+            <Button onClick={() => { setOrder((o) => [...o].reverse()); setLog([]); setPlaying(false); setT(n + 1); setFed(false); }}>⇄ Swap order</Button>
           )}
         </>
       }
@@ -117,8 +123,8 @@ export function FunctionMachine({
               <rect x={mx - 62} y={44} width={124} height={92} rx={14} fill="var(--surface)" stroke="var(--link-5)" strokeWidth={lr.on ? 4 : 2.5} />
               <rect x={mx - 74} y={96} width={18} height={30} rx={4} fill="var(--line)" />
               <rect x={mx + 56} y={96} width={18} height={30} rx={4} fill="var(--line)" />
-              <text x={mx} y={36} textAnchor="middle" fontSize={20} className="font-mono" fill="var(--link-5)" fontWeight={700}>{m.name ?? "f"}</text>
-              <text x={mx} y={88} textAnchor="middle" fontSize={m.hidden ? 34 : (m.label ?? pretty(m.rule)).length > 9 ? 15 : 19} className="font-mono" fill="var(--ink)">
+              <text x={mx} y={36} textAnchor="middle" fontSize={fs.name} className="font-mono" fill="var(--link-5)" fontWeight={700}>{m.name ?? "f"}</text>
+              <text x={mx} y={88} textAnchor="middle" fontSize={m.hidden ? 34 : labelSize((m.label ?? pretty(m.rule)).length)} className="font-mono" fill="var(--ink)">
                 {m.hidden ? "?" : (m.label ?? pretty(m.rule))}
               </text>
             </g>
@@ -126,20 +132,25 @@ export function FunctionMachine({
         })}
         {/* input & output stations */}
         <g {...li.props}>
-          <text x={cx(0)} y={160} textAnchor="middle" fontSize={13} fill="var(--link-1)">in</text>
+          <text x={cx(0)} y={164} textAnchor="middle" fontSize={fs.small} fill="var(--link-1)">in</text>
         </g>
         <g {...lo.props}>
-          <text x={cx(n)} y={160} textAnchor="middle" fontSize={13} fill="var(--link-2)">out</text>
-          {atRest && (
+          <text x={cx(n)} y={164} textAnchor="middle" fontSize={fs.small} fill="var(--link-2)">out</text>
+          {atRest && fed ? (
             <g>
-              <circle cx={cx(n)} cy={96} r={lo.on ? 26 : 23} fill="var(--link-2)" />
-              <text x={cx(n)} y={102} textAnchor="middle" fontSize={show(out).length > 4 ? 13 : 17} fontWeight={700} fill="var(--surface)" className="font-mono">{show(out)}</text>
+              <circle cx={cx(n)} cy={96} r={lo.on ? 29 : 26} fill="var(--link-2)" />
+              <text x={cx(n)} y={96} dy="0.35em" textAnchor="middle" fontSize={show(out).length > 4 ? fs.ballLong : fs.ball} fontWeight={700} fill="var(--surface)" className="font-mono">{show(out)}</text>
             </g>
-          )}
+          ) : atRest ? (
+            <g>
+              <circle cx={cx(n)} cy={96} r={26} fill="none" stroke="var(--link-2)" strokeWidth={2} strokeDasharray="5 4" />
+              <text x={cx(n)} y={96} dy="0.35em" textAnchor="middle" fontSize={fs.ball} fontWeight={700} fill="var(--link-2)" className="font-mono">?</text>
+            </g>
+          ) : null}
         </g>
         <g>
-          <circle cx={atRest ? cx(0) : ballX} cy={96} r={li.on && atRest ? 26 : 23} fill={stage === 0 || atRest ? "var(--link-1)" : Number.isFinite(vals[stage]) ? "var(--link-3)" : "var(--bad)"} opacity={!atRest && Math.abs(t - Math.round(t)) > 0.38 && t > 0.5 ? 0.25 : 1} />
-          <text x={atRest ? cx(0) : ballX} y={102} textAnchor="middle" fontSize={show(atRest ? x : vals[stage]).length > 4 ? 13 : 17} fontWeight={700} fill="var(--surface)" className="font-mono">
+          <circle cx={atRest ? cx(0) : ballX} cy={96} r={li.on && atRest ? 29 : 26} fill={stage === 0 || atRest ? "var(--link-1)" : Number.isFinite(vals[stage]) ? "var(--link-3)" : "var(--bad)"} opacity={!atRest && Math.abs(t - Math.round(t)) > 0.38 && t > 0.5 ? 0.25 : 1} />
+          <text x={atRest ? cx(0) : ballX} y={96} dy="0.35em" textAnchor="middle" fontSize={show(atRest ? x : vals[stage]).length > 4 ? fs.ballLong : fs.ball} fontWeight={700} fill="var(--surface)" className="font-mono">
             {show(atRest ? x : vals[stage])}
           </text>
         </g>

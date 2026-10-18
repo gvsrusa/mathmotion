@@ -141,7 +141,7 @@ export function GrowthCompare({
             <span className="text-muted">
               {race
                 ? cross > 0 ? `  · multiplying wins from t = ${cross}` : ""
-                : r !== 1 ? `  · ${decay ? "halves" : "doubles"} every ${fmt(doublingTime(r), 2)} ${units}` : ""}
+                : r !== 1 ? `  · ${decay ? "halves" : "doubles"} every ${fmt(doublingTime(r), 2)} ${fmt(doublingTime(r), 2) === "1" ? unit : units}` : ""}
             </span>
           </p>
         </>
