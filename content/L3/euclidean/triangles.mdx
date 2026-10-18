@@ -1,0 +1,96 @@
+---
+id: triangles
+title: "Triangles, Congruence & Similarity"
+level: L3
+topic: euclidean
+summary: "Stretch a triangle any way you like — its three angles still add to 180°. Then learn when two triangles are twins (congruent) and when one is just a zoomed copy (similar)."
+prerequisites: [points-lines-angles, ratios-rates]
+next: [pythagoras, area-volume, laws-sines-cosines, compass-straightedge]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Euclid, Elements I.4, I.8, I.26 (congruence), I.32 (angle sum), VI.4 (similar triangles), trans. T. L. Heath (1908)"
+  - "Wikipedia: Congruence (geometry) (https://en.wikipedia.org/wiki/Congruence_(geometry))"
+  - "Wikipedia: Similarity (geometry) (https://en.wikipedia.org/wiki/Similarity_(geometry))"
+  - "OpenStax, Prealgebra 2e, §9.4 Use Properties of Angles, Triangles, and the Pythagorean Theorem (Rice University, 2020)"
+realWorld: "Triangles don't wobble, which is why bridges, cranes and roof trusses are built from them. Similar triangles let you measure a tree or a pyramid from its shadow (Thales did this in Egypt), and they're how cameras, maps and scale models shrink the world without changing its shape."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Drag the corners. Make it tall, flat, skinny, huge. Keep an eye on the total at the bottom." />
+
+<TriangleLab mode="angles" title="Stretch the triangle" />
+
+Whatever shape you make, the three coloured angles add up to **180°** — exactly a straight line.
+
+</Hook>
+
+<Play>
+
+Why always 180°? Press **Show proof**. A dashed line through C runs parallel to AB. The blue and green angles reappear up there as **alternate angles**.
+
+<TriangleLab mode="angles" A={[-4, -2]} B={[2, -3]} C={[-1, 3]} title="The parallel-line proof" />
+
+<Dot pose="point" say="Blue, yellow, green sit side by side on the dashed line. A straight line is 180°!" />
+
+</Play>
+
+<See>
+
+Two triangles are **congruent** when one fits exactly on top of the other — same sides, same angles, maybe flipped or turned. You don't have to check all six: **three sides** are enough (SSS).
+
+<TriangleLab mode="congruence" A={[-6, -3]} B={[-2, -3]} C={[-5, 0]} title="Make a twin of the ghost (SSS)" />
+
+Two triangles are **similar** when one is a zoomed copy of the other: same angles, all sides multiplied by the same scale factor <M t="k" />.
+
+<TriangleLab mode="similar" A={[-6, -4]} B={[-2, -4]} C={[-5, -1]} k={2} title="Scale by k about A" />
+
+Sides double, but the **area** goes up four times — <M t="k^2" />.
+
+**Analogy:** congruent = two prints of the same photo; similar = the same photo printed bigger. **Where it breaks:** zooming a photo also enlarges its pixels, but a geometric copy stays perfectly sharp at every scale.
+
+<Depth level="student">
+
+**Congruence tests:** SSS, SAS (two sides and the angle between), ASA / AAS (two angles and a side), and RHS for right triangles. **Not** tests: AAA (that only gives similarity) and SSA (two different triangles can share it).
+
+**Similarity tests:** AA (two equal angles — the third follows from 180°), SSS with proportional sides, or SAS with proportional sides around an equal angle. In similar triangles, corresponding sides are in the same ratio: <M t="\frac{a'}{a} = \frac{b'}{b} = \frac{c'}{c} = k" />.
+
+**Exterior angle:** an outside angle equals the sum of the two opposite inside angles.
+
+</Depth>
+
+<Depth level="rigorous">
+
+Euclid I.32 proves the angle sum from I.29, so it depends on the parallel postulate; in hyperbolic geometry triangle sums are less than <M t="\pi" /> (with area proportional to the defect) and on a sphere greater. Congruence means related by an isometry of the plane (a composition of reflections); SAS is taken as an axiom in Hilbert's system (III.5), and SSS, ASA follow. Similarity is related by a similarity map <M t="x \mapsto kQx + t" /> with <M t="Q" /> orthogonal; it multiplies lengths by <M t="k" /> and areas by <M t="k^2" /> (Jacobian determinant <M t="k^2" />). Euclidean geometry is special: non-congruent similar triangles exist only when the parallel postulate holds (Wallis).
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Angle sum** and **similarity** in one picture:
+
+<LinkedFormula
+  tex="\begin{gathered}[[A: \angle A]] + [[B: \angle B]] + [[C: \angle C]] = [[sum: 180^\circ]] \\ \text{similar: sides} \times [[k: k]],\ \text{area} \times [[k: k^2]]\end{gathered}"
+  links={{ A: { c: 1, label: "angle A" }, B: { c: 2, label: "angle B" }, C: { c: 3, label: "angle C" }, sum: { c: 5, label: "180° — a straight line" }, k: { c: 5, label: "k — the scale factor (orange copy)" } }}
+/>
+
+<TriangleLab mode="similar" A={[-6, -4]} B={[-2.5, -4]} C={[-4, -1.5]} k={1.5} title="Hover a symbol to light up its part" />
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Two angles of a triangle are 50° and 60°. What is the third?" answer={70} unit="°" hint="All three add to 180°." explain="$180 - 50 - 60 = 70$°." />
+
+<TriangleLab mode="congruence" A={[-6, -3]} B={[-1, -3]} C={[-4, 1]} task={{ prompt: "Drag the corners until your triangle is congruent to the ghost (sides 3, 4, 5).", on: "congruent", target: 1 }} />
+
+<Exercise kind="choice" prompt="Which of these is NOT enough to prove two triangles congruent?" choices={["SSS (three sides)", "SAS (two sides and the angle between)", "ASA (two angles and the side between)", "AAA (three angles)"]} answer={3} hint="Think about a triangle and its zoomed copy." explain="Equal angles only give the same shape — a big and a small copy are similar but not congruent." />
+
+<TriangleLab mode="similar" A={[-6, -4]} B={[-3, -4]} C={[-6, -2]} k={1} task={{ prompt: "Scale the triangle so its area is 4 times the original.", on: "ratio", target: 4 }} />
+
+<Exercise kind="number" prompt="A 2 m pole casts a 3 m shadow. At the same moment a tree casts an 18 m shadow. How tall is the tree?" answer={12} unit="m" hint="Sun rays make similar triangles: height ÷ shadow is the same for both." explain="$\frac{h}{18} = \frac{2}{3}$, so $h = 12$ m." />
+
+</Try>

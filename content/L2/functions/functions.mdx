@@ -1,0 +1,98 @@
+---
+id: functions
+title: "Functions as Machines"
+level: L2
+topic: functions
+summary: "Drop a number in, get exactly one number out. A function is a machine with a rule — and a graph is a picture of everything it has ever done."
+prerequisites: [linear-functions]
+next: [domain-range, composition-inverses, exponential-functions, limits, sine-cosine-waves]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Function (mathematics) (https://en.wikipedia.org/wiki/Function_(mathematics))"
+  - "OpenStax, College Algebra 2e, §3.1 Functions and Function Notation (Rice University, 2021)"
+  - "I. M. Gelfand, E. G. Glagoleva & E. E. Shnol, Functions and Graphs (Birkhäuser, 1990)"
+  - "Wikipedia: History of the function concept (https://en.wikipedia.org/wiki/History_of_the_function_concept)"
+realWorld: "A vending machine (button → snack), a spreadsheet formula (cell → result), a thermostat (temperature → heater on/off) and every app function a programmer writes are functions: the same input must always give the same output, or the machine is broken."
+---
+
+<Hook>
+
+<Dot pose="wave" say="This machine has a secret rule. Feed it numbers and figure out what it does!" />
+
+<FunctionMachine machines={[{ rule: "3*x-1", name: "f", hidden: true }]} x={2} title="The mystery machine" />
+
+Pick an input with the slider and press **Feed it in**. The machine always gives the same answer for the same number. Try 0, 1, 2… can you spot the rule?
+
+</Hook>
+
+<Play>
+
+Here is a machine with its rule showing: **double it, then add 1**.
+
+<FunctionMachine machines={[{ rule: "2*x+1", name: "f", label: "2x + 1" }]} x={3} title="Rule: 2x + 1" />
+
+<Dot pose="point" say="Feed in 3. Then 4. Then 5. What happens to the output each time the input goes up by 1?" />
+
+The outputs jump by 2 every time. That **2** is the slope you met in linear functions — the machine and the line are the same thing.
+
+</Play>
+
+<See>
+
+We name the machine **f** and write <M t="f(3) = 7" />: "f of 3 is 7". The input goes in the brackets; the output is what comes out.
+
+<FormulaMorph
+  title="Feeding 3 into f(x) = 2x + 1"
+  frames={["f(x) | = | 2x + 1", "f(3) | = | 2 \\cdot 3 + 1", "f(3) | = | 6 + 1", "f(3) | = | 7"]}
+  captions={["The rule, with a blank called x.", "Put 3 wherever x was.", "Do the arithmetic.", "Input 3, output 7."]}
+/>
+
+Every input–output pair is a point <M t="(x, f(x))" />. Plot them all and you get the **graph**:
+
+<FunctionPlot exprs={["2*x+1"]} view={{ x: [-5, 5], y: [-6, 10] }} title="The graph of f(x) = 2x + 1" />
+
+**Analogy:** a function is a vending machine — press B4, always get the same snack. **Where it breaks:** a real machine can run out or jam; a math function never does, and it works on numbers it has never seen before (like 2.718).
+
+<Depth level="student">
+
+**One input, one output.** A rule that could give two answers for one input is not a function. On a graph that means: every vertical line crosses it **at most once** (the vertical-line test). A circle fails; a parabola passes.
+
+Functions don't need formulas — a table (hour → temperature) or a list (student → height) works too. Many inputs may share one output: <M t="f(x) = x^2" /> sends both 3 and −3 to 9, and that's fine.
+
+</Depth>
+
+<Depth level="rigorous">
+
+A **function** <M t="f: A \to B" /> is a subset <M t="f \subseteq A \times B" /> such that for every <M t="a \in A" /> there is exactly one <M t="b \in B" /> with <M t="(a,b) \in f" />; we write <M t="b = f(a)" />. <M t="A" /> is the domain, <M t="B" /> the codomain, and the graph *is* the set <M t="f" />. This set-theoretic definition (Dirichlet, 1837; formalised by Bourbaki) frees functions from formulas: Dirichlet's function, 1 on rationals and 0 on irrationals, is a legitimate function with no picture.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Function notation.** A function <M t="f" /> sends each input <M t="x" /> to exactly one output:
+
+<LinkedFormula
+  tex="f([[input: x]]) = [[rule: 2x + 1]] \;\Rightarrow\; f([[input: 3]]) = [[output: 7]]"
+  links={{ input: { c: 1, label: "input — goes into the brackets" }, rule: { c: 5, label: "rule — what the machine does" }, output: { c: 2, label: "output — what comes out" } }}
+/>
+
+<FunctionMachine machines={[{ rule: "2*x+1", name: "f", label: "2x + 1" }]} x={3} title="Hover a symbol to light up the machine" />
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="If $f(x) = 2x + 1$, what is $f(4)$?" answer={9} hint="Replace every $x$ with 4." explain="$2 \cdot 4 + 1 = 9$." />
+
+<FunctionMachine machines={[{ rule: "x^2-1", name: "g", hidden: true }]} x={0} task={{ prompt: "Feed the mystery machine at least 4 different inputs, then guess its rule below.", on: "tested", atLeast: 4 }} />
+
+<Exercise kind="choice" prompt="The mystery machine above gives $0 \to -1$, $1 \to 0$, $2 \to 3$, $3 \to 8$. Which rule is it?" choices={["$2x - 1$", "$x^2 - 1$", "$x + 5$", "$3x - 1$"]} answer={1} hint="Try each rule on 3." explain="$3^2 - 1 = 8$, $2^2 - 1 = 3$, $1^2 - 1 = 0$, $0^2 - 1 = -1$." />
+
+<Exercise kind="number" prompt="If $h(x) = x^2$, what is $h(-3)$?" answer={9} hint="$(-3) \cdot (-3)$." explain="A negative times a negative is positive: $h(-3) = 9$." />
+
+<Exercise kind="choice" prompt="Which of these is NOT a function of $x$?" choices={["$y = 3x$", "$y = x^2$", "a rule that sends 4 to both 2 and −2", "$y = 5$ for every $x$"]} answer={2} hint="A function must give exactly one output for each input." explain="Sending 4 to two outputs breaks the 'one input, one output' rule. A constant rule like $y = 5$ is still a function." />
+
+</Try>

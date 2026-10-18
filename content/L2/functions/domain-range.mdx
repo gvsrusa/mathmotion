@@ -1,0 +1,91 @@
+---
+id: domain-range
+title: "Domain & Range"
+level: L2
+topic: functions
+summary: "Shine a light on a graph. Its shadow on the floor is every input the function accepts; its shadow on the wall is every output it can make."
+prerequisites: [functions]
+next: [composition-inverses, exponential-functions, limits, continuity]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Domain of a function (https://en.wikipedia.org/wiki/Domain_of_a_function)"
+  - "Wikipedia: Range of a function (https://en.wikipedia.org/wiki/Range_of_a_function)"
+  - "OpenStax, College Algebra 2e, §3.2 Domain and Range (Rice University, 2021)"
+realWorld: "A calculator says ERROR for √(−4) or 1 ÷ 0 because those inputs are outside the domain. Engineers write the domain into every spec: a speed sensor reads 0–300 km/h, a medicine dose formula only works for body weights in a safe range, and a game clamps your health bar to 0–100."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Every graph casts two shadows. Which one is the domain and which one is the range?" />
+
+<DomainShadow expr="x^2-2" label="x² − 2" title="Light from above, light from the side" />
+
+The **blue** shadow on the floor (x-axis) covers every x the graph uses. The **green** shadow on the wall (y-axis) covers every y it reaches. Drag the yellow probe along the curve.
+
+</Hook>
+
+<Play>
+
+Now a function that refuses some inputs: the square root. You cannot take the square root of a negative number (not with ordinary numbers, anyway).
+
+<DomainShadow expr="sqrt(x)" label="√x" a={-3} b={5} view={{ x: [-4, 6], y: [-2, 4] }} title="y = √x — slide the ends" />
+
+<Dot pose="think" say="Slide 'from a' far to the left. Does the blue shadow follow you past zero?" />
+
+The shadow stops at 0: the graph simply isn't there for negative x. That's the **domain** boundary.
+
+</Play>
+
+<See>
+
+**Domain** = the inputs a function accepts. **Range** = the outputs it actually produces. A function can leave holes. <M t="1/x" /> has a gap at 0 — you can't divide by zero — so its floor shadow has a hole, and so does its wall shadow (it never outputs 0).
+
+<DomainShadow expr="1/x" label="1/x" view={{ x: [-6, 6], y: [-4, 4] }} title="y = 1/x: a hole in both shadows" />
+
+**Analogy:** domain is the coin slot (which coins the machine takes), range is the snack tray (which snacks can come out). **Where it breaks:** a snack machine's tray is a short list; a range can be a whole stretch of numbers, with arrows that go on forever.
+
+You can also **choose** a smaller domain on purpose — a ball's height only makes sense from launch to landing.
+
+<Depth level="student">
+
+Write domains with **interval notation**: <M t="[0, \infty)" /> means "0 and everything bigger"; a round bracket means the end is not included. So <M t="\sqrt{x}" /> has domain <M t="[0,\infty)" /> and range <M t="[0, \infty)" />; <M t="x^2 - 2" /> has domain <M t="\mathbb{R}" /> and range <M t="[-2, \infty)" />; <M t="1/x" /> has domain and range <M t="\mathbb{R}\setminus\{0\}" />.
+
+Recipe for the natural domain: throw out inputs that make a denominator 0 or put a negative under an even root (and, later, non-positive numbers inside a log).
+
+</Depth>
+
+<Depth level="rigorous">
+
+For <M t="f: A \to B" />, the **domain** is <M t="A" />, the **codomain** is <M t="B" /> and the **range** (image) is <M t="f(A) = \{f(a) : a \in A\} \subseteq B" />. Domain and range are the projections of the graph <M t="\Gamma_f \subseteq A \times B" /> onto the two factors — literally the shadows. The codomain is a choice: <M t="x \mapsto x^2" /> as a map <M t="\mathbb{R}\to\mathbb{R}" /> is not onto, but as a map <M t="\mathbb{R} \to [0,\infty)" /> it is. By the extreme value theorem, a continuous function on a closed interval <M t="[a,b]" /> has range <M t="[m, M]" />, a closed interval.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Domain and range.** For a function <M t="f" />:
+
+<LinkedFormula
+  tex="\begin{gathered}[[domain: \text{domain}]] = \{\, x : f(x) \text{ is defined} \,\} \\ [[range: \text{range}]] = \{\, [[f: f(x)]] : x \in \text{domain} \,\}\end{gathered}"
+  links={{ domain: { c: 1, label: "domain — shadow on the x-axis" }, range: { c: 2, label: "range — shadow on the y-axis" }, f: { c: 5, label: "f(x) — the graph" } }}
+/>
+
+<DomainShadow expr="sqrt(x+4)-1" label="√(x + 4) − 1" a={-5} b={5} view={{ x: [-6, 6], y: [-3, 4] }} title="Hover a symbol to light up its shadow" />
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="What is the lowest output of $f(x) = x^2 - 2$?" answer={-2} hint="$x^2$ is never negative. When is it smallest?" explain="At $x = 0$, $f(0) = -2$, and $x^2 \ge 0$ everywhere else: the range is $y \ge -2$." />
+
+<DomainShadow expr="x^2" label="x²" a={-1} b={1} view={{ x: [-4, 4], y: [-1, 10] }} task={{ prompt: "Stretch the domain until the range reaches all the way up to 9.", on: "max", target: 9, tolerance: 0.05 }} />
+
+<Exercise kind="number" prompt="What is the smallest input allowed in $\sqrt{x - 3}$?" answer={3} hint="The inside, $x - 3$, must not be negative." explain="$x - 3 \ge 0$ means $x \ge 3$." />
+
+<Exercise kind="choice" prompt="What is the domain of $1/x$?" choices={["all real numbers", "all real numbers except 0", "only positive numbers", "only whole numbers"]} answer={1} hint="Which single input breaks it?" explain="Dividing by zero is undefined; every other number is fine." />
+
+<Exercise kind="choice" prompt="What is the range of $y = \sqrt{x}$?" choices={["$y \\ge 0$", "all real numbers", "$y \\le 0$", "$y > 1$"]} answer={0} hint="Can a square root ever be negative?" explain="The square-root sign means the non-negative root, and every $y \ge 0$ is reached (at $x = y^2$)." />
+
+</Try>
