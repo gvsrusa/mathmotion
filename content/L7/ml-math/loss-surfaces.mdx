@@ -1,0 +1,92 @@
+---
+id: loss-surfaces
+title: "Loss Surfaces"
+level: L7
+topic: ml-math
+summary: "Training a model is a hike in the fog: the loss is the height of the ground, the parameters are your position, and the gradient tells you which way is downhill. Step size and momentum decide whether you crawl, zig-zag, or fall off a cliff."
+prerequisites: [gradient-descent, regression]
+next: [backpropagation, convolution]
+tags: [flagship]
+depth: [intuition, student, rigorous]
+sources:
+  - "Ian Goodfellow, Yoshua Bengio & Aaron Courville, Deep Learning, ch. 4 & 8 (MIT Press, 2016)"
+  - "Boris T. Polyak, Some methods of speeding up the convergence of iteration methods, USSR Comput. Math. Math. Phys. 4(5), 1–17 (1964)"
+  - "Hao Li et al., Visualizing the Loss Landscape of Neural Nets, NeurIPS (2018)"
+  - "Stephen Boyd & Lieven Vandenberghe, Convex Optimization, §9.3 (Cambridge, 2004)"
+realWorld: "Every neural network — from phone keyboards that predict your next word to image generators — is trained by walking down a loss surface with millions or billions of dimensions. Choosing the learning rate and momentum is often the difference between a model that learns in hours and one that never learns."
+---
+
+<Hook>
+
+<Dot pose="think" say="You're on a foggy mountain and can only feel the slope under your feet. How do you reach the valley?" />
+
+<LossLandscape surface="bowl" curves={false} picker={false} title="Training is a hike downhill" />
+
+Press **Play**. The orange ball takes steps straight downhill. The **height** is the model's loss — how wrong it is. Reaching the bottom means the model has learned.
+
+</Hook>
+
+<Play>
+
+Here the valley is a long, narrow **ravine**: steep walls, gently sloping floor. Change the **learning rate** (step size) and press Play each time.
+
+<LossLandscape surface="ravine" momentum={0} curves={false} title="Find a good step size" />
+
+Too small: the ball crawls. Too big: it bounces wall to wall — or flies off. Now raise **momentum** <M t="\beta" />: the ball keeps some of its speed, and the zig-zags cancel out.
+
+<Dot pose="point" say="Try learning rate 0.45 with momentum 0, then momentum 0.6." />
+
+</Play>
+
+<See>
+
+The chart below races four hikers on the same landscape: too small, about right, too big, and about right with momentum.
+
+<LossLandscape surface="ravine" title="Four hikers, one ravine" />
+
+Now switch landscapes. In **Two valleys**, where you start decides which valley you end in. On the **Saddle**, the ground is flat in the middle, so the ball dawdles before sliding off.
+
+Analogy: training is a hike in fog. Where it breaks: real loss surfaces have millions of dimensions, not two — and in high dimensions most flat spots are saddles, not valley floors.
+
+<Depth level="student">
+
+**Why big steps explode.** On <M t="L = x^2 + y^2" /> the gradient is <M t="(2x, 2y)" />, so a step gives <M t="x \leftarrow x - 2\eta x = (1 - 2\eta)x" />. The ball shrinks toward 0 only if <M t="|1 - 2\eta| < 1" />, i.e. <M t="0 < \eta < 1" />. For <M t="1/2 < \eta < 1" /> the factor is negative: the ball overshoots and zig-zags while still converging. On the ravine <M t="0.1x^2 + 2y^2" /> the steep direction gives the factor <M t="1 - 4\eta" />, so the steep wall caps the step size at <M t="\eta < 1/2" /> while the flat floor wants big steps.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Gradient descent** with learning rate <M t="\eta" />, optionally with momentum <M t="\beta" />:
+
+<LinkedFormula
+  tex="\begin{aligned} v_{k+1} &= \beta\, v_k - [[lr: \eta]]\, [[grad: \nabla L(\theta_k)]] \\ \theta_{k+1} &= \theta_k + v_{k+1} \end{aligned}"
+  links={{ lr: { c: 4, label: "η — learning rate (loss chart)" }, grad: { c: 5, label: "∇L — downhill direction (orange ball and path)" } }}
+/>
+
+With <M t="\beta = 0" /> this is plain descent <M t="\theta_{k+1} = \theta_k - \eta \nabla L(\theta_k)" />.
+
+<LossLandscape surface="valleys" momentum={0} title="Hover a symbol to see its part" />
+
+<Depth level="rigorous">
+
+**Convergence and conditioning.** If <M t="L" /> is convex with an <M t="\ell" />-Lipschitz gradient, descent with <M t="\eta \le 1/\ell" /> gives <M t="L(\theta_k) - L^* \le \|\theta_0 - \theta^*\|^2 / (2\eta k)" />. If <M t="L" /> is also <M t="\mu" />-strongly convex, the error contracts each step by <M t="(\kappa - 1)/(\kappa + 1)" /> at the best fixed <M t="\eta = 2/(\ell + \mu)" />, where <M t="\kappa = \ell/\mu" /> is the condition number (here the ravine has <M t="\kappa = 4/0.2 = 20" />). Polyak's heavy-ball momentum improves the rate on quadratics to <M t="(\sqrt\kappa - 1)/(\sqrt\kappa + 1)" />. For non-convex losses, descent converges to stationary points; gradient noise and momentum help escape strict saddles.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="On $L = x^2 + y^2$ with learning rate $\eta = 0.1$, a ball at $x = 1$ takes one step. Where does it land?" answer={0.8} tolerance={0.001} hint="$x \leftarrow x - \eta \cdot 2x$." explain="$1 - 0.1 \cdot 2 = 0.8$: each step keeps 80% of the distance." />
+
+<LossLandscape surface="ravine" momentum={0} curves={false} picker={false} task={{ on: "loss", prompt: "Get the ball's loss below **0.01** (adjust the learning rate or momentum, then Play).", atMost: 0.01 }} />
+
+<Exercise kind="number" prompt="On the ravine $L = 0.1x^2 + 2y^2$, plain descent multiplies $y$ by $1 - 4\eta$ each step. Above what learning rate does it blow up?" answer={0.5} tolerance={0.001} hint="Blow-up starts when $|1 - 4\eta| > 1$." explain="$1 - 4\eta < -1 \iff \eta > 0.5$." />
+
+<LossLandscape surface="valleys" momentum={0} curves={false} picker={false} task={{ on: "loss", prompt: "Two valleys: make the ball finish in the **deeper** one (loss below −0.4). Move the start or add momentum.", atMost: -0.4 }} />
+
+<Exercise kind="choice" prompt="Why can gradient descent stall at a saddle point?" choices={["The loss is infinite there", "The gradient is zero there, so the steps are tiny", "The learning rate becomes negative", "Saddles only exist in 2D"]} answer={1} hint="What is the slope at the very centre of a mountain pass?" explain="At a saddle $\nabla L = 0$, so steps $-\eta\nabla L$ vanish nearby; only a nudge off the ridge lets the ball slide away." />
+
+</Try>

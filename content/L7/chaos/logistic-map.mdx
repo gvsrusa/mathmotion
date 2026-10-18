@@ -1,0 +1,92 @@
+---
+id: logistic-map
+title: "Logistic Map & Bifurcation"
+level: L7
+topic: chaos
+summary: "One tiny rule for a rabbit population — x becomes r·x(1 − x) — settles, then wobbles between 2 values, then 4, 8, 16… and then turns to chaos. The splits arrive faster and faster by a universal factor 4.669."
+prerequisites: [growth-models, sequences]
+next: [lorenz-attractor, mandelbrot-julia]
+tags: [nature, flagship]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Logistic map (https://en.wikipedia.org/wiki/Logistic_map)"
+  - "Robert M. May, Simple mathematical models with very complicated dynamics, Nature 261, 459–467 (1976)"
+  - "Mitchell J. Feigenbaum, Quantitative universality for a class of nonlinear transformations, J. Stat. Phys. 19, 25–52 (1978)"
+  - "Steven H. Strogatz, Nonlinear Dynamics and Chaos, 2nd ed., ch. 10 (Westview, 2015)"
+realWorld: "Ecologists use the logistic map to explain why insect and fish populations can boom and crash with no outside cause. The same period-doubling route to chaos — with the same constant 4.669 — has been measured in dripping taps, heart cells, lasers and convection in liquid helium."
+---
+
+<Hook>
+
+<Dot pose="think" say="Same rule every year. Turn one knob. Why does the pattern go wild?" />
+
+<LogisticBifurcation r={3.2} show="bifurcation" title="One rule, every growth rate" />
+
+Each vertical slice is a whole population history. On the left, one value. Then the line **splits in two**, then four… then a cloud of chaos. One simple rule makes all of it.
+
+</Hook>
+
+<Play>
+
+The rule: next year's population is <M t="x_{n+1} = r\,x_n(1-x_n)" />. Here <M t="x" /> is the fraction of the habitat that is full (0 to 1), and <M t="r" /> is the growth rate.
+
+<LogisticBifurcation r={2.8} show="cobweb" autoplay title="Watch the population bounce" />
+
+Press play. The green path bounces between the **blue parabola** (apply the rule) and the **yellow line** <M t="y = x" /> (next year starts here). Slide <M t="r" /> past 3 and watch the spiral turn into a square.
+
+<Dot pose="point" say="Try r = 3.5, then r = 3.9. Look at the dots in the strip below the cobweb." />
+
+</Play>
+
+<See>
+
+Now both pictures together. The orange cursor in the diagram is your <M t="r" />; the cobweb shows the same moment in close-up.
+
+<LogisticBifurcation r={3.45} title="Cobweb and bifurcation, linked" />
+
+Period 1 → 2 → 4 → 8: each split is a **period doubling**. Press **Doublings** to zoom. The gaps between splits shrink — and each gap is about **4.669** times smaller than the one before.
+
+Analogy: a swing pushed harder each time first swings evenly, then hits two heights alternately, then four. Where it breaks: a real swing is driven from outside; here the wobble comes from the rule itself, with nothing pushing.
+
+<Depth level="student">
+
+**Fixed points** solve <M t="x = rx(1-x)" />: <M t="x = 0" /> or <M t="x^* = 1 - 1/r" />. A fixed point attracts when the slope of the parabola there is gentle, <M t="|f'(x^*)| < 1" />. Since <M t="f'(x) = r(1-2x)" />, we get <M t="f'(x^*) = 2 - r" />, so <M t="x^*" /> attracts exactly for <M t="1 < r < 3" />. At <M t="r = 3" /> the slope hits −1 and a 2-cycle is born.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Period doubling and universality.** The 2-cycle is stable for <M t="3 < r < 1+\sqrt6" />; further doublings occur at <M t="r_n" /> accumulating at <M t="r_\infty \approx 3.5699456" />, with <M t="\lim (r_{n}-r_{n-1})/(r_{n+1}-r_n) = \delta = 4.669201\ldots" />. Feigenbaum showed <M t="\delta" /> is the same for every smooth unimodal map with a quadratic maximum: it is an eigenvalue of a renormalization operator. Beyond <M t="r_\infty" />, the Lyapunov exponent <M t="\lambda = \lim \tfrac1n\sum \ln|f'(x_k)|" /> is positive for most <M t="r" /> (e.g. <M t="\lambda = \ln 2" /> at <M t="r=4" />), interrupted by periodic windows such as period 3 near <M t="r = 3.83" />; by the Li–Yorke theorem, period 3 implies cycles of every period.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The logistic map** is the sequence rule
+
+<LinkedFormula
+  tex="[[orbit: x_{n+1}]] = [[r: r]]\,[[f: x_n(1 - x_n)]]"
+  links={{ orbit: { c: 2, label: "xₙ — the orbit (green)" }, r: { c: 5, label: "r — growth rate (orange cursor)" }, f: { c: 1, label: "the parabola (blue)" } }}
+/>
+
+<LogisticBifurcation r={3.56} title="Hover a symbol to see its part" />
+
+Here <M t="0 \le r \le 4" /> (so <M t="x" /> stays between 0 and 1). As <M t="r" /> grows, the long-run behaviour goes fixed point → period 2 → 4 → 8 → … → chaos, with doubling gaps shrinking by **Feigenbaum's constant** <M t="\delta \approx 4.669" />.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="With $r = 3$ and $x_0 = 0.5$, what is $x_1$?" answer={0.75} tolerance={0.001} hint="Compute $3 \cdot 0.5 \cdot (1 - 0.5)$." explain="$x_1 = 3 \cdot 0.5 \cdot 0.5 = 0.75$." />
+
+<Exercise kind="number" prompt="For $r = 2.5$ the population settles to a fixed value $x^* = 1 - 1/r$. What is it?" answer={0.6} tolerance={0.001} hint="$1/2.5 = 0.4$." explain="$x^* = 1 - 0.4 = 0.6$. Check: $2.5 \cdot 0.6 \cdot 0.4 = 0.6$." />
+
+<LogisticBifurcation r={3.2} show="both" task={{ on: "period", prompt: "Find a growth rate $r$ where the population repeats every **4** years (period 4).", target: 4, tolerance: 0 }} />
+
+<Exercise kind="number" prompt="Doublings happen at $r_1 = 3$, $r_2 \approx 3.449490$, $r_3 \approx 3.544090$. Compute the gap ratio $(r_2 - r_1)/(r_3 - r_2)$ (2 decimals)." answer={4.75} tolerance={0.02} hint="Divide 0.449490 by 0.094600." explain="$0.44949 / 0.09460 \approx 4.75$. Later ratios close in on $\delta \approx 4.669$." />
+
+<Exercise kind="choice" prompt="At $r = 3.9$ two populations start at 0.2 and 0.2001. After 50 years they are…" choices={["still within 0.0001 of each other", "exactly equal", "completely different", "both zero"]} answer={2} hint="Is the Lyapunov exponent at $r = 3.9$ positive or negative?" explain="In the chaotic regime ($\lambda > 0$) tiny differences grow exponentially, so after 50 steps the two histories have nothing to do with each other." />
+
+</Try>

@@ -1,0 +1,94 @@
+---
+id: information-theory
+title: "Information & Entropy"
+level: L7
+topic: games-information
+summary: "Information is measured in yes/no questions. Twenty of them find one thing among a million. Entropy counts the questions a source of messages really needs — and no code can beat it."
+prerequisites: [logarithms, probability-basics]
+next: [loss-surfaces, quantum-error-correction]
+tags: [history, puzzles]
+depth: [intuition, student, rigorous]
+sources:
+  - "Claude E. Shannon, A Mathematical Theory of Communication, Bell System Technical Journal 27, 379–423 & 623–656 (1948)"
+  - "Thomas M. Cover & Joy A. Thomas, Elements of Information Theory, 2nd ed., ch. 2 & 5 (Wiley, 2006)"
+  - "David A. Huffman, A Method for the Construction of Minimum-Redundancy Codes, Proc. IRE 40(9), 1098–1101 (1952)"
+  - "Wikipedia: Entropy (information theory) (https://en.wikipedia.org/wiki/Entropy_(information_theory))"
+realWorld: "Every ZIP file, JPEG, MP3 and streamed video is squeezed using entropy: common patterns get short codes, rare ones long codes. Machine-learning models are trained by minimising cross-entropy, the same quantity measured against a model's guesses."
+---
+
+<Hook>
+
+<Dot pose="wave" say="I'm thinking of a number from 1 to 100. Bet you can't find it in 7 questions!" />
+
+<EntropyBits n={100} seed={4} title="Guess my number" />
+
+Press **Ask the halving question** again and again. Every answer cuts the list in half. Seven halvings shrink 100 numbers to 1. Each fair yes/no answer is worth exactly **one bit**.
+
+</Hook>
+
+<Play>
+
+Now ask *bad* questions. Slide <M t="m" /> far to one side and ask "is it at least <M t="m" />?"
+
+<EntropyBits n={1000} seed={9} title="Good questions vs lopsided ones" />
+
+A lopsided question usually gets the boring answer and teaches you little (a fraction of a bit). Occasionally you get lucky. On average, the even split wins: it is the question whose answer you are least sure of.
+
+<Dot pose="point" say="Information = surprise. An answer you could predict tells you almost nothing." />
+
+</Play>
+
+<See>
+
+Same idea for a coin. A fair coin is a perfect yes/no question: 1 bit per flip. A coin that lands heads 90% of the time is predictable, so a flip tells you less.
+
+<EntropyBits parts={["coin"]} p={0.9} title="Entropy of a coin" />
+
+The orange curve is the **entropy** <M t="H(p)" />: the average surprise. It peaks at 1 bit when <M t="p = \tfrac12" /> and drops to 0 when the coin always lands the same way.
+
+Analogy: entropy is the number of yes/no questions you should budget for, on average. Where it breaks: you can't ask 0.47 of a question — the budget is only reached on average, over long messages.
+
+<EntropyBits parts={["huffman"]} text="ABRACADABRA" title="Short codes for common letters" />
+
+**Huffman's code** repeatedly merges the two rarest symbols into a tree. Common letters sit near the top and get short codes. ABRACADABRA needs 2.09 bits per letter — close to its entropy 2.04, and far below the 3 bits of a fixed-length code.
+
+<Depth level="student">
+
+Why <M t="\log_2" />? Finding one of <M t="N" /> equally likely things takes <M t="\log_2 N" /> halvings, and an outcome of probability <M t="p" /> is "one in <M t="1/p" />", so its surprise is <M t="\log_2(1/p) = -\log_2 p" /> bits. Averaging the surprise over all outcomes gives the entropy. For a fair die: <M t="H = \log_2 6 \approx 2.585" /> bits.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+The **entropy** of a random outcome with probabilities <M t="p_1, \dots, p_n" /> is the average number of bits of surprise:
+
+<LinkedFormula
+  tex="[[H: H]] = \sum_i [[p: p_i]] \cdot [[bits: \log_2 \tfrac{1}{p_i}]]"
+  links={{ H: { c: 5, label: "H — entropy (orange curve)" }, p: { c: 1, label: "pᵢ — probabilities (blue)" }, bits: { c: 2, label: "log₂ 1/pᵢ — bits of surprise (green)" } }}
+/>
+
+<EntropyBits parts={["guess", "coin"]} n={64} seed={2} p={0.25} title="Hover a symbol to see its part" />
+
+<Depth level="rigorous">
+
+**Shannon's source coding theorem.** Any uniquely decodable code satisfies Kraft's inequality <M t="\sum 2^{-\ell_i} \le 1" />; by Gibbs' inequality its average length obeys <M t="L = \sum p_i \ell_i \ge H" />. Huffman's greedy merging is optimal among symbol codes and achieves <M t="H \le L < H + 1" />; coding blocks of <M t="k" /> symbols drives the overhead to <M t="1/k" />, so <M t="H" /> is exactly the compression limit for i.i.d. sources. Entropy is maximal, <M t="\log_2 n" />, for the uniform distribution (Jensen's inequality on the concave <M t="\log" />).
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="How many yes/no questions guarantee finding a number from 1 to 1000?" answer={10} tolerance={0} hint="$2^9 = 512$ is too few; $2^{10} = 1024$ is enough." explain="$\lceil \log_2 1000 \rceil = 10$ halvings shrink 1000 candidates to one." />
+
+<EntropyBits n={100} seed={21} task={{ on: "questions", prompt: "Find my secret number (1–100) in **at most 7** questions.", atMost: 7 }} />
+
+<Exercise kind="number" prompt="Entropy of one roll of a fair six-sided die, in bits (2 decimals)?" answer={2.585} tolerance={0.01} hint="Six equally likely outcomes: $H = \log_2 6$." explain="$\log_2 6 = \ln 6 / \ln 2 \approx 2.585$ bits." />
+
+<EntropyBits parts={["coin"]} p={0.5} task={{ on: "H", prompt: "Bias the coin until each flip carries **half a bit** ($H = 0.5$).", target: 0.5, tolerance: 0.01 }} />
+
+<Exercise kind="choice" prompt="A coin lands heads 90% of the time. How much information does one flip carry on average?" choices={["About 0.1 bits", "About 0.47 bits", "Exactly 0.9 bits", "1 bit"]} answer={1} hint="$H = -0.9\log_2 0.9 - 0.1\log_2 0.1$." explain="$0.9 \cdot 0.152 + 0.1 \cdot 3.32 \approx 0.469$ bits: far less than a fair coin's 1 bit." />
+
+</Try>

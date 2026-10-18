@@ -59,17 +59,22 @@ export function polygonArea(pts: Vec2[]) {
 
 // ---------- gradient descent ----------
 /**
- * Plain gradient descent p ← p − lr·∇f(p). Stops early when the step is tiny or the point
+ * Gradient descent p ← p − lr·∇f(p) (optional momentum `beta`). Stops early when the step is tiny or the point
  * leaves `bound` (|x|,|y| > bound) / becomes non-finite, which is reported as `diverged`.
  */
-export function descentPath(f: Fn2, start: Vec2, lr: number, steps: number, bound = 1e3) {
+export function descentPath(f: Fn2, start: Vec2, lr: number, steps: number, bound = 1e3, beta = 0) {
   const pts: Vec2[] = [start];
   let [x, y] = start;
+  let vx = 0;
+  let vy = 0;
   let diverged = false;
   for (let i = 0; i < steps; i++) {
     const [gx, gy] = gradient(f, x, y);
-    x -= lr * gx;
-    y -= lr * gy;
+    // heavy-ball momentum (β = 0 is plain descent): v ← βv − lr∇f, p ← p + v
+    vx = beta * vx - lr * gx;
+    vy = beta * vy - lr * gy;
+    x += vx;
+    y += vy;
     if (!Number.isFinite(x) || !Number.isFinite(y) || Math.abs(x) > bound || Math.abs(y) > bound) {
       diverged = true;
       break;

@@ -1,0 +1,94 @@
+---
+id: backpropagation
+title: "Backprop as the Chain Rule"
+level: L7
+topic: ml-math
+summary: "A neural network is a chain of tiny calculations. Run it forwards to get the loss, then send one number — the gradient — backwards, multiplying by each step's local slope. That is backpropagation, and it is just the chain rule."
+prerequisites: [loss-surfaces, derivative-rules]
+next: [convolution]
+tags: [flagship]
+depth: [intuition, student, rigorous]
+sources:
+  - "David E. Rumelhart, Geoffrey E. Hinton & Ronald J. Williams, Learning representations by back-propagating errors, Nature 323, 533–536 (1986)"
+  - "Andreas Griewank & Andrea Walther, Evaluating Derivatives, 2nd ed. (SIAM, 2008)"
+  - "Ian Goodfellow, Yoshua Bengio & Aaron Courville, Deep Learning, §6.5 (MIT Press, 2016)"
+  - "Wikipedia: Backpropagation (https://en.wikipedia.org/wiki/Backpropagation)"
+realWorld: "Every modern AI system — speech recognition, translation, chatbots, self-driving perception — is trained with backpropagation. Libraries such as PyTorch and JAX build the computation graph as your code runs and replay it backwards to get millions of gradients for the price of about one extra forward pass."
+---
+
+<Hook>
+
+<Dot pose="think" say="A machine with three knobs gives −12. Which knob should you turn, and which way?" />
+
+<BackpropGraph graph="classic" picker={false} check={false} autoplay title="Forward, then backward" />
+
+Blue numbers flow **forwards**: <M t="x + y = 3" />, then <M t="3 \times (-4) = -12" />. Then orange numbers flow **backwards**: how much the answer changes if you nudge each knob.
+
+</Hook>
+
+<Play>
+
+Press **Step** to move one node at a time. Then change the inputs with the sliders and watch every number update.
+
+<BackpropGraph graph="classic" picker={false} check={false} title="Step through the passes" />
+
+The yellow tags on the edges are **local slopes**: how much a node's output moves when that one input moves. Each orange gradient is the gradient arriving from the right, times the yellow tag.
+
+<Dot pose="point" say="∂f/∂x is −4: nudge x up by 0.01 and f drops by about 0.04. Try it!" />
+
+</Play>
+
+<See>
+
+A real network neuron: multiply by a weight, add a bias, squash with the **sigmoid** <M t="\sigma" />, compare with the target <M t="y" />.
+
+<BackpropGraph graph="neuron" picker={false} stage={0} title="One neuron and its loss" />
+
+Run the passes, then press **Gradient step**: <M t="w" /> and <M t="b" /> move a little against their gradients, and the loss <M t="L" /> drops. That is one step of training. The table checks backprop against slow-but-simple nudging: the numbers agree.
+
+Analogy: blame passed down a relay team. The final runner's error is shared back, each runner scaled by how much they affected the next. Where it breaks: real blame is not multiplied — here each handover is an exact derivative.
+
+<Depth level="student">
+
+The chain rule along the neuron, for the weight <M t="w" />:
+
+<M display t="\begin{aligned} \frac{\partial L}{\partial w} &= \frac{\partial L}{\partial d}\cdot\frac{\partial d}{\partial a}\cdot\frac{\partial a}{\partial z}\cdot\frac{\partial z}{\partial u}\cdot\frac{\partial u}{\partial w} \\ &= 2d \cdot 1 \cdot \sigma(z)(1 - \sigma(z)) \cdot 1 \cdot x \end{aligned}" />
+
+Backprop computes this product right to left, reusing the shared prefix <M t="\partial L/\partial z" /> for both <M t="w" /> and <M t="b" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Backpropagation**: visit the graph from the output back to the inputs. Each node passes back its gradient times the local derivative of each edge, and gradients arriving at a node add up:
+
+<LinkedFormula
+  tex="[[grad: \frac{\partial L}{\partial x}]] = \sum_{\text{nodes } u \text{ fed by } x} [[grad: \frac{\partial L}{\partial u}]] \cdot [[local: \frac{\partial u}{\partial x}]]"
+  links={{ grad: { c: 5, label: "gradients (orange)" }, local: { c: 3, label: "local derivatives (yellow tags)" } }}
+/>
+
+<BackpropGraph graph="neuron" stage="done" check={false} title="Hover a symbol to see its part" />
+
+<Depth level="rigorous">
+
+**Reverse-mode automatic differentiation.** For a function <M t="f : \mathbb{R}^n \to \mathbb{R}" /> evaluated by a straight-line program, the adjoints <M t="\bar v = \partial f/\partial v" /> satisfy <M t="\bar v_i = \sum_{j : i \to j} \bar v_j\, \partial v_j/\partial v_i" />, computed in reverse topological order. The whole gradient costs a small constant times one evaluation of <M t="f" /> (Baur–Strassen, Griewank's "cheap gradient principle"), independent of <M t="n" />; forward mode would need <M t="n" /> passes. In matrix form backprop multiplies vector–Jacobian products <M t="\bar v^{\top} J" />. A central-difference check has error <M t="O(h^2)" /> from truncation plus <M t="O(\varepsilon/h)" /> from rounding, so <M t="h \approx 10^{-5}" /> is near optimal in double precision.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="For $f = (x + y)\cdot z$ at $x = -2,\ y = 5,\ z = -4$, what is $\partial f/\partial x$?" answer={-4} tolerance={0} hint="$\partial f/\partial q = z$ and $\partial q/\partial x = 1$." explain="$\partial f/\partial x = z \cdot 1 = -4$." />
+
+<BackpropGraph graph="classic" picker={false} check={false} task={{ on: "stage", prompt: "Run the forward **and** backward pass all the way to the inputs.", atLeast: 5 }} />
+
+<Exercise kind="number" prompt="The sigmoid has derivative $\sigma'(z) = \sigma(z)(1 - \sigma(z))$. What is $\sigma'(0)$?" answer={0.25} tolerance={0.001} hint="$\sigma(0) = 1/2$." explain="$\tfrac12 \cdot \tfrac12 = 0.25$ — the steepest the sigmoid ever gets." />
+
+<BackpropGraph graph="neuron" picker={false} stage="done" task={{ on: "out", prompt: "Train the neuron: press **Gradient step** until the loss $L$ is below **0.05**.", atMost: 0.05 }} />
+
+<Exercise kind="choice" prompt="In the gradient check, why does $h = 10^{-12}$ give a worse estimate than $h = 10^{-5}$?" choices={["The formula is wrong for small h", "Rounding errors in f(x+h) − f(x−h) dominate", "Backprop changes when h changes", "The sigmoid is not differentiable"]} answer={1} hint="Try it in the table: watch the difference column as h shrinks." explain="Subtracting two nearly equal numbers loses digits: the rounding error grows like $\varepsilon/h$." />
+
+</Try>

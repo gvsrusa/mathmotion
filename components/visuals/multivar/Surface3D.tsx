@@ -64,8 +64,8 @@ export type Surface3DProps = {
   contours?: number;
   /** Direction u at angle φ (degrees): shows u, the slope D_u f along it, and an angle slider. */
   direction?: number;
-  /** Rolling-ball gradient descent: p ← p − lr·∇f(p). `lr` learning rate, `maxSteps` cap. */
-  descent?: { lr?: number; maxSteps?: number };
+  /** Rolling-ball gradient descent: p ← p − lr·∇f(p). `lr` learning rate, `maxSteps` cap; `momentum` (β, 0–0.95) adds a momentum slider (v ← βv − lr∇f, p ← p + v). */
+  descent?: { lr?: number; maxSteps?: number; momentum?: number };
   /** Riemann columns (double integral) over `region` (default = domain), n×n cells sampled at midpoints or lower-left corners. */
   columns?: { n?: number; region?: Dom; mode?: "mid" | "corner"; max?: number };
   /** Show the 2D side panel (contour map, or the slice curve when slicing). Default true. */
@@ -128,6 +128,7 @@ export function Surface3D({
   const [rotate, setRotate] = useState(false);
   const [phi, setPhi] = useState(direction ?? 0);
   const [lr, setLr] = useState(descent?.lr ?? 0.1);
+  const [beta, setBeta] = useState(descent?.momentum ?? 0);
   const [k, setK] = useState(0);
   const [rolling, setRolling] = useState(false);
   const [animating, setAnimating] = useState(false);
@@ -153,7 +154,7 @@ export function Surface3D({
   const phiRad = (phi * Math.PI) / 180;
   const du = f && direction !== undefined ? directional(f, x0, y0, phiRad) : NaN;
 
-  const path = useMemo(() => (f && descent ? descentPath(f, pt, lr, descent.maxSteps ?? 60) : null), [f, descent, pt, lr]);
+  const path = useMemo(() => (f && descent ? descentPath(f, pt, lr, descent.maxSteps ?? 60, 1e3, beta) : null), [f, descent, pt, lr, beta]);
   const kMax = path ? path.pts.length - 1 : 0;
   const kk = Math.min(k, kMax);
   const ball: Vec2 | null = path ? lerp2(path.pts[Math.floor(kk)], path.pts[Math.min(kMax, Math.floor(kk) + 1)], kk - Math.floor(kk)) : null;
@@ -234,6 +235,7 @@ export function Surface3D({
       {descent && (
         <>
           <Slider label="learning rate" value={lr} min={0.01} max={1.2} step={0.01} onChange={(v) => { setLr(v); setK(0); setRolling(false); }} format={(v) => fmt(v)} />
+          {descent.momentum !== undefined && <Slider label="momentum β" value={beta} min={0} max={0.95} step={0.05} onChange={(v) => { setBeta(v); setK(0); setRolling(false); }} format={(v) => fmt(v)} />}
           <div className="flex flex-wrap gap-2" role="group" aria-label="Gradient descent">
             <Button onClick={() => setK((v) => Math.min(kMax, Math.floor(v) + 1))}>Step</Button>
             <PlayButton playing={rolling} onToggle={() => { if (reduced) setK(kMax); else { if (kk >= kMax) setK(0); setRolling((r) => !r); } }} />

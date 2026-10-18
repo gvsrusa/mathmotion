@@ -1,0 +1,92 @@
+---
+id: convolution
+title: "Convolution"
+level: L7
+topic: ml-math
+summary: "Slide a small window of weights along a signal or across an image; at each stop, multiply and add. That single move blurs photos, finds edges, multiplies polynomials, and is the 'C' in the CNNs that see for computers."
+prerequisites: [integrals, matrix-transformations]
+next: [fourier-transform]
+tags: [flagship]
+depth: [intuition, student, rigorous]
+sources:
+  - "Alan V. Oppenheim & Alan S. Willsky, Signals and Systems, 2nd ed., ch. 2 (Prentice Hall, 1997)"
+  - "Ian Goodfellow, Yoshua Bengio & Aaron Courville, Deep Learning, ch. 9 (MIT Press, 2016)"
+  - "Vincent Dumoulin & Francesco Visin, A guide to convolution arithmetic for deep learning, arXiv:1603.07285 (2016)"
+  - "Wikipedia: Convolution (https://en.wikipedia.org/wiki/Convolution)"
+realWorld: "Your phone camera sharpens and de-noises every photo with convolutions; Instagram-style blur and edge filters are 3×3 kernels; image recognition networks stack hundreds of learned kernels; and audio reverb is a recording convolved with the echo of a real room."
+---
+
+<Hook>
+
+<Dot pose="wave" say="A sharp jump goes in. A smooth ramp comes out. What happened in between?" />
+
+<ConvolutionSlide parts={["1d"]} signal="step" kernel="average" n={0} title="Slide, multiply, add" />
+
+Press **Play**. A little window of three weights (yellow) slides along the blue signal. At each stop it multiplies the samples under it by its weights and adds them up. That sum is one orange output dot.
+
+</Hook>
+
+<Play>
+
+Pick a signal and a kernel. **Moving average** smooths, **Slope** detects change, **Identity** copies.
+
+<ConvolutionSlide parts={["1d"]} signal="noisy" kernel="smooth" n={7} title="Try every kernel" />
+
+The green numbers under the window are the products; the line under the picture adds them. Notice the yellow kernel is drawn **flipped**: its last weight meets the earliest sample.
+
+<Dot pose="point" say="Slope kernel on the step signal: the output spikes exactly where the signal jumps." />
+
+</Play>
+
+<See>
+
+Pictures work the same way, just in two directions. A 3×3 kernel slides over every pixel.
+
+<ConvolutionSlide parts={["2d"]} image="smile" kernel2d="blur" cell={[3, 3]} title="A 3×3 kernel on a tiny image" />
+
+Click an output pixel: the yellow square shows the 9 input pixels it came from, and the table shows the 9 products. Switch to **Edges**: flat areas give 0 and only the outline lights up. Click input pixels to paint your own image.
+
+Analogy: convolution is a stencil you drag across a page, adding up what shows through the holes. Where it breaks: a stencil only shows or hides — here every hole has a weight, which can even be negative.
+
+<Depth level="student">
+
+**Why the flip?** Convolution comes from sums like <M t="(a_0 + a_1t)(b_0 + b_1t + b_2t^2)" />: the coefficient of <M t="t^n" /> collects every <M t="a_m b_{n-m}" />. As <M t="m" /> goes up, <M t="n - m" /> goes down, so one sequence runs backwards. Convolution of coefficient lists **is** polynomial multiplication: <M t="[1, 2] \ast [1, 1, 1] = [1, 3, 3, 2]" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+The **convolution** of a signal <M t="s" /> with a kernel <M t="k" /> is
+
+<LinkedFormula
+  tex="[[output: (s \ast k)_n]] = \sum_m [[signal: s_m]] \cdot [[kernel: k_{n-m}]]"
+  links={{ output: { c: 5, label: "(s ∗ k)ₙ — output (orange)" }, signal: { c: 1, label: "sₘ — signal (blue)" }, kernel: { c: 3, label: "k — kernel, flipped (yellow)" } }}
+/>
+
+and for functions, <M t="(f \ast g)(t) = \int f(\tau)\, g(t - \tau)\, d\tau" />. In 2D the sum runs over both directions.
+
+<ConvolutionSlide parts={["1d"]} signal="pulse" kernel="smooth" n={6} title="Hover a symbol to see its part" />
+
+<Depth level="rigorous">
+
+**Structure.** Convolution is commutative, associative and bilinear, with the delta <M t="\delta_n" /> as identity; on <M t="\ell^1" /> or <M t="L^1" /> it satisfies Young's inequality <M t="\|f \ast g\|_1 \le \|f\|_1\|g\|_1" />. Every linear, shift-invariant system is convolution with its impulse response, and convolution commutes with shifts — the **translation equivariance** that CNNs exploit. The **convolution theorem** <M t="\mathcal F(f \ast g) = \mathcal F f \cdot \mathcal F g" /> turns it into pointwise multiplication, enabling <M t="O(N \log N)" /> FFT convolution. Deep-learning "convolution" layers usually compute the cross-correlation <M t="\sum_m s_{n+m}k_m" /> (no flip); since the kernels are learned, the flip makes no difference to what a network can represent.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Moving average $[\tfrac13, \tfrac13, \tfrac13]$ on the signal $0, 3, 6, 9, 0$. What is the output at the middle sample (the 6)?" answer={6} tolerance={0.001} hint="Average the 6 and its two neighbours." explain="$(3 + 6 + 9)/3 = 6$." />
+
+<ConvolutionSlide parts={["1d"]} signal="step" kernel="average" n={3} task={{ on: "y", prompt: "Slide the kernel to a position where the output is exactly $\\tfrac23$.", target: 0.6667, tolerance: 0.01 }} />
+
+<Exercise kind="number" prompt="Convolve the coefficient lists $[1, 2]$ and $[1, 1, 1]$ (full mode). What is the third number?" answer={3} tolerance={0} hint="It collects $1\cdot1 + 2\cdot1$." explain="$[1, 2] \ast [1, 1, 1] = [1, 3, 3, 2]$, which is $(1 + 2t)(1 + t + t^2) = 1 + 3t + 3t^2 + 2t^3$." />
+
+<ConvolutionSlide parts={["2d"]} image="square" kernel2d="edge" cell={[0, 0]} task={{ on: "pixel", prompt: "With the **Edges** kernel, click the brightest output pixel (value 5).", atLeast: 5 }} />
+
+<Exercise kind="number" prompt="One pixel of brightness 9 sits in a black image. After a 3×3 box blur (all weights 1/9), how bright is each of its 8 neighbours?" answer={1} tolerance={0.001} hint="Each neighbour's window contains the bright pixel once, weighted 1/9." explain="$9 \cdot \tfrac19 = 1$. The 9 units of brightness are spread evenly over a 3×3 patch." />
+
+</Try>

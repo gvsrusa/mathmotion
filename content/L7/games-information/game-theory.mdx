@@ -1,0 +1,98 @@
+---
+id: game-theory
+title: "Game Theory & Nash Equilibrium"
+level: L7
+topic: games-information
+summary: "Two players, two choices each, a 2×2 table of payoffs. Follow the arrows of 'I'd rather switch' until nobody wants to move: that resting place is a Nash equilibrium — and it can be worse for everyone."
+prerequisites: [probability-basics, matrix-transformations]
+next: [information-theory, linear-programming]
+tags: [finance, puzzles, history]
+depth: [intuition, student, rigorous]
+sources:
+  - "John F. Nash, Equilibrium points in n-person games, PNAS 36(1), 48–49 (1950)"
+  - "Martin J. Osborne & Ariel Rubinstein, A Course in Game Theory, ch. 2–3 (MIT Press, 1994)"
+  - "Robert Axelrod, The Evolution of Cooperation (Basic Books, 1984)"
+  - "Wikipedia: Nash equilibrium (https://en.wikipedia.org/wiki/Nash_equilibrium)"
+realWorld: "Game theory sets the rules of spectrum auctions that sold radio frequencies for billions, explains price wars between companies, guides arms-control treaties, and is why penalty takers in football mix their shots: a predictable kicker gets saved."
+---
+
+<Hook>
+
+<Dot pose="think" say="Two friends, each tempted to betray the other. Both betray. Both lose. Why?" />
+
+<PayoffMatrix game="prisoners" parts={["matrix"]} picker={false} title="The prisoner's dilemma" />
+
+Each cell shows (**blue** = Row's reward, **green** = Column's reward). Cooperating together pays 3 each. But the arrows all point to the corner where both defect and get just 1. Nobody chose a bad outcome — the logic of the table did.
+
+</Hook>
+
+<Play>
+
+Pick a game. Click any cell to ask: *would either player rather switch?*
+
+<PayoffMatrix parts={["matrix"]} title="Click cells, follow the arrows" />
+
+A **blue arrow** means Row would switch rows; a **green arrow** means Column would switch columns. A cell with no arrow leaving it is a **Nash equilibrium** (orange ring).
+
+<Dot pose="point" say="Matching pennies has no resting cell at all: the arrows chase each other round and round." />
+
+</Play>
+
+<See>
+
+When the arrows circle, the fix is to **mix**: play each move with some probability. In matching pennies, if Column plays Heads with probability <M t="q" />, Row's two moves earn the payoffs drawn as two lines.
+
+<PayoffMatrix game="pennies" picker={false} parts={["mixed"]} q={0.8} title="Where the lines cross, Row stops caring" />
+
+Slide <M t="q" /> to the crossing. There Row gains nothing by preferring either move — so Row is happy to mix too. That crossing is the **mixed equilibrium**: <M t="p = q = \tfrac12" />.
+
+Analogy: a penalty kick. A kicker who always shoots left gets saved, so both kicker and keeper randomise. Where it breaks: real players have favourite sides and tired legs; the model assumes perfectly rational players who know every payoff.
+
+<PayoffMatrix game="prisoners" picker={false} parts={["iterated"]} rowStrategy="titForTat" colStrategy="titForTat" rounds={20} title="Play the dilemma again and again" />
+
+Repeat the game and cooperation can survive: **tit for tat** (start nice, then copy your opponent) never loses badly. Pick other strategies and compare the totals.
+
+<Depth level="student">
+
+**Solving a 2×2 mixed equilibrium.** Each player mixes so that the *other* is indifferent. If Row's payoffs are <M t="a_{ij}" />, Column's mix <M t="q" /> must satisfy <M t="q\,a_{11} + (1-q)\,a_{12} = q\,a_{21} + (1-q)\,a_{22}" />, so
+
+<M display t="q^* = \frac{a_{22} - a_{12}}{a_{11} - a_{12} - a_{21} + a_{22}}" />
+
+For matching pennies (<M t="a_{11} = a_{22} = 1" />, <M t="a_{12} = a_{21} = -1" />) this gives <M t="q^* = 2/4 = 1/2" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+A pair of strategies <M t="(s_R^*, s_C^*)" /> is a **Nash equilibrium** if neither player can do better by changing only their own strategy:
+
+<LinkedFormula
+  tex="\begin{aligned} [[row: u_R(s_R^*, s_C^*)]] &\ge [[row: u_R(s_R, s_C^*)]] \ \text{ for all } s_R \\ [[col: u_C(s_R^*, s_C^*)]] &\ge [[col: u_C(s_R^*, s_C)]] \ \text{ for all } s_C \end{aligned}"
+  links={{ row: { c: 1, label: "Row's payoffs (blue)" }, col: { c: 2, label: "Column's payoffs (green)" } }}
+/>
+
+<PayoffMatrix game="chicken" parts={["matrix"]} title="Hover a symbol to see its part" />
+
+<Depth level="rigorous">
+
+**Nash's theorem (1950).** Every finite game has at least one equilibrium in mixed strategies. Proof: the best-response correspondence on the product of probability simplices is nonempty, convex-valued and upper hemicontinuous, so Kakutani's fixed-point theorem gives a fixed point. For two-player **zero-sum** games this reduces to von Neumann's minimax theorem <M t="\max_p \min_q p^{\top}Aq = \min_q \max_p p^{\top}Aq" />, solvable by linear programming. Equilibria need not be efficient: in the prisoner's dilemma the unique equilibrium is Pareto-dominated by mutual cooperation.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="In the prisoner's dilemma, which cell is the Nash equilibrium?" choices={["Cooperate / Cooperate", "Cooperate / Defect", "Defect / Cooperate", "Defect / Defect"]} answer={3} hint="Whatever the other player does, is Defect better for you?" explain="Defect is better against both moves (5 > 3 and 1 > 0), so both defect: (1, 1), even though (3, 3) was possible." />
+
+<PayoffMatrix game="stag" picker={false} parts={["matrix"]} task={{ on: "cell", prompt: "Stag hunt: click a cell that is a Nash equilibrium **and** gives both hunters 4.", target: 0 }} />
+
+<Exercise kind="number" prompt="Matching pennies: at the mixed equilibrium, with what probability does Row play Heads?" answer={0.5} tolerance={0.001} hint="Any other probability can be exploited by Column." explain="$p^* = 1/2$: then Column earns 0 whatever it does, so it cannot exploit Row." />
+
+<PayoffMatrix game="chicken" picker={false} parts={["mixed"]} task={{ on: "q", prompt: "Chicken: slide $q$ to where Row's two lines cross (2 decimals).", target: 0.9, tolerance: 0.01 }} />
+
+<Exercise kind="number" prompt="Tit for tat (Row) against Always Defect (Column), 10 rounds of the prisoner's dilemma. What is Row's total?" answer={9} tolerance={0} hint="Round 1: Row cooperates (0). After that both defect (1 each round)." explain="$0 + 9 \cdot 1 = 9$, while Column gets $5 + 9 = 14$." />
+
+</Try>
