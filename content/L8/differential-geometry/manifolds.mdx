@@ -1,0 +1,100 @@
+---
+id: manifolds
+title: "Manifolds & Tangent Bundles"
+level: L8
+topic: differential-geometry
+summary: "A manifold is a space that looks flat up close, described by an atlas of overlapping maps — like the pages of a world atlas. Velocities live in tangent spaces."
+prerequisites: [curves-surfaces, open-sets-continuity]
+next: [geodesics-connections, lie-groups, extra-dimensions]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "John M. Lee, Introduction to Smooth Manifolds, 2nd ed. (Springer GTM 218, 2012), ch. 1–3"
+  - "Loring W. Tu, An Introduction to Manifolds, 2nd ed. (Springer, 2011), §5–§12"
+  - "Tristan Needham, Visual Differential Geometry and Forms (Princeton, 2021), ch. 1 (the sphere's charts)"
+  - "Wikipedia: Atlas (topology) (https://en.wikipedia.org/wiki/Atlas_(topology))"
+realWorld: "A robot arm with two rotating joints has a torus of possible poses; a drone's orientation lives on a 3-dimensional manifold; GPS and every map app stitch the round Earth together from overlapping flat charts. Einstein's spacetime is a 4-dimensional manifold."
+---
+
+<Hook>
+
+<Dot pose="wave" say="An ant on a giant ball thinks its world is flat. Is it? And how would it make a map?" />
+
+<ManifoldCharts title="Two flat maps of a round world" />
+
+A circle is curved, yet every small piece of it looks like a piece of a straight line. Squash a piece onto a line and you get a **chart**: a way to give each point a number.
+
+</Hook>
+
+<Play>
+
+Drag the orange point <M t="p" /> around the circle. The blue ray from the north pole <M t="N" /> lands on the line at <M t="t" />; the green ray from the south pole lands at <M t="s" />.
+
+<ManifoldCharts angle={60} tangent={false} />
+
+<Dot pose="think" say="Put p exactly on N. Where does the blue ray go?" />
+
+No single chart can show the whole circle: the north chart loses <M t="N" />, the south chart loses <M t="S" />. Together they form an **atlas**, like the pages of a world atlas that overlap at the edges.
+
+</Play>
+
+<See>
+
+Where both charts work, they must agree smoothly. Here the **transition map** is <M t="s = 1/t" /> — smooth everywhere except <M t="t = 0" />, which is the south pole <M t="S" />: the north chart sees it, the south chart does not.
+
+The same trick works one dimension up: project the sphere from either pole onto the flat plane.
+
+<ManifoldCharts space="sphere" lat={35} lon={30} title="Two charts cover the sphere" />
+
+<Depth level="student">
+
+An **n-dimensional manifold** is a space covered by charts <M t="\varphi_\alpha : U_\alpha \to \mathbb{R}^n" />, each a homeomorphism onto an open set, with **smooth** transition maps <M t="\varphi_\beta \circ \varphi_\alpha^{-1}" /> on the overlaps. For the circle, <M t="t = \frac{x}{1-y}" /> and <M t="s = \frac{x}{1+y}" />, and on the overlap <M t="ts = \frac{x^2}{1-y^2} = 1" /> because <M t="x^2 + y^2 = 1" />.
+
+</Depth>
+
+Now give the point a **velocity**: an arrow tangent to the circle. Each chart turns it into an ordinary number — <M t="dt/d\theta" /> or <M t="ds/d\theta" /> — and the chain rule converts one to the other. All possible velocities at <M t="p" /> form the **tangent space** <M t="T_pM" />.
+
+Collect every point with all its velocities and you get the **tangent bundle** <M t="TM" />. For the circle each point carries a whole line of velocities, so <M t="TS^1" /> is a cylinder:
+
+<ParametricSurface3D preset="cylinder" presets={false} probe={false} sizeSlider={false} color="none" normals title="TS¹: a line of velocities at every point of the circle" />
+
+The analogy "bundle = hairbrush of arrows" breaks for the sphere: by the hairy-ball theorem you cannot comb a nonzero arrow at every point, so <M t="TS^2" /> is *not* simply sphere × plane.
+
+<Depth level="rigorous">
+
+**Definition (Lee, ch. 1).** A topological <M t="n" />-manifold is a second-countable Hausdorff space locally homeomorphic to <M t="\mathbb{R}^n" />. A smooth structure is a maximal atlas whose transition maps are <M t="C^\infty" />. Second countability rules out monsters like the long line; Hausdorff rules out the line with two origins.
+
+**Tangent vectors** can be defined as derivations <M t="v : C^\infty(M) \to \mathbb{R}" /> at <M t="p" /> (linear, Leibniz rule), or as equivalence classes of curves with equal velocity in one (hence every) chart. In a chart with coordinates <M t="x^i" />, <M t="T_pM" /> has basis <M t="\partial/\partial x^i|_p" />, and a change of chart acts on components by the Jacobian: <M t="\tilde v^j = \frac{\partial \tilde x^j}{\partial x^i} v^i" />. The tangent bundle <M t="TM = \bigsqcup_p T_pM" /> is a smooth <M t="2n" />-manifold with charts <M t="(x^i, v^i)" />; <M t="TS^1 \cong S^1 \times \mathbb{R}" />, but <M t="TS^2" /> is not trivial (it has no nowhere-zero section).
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Smooth manifold.** A space with an atlas of charts whose transition maps are smooth. For the circle:
+
+<LinkedFormula
+  tex="[[S: s]] = [[transition: \varphi_{SN}]]([[N: t]]) = \frac{1}{t}"
+  links={{ N: { c: 1, label: "t — north-pole chart" }, S: { c: 2, label: "s — south-pole chart" }, transition: { c: 3, label: "the transition map s = 1/t" } }}
+/>
+
+<ManifoldCharts angle={20} title="Hover a symbol to see its part" />
+
+Velocities transform by the chain rule: <M t="\frac{ds}{d\theta} = -\frac{1}{t^2}\,\frac{dt}{d\theta}" />.
+
+</NameIt>
+
+<Try>
+
+<ManifoldCharts tangent={false} task={{ prompt: "Move $p$ so that its north-chart coordinate is $t = 1$.", target: 1, tolerance: 0.02, on: "tN" }} />
+
+<Exercise kind="number" prompt="The point $p = (0.6, 0.8)$ is on the unit circle. What is its south-chart coordinate $s = x/(1+y)$?" answer={0.3333} tolerance={0.005} hint="$1 + 0.8 = 1.8$." explain="$s = 0.6/1.8 = 1/3$. Check: $t = 0.6/0.2 = 3$, and $s = 1/t$." />
+
+<Exercise kind="choice" prompt="What is the smallest number of charts in an atlas of the circle?" choices={["1", "2", "3", "Infinitely many"]} answer={1} hint="Could one chart cover a closed loop? Any chart misses at least one point." explain="Two suffice (north and south), and one cannot: a single chart would make the compact circle homeomorphic to an open subset of $\mathbb{R}$, which is never compact." />
+
+<ManifoldCharts task={{ prompt: "Find a point where the south chart's velocity is $ds/d\\theta = -2$.", target: -2, tolerance: 0.02, on: "speedS" }} />
+
+<Exercise kind="number" prompt="The sphere $S^2$ is a 2-manifold. What is the dimension of its tangent bundle $TS^2$?" answer={4} tolerance={0} hint="Two numbers for the point, plus two for the velocity." explain="$TS^2$ has charts $(x^1, x^2, v^1, v^2)$: dimension $2 \cdot 2 = 4$." />
+
+</Try>

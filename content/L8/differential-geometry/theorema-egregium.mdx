@@ -1,0 +1,98 @@
+---
+id: theorema-egregium
+title: "Theorema Egregium"
+level: L8
+topic: differential-geometry
+summary: "Why folding a pizza slice stops it flopping, why every flat map of the Earth lies, and the 'remarkable theorem' Gauss was proudest of."
+prerequisites: [curves-surfaces]
+next: [manifolds, geodesics-connections]
+tags: [history]
+depth: [intuition, student, rigorous]
+sources:
+  - "C. F. Gauss, Disquisitiones generales circa superficies curvas (1827), §12 — the Theorema Egregium"
+  - "Manfredo P. do Carmo, Differential Geometry of Curves and Surfaces, 2nd ed. (Dover, 2016), §4-2 and §4-3"
+  - "Tristan Needham, Visual Differential Geometry and Forms (Princeton, 2021), Act II"
+  - "Wikipedia: Theorema Egregium (https://en.wikipedia.org/wiki/Theorema_Egregium)"
+realWorld: "Corrugated roofing, folded paper beams and the curled-up tape measure are stiff for the pizza-fold reason: bending one way locks the other. And because a sphere has K > 0 while paper has K = 0, every world map must stretch something — Mercator inflates Greenland, equal-area maps squash shapes."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Hold a pizza slice by the crust. It flops. Fold the crust into a U… and the tip pops up! Try it." />
+
+<PizzaFold modes={false} title="Fold the crust" />
+
+Folding the slice *across* makes it stiff *along*. Nothing pushes the tip up — geometry does. Gauss called the reason his *Theorema Egregium*: the remarkable theorem.
+
+</Hook>
+
+<Play>
+
+Slide **fold** slowly and watch the tip. Then switch to **Force both bends** and try to bend the slice both ways at once.
+
+<PizzaFold />
+
+<Dot pose="oops" say="Bend both ways and the cheese goes red: it would have to stretch or tear." />
+
+Paper behaves like the pizza: roll it into a tube easily, but you cannot wrap it smoothly around a ball. Here the analogy breaks: real dough is a little stretchy, so a mathematically perfect sheet is even stiffer.
+
+</Play>
+
+<See>
+
+A flat sheet has Gaussian curvature <M t="K = 0" />. Bending without stretching never changes <M t="K" />, so it stays <M t="K = k_1 k_2 = 0" />. Fold the crust (<M t="k_1 \neq 0" />) and the droop <M t="k_2" /> is forced to be 0.
+
+Compare a cylinder with a sphere. The cylinder is grey: <M t="K = 0" />, so it unrolls flat. The sphere is red everywhere: <M t="K = 1/R^2" />, so no map can flatten it without stretching.
+
+<ParametricSurface3D preset="cylinder" presets={["cylinder", "sphere", "plane"]} title="Which of these unroll onto a table?" />
+
+<Depth level="student">
+
+**The Gauss map** sends each point of a surface to its unit normal, a point on the unit sphere (right panel of the pizza). For a sheet bent one way the normals line up along a thin arc: zero area. For a doubly curved patch they cover a region, and
+
+<M display t="K = \lim_{\text{patch} \to p} \frac{\text{area of the normals' image}}{\text{area of the patch}}." />
+
+**Measuring K from inside.** A flat ant can find <M t="K" /> without leaving the surface: walk out a distance <M t="r" /> in every direction and measure the circle's length <M t="C(r)" />. Then <M t="C(r) = 2\pi r - \tfrac{\pi}{3} K r^3 + \cdots" /> (Bertrand–Diguet–Puiseux, 1848). On the unit sphere <M t="C(r) = 2\pi \sin r" /> — shorter than flat.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Theorema Egregium (Gauss, 1827).** The Gaussian curvature of a surface can be computed from lengths and angles measured *within* the surface alone. So bending without stretching (an isometry) never changes it:
+
+<LinkedFormula
+  tex="[[K: K]] = [[fold: k_1]]\,[[droop: k_2]]"
+  links={{ K: { c: 5, label: "K — Gaussian curvature (Gauss map area)" }, fold: { c: 1, label: "k₁ — the crust fold" }, droop: { c: 2, label: "k₂ — droop along the slice" } }}
+/>
+
+<PizzaFold mode="force" modes={false} fold={1} title="Hover a symbol: force both bends" />
+
+Bending changes <M t="k_1" /> and <M t="k_2" /> but never their product.
+
+<Depth level="rigorous">
+
+**Statement.** If <M t="\varphi : S \to \tilde S" /> is a local isometry of regular surfaces, then <M t="\tilde K(\varphi(p)) = K(p)" />. Proof idea (do Carmo §4-3): the Gauss equation writes <M t="EG - F^2" /> times <M t="K" /> as an expression in <M t="E, F, G" /> and their first and second derivatives only (Brioschi's formula); <M t="L, M, N" /> drop out. For an orthogonal parametrisation (<M t="F = 0" />):
+
+<M display t="K = -\frac{1}{2\sqrt{EG}}\left[\left(\frac{E_v}{\sqrt{EG}}\right)_{v} + \left(\frac{G_u}{\sqrt{EG}}\right)_{u}\right]." />
+
+**Consequences.** No open piece of a sphere (<M t="K = 1/R^2" />) is isometric to a piece of the plane (<M t="K = 0" />): every cartographic projection distorts distances. The mean curvature <M t="H" /> is *not* intrinsic — a flat sheet (<M t="H = 0" />) and a cylinder (<M t="H = \tfrac{1}{2R}" />) are isometric. The converse needs more: equal <M t="K" /> at corresponding points does not imply isometry in general, but surfaces of the same constant <M t="K" /> are locally isometric (Minding, 1839).
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="You roll a flat sheet of paper into a tube of radius 2. What is its Gaussian curvature?" choices={["$0$", "$\\tfrac14$", "$\\tfrac12$", "$2$"]} answer={0} hint="Did you stretch the paper?" explain="Rolling is bending without stretching, so $K$ stays $0$. (One principal curvature is $\tfrac12$, the other is $0$.)" />
+
+<PizzaFold modes={false} gaussMap={false} task={{ prompt: "Fold the crust until the tip stops drooping (tip height above $-0.05$).", atLeast: -0.05, on: "tip" }} />
+
+<Exercise kind="number" prompt="What is the Gaussian curvature of a sphere of radius 2?" answer={0.25} tolerance={0.001} hint="$K = k_1 k_2$ and both principal curvatures are $1/R$." explain="$K = \tfrac12 \cdot \tfrac12 = 0.25$." />
+
+<Exercise kind="choice" prompt="Which piece can be laid flat on a table without stretching or tearing?" choices={["A piece of a ball", "A piece of a cylinder", "A piece of a saddle", "A piece of a doughnut's outer rim"]} answer={1} hint="Look for $K = 0$." explain="Only the cylinder has $K = 0$; the others have $K \ne 0$, which bending cannot change." />
+
+<Exercise kind="number" prompt="On a unit sphere, an ant walks a distance $r = 1$ from the pole in every direction. Its circle has length $2\pi \sin 1$. Give it to 2 decimals." answer={5.29} tolerance={0.01} hint="Compare with the flat answer $2\pi \approx 6.28$." explain="$2\pi\sin 1 \approx 5.29$, shorter than $6.28$ — the ant learns that its world has $K > 0$." />
+
+</Try>

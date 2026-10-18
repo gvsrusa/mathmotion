@@ -1,0 +1,106 @@
+---
+id: operators-spectra
+title: "Operators & Spectra"
+level: L8
+topic: functional-analysis
+summary: "Matrices that act on infinitely many coordinates. Their eigenvalues — the spectrum — are the notes of a guitar string and the energy levels of an atom, and sometimes they are not eigenvalues at all."
+prerequisites: [banach-hilbert, eigenvectors]
+next: [operators-observables, noncommutative-geometry]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Erwin Kreyszig, Introductory Functional Analysis with Applications (Wiley, 1978), ch. 2.7, 7 and 8"
+  - "Haïm Brezis, Functional Analysis, Sobolev Spaces and Partial Differential Equations (Springer, 2011), ch. 6 (compact operators, spectral theorem)"
+  - "Michael Reed & Barry Simon, Methods of Modern Mathematical Physics I: Functional Analysis (Academic Press, 1980), ch. VI"
+  - "Mark Kac, Can one hear the shape of a drum?, Amer. Math. Monthly 73 (1966) 1–23"
+  - "Wikipedia: Spectrum (functional analysis) (https://en.wikipedia.org/wiki/Spectrum_(functional_analysis))"
+realWorld: "The notes of a guitar string or a drum are the spectrum of the Laplacian; an atom's colours are the spectrum of its energy operator; engineers compute a bridge's vibration spectrum so wind and footsteps never hit a resonance. Google's original PageRank was the top eigenvector of a giant link matrix."
+---
+
+<Hook>
+
+<Dot pose="wave" say="A matrix squashes the circle into an ellipse. But a few special arrows don't turn at all — they only stretch!" />
+
+<OperatorSpectrum title="Squash a circle" />
+
+The yellow dashed lines are the special directions: eigenvectors. How much they stretch, the eigenvalues, appear as yellow dots in the right-hand picture of the complex plane.
+
+</Hook>
+
+<Play>
+
+Try the presets. A rotation turns *every* arrow, so it has no real eigenvectors: its eigenvalues leave the real line and sit at complex points.
+
+<OperatorSpectrum matrix={[[1, 1], [0, 1]]} />
+
+<Dot pose="think" say="Make a matrix where the ellipse is long but the eigenvalues are small. Can you?" />
+
+The longest half-axis of the ellipse is the **operator norm** <M t="\|A\|" />, the most any arrow gets stretched. Eigenvalues always fit inside the pink circle of that radius.
+
+</Play>
+
+<See>
+
+Now let the matrix be infinite. Shifting a sequence one place right keeps its length but has no eigenvector at all. Shifting left has *every* <M t="|\lambda| < 1" /> as an eigenvalue, with eigenvector <M t="(1, \lambda, \lambda^2, \dots)" />.
+
+<OperatorSpectrum mode="shift" lambda={0.7} />
+
+The analogy "operator = big matrix" breaks here: chop the shift to a finite <M t="n \times n" /> block and its only eigenvalue is 0, while the true spectrum is the whole unit disc.
+
+The second derivative is an operator too. Sample a string at <M t="n" /> points and <M t="-\tfrac{d^2}{dx^2}" /> becomes a tridiagonal matrix. Its eigenvectors are the string's standing waves.
+
+<OperatorSpectrum mode="laplacian" n={20} k={3} />
+
+<Depth level="student">
+
+With spacing <M t="h = \pi/(n+1)" /> the matrix has 2 on the diagonal and −1 beside it, all divided by <M t="h^2" />. Plugging in <M t="u_j = \sin(kx_j)" /> gives exactly <M t="\lambda_k = \frac{4}{h^2}\sin^2\frac{kh}{2}" />, which tends to <M t="k^2" /> as <M t="n \to \infty" /> — the string's tones <M t="1, 4, 9, 16, \dots" /> (frequencies in ratio 1 : 2 : 3 : 4). For a 2×2 matrix, <M t="\|A\| = \sigma_1 = \sqrt{\text{largest eigenvalue of } A^T A}" />; for the shear <M t="\begin{pmatrix}1&1\\0&1\end{pmatrix}" />, <M t="\|A\| = \frac{1+\sqrt5}{2}" /> though both eigenvalues equal 1.
+
+</Depth>
+
+Some operators squeeze the infinitely many directions down: <M t="\operatorname{diag}(1, \tfrac12, \tfrac13, \dots)" /> sends far-out axes towards 0. Such **compact** operators behave most like matrices: their spectrum is a list of eigenvalues piling up only at 0.
+
+<OperatorSpectrum mode="compact" />
+
+<Depth level="rigorous">
+
+For a bounded operator <M t="T" /> on a Banach space <M t="X" />, <M t="\sigma(T) = \{\lambda : T - \lambda I \text{ has no bounded inverse}\}" /> is nonempty and compact, contained in <M t="\{|\lambda| \le \|T\|\}" />, with spectral radius <M t="r(T) = \lim_n \|T^n\|^{1/n}" /> (Gelfand). It splits into point spectrum (eigenvalues), continuous and residual spectrum. For the right shift <M t="S" /> on <M t="\ell^2" />: <M t="\sigma(S) = \overline{\mathbb D}" />, <M t="\sigma_p(S) = \varnothing" />, and the open disc is residual; for <M t="S^*" />, <M t="\sigma_p(S^*) = \mathbb D" /> and the circle <M t="|\lambda| = 1" /> is continuous spectrum. **Riesz–Schauder:** if <M t="T" /> is compact, <M t="\sigma(T)\setminus\{0\}" /> consists of eigenvalues of finite multiplicity accumulating at most at 0. **Spectral theorem:** a compact self-adjoint operator on a Hilbert space has an orthonormal eigenbasis (Brezis Thm 6.11). The Dirichlet Laplacian on <M t="(0, \pi)" /> is unbounded, but its inverse — the Green's operator — is compact and self-adjoint with eigenvalues <M t="1/k^2" />, giving the basis <M t="\sin kx" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Spectrum.** For an operator <M t="T" />, the spectrum is the set of numbers <M t="\lambda" /> for which <M t="T - \lambda I" /> cannot be inverted; it always lies within the norm:
+
+<LinkedFormula
+  tex="\sigma(T) = \{ [[eig: \lambda]] : T - \lambda I \text{ not invertible} \}"
+  links={{ eig: { c: 3, label: "λ — points of the spectrum (eigenvalues)" } }}
+/>
+
+<LinkedFormula
+  tex="|\lambda| \le [[norm: \|T\|]]"
+  links={{ norm: { c: 4, label: "‖T‖ — the operator norm" } }}
+/>
+
+<OperatorSpectrum matrix={[[0.9, -0.9], [0.9, 0.9]]} title="Hover a symbol to see its part" />
+
+In finite dimensions the spectrum is exactly the eigenvalues; in infinite dimensions it can be more.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="What is the largest eigenvalue of $\begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$?" answer={3} tolerance={0.001} hint="Try the vectors $(1, 1)$ and $(1, -1)$." explain="$A(1,1) = (3,3)$ and $A(1,-1) = (1,-1)$: eigenvalues 3 and 1." />
+
+<Exercise kind="number" prompt="What is the operator norm of $\begin{pmatrix} 3 & 0 \\ 0 & -5 \end{pmatrix}$?" answer={5} tolerance={0.001} hint="Which unit arrow is stretched the most?" explain="$(0, 1)$ goes to $(0, -5)$, length 5; nothing is stretched more, so $\|A\| = 5$." />
+
+<OperatorSpectrum task={{ prompt: "Squash the circle flat: make $\\det A = 0$.", target: 0, tolerance: 0.01, on: "det" }} />
+
+<OperatorSpectrum mode="shift" task={{ prompt: "Slide $\\lambda$ until the eigenvector $(1, \\lambda, \\lambda^2, \\dots)$ has norm² above 10.", atLeast: 10, on: "normsq" }} />
+
+<OperatorSpectrum mode="laplacian" task={{ prompt: "With $n = 12$ points, find the first mode $k$ whose eigenvalue misses $k^2$ by more than 1.", atLeast: 1, on: "gap" }} />
+
+<Exercise kind="choice" prompt="Which number is in the spectrum of the left shift on $\ell^2$ but is **not** an eigenvalue?" choices={["$0$", "$0.5$", "$1$", "$2$"]} answer={2} hint="The eigenvector $(1, \lambda, \lambda^2, \dots)$ must have finite length." explain="For $|\lambda| = 1$ that vector has infinite length, so 1 is not an eigenvalue — yet the spectrum is closed, so it contains the whole closed disc, including 1. And 2 is outside $|\lambda| \le \|S\| = 1$." />
+
+</Try>

@@ -1,0 +1,97 @@
+---
+id: geodesics-connections
+title: "Geodesics & Connections"
+level: L8
+topic: differential-geometry
+summary: "Carry an arrow around a loop on a globe without ever turning it — it comes home rotated. The amount it turns is the curvature inside the loop."
+prerequisites: [manifolds]
+next: [general-relativity, gauge-fiber-bundles]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Manfredo P. do Carmo, Differential Geometry of Curves and Surfaces, 2nd ed. (Dover, 2016), §4-4 (parallel transport, geodesics) and §4-5 (Gauss–Bonnet)"
+  - "John M. Lee, Introduction to Riemannian Manifolds, 2nd ed. (Springer GTM 176, 2018), ch. 4–5 and 9"
+  - "Tristan Needham, Visual Differential Geometry and Forms (Princeton, 2021), Acts III–IV"
+  - "Wikipedia: Parallel transport (https://en.wikipedia.org/wiki/Parallel_transport)"
+  - "Wikipedia: Foucault pendulum (https://en.wikipedia.org/wiki/Foucault_pendulum)"
+realWorld: "Long-haul flights follow great circles, which is why a New York–Tokyo flight passes near the Arctic. A Foucault pendulum's swing plane turns by 360° × sin(latitude) a day: that is parallel transport around your circle of latitude as the Earth spins. General relativity is this lesson with spacetime as the manifold."
+---
+
+<Hook>
+
+<Dot pose="wave" say="I'll walk around the globe holding my arrow perfectly steady. Press play and watch where it points when I get home!" />
+
+<ParallelTransport modes={false} colat={55} title="Never turn the arrow" />
+
+The pink arrow is where Dot started. The orange arrow was never rotated along the way, yet it comes back pointing somewhere else.
+
+</Hook>
+
+<Play>
+
+Try the **triangle**: walk from the North Pole down to the equator, along the equator, and back up. Every corner is a right angle at the equator, yet the angles add to more than 180°.
+
+<ParallelTransport mode="triangle" alpha={90} />
+
+<Dot pose="think" say="Make the angle at the pole bigger. What happens to the turn of the arrow?" />
+
+Think of carrying a spear on a walk and never swinging it left or right. The analogy breaks on curved ground: "not turning" can only be judged inside the surface, never against far-away directions.
+
+</Play>
+
+<See>
+
+The straightest possible paths on a surface are **geodesics**. On a sphere they are great circles, which is why flight routes look curved on a flat map.
+
+<ParallelTransport mode="flight" route={1} finished />
+
+A **connection** is the rule that says what "not turning" means as you move. On a surface: let the arrow change only in the normal direction, never sideways within the surface. Geodesics are the curves whose own velocity is carried along this way.
+
+<Depth level="student">
+
+For a tangent field <M t="v(t)" /> along a curve, the **covariant derivative** is the tangential part of the ordinary derivative: <M t="\frac{Dv}{dt} = \frac{dv}{dt} - \left(\frac{dv}{dt} \cdot n\right) n" />. Parallel transport solves <M t="Dv/dt = 0" />; a geodesic satisfies <M t="D\gamma'/dt = 0" />, so its acceleration points straight out of the surface. For the circle of latitude at colatitude <M t="\theta_0" /> the arrow returns turned by <M t="2\pi(1 - \cos\theta_0)" /> — the area of the cap it encloses on the unit sphere. On the equator the cap is half the sphere, <M t="2\pi" />, a full turn: the equator is a geodesic.
+
+</Depth>
+
+The arrow's total turn after a loop is the **holonomy**. On the unit sphere it equals the area enclosed — the curvature you walked around. The Foucault pendulum feels exactly this as the Earth carries it round its circle of latitude.
+
+<Depth level="rigorous">
+
+**Levi-Civita connection.** On a Riemannian manifold <M t="(M, g)" /> there is a unique connection <M t="\nabla" /> that is torsion-free (<M t="\nabla_X Y - \nabla_Y X = [X, Y]" />) and metric (<M t="X\, g(Y, Z) = g(\nabla_X Y, Z) + g(Y, \nabla_X Z)" />). In coordinates <M t="\nabla_{\partial_i}\partial_j = \Gamma^k_{ij}\partial_k" /> with
+
+<M display t="\Gamma^k_{ij} = \tfrac12 g^{kl}\left(\partial_i g_{jl} + \partial_j g_{il} - \partial_l g_{ij}\right)," />
+
+and geodesics solve <M t="\ddot x^k + \Gamma^k_{ij}\dot x^i \dot x^j = 0" />. Parallel transport along a curve is a linear isometry between tangent spaces; around a small loop bounding <M t="R" /> it rotates by <M t="\iint_R K\,dA + o(\text{area})" />. **Gauss–Bonnet:** for a region <M t="R" /> with piecewise-geodesic boundary and exterior angles <M t="\epsilon_i" />, <M t="\iint_R K\,dA + \sum \epsilon_i = 2\pi" /> (do Carmo §4-5); for the octant triangle, <M t="\tfrac{\pi}{2} + 3 \cdot \tfrac{\pi}{2} = 2\pi" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Holonomy and curvature.** Parallel-transport a vector around a loop bounding the region <M t="R" />. It returns rotated by
+
+<LinkedFormula
+  tex="[[v: \Delta\varphi]] = \iint_{[[area: R]]} K \, dA"
+  links={{ v: { c: 5, label: "Δφ — how far the carried arrow turned" }, area: { c: 3, label: "R — the region inside the loop" } }}
+/>
+
+<ParallelTransport modes={false} colat={70} finished title="Hover a symbol to see its part" />
+
+On the unit sphere <M t="K = 1" />, so the turn is just the enclosed area. **Geodesics** are the curves that parallel-transport their own velocity: <M t="\nabla_{\dot\gamma}\dot\gamma = 0" />.
+
+</NameIt>
+
+<Try>
+
+<ParallelTransport modes={false} task={{ prompt: "Choose $\\theta_0$ so that one full lap turns the arrow by exactly $180^\\circ$.", target: 180, tolerance: 0.5, on: "holonomy" }} />
+
+<Exercise kind="number" prompt="A geodesic triangle on a globe has angle $60^\circ$ at the North Pole and two right angles on the equator. What is its angle sum, in degrees?" answer={240} tolerance={0} hint="Add the three angles." explain="$90 + 90 + 60 = 240$. The excess $60^\circ = \pi/3$ is the triangle's area on the unit sphere." />
+
+<Exercise kind="number" prompt="A Foucault pendulum turns $360^\circ \times \sin(\text{latitude})$ per day. How many degrees per day at latitude $30^\circ$?" answer={180} tolerance={0.5} hint="$\sin 30^\circ = \tfrac12$." explain="$360 \times \tfrac12 = 180^\circ$ a day: it takes two days to come round." />
+
+<Exercise kind="choice" prompt="Two cities lie on the same northern latitude. Which way does the shortest flight route bend, compared with following the latitude line?" choices={["It follows the latitude line exactly", "It bends towards the pole", "It bends towards the equator", "It depends on the airline"]} answer={1} hint="Look at the flight demo: the great circle is the straightest path." explain="A circle of latitude (other than the equator) is not a geodesic; the great circle through both cities arcs poleward." />
+
+<ParallelTransport mode="flight" modes={false} task={{ prompt: "Pick a route where flying the great circle saves more than 1000 km.", atLeast: 1000, on: "saved" }} />
+
+</Try>

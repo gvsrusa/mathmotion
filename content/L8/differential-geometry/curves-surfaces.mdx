@@ -1,0 +1,111 @@
+---
+id: curves-surfaces
+title: "Curves, Surfaces & Curvature"
+level: L8
+topic: differential-geometry
+summary: "How sharply does a road bend? Fit the circle that kisses it. Then do the same for surfaces and discover two kinds of curved: bowls and saddles."
+prerequisites: [parametric-curves, partial-derivatives]
+next: [theorema-egregium, manifolds]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Manfredo P. do Carmo, Differential Geometry of Curves and Surfaces, 2nd ed. (Dover, 2016), §1-5 (Frenet formulas), §3-2 and §3-3 (Gauss map, K and H)"
+  - "Tristan Needham, Visual Differential Geometry and Forms (Princeton, 2021), Act I, ch. 1–2"
+  - "Wikipedia: Curvature (https://en.wikipedia.org/wiki/Curvature)"
+  - "Wikipedia: Gaussian curvature (https://en.wikipedia.org/wiki/Gaussian_curvature)"
+realWorld: "Road and railway designers join straight track to curves with clothoid spirals, whose curvature grows steadily so you never have to jerk the steering wheel. Car designers check body panels with reflected 'zebra stripes' because a jump in curvature shows up as a kink in the reflection."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Watch the orange circle ride along the curve. Why does it keep changing size?" />
+
+<OsculatingCircle preset="parabola" autoplay presets={false} title="A circle that kisses the curve" />
+
+At every point a curve has one circle that hugs it better than any other. Where the curve bends sharply the circle is tiny; where it is almost straight the circle is huge.
+
+</Hook>
+
+<Play>
+
+Pick a curve and slide the point along it (or drag on the picture). The yellow graph underneath shows how sharp the bend is.
+
+<OsculatingCircle preset="ellipse" />
+
+<Dot pose="think" say="Find the flattest spot on the sine wave. What happens to the circle there?" />
+
+Think of driving: the circle is the path you would follow if you froze the steering wheel right now. The analogy breaks in one way — curvature is pure shape. Driving faster does not change it.
+
+</Play>
+
+<See>
+
+The **curvature** <M t="\kappa" /> is one over the kissing circle's radius: a circle of radius 2 has <M t="\kappa = \tfrac12" />, a straight line has <M t="\kappa = 0" />. It is also how fast the tangent arrow <M t="T" /> turns per unit length.
+
+A curve in space can also twist out of its plane. The **Frenet frame** <M t="T, N, B" /> rides along it: <M t="\kappa" /> measures bending, the torsion <M t="\tau" /> measures twisting.
+
+<OsculatingCircle mode="space" title="A helix bends and twists" />
+
+<Depth level="student">
+
+For a graph <M t="y = f(x)" /> the formula simplifies to <M t="\kappa = \dfrac{f''(x)}{(1 + f'(x)^2)^{3/2}}" />. At the bottom of <M t="y = x^2" /> the slope is 0 and <M t="f'' = 2" />, so <M t="\kappa = 2" /> and the kissing circle has radius ½. For the helix <M t="(a\cos t, a\sin t, bt)" />: <M t="\kappa = \frac{a}{a^2+b^2}" /> and <M t="\tau = \frac{b}{a^2+b^2}" />.
+
+</Depth>
+
+Now surfaces. At a point, slice the surface with planes through its normal: each slice is a curve with its own curvature. The largest and smallest are the **principal curvatures** <M t="k_1, k_2" />. Their product is the **Gaussian curvature** <M t="K" />.
+
+<ParametricSurface3D preset="saddle" />
+
+Red regions (<M t="K > 0" />) curve the same way in every direction, like a bowl or a ball. Blue regions (<M t="K < 0" />) curve up one way and down the other, like a saddle or a Pringle. Grey means <M t="K = 0" />: a cylinder bends one way only.
+
+<Depth level="rigorous">
+
+**Frenet–Serret.** For a unit-speed curve with <M t="\kappa > 0" />: <M t="T' = \kappa N,\ N' = -\kappa T + \tau B,\ B' = -\tau N" />. For a regular parametrisation <M t="\kappa = |r' \times r''|/|r'|^3" /> and <M t="\tau = (r'\times r'')\cdot r'''/|r'\times r''|^2" />.
+
+**Surfaces.** For <M t="X(u,v)" /> with unit normal <M t="n" />, the first fundamental form is <M t="E = X_u\cdot X_u,\ F = X_u\cdot X_v,\ G = X_v \cdot X_v" />, the second <M t="L = X_{uu}\cdot n,\ M = X_{uv}\cdot n,\ N = X_{vv}\cdot n" />. Then
+
+<M display t="K = \frac{LN - M^2}{EG - F^2}, \qquad H = \frac{EN - 2FM + GL}{2(EG - F^2)}" />
+
+and <M t="k_{1,2} = H \pm \sqrt{H^2 - K}" />. Euler's theorem: the normal curvature in the direction at angle <M t="\theta" /> from the first principal direction is <M t="k_1\cos^2\theta + k_2\sin^2\theta" /> (do Carmo §3-2). Equivalently <M t="K" /> is the Jacobian determinant of the Gauss map <M t="n : S \to S^2" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Curvature of a curve.** The kissing (osculating) circle has radius <M t="R" />, and
+
+<LinkedFormula
+  tex="[[kappa: \kappa]] = \frac{1}{[[radius: R]]} = \frac{x'y'' - y'x''}{\left(x'^2 + y'^2\right)^{3/2}}"
+  links={{ kappa: { c: 3, label: "κ — curvature (yellow graph)" }, radius: { c: 4, label: "R — radius of the kissing circle" } }}
+/>
+
+<OsculatingCircle preset="cycloid" presets={false} title="Hover a symbol to see its part" />
+
+**Curvature of a surface.** With principal curvatures <M t="k_1, k_2" />:
+
+<LinkedFormula
+  tex="[[K: K]] = [[k1: k_1]] \cdot [[k2: k_2]]"
+  links={{ K: { c: 5, label: "K — Gaussian curvature" }, k1: { c: 2, label: "k₁ — most-bent direction" }, k2: { c: 4, label: "k₂ — least-bent direction" } }}
+/>
+
+<ParametricSurface3D preset="torus" presets={false} title="Torus: bowl outside, saddle inside" />
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="What is the curvature $\kappa$ of a circle of radius 4?" answer={0.25} tolerance={0.001} hint="Curvature is one over the radius of the kissing circle." explain="The kissing circle of a circle is itself, so $\kappa = 1/4 = 0.25$." />
+
+<Exercise kind="number" prompt="What is the curvature of $y = x^2$ at its lowest point $x = 0$?" answer={2} tolerance={0.01} hint="Use $\kappa = f''/(1+f'^2)^{3/2}$ with $f'(0) = 0$." explain="$f'(0) = 0$ and $f'' = 2$, so $\kappa = 2/1 = 2$: the kissing circle has radius $\tfrac12$." />
+
+<OsculatingCircle preset="ellipse" presets={false} plot task={{ prompt: "Slide to where this ellipse bends most sharply: make $\\kappa \\ge 1.9$.", atLeast: 1.9, on: "kappa" }} />
+
+<Exercise kind="number" prompt="A helix $(a\cos t, a\sin t, bt)$ has $a = 1$, $b = 1$. What is its curvature?" answer={0.5} tolerance={0.01} hint="$\kappa = a/(a^2 + b^2)$." explain="$\kappa = 1/(1+1) = 0.5$ — the climb makes it bend less than the unit circle." />
+
+<Exercise kind="choice" prompt="On a horse saddle (or a Pringle), what is the sign of the Gaussian curvature at the centre?" choices={["Positive", "Zero", "Negative"]} answer={2} hint="One direction curves up, the other curves down." explain="$k_1 > 0$ and $k_2 < 0$, so $K = k_1 k_2 < 0$." />
+
+<ParametricSurface3D preset="torus" presets={false} sizeSlider={false} task={{ prompt: "Move the probe to a bowl-like part of the torus: make $K \\ge 0.3$.", atLeast: 0.3, on: "K" }} />
+
+</Try>
