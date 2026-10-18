@@ -1,0 +1,94 @@
+---
+id: graphs
+title: "Graphs & Königsberg"
+level: L6
+topic: graph-theory
+summary: "Seven bridges, one puzzle nobody could solve. Euler turned the city into dots and lines — and found the answer hiding in a simple count."
+prerequisites: [logic]
+next: [trees-coloring, shortest-paths, polyhedra-euler, automata]
+tags: [history, puzzles]
+depth: [intuition, student, rigorous]
+sources:
+  - "Leonhard Euler, Solutio problematis ad geometriam situs pertinentis, Commentarii Academiae Scientiarum Petropolitanae 8 (1736/1741), 128–140"
+  - "N. L. Biggs, E. K. Lloyd, R. J. Wilson, Graph Theory 1736–1936 (Oxford, 1976), ch. 1"
+  - "Wikipedia: Seven Bridges of Königsberg (https://en.wikipedia.org/wiki/Seven_Bridges_of_K%C3%B6nigsberg)"
+  - "Reinhard Diestel, Graph Theory, 5th ed. (Springer, 2017), §1.8 Euler tours"
+realWorld: "Snow ploughs, street sweepers and postal vans want routes that cover every street once without doubling back — that is exactly Euler's question. Graphs also model the internet, friendships, molecules and metro maps: anything made of things and connections."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Königsberg, 1736. Seven bridges. Can you take a walk that crosses every bridge exactly once?" />
+
+<GraphNetwork preset="konigsberg" backdrop="konigsberg" editable={false} tools={["walk"]} algorithms={[]} title="The seven bridges of Königsberg" />
+
+Click a land mass to start, then click bridges to cross them. People in Königsberg tried for years. Nobody managed it — and nobody could say **why**.
+
+</Hook>
+
+<Play>
+
+Euler's trick: the shape of the river doesn't matter. Only *which land touches which bridge* matters. Press **Map → graph**: each land mass becomes a dot (a **vertex**) and each bridge a line (an **edge**).
+
+Now try an easier puzzle: draw this little house without lifting your pen. Use **walk**, or build your own graph with the tools.
+
+<GraphNetwork preset="envelope" tools={["walk"]} presets={["envelope", "konigsberg", "k5", "petersen", "empty"]} algorithms={["euler"]} title="Draw it in one stroke" />
+
+<Dot pose="think" say="Hint: it matters where you start. Try starting at a bottom corner." />
+
+</Play>
+
+<See>
+
+Count the edges at each vertex. That number is the vertex's **degree**. Press **Euler check**: it labels every degree and rings the odd ones in pink.
+
+<GraphNetwork preset="konigsberg" editable={false} algorithms={["euler"]} algorithm="euler" title="Count the bridges at each land mass" />
+
+Walking *through* a vertex uses two edges: one in, one out. So every vertex in the middle of your walk needs an **even** degree. Only the start and the end may be odd.
+
+Königsberg has **four** odd vertices (3, 3, 3 and 5). A walk has at most two ends. Impossible — no trying needed.
+
+Analogy: each visit to a land mass is a pair of shoes, one bridge in, one bridge out. An odd bridge is a left shoe with no partner, and only your first and last steps can leave one unmatched. Where it breaks: a *directed* graph (one-way bridges) needs in-degree = out-degree instead.
+
+<Depth level="student">
+
+**Handshake lemma.** Each edge has two ends, so adding up all degrees counts every edge twice: <M t="\sum_v \deg v = 2|E|" />. The sum is even, so the number of odd-degree vertices is always even — you can never have exactly one, three or five odd vertices. In Königsberg: <M t="3+3+3+5 = 14 = 2 \cdot 7" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+A **graph** is a set of vertices joined by edges. A walk using every edge exactly once is an **Euler path** (an **Euler circuit** if it ends where it began).
+
+<LinkedFormula
+  tex="\sum_{v} [[V: \deg v]] = 2\,[[E: |E|]]"
+  links={{ V: { c: 2, label: "deg v — edges at each vertex" }, E: { c: 1, label: "|E| — number of edges" } }}
+/>
+
+**Euler's theorem.** A connected graph has an Euler circuit exactly when every degree is even, and an Euler path exactly when **0 or 2** vertices have odd degree.
+
+<GraphNetwork preset="k5" editable={false} algorithms={["euler"]} title="Hover a symbol to see its part" />
+
+<Depth level="rigorous">
+
+**Proof.** Necessity is the in-out pairing above. Sufficiency (Hierholzer, 1873): in a connected graph with all degrees even, start anywhere and walk along unused edges; since every vertex you enter has an unused exit, you can only get stuck back at the start, giving a closed trail <M t="C" />. If edges remain, connectivity gives a vertex of <M t="C" /> with unused edges; the unused edges still have even degrees, so walk a second closed trail from there and splice it into <M t="C" />. Repeat until every edge is used. With exactly two odd vertices <M t="u, v" />, add a temporary edge <M t="uv" />, take an Euler circuit, and delete the edge to get an Euler path from <M t="u" /> to <M t="v" />. The **Euler check** button animates this construction in <M t="O(|E|)" /> time.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Add up the degrees of Königsberg's four land masses." answer={14} hint="Every bridge has two ends." explain="$3 + 3 + 3 + 5 = 14 = 2 \times 7$ bridges." />
+
+<GraphNetwork preset="envelope" editable={false} tools={["walk"]} algorithms={[]} task={{ on: "walk", prompt: "Draw the house in one stroke: walk all 8 edges without reusing one.", target: 8 }} />
+
+<Exercise kind="choice" prompt="Can a graph have exactly 5 vertices of odd degree?" choices={["Yes", "No", "Only if it is disconnected"]} answer={1} hint="Think about the handshake lemma." explain="The degree sum $2|E|$ is even, so the odd degrees must come in pairs." />
+
+<GraphNetwork preset="konigsberg" algorithms={["euler"]} task={{ on: "eulerKind", prompt: "Use the edge tool to add **one** bridge so a walk over every bridge exactly once becomes possible.", atLeast: 1 }} />
+
+<Exercise kind="choice" prompt="In $K_5$ (5 vertices, every pair joined) every vertex has degree 4. What does Euler's theorem say?" choices={["No Euler path", "Euler path, but no circuit", "Euler circuit"]} answer={2} hint="How many vertices have odd degree?" explain="Zero odd vertices, and $K_5$ is connected, so an Euler circuit exists." />
+
+</Try>

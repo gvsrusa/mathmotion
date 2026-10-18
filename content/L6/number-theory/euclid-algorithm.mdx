@@ -1,0 +1,96 @@
+---
+id: euclid-algorithm
+title: "Euclid's Algorithm & Diophantine Equations"
+level: L6
+topic: number-theory
+summary: "Cut the biggest square off a rectangle, then again, and again. The last square tiles everything — its side is the greatest common divisor. The oldest algorithm still in daily use."
+prerequisites: [lcm-gcd, modular-arithmetic]
+next: [fermat-rsa, rings-fields, algorithms-complexity]
+tags: [history]
+depth: [intuition, student, rigorous]
+sources:
+  - "Euclid, Elements, Book VII, Propositions 1–2 (c. 300 BC)"
+  - "Donald E. Knuth, The Art of Computer Programming, Vol. 2, 3rd ed. (Addison-Wesley, 1997), §4.5.2–4.5.3"
+  - "Wikipedia: Euclidean algorithm (https://en.wikipedia.org/wiki/Euclidean_algorithm)"
+  - "Wikipedia: Bézout's identity (https://en.wikipedia.org/wiki/B%C3%A9zout%27s_identity)"
+realWorld: "Every secure website runs extended Euclid to compute RSA keys and modular inverses. Simplifying fractions, gear ratios, music rhythms (Euclidean rhythms spread k beats over n steps) and screen aspect ratios all use the gcd."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Tile a 21 by 8 floor with square tiles, all the same size, as big as possible. How big?" />
+
+<EuclidRectangles a={21} b={8} title="Cut off the biggest square, repeat" />
+
+Press **Play**. Two 8×8 squares fit, leaving a 5×8 strip. From that, a 5×5 square, then 3×3, 2×2… The last squares are 1×1 and they tile perfectly. So the answer is **1**.
+
+</Hook>
+
+<Play>
+
+Pick your own rectangle. Watch how many squares get cut and which size finishes the job.
+
+<EuclidRectangles a={24} b={18} title="Your rectangle" />
+
+<Dot pose="think" say="24 by 18 ends with 6 by 6 squares. And 6 is the biggest number dividing both 24 and 18!" />
+
+</Play>
+
+<See>
+
+Each colour band is one division: **how many** squares of the short side fit (the quotient <M t="q" />), and the leftover strip (the remainder <M t="r" />). Any tile that fits the rectangle also fits the leftover strip, and back again. So the gcd never changes as you cut:
+
+<M display t="\begin{aligned} \gcd(21, 8) &= \gcd(8, 5) \\ &= \gcd(5, 3) = \dots \\ &= \gcd(1, 0) = 1 \end{aligned}" />
+
+Analogy: trimming a sheet of paper into squares. Where it breaks: if the side ratio is irrational (like the golden ratio) the cutting never stops — no common tile exists.
+
+Run the steps **backwards** and the gcd becomes a mix of <M t="a" /> and <M t="b" />. The table tracks it: every remainder equals <M t="a \cdot s + b \cdot t" />.
+
+<EuclidRectangles a={21} b={8} mode="extended" c={3} title="Extended Euclid: undo the cuts" />
+
+<Depth level="student">
+
+**Back-substitution by hand** for 21 and 8. From <M t="5 = 21 - 2\cdot 8" />, <M t="3 = 8 - 5" />, <M t="2 = 5 - 3" />, <M t="1 = 3 - 2" />:
+
+<M display t="\begin{aligned} 1 &= 3 - 2 = 2\cdot 3 - 5 \\ &= 2\cdot 8 - 3\cdot 5 \\ &= 8\cdot 8 - 3\cdot 21 \end{aligned}" />
+
+So <M t="21\cdot(-3) + 8\cdot 8 = 1" />. Multiply by 3 to solve <M t="21x + 8y = 3" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Euclid's algorithm**: replace <M t="(a, b)" /> by <M t="(b, a - qb)" /> until the remainder is 0. **Bézout's identity**: the gcd is an integer combination of <M t="a" /> and <M t="b" />.
+
+<LinkedFormula
+  tex="\begin{gathered} \gcd([[a: a]], [[b: b]]) = \gcd(b,\ a - [[q: q]]\,b) \\ [[g: g]] = a x + b y \end{gathered}"
+  links={{ a: { c: 1, label: "a — width" }, b: { c: 2, label: "b — height" }, q: { c: 3, label: "q — squares per band" }, g: { c: 5, label: "g = gcd — the last square" } }}
+/>
+
+<EuclidRectangles a={21} b={8} title="Hover a symbol to see its part" />
+
+The **Diophantine equation** <M t="ax + by = c" /> has whole-number solutions exactly when <M t="g" /> divides <M t="c" />.
+
+<Depth level="rigorous">
+
+**Correctness.** If <M t="d \mid a" /> and <M t="d \mid b" /> then <M t="d \mid a - qb" />, and conversely, so the pairs <M t="(a,b)" /> and <M t="(b, r)" /> have the same common divisors. Remainders strictly decrease, so the process stops, at <M t="(g, 0)" />. **Bézout:** each remainder is an integer combination of <M t="a, b" /> by induction (the <M t="s, t" /> columns). **All solutions** of <M t="ax + by = c" /> with <M t="g \mid c" />: <M t="x = x_0 + \tfrac{b}{g}k,\ y = y_0 - \tfrac{a}{g}k" />, <M t="k \in \mathbb{Z}" />. **Speed (Lamé, 1844):** the worst case is consecutive Fibonacci numbers (21 and 8 nearly are), and the number of steps is at most about five times the number of decimal digits of the smaller input — <M t="O(\log \min(a,b))" />.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Find $\gcd(1071, 462)$." answer={21} hint="$1071 = 2\cdot 462 + 147$, then keep going." explain="$1071 = 2\cdot462 + 147$, $462 = 3\cdot147 + 21$, $147 = 7\cdot 21 + 0$. So the gcd is 21." />
+
+<EuclidRectangles a={20} b={14} task={{ on: "gcd", prompt: "Choose a rectangle whose final squares have side exactly **6**.", target: 6 }} />
+
+<Exercise kind="number" prompt="How many squares does Euclid cut from the 21 × 8 rectangle in total?" answer={7} hint="Add up the quotients $q$." explain="Quotients $2, 1, 1, 1, 2$: $2+1+1+1+2 = 7$ squares." />
+
+<Exercise kind="number" prompt="Using $21\cdot(-3) + 8\cdot 8 = 1$: find $x$ in a solution of $21x + 8y = 3$ with $y = 24$." answer={-9} hint="Multiply the whole identity by 3." explain="$21\cdot(-9) + 8\cdot 24 = -189 + 192 = 3$." />
+
+<Exercise kind="choice" prompt="Does $6x + 9y = 4$ have a solution in whole numbers?" choices={["Yes", "No"]} answer={1} hint="What does every $6x + 9y$ have in common?" explain="$\gcd(6, 9) = 3$ divides every $6x + 9y$, but 3 does not divide 4." />
+
+</Try>

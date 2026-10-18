@@ -1,0 +1,91 @@
+---
+id: markov-chains
+title: "Markov Chains"
+level: L6
+topic: stochastic
+summary: "A token hops between states by rolling dice that depend only on where it is now. Run it long enough and the fraction of time in each state settles on a fixed distribution — whatever you started with."
+prerequisites: [conditional-bayes, matrix-transformations]
+next: [random-walks, information-theory, eigenvectors]
+tags: [simulation]
+depth: [intuition, student, rigorous]
+sources:
+  - "A. A. Markov, Extension of the law of large numbers to dependent quantities (1906)"
+  - "J. R. Norris, Markov Chains (Cambridge University Press, 1997), ch. 1"
+  - "D. A. Levin, Y. Peres, E. L. Wilmer, Markov Chains and Mixing Times, 2nd ed. (AMS, 2017), ch. 1–4"
+  - "Wikipedia: Markov chain (https://en.wikipedia.org/wiki/Markov_chain)"
+  - "S. Brin, L. Page, The anatomy of a large-scale hypertextual Web search engine, Computer Networks 30 (1998)"
+realWorld: "Google's original PageRank is the stationary distribution of a random web surfer. Phone keyboards predict your next word with Markov-style models, weather generators, board games like Snakes and Ladders, queue lengths in call centres and DNA sequence models are all Markov chains."
+---
+
+<Hook>
+
+<Dot pose="wave" say="If today is sunny, tomorrow is sunny 9 times in 10. If it rains, it's a coin flip. What fraction of days are sunny in the long run?" />
+
+<MarkovChain view="graph" title="Weather that only remembers today" />
+
+Press **Play**. The orange token hops from day to day, following the arrows. Thick arrows are likely, thin ones rare. It has no memory: only today decides tomorrow.
+
+</Hook>
+
+<Play>
+
+Now take control. Change the arrows, start in a different state, and press **+1000 hops**.
+
+<MarkovChain editable view="graph" seed={11} title="Bend the odds" />
+
+<Dot pose="point" say="Watch the blue outlines (how often the token was there) creep onto the orange ticks. Start in Rainy instead — same ticks!" />
+
+</Play>
+
+<See>
+
+Don't follow one token — follow the **chances**. Write today's chances as a row <M t="v" />, and the arrow probabilities as a matrix <M t="P" /> (row = from, column = to). Then tomorrow is <M t="v P" />. Press **v ← v·P** a few times.
+
+<MarkovChain view="matrix" title="One matrix multiplication per day" />
+
+Starting sunny: <M t="(1, 0) \to (0.9, 0.1) \to (0.86, 0.14) \to \dots" /> It settles on <M t="\pi = (5/6,\ 1/6)" />, a row that <M t="P" /> leaves unchanged.
+
+Analogy: a crowd wandering between rooms; the room counts settle even though everyone keeps moving. Where it breaks: if the arrows force a strict cycle (A always to B, B always to A), the crowd sloshes back and forth forever.
+
+<MarkovChain states={["Home", "Work", "Gym"]} P={[[0.5, 0.4, 0.1], [0.3, 0.5, 0.2], [0.6, 0.2, 0.2]]} editable title="Three states, same story" />
+
+<Depth level="student">
+
+**Two states in closed form.** Let <M t="a = P(S \to R)" /> and <M t="b = P(R \to S)" />. Solving <M t="\pi P = \pi" /> with <M t="\pi_S + \pi_R = 1" /> gives <M t="\pi = \left(\tfrac{b}{a+b},\ \tfrac{a}{a+b}\right)" />. Here <M t="a = 0.1, b = 0.5" />, so <M t="\pi_S = 0.5/0.6 = 5/6" />. The gap to <M t="\pi" /> shrinks by the factor <M t="|1 - a - b| = 0.4" /> each day — the second eigenvalue of <M t="P" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+A **Markov chain** moves between states with probabilities <M t="P_{ij}" /> that depend only on the current state <M t="i" />. Distributions evolve by matrix multiplication, and a **stationary distribution** <M t="\pi" /> is one that does not change.
+
+<LinkedFormula
+  tex="[[v: v_{n+1}]] = v_n\,[[P: P]] \qquad [[pi: \pi]]\,P = \pi"
+  links={{ v: { c: 2, label: "v — chances after n hops (green bars)" }, P: { c: 1, label: "P — transition matrix (arrows)" }, pi: { c: 5, label: "π — stationary distribution (orange ticks)" } }}
+/>
+
+<MarkovChain title="Hover a symbol to see its part" />
+
+<Depth level="rigorous">
+
+**Convergence theorem.** If a finite chain is **irreducible** (every state reachable from every other) and **aperiodic** (<M t="\gcd\{n : P^n_{ii} > 0\} = 1" />), then it has a unique stationary distribution <M t="\pi" /> with <M t="\pi_i > 0" />, and for every start <M t="v_0" />, <M t="v_0 P^n \to \pi" /> geometrically fast in total variation. Existence and uniqueness follow from Perron–Frobenius: <M t="P" /> is stochastic, so <M t="1" /> is an eigenvalue with a positive left eigenvector, and all other eigenvalues satisfy <M t="|\lambda| < 1" /> under the hypotheses. The **ergodic theorem** adds that the fraction of time spent in <M t="i" /> tends to <M t="\pi_i" /> almost surely — the blue outlines converging to the orange ticks.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Start on a sunny day. What is the chance it rains two days later? (decimal)" answer={0.14} tolerance={0.001} hint="Compute $v_1 = (0.9, 0.1)$, then $v_2 = v_1 P$." explain="$v_2 = 0.9\cdot(0.9, 0.1) + 0.1\cdot(0.5, 0.5) = (0.86, 0.14)$." />
+
+<Exercise kind="number" prompt="In the long run, what fraction of days are sunny? (decimal)" answer={0.8333} tolerance={0.005} hint="Use $\pi_S = b/(a+b)$ with $a = 0.1$, $b = 0.5$." explain="$\pi_S = 0.5/0.6 = 5/6 \approx 0.833$." />
+
+<MarkovChain editable view="graph" task={{ on: "pi0", prompt: "Change the arrows so that Sunny's long-run share is exactly **75%**.", target: 0.75, tolerance: 0.005 }} />
+
+<MarkovChain view="graph" seed={21} task={{ on: "gap", prompt: "Hop at least 50 times until your visit shares are within 0.05 of π (total-variation gap ≤ 0.05).", atMost: 0.05 }} />
+
+<Exercise kind="choice" prompt="A chain with two states always swaps: A → B and B → A with probability 1. Starting in A, does the distribution settle?" choices={["Yes, on (½, ½)", "No — it alternates (1,0), (0,1), (1,0), …", "Yes, on (1, 0)"]} answer={1} hint="Is this chain aperiodic?" explain="The chain has period 2. $(\tfrac12, \tfrac12)$ is stationary, but $v_n$ never converges to it from A; only the long-run *time average* does." />
+
+</Try>
