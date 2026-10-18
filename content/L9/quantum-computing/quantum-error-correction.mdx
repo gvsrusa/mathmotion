@@ -1,0 +1,100 @@
+---
+id: quantum-error-correction
+title: "Quantum Error Correction"
+level: L9
+topic: quantum-computing
+summary: "You can't copy a qubit or peek at it. You can still spread it over three qubits and ask only 'do these two agree?' — enough to catch and undo a flip without ever learning the secret."
+prerequisites: [qubits-gates, finite-fields]
+next: [anyons-jones]
+tags: [quantum]
+depth: [intuition, student, rigorous]
+sources:
+  - "P. W. Shor, Scheme for reducing decoherence in quantum computer memory, Phys. Rev. A 52 (1995) R2493"
+  - "Nielsen & Chuang, Quantum Computation and Quantum Information, ch. 10.1–10.5 (Cambridge, 2010)"
+  - "Google Quantum AI, Quantum error correction below the surface code threshold, Nature (2025)"
+  - "Wikipedia: Quantum error correction (https://en.wikipedia.org/wiki/Quantum_error_correction)"
+realWorld: "Today's qubits make an error roughly once every few hundred to few thousand operations — useless for Shor's algorithm, which needs billions. Error-correcting codes like the ones here (scaled up to the surface code) are how Google, IBM and others plan to build machines that run that long."
+---
+
+<Hook>
+
+<Dot pose="oops" say="Cosmic rays, heat, a stray wobble — any of them can flip a qubit. And I'm not allowed to make a backup copy!" />
+
+<RepetitionCode chart={false} title="Three qubits guarding one" />
+
+Tap any one qubit to flip it. Then press **① measure syndrome** and **② correct**. The state comes back — and the code never learned the numbers it was protecting.
+
+</Hook>
+
+<Play>
+
+Now try two flips. Then roll random errors with different <M t="p" />, and run 2000 trials.
+
+<RepetitionCode logical="0" title="Break it, fix it, count the failures" />
+
+<Dot pose="point" say="Orange curve below dashed blue = the code helps. They cross at p = ½." />
+
+</Play>
+
+<See>
+
+**The trick.** Store <M t="\alpha|0\rangle + \beta|1\rangle" /> as <M t="\alpha|000\rangle + \beta|111\rangle" /> (two CNOTs — not a copy, the qubits are entangled). Then measure only two **parities**:
+
+<M display t="s_1 = q_0 \oplus q_1, \qquad s_2 = q_1 \oplus q_2." />
+
+Both branches of the superposition give the same parities, so measuring them reveals the error but not <M t="\alpha" /> or <M t="\beta" />.
+
+<M display t="\begin{array}{c|cccc} s_1 s_2 & 00 & 10 & 11 & 01 \\ \hline \text{flip back} & \text{none} & q_0 & q_1 & q_2 \end{array}" />
+
+**Analogy:** three friends hold the same secret word; a referee asks only "do you two say the same?" *Where it breaks:* if two friends forget, the majority is wrong — and the referee confidently "fixes" the wrong one.
+
+<FormulaMorph
+  title="When does the code fail?"
+  frames={["P(\\ge 2 \\text{ flips})", "3p^2(1-p) | + | p^3", "3p^2 - 3p^3 | + | p^3", "3p^2 - 2p^3"]}
+  captions={["Fail = two or three of the qubits flipped…", "…exactly two (3 ways), or all three…", "…multiply out…", "…the logical error rate."]}
+/>
+
+<Depth level="student">
+
+**It's a linear code over 𝔽₂.** The codewords 000 and 111 are the null space of the parity-check matrix
+
+<M display t="H = \begin{pmatrix}1&1&0\\0&1&1\end{pmatrix}, \qquad \text{syndrome } s = H e \pmod 2," />
+
+where <M t="e \in \mathbb{F}_2^3" /> is the error pattern. Codewords differ in 3 places (distance 3), so any single error has a unique syndrome. Quantumly, <M t="s_1, s_2" /> are the eigenvalues of <M t="Z_0Z_1" /> and <M t="Z_1Z_2" />, measured with ancilla qubits.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The 3-qubit bit-flip code.** If each qubit flips independently with probability <M t="p" />, correcting by majority leaves a logical error only when two or more flip:
+
+<LinkedFormula
+  tex="[[pL: p_L = 3p^2 - 2p^3]] \;<\; [[p: p]] \iff p < \tfrac12"
+  links={{ pL: { c: 5, label: "p_L — the code's error rate (orange curve)" }, p: { c: 1, label: "p — an unprotected qubit (dashed blue line)" } }}
+/>
+
+<RepetitionCode title="Hover: the two curves and the syndrome checks" />
+
+<Depth level="rigorous">
+
+**Beyond bit flips.** Real noise includes phase flips <M t="Z" /> (and, by linearity, any error is a combination of <M t="I, X, Y, Z" /> — the discretisation of errors). In the Hadamard basis the same code with checks <M t="X_0X_1, X_1X_2" /> fixes one phase flip; Shor's 9-qubit code concatenates the two and corrects an arbitrary single-qubit error. Generally a **stabilizer code** is the joint +1 eigenspace of commuting Paulis; CSS codes are built from a pair of classical linear codes <M t="C_2 \subset C_1" /> over <M t="\mathbb{F}_2" />. **Threshold theorem:** if the physical error rate per gate is below a constant <M t="p_{th}" />, concatenation drives the logical rate down doubly-exponentially in the number of levels with only polylogarithmic overhead. For the surface code <M t="p_{th} \approx 1\%" />; Google reported logical errors falling with code distance in 2024–25.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Each qubit flips with $p = 0.1$. What is the logical error rate $p_L$? (decimal)" answer={0.028} tolerance={0.0005} hint="$3p^2 - 2p^3$ with $p^2 = 0.01$, $p^3 = 0.001$." explain="$0.03 - 0.002 = 0.028$ — less than a third of the bare 0.1." />
+
+<Exercise kind="choice" prompt="The syndrome reads $s_1 s_2 = 11$. Which qubit do you flip back?" choices={["$q_0$", "$q_1$", "$q_2$", "none"]} answer={1} hint="Which qubit appears in BOTH parity checks?" explain="$q_1$ is in both $q_0 \oplus q_1$ and $q_1 \oplus q_2$; it is the only single flip that trips both alarms." />
+
+<RepetitionCode logical="+" chart={false} task={{ prompt: "Inject one error, measure the syndrome, and **correct** it.", on: "fixed", target: 1 }} />
+
+<Exercise kind="number" prompt="At $p = 0.01$, how many logical errors do you expect per 10,000 runs?" answer={2.98} tolerance={0.05} hint="$p_L = 3(0.01)^2 - 2(0.01)^3$, then times 10,000." explain="$p_L = 0.0003 - 0.000002 = 0.000298$, so about 2.98 — versus 100 without the code." />
+
+<Exercise kind="choice" prompt="At $p = 0.6$, does the code help?" choices={["Yes, $p_L < p$", "No, $p_L > p$", "They are equal", "The formula doesn't apply"]} answer={1} hint="Compute $3(0.36) - 2(0.216)$." explain="$p_L = 1.08 - 0.432 = 0.648 > 0.6$. Above $p = \tfrac12$ the majority is usually wrong, so voting makes things worse." />
+
+</Try>
