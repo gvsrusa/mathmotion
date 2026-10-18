@@ -13,7 +13,24 @@ export function MathText({ children, className }: { children: string; className?
         p.startsWith("$") && p.endsWith("$") && p.length > 2 ? (
           <span key={i} dangerouslySetInnerHTML={{ __html: tex(p.slice(1, -1)) }} />
         ) : (
-          <span key={i}>{p}</span>
+          <Emph key={i} text={p} />
+        ),
+      )}
+    </span>
+  );
+}
+
+/** **bold** and *italic* inside plain-text prompts. */
+function Emph({ text }: { text: string }) {
+  return (
+    <span>
+      {text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g).map((t, i) =>
+        t.startsWith("**") && t.endsWith("**") && t.length > 4 ? (
+          <strong key={i}>{t.slice(2, -2)}</strong>
+        ) : t.startsWith("*") && t.endsWith("*") && t.length > 2 ? (
+          <em key={i}>{t.slice(1, -1)}</em>
+        ) : (
+          t
         ),
       )}
     </span>
