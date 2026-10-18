@@ -1,0 +1,99 @@
+---
+id: multiplication
+title: "Multiplication"
+level: L0
+topic: operations
+summary: "Rows of dots, all the same length. Turn the grid and the answer doesn't change. Fill it with squares and it becomes area."
+prerequisites: [addition-subtraction]
+next: [division, factors-primes, exponents-roots, order-of-operations]
+tags: [kids]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Multiplication (https://en.wikipedia.org/wiki/Multiplication)"
+  - "Wikipedia: Distributive property (https://en.wikipedia.org/wiki/Distributive_property)"
+  - "Common Core State Standards for Mathematics, 3.OA.1–7 and 3.MD.7 (area models)"
+  - "Keith Devlin, 'It ain't no repeated addition', MAA Devlin's Angle (June 2008)"
+  - "Giuseppe Peano, Arithmetices principia, nova methodo exposita (1889)"
+realWorld: "Egg boxes (2 rows of 6), chocolate bars, seats in a cinema, tiles on a floor, pixels on a screen (1920 × 1080). Whenever things come in equal rows, multiplying counts them all at once. It's also how you find the area of a room for carpet or paint."
+---
+
+<Hook>
+
+<Dot pose="wave" say="How many dots? Don't count them one by one — count the rows!" />
+
+<ArrayModel rows={4} cols={6} title="How many dots? Try the ↻ Turn button" />
+
+4 rows with 6 in each row: 6, 12, 18, **24**. Now press **↻ Turn**. Now it's 6 rows of 4 — still 24! Nothing came or went.
+
+</Hook>
+
+<Play>
+
+Build your own grid. Slide **rows** and **in each row**. Watch the sum under it.
+
+<ArrayModel rows={3} cols={5} title="Make a grid of dots" />
+
+<Dot pose="point" say="3 rows of 5 is 5 + 5 + 5. Multiplying is a fast way to add equal groups." />
+
+Press **Squares**. Each dot becomes a little tile. The tiles cover a rectangle — the number of tiles is its **area**.
+
+</Play>
+
+<See>
+
+A grid of 3 rows and 5 columns. Turning it shows **3 × 5 = 5 × 3**. Squashing it into squares shows the same number as an area.
+
+<FormulaMorph
+  title="Three ways to see 3 × 5"
+  frames={["5 | + | 5 | + | 5", "3 | \\times | 5", "5 | \\times | 3", "15"]}
+  captions={["Three groups of five…", "…is 3 × 5…", "…and turned, 5 × 3…", "…all 15."]}
+/>
+
+Stuck on 7 × 6? **Split** the rectangle into two easy pieces. Slide the dashed line.
+
+<ArrayModel mode="area" rows={7} cols={6} split title="Split 7 × 6 into two easy parts" />
+
+"Repeated adding" is a good start, but it breaks for <M t="\tfrac{1}{2} \times 6" />: you can't add 6 half a time! Area still works: a strip half as tall.
+
+<Depth level="student">
+
+The split is the **distributive law**: <M t="7 \times 6 = 7 \times 5 + 7 \times 1 = 35 + 7 = 42" />. Big products work the same way: <M t="7 \times 12 = 7 \times 10 + 7 \times 2 = 84" />.
+
+Turning the grid is the **commutative law** <M t="a \times b = b \times a" />. Anything times 1 stays the same; anything times 0 is 0 (no rows at all).
+
+</Depth>
+
+<Depth level="rigorous">
+
+Peano defines <M t="a \cdot 0 = 0" /> and <M t="a \cdot S(b) = a \cdot b + a" />. Commutativity is not built in — it needs induction. The array gives a bijective proof: <M t="(r, c) \mapsto (c, r)" /> is a one-to-one map from an <M t="m \times n" /> grid onto an <M t="n \times m" /> grid, so both have the same number of points. The distributive law <M t="a(b + c) = ab + ac" /> is the statement that cutting a rectangle into two rectangles preserves the total count.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Multiplication** counts equal rows: rows × how many in each row.
+
+<LinkedFormula
+  tex="[[rows: 3]] \times [[cols: 4]] = [[product: 12]]"
+  links={{ rows: { c: 1, label: "rows" }, cols: { c: 2, label: "in each row" }, product: { c: 5, label: "how many in all" } }}
+/>
+
+<ArrayModel rows={3} cols={4} title="Tap a chip to light up the part" />
+
+</NameIt>
+
+<Try>
+
+<ArrayModel rows={2} cols={2} task={{ prompt: "Make a grid with exactly 24 dots.", target: 24 }} title="Make 24" />
+
+<Exercise kind="number" prompt="What is 6 × 7?" answer={42} hint="Split it: 6 × 5 = 30, and 6 × 2 = 12." explain="30 + 12 = 42." />
+
+<Exercise kind="choice" prompt="Is 3 × 8 the same as 8 × 3?" choices={["Yes, always", "Only sometimes", "No"]} answer={0} hint="Turn the grid on its side." explain="A turned grid has the same dots. 3 × 8 = 8 × 3 = 24." />
+
+<Exercise kind="number" prompt="What is 7 × 12? (Split 12 into 10 + 2.)" answer={84} hint="7 × 10 = 70 and 7 × 2 = 14." explain="70 + 14 = 84." />
+
+<ArrayModel mode="area" rows={1} cols={1} task={{ prompt: "Make a rectangle with an area of 36 squares.", target: 36 }} title="Area 36" />
+
+</Try>

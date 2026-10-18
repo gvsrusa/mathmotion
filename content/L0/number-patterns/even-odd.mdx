@@ -1,0 +1,98 @@
+---
+id: even-odd
+title: "Even & Odd"
+level: L0
+topic: number-patterns
+summary: "Line the dots up in pairs, like partners at a dance. If everyone has a partner, the number is even. If one is left alone, it's odd."
+prerequisites: [counting]
+next: [factors-primes, multiplication, modular-arithmetic]
+tags: [kids]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Parity (mathematics) (https://en.wikipedia.org/wiki/Parity_(mathematics))"
+  - "Euclid, Elements VII, Definitions 6–7 (even and odd numbers) and IX.21–29 (sums and products of evens and odds)"
+  - "Common Core State Standards for Mathematics, 2.OA.3 (determine whether a group has an odd or even number of members)"
+  - "Wikipedia: Modular arithmetic (https://en.wikipedia.org/wiki/Modular_arithmetic)"
+realWorld: "House numbers are odd on one side of the street and even on the other. Teams split evenly only for even numbers of players. Computers check for errors with a 'parity bit', and many puzzles (like whether a 15-puzzle can be solved) come down to even versus odd."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Everyone find a partner! …Uh-oh. Is someone left out?" />
+
+<PairDots n={7} title="Press 'Pair up!'" />
+
+7 dots make 3 pairs, and **one** dot is left all alone. That makes 7 an **odd** number. If nobody is left out, the number is **even**.
+
+</Hook>
+
+<Play>
+
+Slide to change how many dots. Pair them up. Which numbers leave someone alone?
+
+<PairDots n={10} paired title="Even or odd?" />
+
+<Dot pose="point" say="2, 4, 6, 8, 10 — everyone has a partner. 1, 3, 5, 7, 9 — one is always alone!" />
+
+Look at the **last digit**. Even numbers end in 0, 2, 4, 6 or 8. Odd numbers end in 1, 3, 5, 7 or 9. Even 1,000,001 is odd!
+
+</Play>
+
+<See>
+
+What happens when you add two odd numbers? Each one has a lonely dot. Press **Put together** and watch.
+
+<PairDots mode="sum" a={3} b={5} title="Odd + odd = ?" />
+
+The two lonely dots find **each other**! So odd + odd is always even. Try even + odd: one lonely dot is still left over, so it's odd.
+
+<FormulaMorph
+  title="Why odd + odd is even"
+  frames={["\\text{odd} | + | \\text{odd}", "(\\text{pairs} + 1) | + | (\\text{pairs} + 1)", "\\text{pairs} | + | \\text{pairs} | + | 2", "\\text{even}"]}
+  captions={["Two odd numbers…", "…each is some pairs plus one lonely dot…", "…the two lonely dots make one more pair…", "…all pairs: even!"]}
+/>
+
+<Depth level="student">
+
+Every even number is <M t="2k" /> (k pairs). Every odd number is <M t="2k + 1" /> (k pairs and one more). Rules you can check with the dots:
+
+<M display t="\text{even} + \text{even} = \text{even}, \quad \text{odd} + \text{odd} = \text{even}, \quad \text{even} + \text{odd} = \text{odd}" />
+
+Zero is even: zero dots, nobody left out.
+
+</Depth>
+
+<Depth level="rigorous">
+
+An integer <M t="n" /> is even iff <M t="2 \mid n" />, odd iff <M t="n = 2k+1" /> for some integer <M t="k" />; by the division algorithm each integer is exactly one of these. Parity is arithmetic modulo 2: the map <M t="n \mapsto n \bmod 2" /> is a ring homomorphism <M t="\mathbb{Z} \to \mathbb{Z}/2\mathbb{Z}" />. For products, <M t="(2a+1)(2b+1) = 2(2ab+a+b) + 1" />, so odd × odd is odd, while a product is even iff some factor is even.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Even** numbers split into pairs. **Odd** numbers are pairs plus one.
+
+<LinkedFormula
+  tex="7 = 2 \times [[pairs: 3]] + [[leftover: 1]]"
+  links={{ pairs: { c: 1, label: "the pairs" }, leftover: { c: 5, label: "the lonely dot" } }}
+/>
+
+<PairDots n={7} paired title="Tap a chip to light up the part" />
+
+</NameIt>
+
+<Try>
+
+<PairDots n={4} task={{ prompt: "Make 15 dots and pair them up. How many pairs?", target: 7, on: "pairs" }} title="15 dots" />
+
+<Exercise kind="choice" prompt="Is 38 even or odd?" choices={["Even", "Odd"]} answer={0} hint="Look at the last digit." explain="38 ends in 8, so it's even: 19 pairs." />
+
+<Exercise kind="choice" prompt="Odd + odd is always…" choices={["Even", "Odd", "It depends"]} answer={0} hint="The two lonely dots pair up." explain="The leftover dots from each odd number become one more pair." />
+
+<PairDots mode="sum" a={2} b={2} task={{ prompt: "Pick two odd numbers that add up to 10, then press 'Put together'.", target: 10, on: "sum" }} title="Two odds make 10" />
+
+<Exercise kind="number" prompt="How many pairs can you make from 18 socks?" answer={9} hint="Half of 18." explain="18 = 2 × 9: 9 pairs, none left over." />
+
+</Try>

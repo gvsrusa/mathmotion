@@ -1,0 +1,92 @@
+---
+id: symmetry-patterns
+title: "Symmetry & Patterns"
+level: L0
+topic: shapes-measure
+summary: "Paint on one side of a magic mirror and the other side paints itself. Spin a shape and it looks the same. Symmetry is a pattern that repeats."
+prerequisites: [shapes]
+next: [geometric-transformations, tessellations, groups, sequences]
+tags: [kids, art]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Symmetry (https://en.wikipedia.org/wiki/Symmetry)"
+  - "Wikipedia: Dihedral group (https://en.wikipedia.org/wiki/Dihedral_group)"
+  - "Hermann Weyl, Symmetry (Princeton University Press, 1952)"
+  - "Conway, Burgiel & Goodman-Strauss, The Symmetries of Things (A K Peters, 2008)"
+  - "Common Core State Standards for Mathematics, 4.G.3 (lines of symmetry) and 4.OA.5 (patterns)"
+realWorld: "Butterflies, faces and leaves are nearly mirror-symmetric. Snowflakes have six-fold turning symmetry. Logos, tiles, quilts, rangoli and Islamic mosaics are built from repeating symmetric patterns, and chemists use symmetry to predict how molecules behave."
+---
+
+<Hook>
+
+<Dot pose="wave" say="This is a magic mirror. Paint on the left… and look at the right!" />
+
+<SymmetryMirror mode="v" switchable={false} cells={[[2, 2], [2, 3], [3, 1], [3, 2], [3, 3], [3, 4], [4, 3], [4, 4], [5, 3], [5, 4], [6, 2], [6, 3], [7, 2]]} title="Paint squares — the mirror copies them" />
+
+Every square you paint gets a **twin** on the other side of the orange line. The two halves match like your two hands. That's **mirror symmetry**.
+
+</Hook>
+
+<Play>
+
+Try the other magic tools. **Two mirrors** copies into all four corners. **½ turn** and **¼ turn** copy by spinning around the middle — like a pinwheel.
+
+<SymmetryMirror mode="turn4" cells={[[1, 4], [2, 3], [2, 4], [3, 4], [4, 4]]} title="Make a pinwheel or a snowflake" />
+
+<Dot pose="point" say="With ¼ turn, every square gets 3 friends. Turn the picture a quarter and it looks the same!" />
+
+</Play>
+
+<See>
+
+Shapes have symmetry too. A **mirror line** cuts a shape into two halves that fold exactly onto each other. Turn on **Mirror lines** and count them.
+
+<ShapeSorter mode="build" sides={4} symmetry title="Mirror lines and turns" />
+
+A square has **4** mirror lines. Press **↻ Turn**: after a quarter turn it looks the same. A regular shape with <M t="n" /> sides has <M t="n" /> mirror lines and looks the same after <M t="n" /> different turns.
+
+A **pattern** is something that repeats by a rule: red, blue, red, blue… or 2, 4, 6, 8… (add 2). Symmetry is a pattern in **space**; a sequence is a pattern in **order**.
+
+<Depth level="student">
+
+In the grid, the mirror sits between columns 4 and 5 (counting from 0). A square in column <M t="c" /> lands in column <M t="9 - c" />. Mirror twice and you're back where you started.
+
+Mirrors are a little strange: your mirror twin's **left** hand is your **right**. A turn never swaps left and right — that's how you tell them apart.
+
+</Depth>
+
+<Depth level="rigorous">
+
+A **symmetry** of a figure <M t="F" /> is a distance-preserving map (isometry) <M t="g" /> of the plane with <M t="g(F) = F" />. Symmetries compose and invert, so they form a **group**. A regular <M t="n" />-gon has the dihedral group <M t="D_n" /> of order <M t="2n" />: <M t="n" /> rotations and <M t="n" /> reflections. Leonardo's theorem: every finite symmetry group of a plane figure is cyclic <M t="C_n" /> or dihedral <M t="D_n" />. Repeating plane patterns fall into exactly 17 wallpaper groups (Fedorov, 1891).
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Mirror symmetry**: one half is the reflection of the other. **Turn symmetry**: a turn leaves the shape looking the same.
+
+<LinkedFormula
+  tex="[[original: c]] + [[reflection: c']] = [[mirror: 9]]"
+  links={{ original: { c: 1, label: "your square's column" }, reflection: { c: 2, label: "its mirror twin's column" }, mirror: { c: 5, label: "mirror line (between 4 and 5)" } }}
+  caption="On a 10-wide grid, a square and its twin always have columns that add to 9."
+/>
+
+<SymmetryMirror mode="v" switchable={false} cells={[[4, 0], [4, 1], [3, 2], [5, 2]]} title="Tap a chip to light up the part" />
+
+</NameIt>
+
+<Try>
+
+<SymmetryMirror complete cells={[[1, 4], [2, 3], [2, 4], [3, 2], [3, 3], [3, 4], [4, 4], [5, 4]]} task={{ prompt: "The mirror is broken! Paint the right half so the tree is symmetric.", atMost: 0, on: "mismatch" }} title="Fix the broken mirror" />
+
+<ShapeSorter mode="build" sides={3} symmetry task={{ prompt: "Find the shape with exactly 5 mirror lines.", target: 5, on: "sides" }} title="5 mirror lines" />
+
+<Exercise kind="choice" prompt="How many mirror lines does a square have?" choices={["1", "2", "4", "8"]} answer={2} hint="Try up-down, side-to-side and both diagonals." explain="A square has 4 mirror lines: 2 through the middles of the sides and 2 through the corners." />
+
+<Exercise kind="number" prompt="What comes next? 3, 6, 9, 12, …" answer={15} hint="What do you add each time?" explain="The rule is 'add 3', so 12 + 3 = 15." />
+
+<Exercise kind="choice" prompt="Which capital letter has a vertical mirror line?" choices={["F", "A", "R", "G"]} answer={1} hint="Imagine a mirror standing straight up through the middle." explain="A's left half matches its right half. F, R and G don't." />
+
+</Try>

@@ -1,0 +1,94 @@
+---
+id: division
+title: "Division"
+level: L0
+topic: operations
+summary: "Deal cookies onto plates until you can't share fairly any more. What's on each plate is the answer; what's left is the remainder."
+prerequisites: [multiplication]
+next: [fractions, factors-primes, order-of-operations, mean-median-mode]
+tags: [kids]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Division (mathematics) (https://en.wikipedia.org/wiki/Division_(mathematics))"
+  - "Wikipedia: Euclidean division (https://en.wikipedia.org/wiki/Euclidean_division)"
+  - "Common Core State Standards for Mathematics, 3.OA.2 (partitive and quotative division), 4.NBT.6"
+  - "Euclid, Elements VII.1–2 (division with remainder underlies the Euclidean algorithm)"
+realWorld: "Splitting a pizza bill between friends, putting 30 pupils into teams of 4, working out how many 6-packs to buy for 40 people, or how many full weeks are in 100 days — division with a remainder answers 'how many each?' and 'how many groups?'"
+---
+
+<Hook>
+
+<Dot pose="wave" say="12 cookies, 3 plates. Can every plate get the same?" />
+
+<ArrayModel mode="share" dividend={12} divisor={3} title="Press 'Deal one round' until the cookies run out" />
+
+Deal one cookie to each plate, again and again. When the pile is empty, every plate has **4**. So <M t="12 \div 3 = 4" />.
+
+</Hook>
+
+<Play>
+
+Change the number of cookies and plates. Some numbers share perfectly. Others leave a few **left over** — that's the **remainder**.
+
+<ArrayModel mode="share" dividend={14} divisor={3} title="Share any number" />
+
+<Dot pose="think" say="14 cookies on 3 plates: 4 each, and 2 left over. You can't cut a cookie… yet!" />
+
+</Play>
+
+<See>
+
+There's a second kind of division. Instead of "how many on each plate?", ask "how many **bags of 3** can I fill?" Press **Grouping**.
+
+<ArrayModel mode="group" dividend={14} divisor={3} title="Groups of 3: how many bags?" />
+
+Same 14, same 3, same answer: 4, with 2 left over. Sharing and grouping are two stories with one number. Division undoes multiplication: <M t="4 \times 3 = 12" />, plus the 2 leftovers makes 14.
+
+<FormulaMorph
+  title="Checking a division"
+  frames={["14 | \\div | 3 | = | 4 | \\text{ R } | 2", "14 | = | 3 | \\times | 4 | + | 2", "14 | = | 12 | + | 2"]}
+  captions={["Divide with a remainder…", "…then check by multiplying back…", "…it all adds up."]}
+/>
+
+<Depth level="student">
+
+The remainder is always **smaller** than the divisor — otherwise you could deal another round. Later, leftovers become fractions: <M t="14 \div 3 = 4\tfrac{2}{3}" />.
+
+**Dividing by zero** makes no sense: share 12 cookies onto 0 plates and you can never empty the pile. We say <M t="12 \div 0" /> is undefined.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Division algorithm.** For integers <M t="a" /> and <M t="b > 0" /> there are unique integers <M t="q, r" /> with <M t="a = bq + r" /> and <M t="0 \le r < b" />. *Existence:* take the largest <M t="q" /> with <M t="bq \le a" /> (well-ordering); then <M t="r = a - bq" /> satisfies <M t="0 \le r < b" />. *Uniqueness:* if <M t="bq + r = bq' + r'" /> then <M t="b \mid r - r'" /> and <M t="|r - r'| < b" />, so <M t="r = r'" />. Dealing rounds computes <M t="q" /> by repeated subtraction.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Division** shares a number into equal parts (or equal groups). The leftover is the **remainder**.
+
+<LinkedFormula
+  tex="\begin{gathered} [[dividend: 14]] \div [[divisor: 3]] = [[quotient: 4]] \text{ R } [[remainder: 2]] \\ \text{because } [[dividend: 14]] = [[divisor: 3]] \times [[quotient: 4]] + [[remainder: 2]] \end{gathered}"
+  links={{ dividend: { c: 1, label: "cookies" }, divisor: { c: 2, label: "plates" }, quotient: { c: 5, label: "each plate gets" }, remainder: { c: 4, label: "left over" } }}
+/>
+
+<ArrayModel mode="share" dividend={14} divisor={3} dealt title="Tap a chip to light up the part" />
+
+</NameIt>
+
+<Try>
+
+<ArrayModel mode="share" dividend={15} divisor={2} task={{ prompt: "Share 15 cookies so each plate gets exactly 5. Pick the plates, then deal.", target: 5, on: "quotient" }} title="5 each" />
+
+<Exercise kind="number" prompt="What is 56 ÷ 7?" answer={8} hint="Which number times 7 makes 56?" explain="7 × 8 = 56, so 56 ÷ 7 = 8." />
+
+<Exercise kind="number" prompt="17 pencils in packs of 5. How many pencils are left over?" answer={2} hint="3 packs of 5 is 15." explain="17 = 5 × 3 + 2, so 2 pencils are left over." />
+
+<ArrayModel mode="group" dividend={20} divisor={6} task={{ prompt: "Change the group size so no item is left over. Then press All.", target: 0, on: "remainder" }} title="No leftovers" />
+
+<Exercise kind="choice" prompt="12 cookies and 0 plates. How many cookies per plate?" choices={["0", "12", "It can't be done"]} answer={2} hint="Try dealing onto no plates at all." explain="With no plates the pile never shrinks. Dividing by zero is undefined." />
+
+</Try>

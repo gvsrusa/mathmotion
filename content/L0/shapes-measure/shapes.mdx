@@ -1,0 +1,95 @@
+---
+id: shapes
+title: "Shapes"
+level: L0
+topic: shapes-measure
+summary: "Count the straight sides and the corners. Three makes a triangle, four a quadrilateral, six a hexagon — and a circle has none at all."
+prerequisites: []
+next: [symmetry-patterns, measurement, points-lines-angles, triangles]
+tags: [kids]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Polygon (https://en.wikipedia.org/wiki/Polygon)"
+  - "Wikipedia: Regular polygon (https://en.wikipedia.org/wiki/Regular_polygon)"
+  - "Euclid, Elements I, Definitions 19–22 and Proposition I.32 (angles of a triangle sum to two right angles)"
+  - "Common Core State Standards for Mathematics, K.G, 1.G, 2.G.1 (recognise and draw shapes by sides and angles)"
+  - "Coxeter, Introduction to Geometry, 2nd ed. (Wiley, 1969), ch. 2 Regular polygons"
+realWorld: "A stop sign is an octagon so drivers know it even from behind. Bees build hexagons because they pack tightly with no gaps. Triangles hold up bridges and roofs because they cannot squash out of shape. Wheels are circles so they roll smoothly."
+---
+
+<Hook>
+
+<Dot pose="wave" say="These shapes got all mixed up! Can you put them in the right boxes?" />
+
+<ShapeSorter title="Tap a shape, then tap its box" />
+
+Tap a shape. Its **corners** light up and get numbered. Count them — that's how many **sides** it has. Then tap the right box.
+
+</Hook>
+
+<Play>
+
+A shape made of straight sides is a **polygon** (POL-ee-gon). Slide **sides** to build one. Watch the name change.
+
+<ShapeSorter mode="build" sides={3} title="Build a shape" />
+
+<Dot pose="point" say="Every corner sits between two sides. So the number of sides and corners is always the same!" />
+
+</Play>
+
+<See>
+
+Names come from counting. **Tri**- means three (like a tricycle). **Quad**- means four. **Penta**- five, **hexa**- six, **octa**- eight (like an octopus).
+
+<FormulaMorph
+  title="Shape names count"
+  frames={["\\text{tri}+\\text{angle} | = | 3", "\\text{quadri}+\\text{lateral} | = | 4", "\\text{penta}+\\text{gon} | = | 5", "\\text{hexa}+\\text{gon} | = | 6", "\\text{octa}+\\text{gon} | = | 8"]}
+  captions={["Three corners.", "Four sides.", "Five corners.", "Six — like a honeycomb.", "Eight — like a stop sign."]}
+/>
+
+Keep adding sides and the polygon gets rounder and rounder. A circle is like a polygon with **so many** tiny sides you can't see them. But a real circle has **no** straight sides and **no** corners at all — so it isn't a polygon.
+
+<ShapeSorter mode="build" sides={12} title="12 sides: nearly a circle" />
+
+<Depth level="student">
+
+Squares, rectangles and rhombuses are all **quadrilaterals** (4 sides). A square is special: all sides equal **and** all corners square. A **regular** polygon has all sides equal and all angles equal.
+
+Draw lines from one corner to all the others: an <M t="n" />-gon splits into <M t="n - 2" /> triangles. Each triangle's angles add to 180°, so the polygon's angles add to <M t="(n-2) \times 180^\circ" />.
+
+</Depth>
+
+<Depth level="rigorous">
+
+A **simple polygon** is a closed chain of line segments <M t="P_1P_2, \dots, P_nP_1" /> (<M t="n \ge 3" />) that meet only at shared endpoints. The angle-sum formula holds for every simple polygon, convex or not: every simple polygon has a diagonal lying inside it (Meisters' "two ears" theorem), so induction triangulates it into exactly <M t="n - 2" /> triangles. The triangle sum <M t="180^\circ" /> (Elements I.32) depends on the parallel postulate; on a sphere the sum exceeds <M t="180^\circ" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Polygon.** A closed shape made of straight sides. It has as many corners as sides.
+
+<LinkedFormula
+  tex="\begin{gathered} [[sides: n]]\ \text{sides} \;\Rightarrow\; [[corners: n]]\ \text{corners} \\ \text{angles add to } (n-2)\times 180^\circ \end{gathered}"
+  links={{ sides: { c: 1, label: "sides" }, corners: { c: 2, label: "corners" } }}
+/>
+
+<ShapeSorter mode="build" sides={5} title="Tap a chip to light up sides or corners" />
+
+</NameIt>
+
+<Try>
+
+<ShapeSorter task={{ prompt: "Sort all 10 shapes into the right boxes.", atLeast: 10, on: "sorted" }} title="Sort them all" />
+
+<ShapeSorter mode="build" sides={3} task={{ prompt: "Build the shape of a stop sign.", target: 8, on: "sides" }} title="Stop sign" />
+
+<Exercise kind="number" prompt="How many corners does a pentagon have?" answer={5} hint="Penta- means five. Sides and corners match." explain="A pentagon has 5 sides and 5 corners." />
+
+<Exercise kind="choice" prompt="Is a circle a polygon?" choices={["Yes", "No"]} answer={1} hint="Does a circle have any straight sides?" explain="A circle has no straight sides and no corners, so it is not a polygon." />
+
+<Exercise kind="number" prompt="The angles inside a hexagon add up to how many degrees?" answer={720} unit="°" hint="A hexagon splits into 6 − 2 triangles, each 180°." explain="4 triangles × 180° = 720°." />
+
+</Try>

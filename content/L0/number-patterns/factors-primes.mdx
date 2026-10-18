@@ -1,0 +1,95 @@
+---
+id: factors-primes
+title: "Factors & Primes"
+level: L0
+topic: number-patterns
+summary: "Some numbers make lots of rectangles. Prime numbers make only one: a single line. Sift them out with a 2,000-year-old sieve."
+prerequisites: [multiplication, even-odd]
+next: [lcm-gcd, prime-distribution, fermat-rsa, exponents-roots]
+tags: [kids]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Prime number (https://en.wikipedia.org/wiki/Prime_number)"
+  - "Wikipedia: Sieve of Eratosthenes (https://en.wikipedia.org/wiki/Sieve_of_Eratosthenes)"
+  - "Euclid, Elements IX.20 (there are infinitely many primes) and VII.30–32"
+  - "Hardy & Wright, An Introduction to the Theory of Numbers, ch. 1–2 (6th ed., Oxford, 2008)"
+  - "Nicomachus of Gerasa, Introduction to Arithmetic I.13 (earliest surviving description of the sieve)"
+realWorld: "Every time you buy something online, your card number is protected by RSA encryption, which relies on how hard it is to split a huge number back into its two prime factors. Cicadas that wake every 13 or 17 years — both primes — rarely meet predators on the same cycle."
+---
+
+<Hook>
+
+<Dot pose="wave" say="12 dots can make lots of rectangles. Can 7 dots make any rectangle — except one long line?" />
+
+<ArrayModel rows={1} cols={7} maxRows={12} maxCols={12} title="Try to make 7 dots into a rectangle" />
+
+12 dots can be 2 × 6 or 3 × 4. But 7 dots? Only 1 × 7 — one long line. Numbers like 7 are called **prime**.
+
+</Hook>
+
+<Play>
+
+Here's a rainbow for every number. The numbers along the bottom are its **factors** — numbers that divide it with nothing left over. Each arc joins two factors that **multiply** to make it.
+
+<Sieve mode="rainbow" value={12} title="Factor rainbow" />
+
+<Dot pose="point" say="12 has three arcs: 1 × 12, 2 × 6, 3 × 4. A prime has just ONE arc: 1 × itself." />
+
+</Play>
+
+<See>
+
+Long ago in Egypt, a scholar named **Eratosthenes** found primes with a sieve. Circle 2, then cross out every multiple of 2. Circle the next number left (3) and cross out its multiples. Keep going!
+
+<Sieve n={100} title="Sieve of Eratosthenes: press 'Next prime'" />
+
+You only need to sieve with 2, 3, 5 and 7. After that, every number left is prime! **1** is not prime: it has only one factor.
+
+Primes are like **atoms** — every number is built by multiplying primes. But atoms can split; primes never can.
+
+<FormulaMorph
+  title="Breaking 60 into primes"
+  frames={["60", "6 | \\times | 10", "2 | \\times | 3 | \\times | 2 | \\times | 5", "2 | \\times | 2 | \\times | 3 | \\times | 5"]}
+  captions={["Start with 60…", "…split it into any two factors…", "…keep splitting until only primes are left…", "…sorted. Any way you split, you get the same primes!"]}
+/>
+
+<Depth level="student">
+
+A number bigger than 1 with **exactly two** factors (1 and itself) is **prime**; with more, it is **composite**. Why stop sieving at 7 for 100? If <M t="n = a \times b" /> with both factors bigger than 10, then <M t="n > 100" />. So every composite up to 100 has a factor no bigger than 10 — and the primes up to 10 are 2, 3, 5, 7.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Fundamental theorem of arithmetic.** Every integer <M t="n \ge 2" /> is a product of primes, uniquely up to order. Existence: strong induction. Uniqueness: Euclid's lemma (<M t="p \mid ab \Rightarrow p \mid a" /> or <M t="p \mid b" />, Elements VII.30). **Euclid IX.20:** given primes <M t="p_1, \dots, p_k" />, the number <M t="N = p_1 \cdots p_k + 1" /> leaves remainder 1 on division by each, so its prime factors are new — there are infinitely many primes. The sieve up to <M t="n" /> runs in <M t="O(n \log\log n)" /> steps.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Prime:** a whole number above 1 whose only factors are 1 and itself. Every other number above 1 is a product of primes.
+
+<LinkedFormula
+  tex="[[pair: 3 \times 4]] = 12 = 2 \times 2 \times [[prime: 3]]"
+  links={{ pair: { c: 2, label: "a factor pair (an arc)" }, prime: { c: 5, label: "a prime factor" } }}
+/>
+
+<Sieve mode="rainbow" value={13} title="13: one lonely arc — prime" />
+
+</NameIt>
+
+<Try>
+
+<Sieve n={100} task={{ prompt: "Finish the sieve: circle all 25 primes up to 100.", atLeast: 25, on: "primes" }} title="Run the whole sieve" />
+
+<Sieve mode="rainbow" value={1} task={{ prompt: "Find a number with exactly 6 factors.", target: 6, on: "divisors" }} title="Six factors" />
+
+<Exercise kind="choice" prompt="Is 1 a prime number?" choices={["Yes", "No"]} answer={1} hint="A prime has exactly two different factors." explain="1 has only one factor (itself), so it is not prime." />
+
+<Exercise kind="number" prompt="How many factors does 36 have?" answer={9} hint="Pairs: 1×36, 2×18, 3×12, 4×9, 6×6." explain="1, 2, 3, 4, 6, 9, 12, 18, 36 — that's 9 (6 × 6 counts 6 only once)." />
+
+<Exercise kind="choice" prompt="Is 91 prime?" choices={["Yes", "No — it is 7 × 13"]} answer={1} hint="Try dividing by 7." explain="91 = 7 × 13, so it is composite. It fools lots of people!" />
+
+</Try>

@@ -1,0 +1,103 @@
+---
+id: place-value
+title: "Place Value"
+level: L0
+topic: place-value
+summary: "Ten little cubes snap into a rod, ten rods into a flat. Where a digit sits tells you what it is worth."
+prerequisites: [counting]
+next: [number-bases, addition-subtraction, decimals-percent]
+tags: [kids]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Positional notation (https://en.wikipedia.org/wiki/Positional_notation)"
+  - "Wikipedia: Base ten blocks (https://en.wikipedia.org/wiki/Base_ten_blocks)"
+  - "Georges Ifrah, The Universal History of Numbers (Wiley, 2000), ch. 23–25 on Indian place-value numerals and zero"
+  - "Common Core State Standards for Mathematics, Number & Operations in Base Ten (1.NBT, 2.NBT)"
+  - "Knuth, The Art of Computer Programming, Vol. 2, §4.1 Positional number systems"
+realWorld: "Prices, phone numbers, page numbers and car odometers all use place value. When a counter rolls from 0999 to 1000, every wheel trades ten for one — exactly the carrying you do with blocks. Cash registers, abacuses and computers are machines for this trading."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Press + on the ones. Count up… what happens after 9?" />
+
+<BaseBlocks value={8} places={2} switchable={false} title="Press + on the ones. Then trade!" />
+
+Ten little cubes is a lot to carry. So we **trade**: ten cubes snap into one long **rod**. Now "10" means *one ten and zero ones*.
+
+</Hook>
+
+<Play>
+
+Every column is a different size of block. **Ones** are cubes. **Tens** are rods. **Hundreds** are big flat squares.
+
+Press **+** and **−**. When a column gets 10 pieces, press **Trade**. Switch to the **abacus** to see the same number as beads.
+
+<BaseBlocks value={234} places={3} title="Build any number" />
+
+<Dot pose="point" say="Every column can only hold 0 to 9. Ten in a column? Trade them up!" />
+
+</Play>
+
+<See>
+
+Read the blocks from the biggest to the smallest. Each digit says **how many** blocks of that size there are.
+
+<FormulaMorph
+  title="Breaking 234 apart"
+  frames={["234", "2 | 3 | 4", "200 | + | 30 | + | 4", "2 \\times 100 | + | 3 \\times 10 | + | 4 \\times 1"]}
+  captions={["One number…", "…three digits, three columns…", "…two hundreds, three tens, four ones…", "…each digit times the size of its column."]}
+/>
+
+What about **207**? The tens column is empty. We still write **0** to hold the spot. Without it, 207 would squash into 27!
+
+Place value is like **trading coins**: ten pennies for a dime, ten dimes for a dollar. But coins can sit anywhere in your pocket. A digit's **spot** is its whole meaning — move it and its value changes.
+
+<Depth level="student">
+
+Each column is worth **10 times** the one to its right: 1, 10, 100, 1000, … These are the powers of ten:
+
+<M display t="234 = 2\cdot 10^2 + 3\cdot 10^1 + 4\cdot 10^0" />
+
+Adding 1 to 999 trades three times in a row (ones → tens → hundreds → thousands). That chain is called **carrying**. Going down, a rod breaks into ten cubes: **borrowing**.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Theorem (base-10 representation).** Every whole number <M t="n \ge 1" /> can be written in exactly one way as <M t="n = \sum_{i=0}^{k} d_i\,10^i" /> with digits <M t="0 \le d_i \le 9" /> and <M t="d_k \neq 0" />.
+
+*Existence:* divide with remainder, <M t="n = 10q + d_0" /> with <M t="0 \le d_0 \le 9" />, and repeat on <M t="q < n" /> (strong induction). *Uniqueness:* if two digit strings gave the same <M t="n" />, both <M t="d_0" /> equal <M t="n \bmod 10" />; subtract, divide by 10, and repeat. Trading on the blocks is exactly this algorithm.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Place value.** A digit's value is the digit times the size of its place.
+
+<LinkedFormula
+  tex="[[p2: 2]] \times 100 + [[p1: 3]] \times 10 + [[p0: 4]] \times 1 = 234"
+  links={{ p2: { c: 3, label: "hundreds (flats)" }, p1: { c: 2, label: "tens (rods)" }, p0: { c: 1, label: "ones (cubes)" } }}
+/>
+
+<BaseBlocks value={234} places={3} switchable={false} title="Tap a chip above to light up its column" />
+
+Ten of one size makes one of the next size. That is the only rule.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="4 hundreds, 0 tens and 7 ones. What number is that?" answer={407} hint="Write a digit for each column: hundreds, tens, ones. Don't forget the 0!" explain="4 hundreds, 0 tens, 7 ones is 407. The 0 keeps the 4 in the hundreds place." />
+
+<BaseBlocks value={19} places={3} switchable={false} task={{ prompt: "You have 19. Add one more cube, then trade so the digits read 20.", target: 20, on: "tidy" }} title="Carry the ten" />
+
+<Exercise kind="choice" prompt="In 5382, what is the 3 worth?" choices={["3", "30", "300", "3000"]} answer={2} hint="Count the columns from the right: ones, tens, hundreds…" explain="The 3 is in the hundreds place, so it is worth 3 × 100 = 300." />
+
+<BaseBlocks value={0} places={3} task={{ prompt: "Build 152 so every column holds 9 or fewer pieces.", target: 152, on: "tidy" }} title="Build 152" />
+
+<Exercise kind="number" prompt="How many tens make one hundred?" answer={10} hint="One flat is a square of rods. How many rods fit?" explain="A flat is 10 rods side by side: 10 tens = 100." />
+
+</Try>

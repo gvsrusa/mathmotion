@@ -1,0 +1,97 @@
+---
+id: addition-subtraction
+title: "Addition & Subtraction"
+level: L0
+topic: operations
+summary: "Adding is hopping forward on a number line; taking away is hopping back. Making ten turns big sums into easy ones."
+prerequisites: [counting]
+next: [multiplication, negative-numbers, place-value]
+tags: [kids]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Addition (https://en.wikipedia.org/wiki/Addition)"
+  - "Wikipedia: Subtraction (https://en.wikipedia.org/wiki/Subtraction)"
+  - "Common Core State Standards for Mathematics, Operations & Algebraic Thinking (K.OA, 1.OA, 2.OA) and 2.NBT.5–9"
+  - "Liping Ma, Knowing and Teaching Elementary Mathematics (Routledge, 1999), ch. 1 on subtraction with regrouping"
+  - "Giuseppe Peano, Arithmetices principia, nova methodo exposita (1889)"
+realWorld: "Adding up a shopping bill, working out change, counting how many days until a birthday, keeping score in a game, checking how much battery is left — every one is an addition or a subtraction, usually done in your head by making tens."
+---
+
+<Hook>
+
+<Dot pose="wave" say="I'm on 5. I hop 3 times. Where do I land?" />
+
+<NumberLine min={0} max={15} start={5} value={5} title="Drag the dot 3 hops to the right" />
+
+Every hop to the right is **one more**. Start at 5, hop 3 times: 6, 7, **8**. That is <M t="5 + 3 = 8" />.
+
+</Hook>
+
+<Play>
+
+Drag the dot. Green hops go **forward** (adding). Hop back to the left and the hops turn **red** (taking away).
+
+<NumberLine min={0} max={20} start={12} value={7} title="Start at 12. Hop forward or back" />
+
+<Dot pose="point" say="12 hop back 5 is 7. So 12 − 5 = 7. And 7 + 5 = 12 hops you home again!" />
+
+Adding and taking away are **opposites**. One undoes the other, like walking to the door and walking back.
+
+</Play>
+
+<See>
+
+Big sums get easy if you **make a ten** first. To add 8 + 5, split the 5 into 2 and 3. The 2 fills the 8 up to 10.
+
+<FormulaMorph
+  title="Make a ten"
+  frames={["8 | + | 5", "8 | + | 2 | + | 3", "10 | + | 3", "13"]}
+  captions={["8 + 5…", "…split 5 into 2 and 3…", "…8 and 2 make a ten…", "…ten and three is 13."]}
+/>
+
+With bigger numbers, add ones to ones and tens to tens. Ten ones? Trade them for a ten — that's **carrying**.
+
+<BaseBlocks value={38} places={2} switchable={false} title="38: press + on the ones 5 times, then trade" />
+
+<Depth level="student">
+
+**Fact families.** One picture gives four facts: <M t="7 + 5 = 12" />, <M t="5 + 7 = 12" />, <M t="12 - 5 = 7" />, <M t="12 - 7 = 5" />.
+
+Order does not matter for adding (<M t="a + b = b + a" />) and neither does grouping (<M t="(a+b)+c = a+(b+c)" />). Taking away is pickier: <M t="7 - 5 \ne 5 - 7" />. Hop past 0 and you meet negative numbers.
+
+</Depth>
+
+<Depth level="rigorous">
+
+In Peano arithmetic, addition is defined by recursion on the successor <M t="S(n) = n+1" />: <M t="a + 0 = a" /> and <M t="a + S(b) = S(a + b)" /> — literally "one more hop". Commutativity and associativity follow by induction on <M t="b" />. Subtraction <M t="a - b" /> is the unique <M t="c" /> with <M t="b + c = a" />; in <M t="\mathbb{N}" /> it exists only when <M t="b \le a" />, which is why the integers <M t="\mathbb{Z}" /> are built.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Addition** joins amounts: hop forward. **Subtraction** takes away: hop back. They undo each other.
+
+<LinkedFormula
+  tex="\begin{gathered} 8 + [[hop: 5]] = [[sum: 13]] \\ \Updownarrow \\ [[sum: 13]] - [[hop: 5]] = 8 \end{gathered}"
+  links={{ hop: { c: 2, label: "the hops" }, sum: { c: 5, label: "where you land" } }}
+/>
+
+<NumberLine min={0} max={15} start={8} value={13} link="sum" linkColorSlot={5} title="8 + 5 on the number line" />
+
+</NameIt>
+
+<Try>
+
+<NumberLine min={0} max={15} start={3} value={3} task={{ prompt: "Start at 3. Add 6. Drag to where you land.", target: 9 }} title="3 + 6" />
+
+<NumberLine min={0} max={15} start={11} value={11} task={{ prompt: "Start at 11. Take away 4.", target: 7 }} title="11 − 4" />
+
+<Exercise kind="number" prompt="What is 47 + 25?" answer={72} hint="Ones first: 7 + 5 = 12. That's 1 ten and 2 ones — carry the ten." explain="Ones: 7 + 5 = 12, write 2, carry 1. Tens: 4 + 2 + 1 = 7. Answer 72." />
+
+<Exercise kind="choice" prompt="If 7 + 5 = 12, what is 12 − 5?" choices={["5", "7", "17"]} answer={1} hint="Subtraction undoes addition." explain="Taking the 5 back off 12 leaves 7." />
+
+<Exercise kind="number" prompt="What is 52 − 17?" answer={35} hint="Count up from 17: +3 gets to 20, +32 gets to 52." explain="17 + 3 = 20 and 20 + 32 = 52, so you hopped 3 + 32 = 35." />
+
+</Try>
