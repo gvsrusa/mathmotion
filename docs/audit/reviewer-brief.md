@@ -46,6 +46,19 @@ as `Math.sqrt(2)`; write `1.41421356`), because `scripts/gen.mjs` extracts them 
 `lib/exercises.gen.json`. Exercise ids are `<lesson>#<position>`: never reorder, insert before,
 or delete existing exercises — fix them in place, and append new ones at the end of `<Try>`.
 
+**Learned in batch 1 (check these in your lessons):**
+- Run every command inside YOUR worktree (`cd` there first) — never build in the main checkout.
+- Keep scratch scripts in your own subfolder of the scratchpad (`<scratchpad>/<group>/`); other
+  reviewers share the scratchpad.
+- Mafs keyboard bug: a visual that snaps a draggable point inside `onMove` (e.g. `Math.round`)
+  makes arrow keys round back to the same spot, so keyboard users can't do the task. Snap via the
+  point's `constrain` instead. Check every draggable point with the arrow keys.
+- Tasks that can be "cheated" (e.g. typing the target instead of doing the construction) or that
+  are solved on load; prose that names a button/colour/thing the visual doesn't have; formulas
+  wider than 375 px (split with `aligned`); meaning-carrying labels under ~11 px on phones.
+- Shared visuals are allowed (backward-compatible). `Plane`/`CalcPlane` axis-label density and
+  44 px `Button`/`Slider` were fixed centrally; figure titles are no longer forced to uppercase.
+
 ## Verify (all green before you commit)
 `npm run gen && npx tsc --noEmit && npx eslint <changed files>`, `npm test`,
 `node scripts/check-mdx.mjs <your lessons>`, `npm run build`, then with `npx serve out -l $PORT`:
