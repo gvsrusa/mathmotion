@@ -1,0 +1,112 @@
+---
+id: density-matrices
+title: "Density Matrices & Measurement"
+level: L9
+topic: quantum-mechanics
+summary: "Pure states live on the skin of the Bloch ball; uncertainty about which state you have pulls the arrow inside. One matrix holds both kinds of randomness."
+prerequisites: [entanglement, probability-basics]
+next: [quantum-error-correction, qubits-gates]
+tags: [physics, quantum]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Density matrix (https://en.wikipedia.org/wiki/Density_matrix)"
+  - "M. A. Nielsen & I. L. Chuang, Quantum Computation and Quantum Information, §2.4 The density operator (Cambridge, 2010)"
+  - "J. Preskill, Lecture Notes for Physics 229: Quantum Information and Computation, ch. 2 (Caltech, 1998)"
+  - "J. von Neumann, Mathematische Grundlagen der Quantenmechanik (Springer, 1932)"
+realWorld: "Real qubits are never perfectly isolated: heat and stray fields slowly push their Bloch arrows inward (decoherence). Engineers quote T₁ and T₂ times — how fast the arrow shrinks — and every quantum-computer benchmark is a density-matrix measurement."
+---
+
+<Hook>
+
+<Dot pose="think" say="I hand you a qubit. Either it's |0⟩ or |1⟩ — I flipped a coin and won't tell you. Where is its arrow?" />
+
+<BlochSphere mixed theta={0} r={0} gates={[]} title="Where does a coin-flip qubit point?" />
+
+It points **nowhere** — the arrow has shrunk to the centre of the ball. Measure it: 50/50. But that's also true of <M t="|+\rangle" /> on the equator. Are they the same thing?
+
+</Hook>
+
+<Play>
+
+Slide **|r|** to shrink or grow the arrow. On the skin (length 1) the state is **pure**: you know it exactly. Inside, it is **mixed**: you are unsure which pure state you hold.
+
+<BlochSphere mixed theta={90} phi={0} r={1} title="Shrink the arrow" />
+
+Press **Dephase** a few times: the sideways part halves each time, and the arrow slides towards the z-axis. Watch the **purity** tr ρ² fall from 1 towards ½.
+
+<Dot pose="point" say="Now press H. A pure arrow on the equator goes to a pole. A shrunken one can't reach the skin — gates turn the ball but never stretch the arrow." />
+
+</Play>
+
+<See>
+
+Here is the test that tells <M t="|+\rangle" /> from a coin-flip mix. Apply **H**, then measure. <M t="|+\rangle" /> becomes <M t="|0\rangle" /> and gives 0 **every** time. The coin-flip mix sits at the centre, and H leaves the centre where it is: still 50/50.
+
+<BlochSphere mixed theta={90} phi={0} r={1} gates={["H", "X", "Z"]} title="Pure superposition or ignorance?" />
+
+Set |r| to 0 and try again: no gate can move the centre.
+
+Analogy: a blurry photo of an arrow. The blurrier the photo, the shorter the average arrow. Where it breaks: two different blurs (different mixtures of states) can give the *same* average arrow — and then no experiment at all can tell them apart.
+
+<Depth level="student">
+
+A **mixture** "state <M t="|\psi_i\rangle" /> with probability <M t="p_i" />" is described by the **density matrix**
+
+<M display t="\rho = \sum_i p_i\,|\psi_i\rangle\langle\psi_i|" />
+
+For a coin-flip between <M t="|0\rangle" /> and <M t="|1\rangle" />, <M t="\rho = \tfrac12 I" />. For <M t="|+\rangle" />, <M t="\rho = \tfrac12\begin{pmatrix}1&1\\1&1\end{pmatrix}" />. Same diagonal (same z-statistics), different off-diagonals — the **coherences** that dephasing destroys. Half of a Bell pair (previous lesson) is also <M t="\tfrac12 I" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Density matrix of a qubit.** Every qubit state, pure or mixed, is a point in the Bloch ball:
+
+<LinkedFormula
+  tex="\rho = \tfrac12\big(I + [[r: \vec r\cdot\vec\sigma]]\big),\qquad |\vec r| \le 1"
+  links={{ r: { c: 5, label: "r — the Bloch vector (length 1 = pure)" } }}
+/>
+
+<LinkedFormula
+  tex="P(0) = [[alpha: \langle 0|\rho|0\rangle]] = \tfrac{1+z}{2}"
+  links={{ alpha: { c: 1, label: "chance of 0 — top-left entry of ρ" } }}
+/>
+
+<LinkedFormula
+  tex="P(1) = [[beta: \langle 1|\rho|1\rangle]] = \tfrac{1-z}{2}"
+  links={{ beta: { c: 2, label: "chance of 1 — bottom-right entry of ρ" } }}
+/>
+
+<BlochSphere mixed theta={50} phi={30} r={0.6} gates={[]} title="Hover a symbol to see its part" />
+
+Purity <M t="\operatorname{tr}\rho^2 = \tfrac{1 + |\vec r|^2}{2}" /> is 1 exactly for pure states and ½ at the centre <M t="I/2" />, the maximally mixed state.
+
+<Depth level="student">
+
+**Measurement.** Measuring outcome k with projector <M t="\Pi_k" /> happens with probability <M t="p_k = \operatorname{tr}(\Pi_k\rho)" /> and leaves the state <M t="\Pi_k\rho\Pi_k / p_k" /> — that's the **Collapse** button. If you measure but forget the result, the state becomes <M t="\sum_k \Pi_k\rho\Pi_k" />: the off-diagonal entries vanish, which is exactly full dephasing.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Definition.** A density operator on a Hilbert space <M t="\mathcal H" /> is a positive semidefinite, trace-one operator. These form a convex set whose extreme points are the pure states <M t="|\psi\rangle\langle\psi|" />; <M t="\operatorname{tr}\rho^2 = 1" /> iff <M t="\rho" /> is pure. For <M t="\dim\mathcal H = 2" />, positivity of <M t="\tfrac12(I + \vec r\cdot\vec\sigma)" /> (eigenvalues <M t="\tfrac{1\pm|\vec r|}{2}" />) is exactly <M t="|\vec r|\le 1" />, so the state space is the Bloch ball. Decompositions are not unique: <M t="\sum_i p_i|\psi_i\rangle\langle\psi_i| = \sum_j q_j|\phi_j\rangle\langle\phi_j|" /> iff the (weighted) vectors are related by an isometry (Schrödinger–HJW theorem). Every <M t="\rho_A" /> is the partial trace of a pure state on <M t="\mathcal H_A\otimes\mathcal H_B" /> (purification). Unitary evolution <M t="\rho\mapsto U\rho U^\dagger" /> rotates the ball and preserves <M t="|\vec r|" />; the von Neumann entropy <M t="S(\rho) = -\operatorname{tr}\rho\log_2\rho" /> ranges from 0 (pure) to 1 bit (<M t="I/2" />).
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="A source sends $|0\rangle$ with probability 0.75 and $|1\rangle$ with probability 0.25. What is $\operatorname{tr}\rho^2$? (decimal)" answer={0.625} tolerance={0.001} hint="$\rho = \operatorname{diag}(0.75, 0.25)$." explain="$0.75^2 + 0.25^2 = 0.5625 + 0.0625 = 0.625$. Check: $z = 0.5$, so $(1 + 0.25)/2 = 0.625$." />
+
+<BlochSphere mixed theta={40} phi={0} r={1} gates={[]} measure={false} task={{ prompt: "Shrink the arrow until the purity is $0.75$.", on: "purity", target: 0.75, tolerance: 0.01 }} />
+
+<Exercise kind="choice" prompt="You measure in the $x$-basis (apply $H$, then measure). Which source gives the same result every time?" choices={["A 50/50 mix of $|0\\rangle$ and $|1\\rangle$", "$|+\\rangle$", "Both", "Neither"]} answer={1} hint="Where is each state on the Bloch ball? What does H do to it?" explain="$|+\rangle$ sits at $(1,0,0)$ and $H$ sends it to $|0\rangle$: always 0. The mixture sits at the centre and stays there: 50/50." />
+
+<BlochSphere mixed theta={90} phi={0} r={1} gates={[]} measure={false} task={{ prompt: "Use **Dephase** (or the slider) until the purity drops below $0.55$.", on: "purity", atMost: 0.55 }} />
+
+<Exercise kind="number" prompt="A qubit's Bloch vector has length $0.6$. What is the larger eigenvalue of $\rho$? (decimal)" answer={0.8} tolerance={0.001} hint="The eigenvalues are $(1 \pm |\vec r|)/2$." explain="$(1 + 0.6)/2 = 0.8$ (and the other is $0.2$)." />
+
+</Try>

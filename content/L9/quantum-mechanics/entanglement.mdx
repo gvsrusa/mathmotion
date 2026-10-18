@@ -1,0 +1,111 @@
+---
+id: entanglement
+title: "Entanglement & Tensor Products"
+level: L9
+topic: quantum-mechanics
+summary: "Two coins, flipped miles apart, that always seem to know about each other. A simple scoring game proves no hidden plan can fake it."
+prerequisites: [spin-bloch, tensors]
+next: [density-matrices, deutsch-jozsa]
+tags: [physics, quantum]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Quantum entanglement (https://en.wikipedia.org/wiki/Quantum_entanglement)"
+  - "Wikipedia: CHSH inequality (https://en.wikipedia.org/wiki/CHSH_inequality)"
+  - "J. F. Clauser, M. A. Horne, A. Shimony & R. A. Holt, Proposed experiment to test local hidden-variable theories, Phys. Rev. Lett. 23, 880 (1969)"
+  - "B. S. Cirel'son (Tsirelson), Quantum generalizations of Bell's inequality, Lett. Math. Phys. 4, 93 (1980)"
+  - "M. A. Nielsen & I. L. Chuang, Quantum Computation and Quantum Information, §1.3.6, §2.2.8 and §2.6 (Cambridge, 2010)"
+  - "B. Hensen et al., Loophole-free Bell inequality violation using electron spins separated by 1.3 km, Nature 526, 682 (2015)"
+realWorld: "Entangled photons secure real encryption keys (device-independent quantum key distribution uses exactly the CHSH score to certify nobody listened in). The 2022 Nobel Prize in Physics went to Aspect, Clauser and Zeilinger for the experiments you can replay below."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Two coins. Flip one in Paris, one in Tokyo. They always land the same way. Magic — or a trick?" />
+
+<EntangledCoins chsh={false} title="Two linked coins" />
+
+Press **Flip 1 pair** a few times. Each coin alone looks random. But with both dials at the same angle, they **always match**.
+
+The boring explanation: the coins were secretly set before they left. Amazingly, we can **test** that — and it fails.
+
+</Hook>
+
+<Play>
+
+Turn Bob's dial **b** away from Alice's **a**. The coins now agree less often. Switch between **Quantum pair** and **Hidden coin** and watch the plot.
+
+<EntangledCoins chsh={false} angles={[0, 90, 60, -45]} title="How often do they agree?" />
+
+<Dot pose="point" say="At 60° apart the quantum coins agree 75% of the time. Our hidden-coin plan only manages 67%." />
+
+The pink curve is the quantum rule. The dashed yellow line is a hidden plan: each pair carries a secret arrow and each coin says +1 if its dial is within 90° of it.
+
+</Play>
+
+<See>
+
+Now the game that settles it. Alice randomly uses dial **a** or **a′**; Bob uses **b** or **b′**. Add the three correlations, subtract the fourth: that is the score **S**.
+
+<EntangledCoins title="The CHSH game" />
+
+No hidden plan can score above **2**. The quantum pair scores <M t="2\sqrt2 \approx 2.83" />. Press **Flip 100** a few times and watch the measured score settle above the yellow line.
+
+Analogy: two dancers who rehearsed a routine. Where it breaks: rehearsed dancers can only follow a fixed script, and the score proves no fixed script — not even a random one chosen in advance — matches the quantum coins.
+
+<Depth level="student">
+
+**Tensor products.** Two qubits live in <M t="\mathbb{C}^2 \otimes \mathbb{C}^2 = \mathbb{C}^4" /> with basis <M t="|00\rangle, |01\rangle, |10\rangle, |11\rangle" />. A **product state** is <M t="(a|0\rangle + b|1\rangle)\otimes(c|0\rangle + d|1\rangle)" />, whose amplitudes <M t="(ac, ad, bc, bd)" /> satisfy <M t="c_{00}c_{11} - c_{01}c_{10} = 0" />. The Bell state
+
+<M display t="|\Phi^+\rangle = \tfrac{1}{\sqrt2}\big(|00\rangle + |11\rangle\big)" />
+
+has <M t="c_{00}c_{11} - c_{01}c_{10} = \tfrac12 \ne 0" />, so it is **entangled**: no single-coin description exists. Measuring both halves along angles a, b in the x–z plane of the Bloch sphere gives correlation <M t="\cos(a - b)" />. (For photons, real polariser angles are half of these Bloch angles.)
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Quantum correlation and the CHSH bound.**
+
+<LinkedFormula
+  tex="[[E: E(a,b)]] = \cos\big([[a: a]] - [[b: b]]\big)"
+  links={{ E: { c: 4, label: "E — average of (Alice × Bob)" }, a: { c: 1, label: "a — Alice's dial" }, b: { c: 2, label: "b — Bob's dial" } }}
+/>
+
+<M display t="\begin{aligned} S = {}& E(a,b) + E(a,b') \\ &+ E(a',b) - E(a',b') \end{aligned}" />
+
+<LinkedFormula
+  tex="|[[S: S]]| \;\le\; [[limit: 2]] \quad \text{for every hidden plan}"
+  links={{ S: { c: 5, label: "S — the CHSH score" }, limit: { c: 3, label: "2 — the limit for any hidden plan" } }}
+/>
+
+<EntangledCoins angles={[0, 90, 45, -45]} title="Hover a symbol to see its part" />
+
+Every local hidden-variable model obeys <M t="|S| \le 2" />. Entangled qubits reach <M t="2\sqrt2" /> at <M t="a=0^\circ,\ a'=90^\circ,\ b=45^\circ,\ b'=-45^\circ" />.
+
+<Depth level="rigorous">
+
+**Bell–CHSH.** In a local hidden-variable model, each run fixes outcomes <M t="A, A', B, B' \in \{\pm1\}" /> before the settings are chosen. Then <M t="AB + AB' + A'B - A'B' = A(B + B') + A'(B - B') = \pm 2" />, since one bracket is 0 and the other <M t="\pm 2" />; averaging over the hidden variable gives <M t="|S| \le 2" />.
+
+**Tsirelson.** For quantum observables with <M t="A^2 = A'^2 = B^2 = B'^2 = I" />, the operator <M t="\mathcal{S} = A\otimes(B + B') + A'\otimes(B - B')" /> satisfies <M t="\mathcal{S}^2 = 4I - [A, A']\otimes[B, B']" />, and <M t="\|[A, A']\| \le 2" />, so <M t="\|\mathcal S\|^2 \le 8" /> and <M t="|S| \le 2\sqrt2" />. Equality is attained by <M t="|\Phi^+\rangle" /> with anticommuting settings.
+
+**Reduced states.** For <M t="|\Phi^+\rangle" />, <M t="\operatorname{tr}_B |\Phi^+\rangle\langle\Phi^+| = I/2" />: each half alone is maximally random, while the pair is pure. A state is a product iff its Schmidt rank is 1.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Quantum coins with dials $60^\circ$ apart: what is the correlation $E = \cos(a - b)$? (decimal)" answer={0.5} tolerance={0.01} hint="$\cos 60^\circ$." explain="$E = \cos 60^\circ = 0.5$, so they agree with probability $(1 + 0.5)/2 = 75\%$." />
+
+<EntangledCoins angles={[0, 0, 0, 0]} task={{ prompt: "Starting from all dials at $0^\\circ$ (score exactly 2), set the four dials so the quantum score beats $2.8$.", on: "S", atLeast: 2.8 }} />
+
+<Exercise kind="choice" prompt="Is $\tfrac12\big(|00\rangle + |01\rangle + |10\rangle + |11\rangle\big)$ entangled?" choices={["Yes — it uses all four basis states", "No — it equals $|+\\rangle\\otimes|+\\rangle$", "Only if measured", "It is not a valid state"]} answer={1} hint="Check $c_{00}c_{11} - c_{01}c_{10}$." explain="$\tfrac14 - \tfrac14 = 0$, and indeed $|+\rangle\otimes|+\rangle = \tfrac12(|0\rangle + |1\rangle)(|0\rangle + |1\rangle)$ expands to it." />
+
+<EntangledCoins chsh={false} task={{ prompt: "With the quantum pair, set the dials so the coins agree exactly half the time.", on: "same", target: 0.5, tolerance: 0.01 }} />
+
+<Exercise kind="number" prompt="How many complex amplitudes describe a general state of 10 qubits?" answer={1024} hint="Each qubit doubles the dimension: $\mathbb{C}^2\otimes\cdots\otimes\mathbb{C}^2$." explain="$2^{10} = 1024$. Tensor products multiply dimensions — the reason quantum states are so hard to simulate." />
+
+</Try>
