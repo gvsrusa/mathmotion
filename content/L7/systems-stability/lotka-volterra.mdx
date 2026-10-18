@@ -1,0 +1,98 @@
+---
+id: lotka-volterra
+title: "Lotka–Volterra"
+level: L7
+topic: systems-stability
+summary: "More rabbits feed more foxes; more foxes eat more rabbits. Two simple rules make the populations chase each other round and round forever, in a closed loop."
+prerequisites: [stability]
+next: [sir-model]
+tags: [nature, history]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Lotka–Volterra equations (https://en.wikipedia.org/wiki/Lotka%E2%80%93Volterra_equations)"
+  - "A. J. Lotka, Elements of Physical Biology (Williams & Wilkins, 1925)"
+  - "V. Volterra, Variazioni e fluttuazioni del numero d'individui in specie animali conviventi, Mem. Acad. Lincei 2 (1926)"
+  - "Strogatz, Nonlinear Dynamics and Chaos, §6.4 and exercise 6.5 (CRC Press, 2nd ed. 2015)"
+  - "Murray, Mathematical Biology I, §3.1 (Springer, 3rd ed. 2002)"
+realWorld: "Fur-trading records of the Hudson's Bay Company show lynx and snowshoe-hare numbers rising and falling in a roughly ten-year cycle, the lynx peak lagging the hare peak. Volterra built the model to explain why fishing less during World War I meant more sharks in the Adriatic."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Rabbits in green, foxes in orange. Press play and watch who's winning." />
+
+<PredatorPrey phase={false} title="A meadow of foxes and rabbits" />
+
+Rabbits boom. Then foxes boom, because there's plenty to eat. Then rabbits crash… then foxes starve… and the whole story repeats. Nobody wins. Why does it go round in circles?
+
+</Hook>
+
+<Play>
+
+Change the four rates. Start with lots of foxes, or very few rabbits. The loop on the right is the same story drawn as one curve: rabbits across, foxes up.
+
+<PredatorPrey meadow={false} title="Chase each other round" />
+
+<Dot pose="point" say="Press 'Start at balance'. The populations freeze — there is one perfect balance point." />
+
+</Play>
+
+<See>
+
+The model is two sentences:
+
+- Rabbits breed at rate <M t="\alpha" /> and get eaten at a rate proportional to meetings, <M t="\beta xy" />.
+- Foxes grow from meals, <M t="\delta xy" />, and die at rate <M t="\gamma" />.
+
+Balance needs both rates zero: <M t="y = \alpha/\beta" /> and <M t="x = \gamma/\delta" />. Here is the whole flow, with orbits circling the balance point:
+
+<VectorField P="a*x - b*x*y" Q="d*x*y - g*y" params={[{ name: "a", min: 0.5, max: 1.5, value: 1, step: 0.05, label: "α" }, { name: "b", min: 0.2, max: 1, value: 0.5, step: 0.05, label: "β" }, { name: "g", min: 0.3, max: 1.5, value: 0.75, step: 0.05, label: "γ" }, { name: "d", min: 0.1, max: 0.5, value: 0.25, step: 0.05, label: "δ" }]} view={{ x: [0, 10], y: [0, 6] }} seeds={[[5, 1], [4, 2], [8, 1]]} seedOnClick particles={100} backward={false} steps={1600} title="Every orbit is a closed loop" />
+
+Analogy: a thermostat that always reacts too late — heat on, overshoot, heat off, overshoot. Where it breaks: real ecosystems are noisy and crowded; add the logistic brake for rabbits and the loops spiral in to the balance point.
+
+<Depth level="student">
+
+Linearise at the balance point <M t="(\gamma/\delta,\ \alpha/\beta)" />:
+
+<M display t="J = \begin{pmatrix} 0 & -\beta\gamma/\delta \\ \delta\alpha/\beta & 0 \end{pmatrix},\quad \operatorname{tr}J = 0,\ \det J = \alpha\gamma" />
+
+Eigenvalues <M t="\pm i\sqrt{\alpha\gamma}" />: a centre, so small cycles have period about <M t="2\pi/\sqrt{\alpha\gamma}" />. But a centre is exactly the case where linearisation can't decide! We need something stronger…
+
+</Depth>
+
+<Depth level="rigorous">
+
+Divide the equations: <M t="\frac{dy}{dx} = \frac{y(\delta x - \gamma)}{x(\alpha - \beta y)}" />, which separates to <M t="\frac{\alpha - \beta y}{y}dy = \frac{\delta x - \gamma}{x}dx" />. Integrating,
+
+<M display t="V(x, y) = \delta x - \gamma\ln x + \beta y - \alpha\ln y = \text{const}" />
+
+along every orbit. <M t="V" /> is strictly convex on <M t="x, y > 0" /> with its unique minimum at the equilibrium, so its level sets are closed curves: every orbit is periodic (a **conservative** system), and the equilibrium is stable but not asymptotically stable. Averaging over one period gives <M t="\bar x = \gamma/\delta" />, <M t="\bar y = \alpha/\beta" /> (Volterra's principle).
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The Lotka–Volterra equations** (<M t="x" /> prey, <M t="y" /> predators):
+
+<LinkedFormula
+  tex="[[prey: x']] = \alpha x - \beta xy, \qquad [[pred: y']] = \delta xy - \gamma y, \qquad [[eq: (x^*, y^*) = (\gamma/\delta,\ \alpha/\beta)]]"
+  links={{ prey: { c: 2, label: "x′ — rabbits' rate of change" }, pred: { c: 5, label: "y′ — foxes' rate of change" }, eq: { c: 3, label: "the balance point" } }}
+/>
+
+<PredatorPrey title="Hover a symbol to see its part" />
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="With $\gamma = 0.75$ and $\delta = 0.25$, how many rabbits (in hundreds) are there at the balance point?" answer={3} tolerance={0.001} hint="$x^* = \gamma/\delta$." explain="$0.75 / 0.25 = 3$ hundred rabbits." />
+
+<Exercise kind="number" prompt="Small cycles have period $\approx 2\pi/\sqrt{\alpha\gamma}$. With $\alpha = 1$, $\gamma = 0.75$, estimate the period." answer={7.26} tolerance={0.05} hint="$\sqrt{0.75} \approx 0.866$." explain="$2\pi / 0.866 \approx 7.26$. Bigger loops take a little longer — the default loop in the visual takes about 7.7." />
+
+<PredatorPrey meadow={false} task={{ prompt: "Change the rates so the foxes' balance level $\\alpha/\\beta$ is exactly 3 (hundred).", on: "eqy", target: 3, tolerance: 0.05 }} title="Set the fox balance" />
+
+<Exercise kind="choice" prompt="In each cycle, which population peaks first?" choices={["rabbits", "foxes", "they peak together", "it depends on the starting point"]} answer={0} hint="Foxes need food before they can multiply." explain="Rabbits peak first; foxes peak about a quarter-cycle later, once there has been plenty to eat." />
+
+</Try>

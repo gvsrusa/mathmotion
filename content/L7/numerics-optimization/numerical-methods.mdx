@@ -1,0 +1,97 @@
+---
+id: numerical-methods
+title: "Numerical Methods"
+level: L7
+topic: numerics-optimization
+summary: "Computers can't solve most equations exactly — so they guess, check and improve. Newton's method slides down tangent lines and doubles its correct digits every step."
+prerequisites: [slope-fields, taylor-series]
+next: [gradient-descent, linear-programming]
+tags: [history, computing]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Newton's method (https://en.wikipedia.org/wiki/Newton%27s_method)"
+  - "Wikipedia: Bisection method (https://en.wikipedia.org/wiki/Bisection_method)"
+  - "Wikipedia: Runge–Kutta methods (https://en.wikipedia.org/wiki/Runge%E2%80%93Kutta_methods)"
+  - "Burden & Faires, Numerical Analysis, §§2.1–2.4 and 5.4 (Cengage, 10th ed.)"
+  - "Süli & Mayers, An Introduction to Numerical Analysis, ch. 1 and 12 (Cambridge, 2003)"
+realWorld: "Your calculator's √ button, GPS position fixes, the physics in video games and the training of neural networks all run root-finders and step-by-step solvers like these millions of times a second."
+---
+
+<Hook>
+
+<Dot pose="wave" say="I want √2 — the number whose square is 2. Watch me get it in four zig-zags." />
+
+<NewtonZigZag compare={false} title="Zig-zag to √2" />
+
+Press **Next step** four times. The first guess is 1. After four slides down tangent lines the guess is right to **eleven decimal places**. How can a few straight lines be that good?
+
+</Hook>
+
+<Play>
+
+This is the equation Newton himself used as an example: <M t="x^3 - 2x - 5 = 0" />. Drag the start point (tap the graph) and step. Some starts work beautifully; a start near a flat spot flings the next guess far away.
+
+<NewtonZigZag expr="x^3 - 2*x - 5" x0={1.2} bracket={[2, 3]} view={{ x: [-3, 4], y: [-12, 20] }} title="Newton vs bisection" />
+
+<Dot pose="point" say="The green bars are bisection: halve the interval each time. Safe, but slow. Compare the two error lines underneath." />
+
+</Play>
+
+<See>
+
+Near a guess <M t="x_n" />, the curve looks like its tangent line (that is the first two terms of its Taylor series). The tangent is easy to solve: set it to zero.
+
+<M display t="f(x_n) + f'(x_n)(x - x_n) = 0 \;\Longrightarrow\; x = x_n - \frac{f(x_n)}{f'(x_n)}" />
+
+That new <M t="x" /> is the next guess. In the error chart, Newton's orange line bends down faster and faster — its error is roughly **squared** each step — while bisection's green line drops at a steady slope.
+
+Analogy: finding the bottom of a dark valley by feeling the slope under your feet and sliding straight down it. Where it breaks: on a flat patch the slope tells you nothing, and the slide can shoot you into the next valley.
+
+<NewtonZigZag expr="x^3 - 2*x + 2" x0={0} compare={false} steps={4} view={{ x: [-2.5, 2], y: [-4, 6] }} title="A trap: Newton going in circles" />
+
+<Depth level="student">
+
+The same "use the slope, take a step" idea solves differential equations. Euler's method uses one slope per step; **RK4** samples four slopes (start, two midpoints, end) and averages them with weights 1, 2, 2, 1. Its error per unit of time shrinks like <M t="h^4" />:
+
+<EulerMethodSteps expr="y" exact="exp(x)" h={0.5} field={false} title="Euler vs RK4 on dy/dx = y" />
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Quadratic convergence.** Let <M t="f \in C^2" />, <M t="f(r) = 0" />, <M t="f'(r) \neq 0" />. Taylor at <M t="x_n" />: <M t="0 = f(x_n) + f'(x_n)(r - x_n) + \tfrac12 f''(\xi)(r - x_n)^2" />. Dividing by <M t="f'(x_n)" /> gives
+
+<M display t="e_{n+1} = \frac{f''(\xi)}{2f'(x_n)}\,e_n^2,\qquad e_n = x_n - r" />
+
+so near a simple root <M t="|e_{n+1}| \le C|e_n|^2" /> (digits double). At a double root (<M t="f'(r) = 0" />) convergence drops to linear. Bisection needs only continuity and a sign change (intermediate value theorem) and guarantees <M t="|e_n| \le (b - a)/2^{n+1}" />. RK4 has local error <M t="O(h^5)" /> and global error <M t="O(h^4)" /> for Lipschitz <M t="f" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Newton's method** for <M t="f(x) = 0" />:
+
+<LinkedFormula
+  tex="x_{n+1} = [[x: x_n]] - \frac{[[f: f(x_n)]]}{[[tangent: f'(x_n)]]}"
+  links={{ x: { c: 3, label: "xₙ — current guess" }, f: { c: 1, label: "f(xₙ) — height of the curve" }, tangent: { c: 5, label: "f′(xₙ) — slope of the tangent" } }}
+/>
+
+<NewtonZigZag steps={2} title="Hover a symbol to see its part" />
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Newton on $f(x) = x^2 - 2$ from $x_0 = 1$ gives $x_1 = 1.5$. What is $x_2$? (4 decimals)" answer={1.4167} tolerance={0.0005} hint="$x_2 = x_1 - \frac{x_1^2 - 2}{2x_1}$." explain="$1.5 - \frac{0.25}{3} = 1.41\overline{6}$; already within 0.0025 of $\sqrt2$." />
+
+<Exercise kind="number" prompt="Bisection starts with the bracket $[1, 2]$ (width 1). How many halvings until the width is below $0.001$?" answer={10} tolerance={0} hint="After $n$ steps the width is $2^{-n}$." explain="$2^{-9} \approx 0.00195$, $2^{-10} \approx 0.000977$: 10 halvings." />
+
+<NewtonZigZag task={{ prompt: "Step Newton's method until you have at least 10 correct digits of $\\sqrt2$.", on: "digits", atLeast: 10 }} title="Ten digits, fast" />
+
+<Exercise kind="choice" prompt="Newton on $f(x) = x^3 - 2x + 2$ from $x_0 = 0$ gives…" choices={["the root near $-1.77$", "the cycle $0, 1, 0, 1, \\dots$", "a division by zero", "the root $x = 1$"]} answer={1} hint="$f(0) = 2$, $f'(0) = -2$. Then try $x = 1$." explain="$x_1 = 0 - 2/(-2) = 1$, and $f(1) = 1$, $f'(1) = 1$, so $x_2 = 0$ again: a 2-cycle that never finds the root." />
+
+<EulerMethodSteps expr="y" exact="exp(x)" h={0.5} field={false} task={{ prompt: "Make RK4's error at $x = 2$ smaller than $0.0001$.", on: "rk4error", atMost: 0.0001 }} title="How small a step does RK4 need?" />
+
+</Try>

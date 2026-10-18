@@ -1,0 +1,101 @@
+---
+id: harmonic-oscillator
+title: "The Harmonic Oscillator"
+level: L7
+topic: odes
+summary: "Pull a spring and let go: it wiggles in a perfect sine wave. Add friction and the wave fades; push in rhythm and it grows. One equation runs guitar strings, bridges and atoms."
+prerequisites: [slope-fields, sine-cosine-waves]
+next: [phase-portraits, lagrangian-hamiltonian]
+tags: [music, physics]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Harmonic oscillator (https://en.wikipedia.org/wiki/Harmonic_oscillator)"
+  - "Wikipedia: Resonance (https://en.wikipedia.org/wiki/Resonance)"
+  - "Feynman, Leighton & Sands, The Feynman Lectures on Physics, Vol. I, ch. 21–23 (https://www.feynmanlectures.caltech.edu/I_21.html)"
+  - "Boyce & DiPrima, Elementary Differential Equations, §§3.7–3.8 (Wiley)"
+  - "Taylor, Classical Mechanics, ch. 5 (University Science Books, 2005)"
+realWorld: "A guitar string, a child on a swing, a car's suspension, the quartz crystal in a watch and the atoms in a microwave oven are all harmonic oscillators. Engineers tune damping so car springs stop bouncing quickly, and avoid resonance so bridges don't shake themselves apart."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Pull the mass down, let go… it never stops. Look at the shape it draws." />
+
+<SpringPendulum toggle={false} phase={false} title="A mass on a spring" />
+
+The blue trace is a perfect **sine wave**. Nobody told the spring about trigonometry. Why does it draw one?
+
+</Hook>
+
+<Play>
+
+Try the sliders. **ω₀** makes the spring stiffer (faster wiggles). **Damping ζ** adds friction. Switch to the **pendulum** and give it a big starting angle.
+
+<SpringPendulum title="Spring or pendulum?" />
+
+<Dot pose="point" say="Watch the orange loop on the right: no friction → a closed oval. Friction → a spiral into the middle." />
+
+</Play>
+
+<See>
+
+The spring pulls back harder the further you stretch it: force <M t="= -kx" />. Newton says force = mass × acceleration, so
+
+<M display t="m\ddot x = -kx \quad\Longrightarrow\quad \ddot x = -\omega_0^2 x,\qquad \omega_0 = \sqrt{k/m}" />
+
+Which function is minus its own second derivative? <M t="\cos" /> and <M t="\sin" />. So <M t="x = A\cos(\omega_0 t + \varphi)" /> with period <M t="2\pi/\omega_0" />.
+
+Turn it into two first-order equations: position <M t="x" /> and velocity <M t="v" />, with <M t="x' = v" />, <M t="v' = -\omega_0^2x - 2\zeta\omega_0 v" />. Every point of this plane is a state; the arrows show where it goes next.
+
+<VectorField P="y" Q="-w^2*x - 2*z*w*y" params={[{ name: "w", min: 0.5, max: 2, value: 1, step: 0.1, label: "ω₀" }, { name: "z", min: 0, max: 1.2, value: 0.15, step: 0.05, label: "ζ" }]} seeds={[[2, 0]]} seedOnClick particles={120} title="The phase plane: x across, v up" />
+
+Analogy: a playground swing. Where it breaks: a swing pushed far is a pendulum, and big pendulum swings are *slower* than small ones — the spring rule only holds for small angles (<M t="\sin\theta \approx \theta" />).
+
+<Depth level="student">
+
+**Damping** <M t="2\zeta\omega_0\dot x" />: try <M t="x = e^{\lambda t}" />, so <M t="\lambda^2 + 2\zeta\omega_0\lambda + \omega_0^2 = 0" />. For <M t="\zeta < 1" /> (underdamped) <M t="\lambda" /> is complex and the wave decays inside the envelope <M t="e^{-\zeta\omega_0 t}" />. At <M t="\zeta = 1" /> (critical) it returns fastest without overshoot. For <M t="\zeta > 1" /> it creeps back.
+
+**Forcing** <M t="F\cos\omega t" />: after the start-up wobble dies out, the mass follows the push with amplitude
+
+<M display t="A(\omega) = \frac{F}{\sqrt{(\omega_0^2 - \omega^2)^2 + (2\zeta\omega_0\omega)^2}}" />
+
+which spikes near <M t="\omega = \omega_0" />: **resonance**.
+
+<SpringPendulum forcing zeta={0.05} F={0.6} w={1.2} toggle={false} title="Push in rhythm: resonance" />
+
+</Depth>
+
+<Depth level="rigorous">
+
+The equation <M t="\ddot x + 2\zeta\omega_0\dot x + \omega_0^2x = F\cos\omega t" /> is linear with constant coefficients, so <M t="x = x_h + x_p" />. The homogeneous roots are <M t="\lambda_\pm = \omega_0\big(-\zeta \pm \sqrt{\zeta^2 - 1}\big)" />, both with negative real part when <M t="\zeta > 0" />, so <M t="x_h \to 0" />. The steady state <M t="x_p = A\cos(\omega t - \delta)" /> has <M t="\tan\delta = \frac{2\zeta\omega_0\omega}{\omega_0^2 - \omega^2}" />. <M t="A" /> peaks at <M t="\omega_r = \omega_0\sqrt{1 - 2\zeta^2}" /> (for <M t="\zeta < 1/\sqrt2" />) with height <M t="\approx F/(2\zeta\omega_0^2)" />. Undamped energy <M t="E = \tfrac12 v^2 + \tfrac12\omega_0^2x^2" /> is conserved, so phase orbits are ellipses. The pendulum <M t="\ddot\theta = -\omega_0^2\sin\theta" /> has period <M t="T = \frac{4}{\omega_0}K\!\left(\sin\tfrac{\theta_0}{2}\right)" />, which grows with amplitude.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The damped, driven harmonic oscillator:**
+
+<LinkedFormula
+  tex="\ddot x + 2[[damping: \zeta]]\omega_0\,[[v: \dot x]] + [[x: \omega_0^2\,x]] = [[drive: F\cos\omega t]]"
+  links={{ damping: { c: 3, label: "ζ — damping ratio (envelope)" }, v: { c: 2, label: "ẋ = v — velocity" }, x: { c: 1, label: "ω₀²x — spring pull" }, drive: { c: 4, label: "F cos ωt — the push" } }}
+/>
+
+<SpringPendulum forcing zeta={0.15} F={0.4} w={1.5} toggle={false} title="Hover a symbol to see its part" />
+
+With <M t="\zeta = 0" />, <M t="F = 0" />: <M t="x(t) = x_0\cos\omega_0 t" />, period <M t="2\pi/\omega_0" />.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="An undamped spring has $\omega_0 = 2$ rad/s. What is its period in seconds?" answer={3.1416} tolerance={0.01} unit="s" hint="Period $= 2\pi / \omega_0$." explain="$2\pi / 2 = \pi \approx 3.14$ s." />
+
+<Exercise kind="number" prompt="A 1 kg mass hangs on a spring with $k = 9$ N/m. What is the period?" answer={2.094} tolerance={0.01} unit="s" hint="$\omega_0 = \sqrt{k/m}$." explain="$\omega_0 = 3$, so $T = 2\pi/3 \approx 2.09$ s." />
+
+<Exercise kind="choice" prompt="A shock absorber has damping ratio $\zeta = 1.2$. After a bump, the car…" choices={["bounces up and down for a long time", "overshoots once, then settles", "creeps back to level without bouncing", "bounces higher and higher"]} answer={2} hint="$\zeta > 1$ is overdamped." explain="Overdamped: both roots are real and negative, so the motion decays with no oscillation." />
+
+<SpringPendulum forcing toggle={false} phase={false} zeta={0.05} F={1} w={1} task={{ prompt: "Tune the push frequency $\\omega$ until the steady amplitude is at least 2 (the spring has $\\omega_0 = 2$).", on: "amp", atLeast: 2 }} title="Find resonance" />
+
+</Try>

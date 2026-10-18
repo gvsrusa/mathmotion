@@ -1,0 +1,91 @@
+---
+id: linear-programming
+title: "Linear Programming"
+level: L7
+topic: numerics-optimization
+summary: "Limited wood, limited machine time, two products: what should you make? Draw each limit as a line, shade where they all hold, and slide a profit line across — the best plan is always a corner."
+prerequisites: [inequalities, systems-of-equations]
+next: [gradient-descent]
+tags: [finance, history]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Linear programming (https://en.wikipedia.org/wiki/Linear_programming)"
+  - "Wikipedia: Simplex algorithm (https://en.wikipedia.org/wiki/Simplex_algorithm)"
+  - "Hillier & Lieberman, Introduction to Operations Research, ch. 3 — the Wyndor Glass example (McGraw-Hill)"
+  - "G. B. Dantzig, Linear Programming and Extensions (Princeton, 1963)"
+  - "Bertsimas & Tsitsiklis, Introduction to Linear Optimization, ch. 2–3 (Athena Scientific, 1997)"
+realWorld: "Airlines use linear programming to assign crews and planes, factories to plan production, farmers to mix animal feed at the lowest cost, and power grids to decide which plants to run each hour. Kantorovich won a Nobel Prize in economics for it."
+---
+
+<Hook>
+
+<Dot pose="wave" say="A factory makes two products. Profit is 3 per x and 5 per y. Press play and watch the profit line hunt for the best plan." />
+
+<FeasiblePolygon objSliders={false} drag={false} title="The best plan is a corner" />
+
+The green shape holds every plan the factory can actually make. The yellow line is all plans with the same profit. Slide it uphill: the **last** point it touches is the best plan — and it's a corner.
+
+</Hook>
+
+<Play>
+
+Drag the round handles to move each limit line. Change the profits **p** and **q**. Watch which corner wins.
+
+<FeasiblePolygon title="Move the limits" />
+
+<Dot pose="point" say="Make q small and p big: the winning corner jumps. Can you make the profit line lie along an edge?" />
+
+</Play>
+
+<See>
+
+Each limit is a linear inequality like <M t="3x + 2y \le 18" /> (machine hours). Its line cuts the plane in two; only one side is allowed. The **feasible region** is where all the inequalities hold: a convex polygon.
+
+The profit <M t="z = px + qy" /> is constant along parallel lines. Bigger <M t="z" /> means the line moves in the direction of the arrow <M t="(p, q)" />. Slide it as far as it goes while still touching the polygon: it leaves at a **vertex** (or along a whole edge, if it's parallel to one).
+
+So you only need to check the corners! Every corner here is where two lines cross — solve two equations at a time.
+
+Analogy: pushing a ruler across a cardboard shape; the last bit it touches is a corner. Where it breaks: with many variables the "polygon" has astronomically many corners, so we need a smarter search.
+
+<Depth level="student">
+
+The **simplex method** (Dantzig, 1947) walks from corner to neighbouring corner, always to one with better profit, and stops when no neighbour is better. Because the region is convex and the objective is linear, a corner with no better neighbour is the global best.
+
+Here: corners <M t="(0,0), (4,0), (4,3), (2,6), (0,6)" /> give profits <M t="0, 12, 27, 36, 30" />: the best is <M t="(2, 6)" />, profit 36.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Fundamental theorem of LP.** For <M t="\max\ \mathbf c^\top\mathbf x" /> subject to <M t="A\mathbf x \le \mathbf b" />, if the feasible polyhedron <M t="P" /> is non-empty and has a vertex, then either the objective is unbounded on <M t="P" /> or the maximum is attained at a vertex (a basic feasible solution). Proof sketch: write a bounded optimum as a convex combination of vertices (Minkowski–Weyl); a linear function on a convex combination is at most its largest vertex value. **Duality:** <M t="\max\{\mathbf c^\top\mathbf x : A\mathbf x \le \mathbf b, \mathbf x \ge 0\} = \min\{\mathbf b^\top\mathbf y : A^\top\mathbf y \ge \mathbf c, \mathbf y \ge 0\}" /> when either is finite; the <M t="y_i" /> are the *shadow prices* of each resource. LP is solvable in polynomial time (ellipsoid and interior-point methods).
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**A linear program** in two variables:
+
+<LinkedFormula
+  tex="\text{maximise } [[obj: z = px + qy]] \ \text{ subject to } \ [[region: a_ix + b_iy \le c_i,\ x, y \ge 0]] \ \Rightarrow\ \text{optimum at a } [[best: \text{vertex}]]"
+  links={{ obj: { c: 3, label: "objective line (level z)" }, region: { c: 2, label: "feasible region" }, best: { c: 5, label: "optimal vertex" } }}
+/>
+
+<FeasiblePolygon objSliders={false} title="Hover a symbol to see its part" />
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Maximise $3x + 5y$ with $x \le 4$, $2y \le 12$, $3x + 2y \le 18$, $x, y \ge 0$. What is the best profit?" answer={36} tolerance={0.001} hint="Check every corner: $(0,0), (4,0), (4,3), (2,6), (0,6)$." explain="Profits $0, 12, 27, 36, 30$: the best is $36$ at $(2, 6)$." />
+
+<FeasiblePolygon objSliders={false} drag={false} task={{ prompt: "Slide the level $z$ up until the profit line just touches the best corner.", on: "hit", target: 1 }} title="Sweep to the optimum" />
+
+<Exercise kind="number" prompt="Maximise $x + y$ subject to $x + 2y \le 8$, $3x + y \le 9$, $x, y \ge 0$. What is the maximum?" answer={5} tolerance={0.001} hint="The interesting corner is where $x + 2y = 8$ meets $3x + y = 9$." explain="Solving gives $(2, 3)$. Corners $(0,0), (3,0), (2,3), (0,4)$ give $0, 3, 5, 4$: the maximum is 5." />
+
+<Exercise kind="choice" prompt="In the factory problem, change the profit to $3x + 2y$. How many best plans are there?" choices={["exactly one", "exactly two", "infinitely many", "none"]} answer={2} hint="Compare the profit line with the edge $3x + 2y = 18$." explain="The profit line is parallel to the edge from $(4, 3)$ to $(2, 6)$, so every point on that edge earns 18." />
+
+<FeasiblePolygon objective={[4, 3]} task={{ prompt: "Drag the line $3x + 2y \\le 18$ so the best profit $4x + 3y$ becomes exactly 30.", on: "best", target: 30, tolerance: 0.01 }} title="Buy more machine time?" />
+
+</Try>

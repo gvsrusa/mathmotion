@@ -1,0 +1,99 @@
+---
+id: sir-model
+title: "SIR Epidemic Model"
+level: L7
+topic: systems-stability
+summary: "Sort a town into Susceptible, Infected and Recovered. One number, R₀, decides whether a disease fizzles or explodes — and how many people need vaccinating to stop it."
+prerequisites: [stability, growth-models]
+next: [lotka-volterra]
+tags: [health, data]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Compartmental models in epidemiology (https://en.wikipedia.org/wiki/Compartmental_models_in_epidemiology)"
+  - "Wikipedia: Herd immunity (https://en.wikipedia.org/wiki/Herd_immunity)"
+  - "W. O. Kermack & A. G. McKendrick, A contribution to the mathematical theory of epidemics, Proc. R. Soc. A 115 (1927) 700–721"
+  - "Anderson & May, Infectious Diseases of Humans: Dynamics and Control (Oxford, 1991)"
+  - "Brauer & Castillo-Chávez, Mathematical Models in Population Biology and Epidemiology, ch. 9 (Springer, 2nd ed. 2012)"
+realWorld: "During COVID-19, governments watched estimates of R and used SIR-type models to plan hospital beds. Vaccination targets — about 95% for measles, whose R₀ is around 12–18 — come straight from the herd-immunity formula 1 − 1/R₀."
+---
+
+<Hook>
+
+<Dot pose="think" say="One person in every thousand is sick. Press play. How many get sick in the end?" />
+
+<SIRSim vaccine={false} title="An outbreak, day by day" />
+
+The orange wave rises, peaks and dies away — **before** everyone has caught it. The blue curve (still healthy) never reaches zero. Why does the outbreak stop on its own?
+
+</Hook>
+
+<Play>
+
+Slide **R₀**: how many people one sick person infects in a town where nobody is immune yet. Then slide **vaccinated**.
+
+<SIRSim title="Stop the outbreak" />
+
+<Dot pose="point" say="Push R₀ below 1: nothing happens. Push vaccination past the yellow threshold: nothing happens either!" />
+
+</Play>
+
+<See>
+
+Each sick person meets people at a steady rate. A meeting only spreads the disease if the other person is still **S**usceptible. So new infections per day are <M t="\beta S I" />, and the infected recover at rate <M t="\gamma" /> (that is, after about <M t="1/\gamma" /> days).
+
+The outbreak grows while <M t="\beta S I > \gamma I" />, that is while <M t="S > \gamma/\beta = 1/R_0" />. Once enough people are immune that <M t="S" /> drops below <M t="1/R_0" />, each case causes less than one new case: **the peak happens exactly when S crosses the yellow line.**
+
+Here the same story is a flow in the (S, I) plane:
+
+<VectorField P="-R*x*y" Q="R*x*y - y" params={[{ name: "R", min: 0.5, max: 5, value: 2.5, step: 0.1, label: "R₀" }]} view={{ x: [0, 1], y: [0, 0.6] }} seeds={[[0.999, 0.001], [0.6, 0.01], [0.9, 0.3]]} seedOnClick backward={false} steps={2000} particles={80} title="Phase plane: S across, I up" />
+
+Analogy: a forest fire needs trees to burn; it goes out when the trees left are too sparse to pass it on. Where it breaks: people move around, mix unevenly and lose immunity — real epidemics need richer models.
+
+<Depth level="student">
+
+**Vaccination.** Vaccinating a fraction <M t="v" /> starts <M t="S" /> at <M t="1 - v" />. If <M t="1 - v < 1/R_0" />, the disease can't grow at all:
+
+<M display t="v > 1 - \frac{1}{R_0}" />
+
+That is the **herd-immunity threshold**. With <M t="R_0 = 3" /> you need 2 in 3 people immune. The unvaccinated are protected too, because the disease can't reach them.
+
+</Depth>
+
+<Depth level="rigorous">
+
+With <M t="S + I + R = 1" />, divide <M t="I' / S'" />: <M t="\frac{dI}{dS} = -1 + \frac{1}{R_0 S}" />, so <M t="I + S - \frac{1}{R_0}\ln S" /> is conserved along orbits. Letting <M t="t \to \infty" /> (<M t="I \to 0" />) from <M t="S_0 \approx 1" />, <M t="I_0 \to 0" />, the final susceptible fraction <M t="S_\infty" /> solves
+
+<M display t="\ln S_\infty = -R_0\,(1 - S_\infty)" />
+
+so the attack rate <M t="z = 1 - S_\infty" /> satisfies <M t="z = 1 - e^{-R_0 z}" />: a positive root exists iff <M t="R_0 > 1" /> (Kermack–McKendrick threshold theorem). The disease-free state <M t="(S, I) = (1, 0)" /> has <M t="\partial I'/\partial I = \gamma(R_0 - 1)" />, so it is unstable exactly when <M t="R_0 > 1" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The SIR model** (fractions of the population, <M t="R_0 = \beta/\gamma" />):
+
+<LinkedFormula
+  tex="[[S: S']] = -\beta SI,\quad [[I: I']] = \beta SI - \gamma I,\quad [[R: R']] = \gamma I,\qquad v_{\text{herd}} = [[herd: 1 - 1/R_0]]"
+  links={{ S: { c: 1, label: "S′ — susceptible" }, I: { c: 5, label: "I′ — infected" }, R: { c: 2, label: "R′ — recovered" }, herd: { c: 3, label: "herd-immunity threshold" } }}
+/>
+
+<SIRSim town={false} R0={3} title="Hover a symbol to see its part" />
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="A disease has $R_0 = 4$. What percentage of people must be immune for herd immunity?" answer={75} tolerance={0.5} unit="%" hint="$1 - 1/R_0$." explain="$1 - 1/4 = 0.75$, so 75%." />
+
+<Exercise kind="number" prompt="People infect others at $\beta = 0.3$ per day and stay infectious for 10 days on average ($\gamma = 0.1$). What is $R_0$?" answer={3} tolerance={0.001} hint="$R_0 = \beta / \gamma$." explain="$0.3 / 0.1 = 3$: each case infects about 3 others in a fully susceptible town." />
+
+<Exercise kind="choice" prompt="In the SIR model, the number of infected people peaks when…" choices={["half the town is infected", "the susceptible fraction drops to $1/R_0$", "everyone has been infected", "the recovered outnumber the susceptible"]} answer={1} hint="$I' = \gamma I(R_0 S - 1)$." explain="$I'$ changes sign when $R_0 S = 1$, i.e. $S = 1/R_0$." />
+
+<SIRSim R0={3} town={false} task={{ prompt: "With $R_0 = 3$, vaccinate just enough people to reach herd immunity.", on: "protected", target: 1 }} title="Reach herd immunity" />
+
+<Exercise kind="number" prompt="With $R_0 = 2$ and no vaccine, what percentage of the town is eventually infected? (Solve $z = 1 - e^{-2z}$.)" answer={79.7} tolerance={1} unit="%" hint="Try $z = 0.8$: $1 - e^{-1.6} \approx 0.798$." explain="$z \approx 0.797$: about 80% are infected and 20% escape — the outbreak burns out before reaching everyone." />
+
+</Try>

@@ -1,0 +1,103 @@
+---
+id: slope-fields
+title: "Slope Fields & Euler's Method"
+level: L7
+topic: odes
+summary: "A differential equation is a map of tiny arrows. Drop a particle anywhere and it surfs the arrows — that path is the solution. Euler's method surfs in straight hops."
+prerequisites: [derivatives, integrals]
+next: [growth-models, harmonic-oscillator, numerical-methods]
+tags: [flagship]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Slope field (https://en.wikipedia.org/wiki/Slope_field)"
+  - "Wikipedia: Euler method (https://en.wikipedia.org/wiki/Euler_method)"
+  - "Wikipedia: Picard–Lindelöf theorem (https://en.wikipedia.org/wiki/Picard%E2%80%93Lindel%C3%B6f_theorem)"
+  - "Boyce & DiPrima, Elementary Differential Equations and Boundary Value Problems, §§1.1, 2.7, 8.1 (Wiley)"
+  - "Strogatz, Nonlinear Dynamics and Chaos, ch. 2 (CRC Press, 2nd ed. 2015)"
+realWorld: "Weather forecasts, rocket trajectories, drug doses in the bloodstream and every video-game physics engine are differential equations solved one small step at a time — the same idea as Euler's method, refined."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Each little dash is a rule: 'here, walk at this slope'. Watch what the particles do." />
+
+<VectorField slope="x - y" arrows={18} particles={160} title="Particles surfing a slope field" />
+
+Hundreds of particles start in random places. Each one only obeys the dash under its feet. Yet they all end up marching along **one straight line**. Who told them where to go?
+
+</Hook>
+
+<Play>
+
+The dashes come from one rule: **slope = x − y**. At the point (2, 1) the slope is 2 − 1 = 1; at (0, 2) it is −2.
+
+Tap the plane to drop a particle and see its whole path — its past and its future.
+
+<VectorField slope="x - y" arrows={18} particles={0} seedOnClick seeds={[[-2, 2]]} title="Tap to drop solution curves" />
+
+<Dot pose="point" say="Every curve you draw is a different solution. They never cross — at each point there is only one slope." />
+
+</Play>
+
+<See>
+
+A rule like this is a **differential equation**: <M t="\frac{dy}{dx} = f(x, y)" />. It tells you the slope everywhere but not the curve. Finding the curve means following the dashes.
+
+A computer follows them the simplest way: look at the slope, take a straight step of length <M t="h" />, look again. That is **Euler's method**.
+
+<EulerMethodSteps expr="y" exact="exp(x)" h={0.5} title="Euler's method on dy/dx = y" />
+
+Here the rule is <M t="\frac{dy}{dx} = y" />, whose true solution is <M t="e^x" /> (green). Euler's orange staircase falls behind because each straight step ignores that the slope keeps growing. Shrink **h** and the staircase hugs the curve.
+
+Analogy: walking in fog with a compass you check every few metres. Where it breaks: a real walker can see a cliff coming; Euler only ever trusts the slope at the start of each step.
+
+<Depth level="student">
+
+Each step is a tangent-line approximation from Taylor's theorem:
+
+<M display t="y(x+h) = y(x) + h\,y'(x) + \tfrac{h^2}{2}y''(\xi)" />
+
+Dropping the last term costs about <M t="h^2" /> per step. Over <M t="(x_1 - x_0)/h" /> steps those errors add up to something proportional to <M t="h" />: halve the step, halve the error. The blue **RK4** dots sample four slopes per step and blend them; their error shrinks like <M t="h^4" /> — halve the step and it drops about 16×.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Existence and uniqueness (Picard–Lindelöf).** If <M t="f" /> is continuous and Lipschitz in <M t="y" /> (<M t="|f(x,y_1)-f(x,y_2)| \le L|y_1-y_2|" />) near <M t="(x_0,y_0)" />, the initial-value problem has exactly one solution on some interval around <M t="x_0" />, so solution curves cannot cross. **Euler's global error.** If also <M t="|y''| \le M" />, then
+
+<M display t="|y(x_n) - y_n| \le \frac{Mh}{2L}\left(e^{L(x_n - x_0)} - 1\right)" />
+
+so Euler converges with order 1. For <M t="y' = x - y" /> the solutions are <M t="y = x - 1 + Ce^{-x}" />: every one approaches the line <M t="y = x - 1" /> — the line the Hook's particles found.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Euler's method** for <M t="\frac{dy}{dx} = f(x, y)" />, <M t="y(x_0) = y_0" />: repeat
+
+<LinkedFormula
+  tex="[[euler: y_{n+1}]] = y_n + [[h: h]]\cdot [[slope: f(x_n, y_n)]], \qquad x_{n+1} = x_n + h"
+  links={{ euler: { c: 5, label: "y_{n+1} — the next Euler point" }, h: { c: 3, label: "h — step size (the run)" }, slope: { c: 4, label: "f(xₙ, yₙ) — slope here (times h: the rise)" } }}
+/>
+
+<EulerMethodSteps expr="y" exact="exp(x)" h={0.5} rk4={false} title="Hover a symbol to see its part" />
+
+The yellow run is <M t="h" />; the pink rise is <M t="h\,f(x_n,y_n)" /> on the first step.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Use Euler with $h = 0.5$ on $\frac{dy}{dx} = y$, $y(0) = 1$. What is the estimate of $y(1)$?" answer={2.25} tolerance={0.001} hint="Each step multiplies y by $(1 + h)$." explain="Two steps: $1 \to 1.5 \to 2.25$. The true value is $e \approx 2.718$, so Euler undershoots." />
+
+<Exercise kind="choice" prompt="For $\frac{dy}{dx} = x - y$, what is the slope of the dash at the point $(2, 1)$?" choices={["$-1$", "$0$", "$1$", "$3$"]} answer={2} hint="Plug in $x = 2$, $y = 1$." explain="$2 - 1 = 1$: the dash there rises at 45°." />
+
+<EulerMethodSteps expr="y" exact="exp(x)" h={0.5} task={{ prompt: "Shrink the step $h$ until Euler's error at $x = 2$ is below $0.4$.", on: "error", atMost: 0.4 }} title="Make Euler accurate" />
+
+<VectorField slope="x - y" arrows={16} particles={0} seedOnClick task={{ prompt: "Drop at least 3 solution curves. Do any of them cross?", on: "seeds", atLeast: 3 }} title="Solutions never cross" />
+
+<Exercise kind="number" prompt="Euler with $h = 1$ on $\frac{dy}{dx} = x - y$, starting at $y(0) = 0$. Estimate $y(2)$." answer={1} tolerance={0.001} hint="Step 1: slope at $(0,0)$ is 0. Step 2: slope at $(1, y_1)$." explain="$y_1 = 0 + 1\cdot 0 = 0$, then $y_2 = 0 + 1\cdot(1 - 0) = 1$. The exact answer is $1 + e^{-2} \approx 1.135$." />
+
+</Try>

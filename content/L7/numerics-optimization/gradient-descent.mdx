@@ -1,0 +1,94 @@
+---
+id: gradient-descent
+title: "Gradient Descent"
+level: L7
+topic: numerics-optimization
+summary: "Lost on a foggy hillside, you can still get down: feel which way is steepest and take a step the other way. Repeat. That one rule trains almost every AI model in the world."
+prerequisites: [gradient]
+next: [loss-surfaces]
+tags: [ai, computing]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Gradient descent (https://en.wikipedia.org/wiki/Gradient_descent)"
+  - "A.-L. Cauchy, Méthode générale pour la résolution des systèmes d'équations simultanées, C. R. Acad. Sci. Paris 25 (1847) 536–538"
+  - "Boyd & Vandenberghe, Convex Optimization, §9.3 (Cambridge, 2004; https://web.stanford.edu/~boyd/cvxbook/)"
+  - "Goodfellow, Bengio & Courville, Deep Learning, §4.3 (MIT Press, 2016; https://www.deeplearningbook.org/)"
+realWorld: "Every time a neural network learns — recognising faces, translating languages, recommending videos — it runs gradient descent on a loss landscape with millions or billions of directions, nudging its numbers downhill a tiny step at a time."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Drop the ball anywhere on the hill and press play. It always finds the bottom — without a map." />
+
+<Surface3D expr="x^2/2 + y^2" domain={{ x: [-2, 2], y: [-2, 2] }} point={[1.8, 1.5]} descent={{ lr: 0.3, maxSteps: 40 }} contours={8} title="A ball rolling down a landscape" />
+
+The ball can't see the bottom. At each step it only feels the slope under itself and steps **downhill**. Step after step, it ends up at the lowest point.
+
+</Hook>
+
+<Play>
+
+This landscape has several valleys. Move the start point (drag the dot on the map) and press play. Then try a bigger **learning rate**.
+
+<Surface3D expr="sin(x)*cos(y) + 0.1*(x^2 + y^2)" domain={{ x: [-4, 4], y: [-4, 4] }} point={[0.6, 2.2]} descent={{ lr: 0.5, maxSteps: 80 }} contours={10} title="Which valley do you land in?" />
+
+<Dot pose="point" say="Different starts, different valleys. Gradient descent finds *a* bottom, not always *the* bottom." />
+
+</Play>
+
+<See>
+
+The **gradient** <M t="\nabla f" /> points straight uphill, and its length is how steep the hill is. So the downhill step is <M t="-\eta\,\nabla f" />, where the **learning rate** <M t="\eta" /> sets the step size.
+
+Too small: painfully slow. Too big: the ball overshoots the valley floor and bounces up the other side — or flies off completely. In a long, narrow valley the gradient points mostly *across* the valley, so the ball zig-zags:
+
+<Surface3D expr="0.1*x^2 + 2*y^2" domain={{ x: [-3, 3], y: [-1.5, 1.5] }} point={[-2.8, 1.2]} descent={{ lr: 0.45, maxSteps: 60 }} contours={10} view="top" title="A narrow valley: the zig-zag" />
+
+Analogy: walking down a mountain in fog, one step at a time. Where it breaks: a walker's step follows the ground smoothly; gradient descent jumps a fixed distance and can leap clean over a valley.
+
+<Depth level="student">
+
+Why does a big step blow up? In one dimension, <M t="f(x) = \tfrac{a}{2}x^2" /> has <M t="f'(x) = ax" />, so one step does
+
+<M display t="x_{k+1} = x_k - \eta a x_k = (1 - \eta a)\,x_k" />
+
+It shrinks only if <M t="|1 - \eta a| < 1" />, i.e. <M t="\eta < 2/a" />. In the narrow valley the steep direction (<M t="a = 4" />) forces <M t="\eta < 0.5" />, while the shallow direction (<M t="a = 0.2" />) then crawls by a factor <M t="0.91" /> per step.
+
+</Depth>
+
+<Depth level="rigorous">
+
+If <M t="f" /> is convex and <M t="L" />-smooth (<M t="\|\nabla f(\mathbf x) - \nabla f(\mathbf y)\| \le L\|\mathbf x - \mathbf y\|" />), then with <M t="\eta = 1/L" />,
+
+<M display t="f(\mathbf x_k) - f^* \le \frac{L\,\|\mathbf x_0 - \mathbf x^*\|^2}{2k}" />
+
+If also <M t="\mu" />-strongly convex, convergence is linear: <M t="\|\mathbf x_k - \mathbf x^*\| \le (1 - \mu/L)^k\|\mathbf x_0 - \mathbf x^*\|" />. The **condition number** <M t="\kappa = L/\mu" /> (here <M t="4/0.2 = 20" />) measures the zig-zag. Without convexity, gradient descent converges only to stationary points; momentum and adaptive methods (Adam) are used in practice.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Gradient descent** with learning rate <M t="\eta" />:
+
+<LinkedFormula
+  tex="\mathbf p_{k+1} = \mathbf p_k - \eta\,[[grad: \nabla f(\mathbf p_k)]]"
+  links={{ grad: { c: 5, label: "∇f — uphill direction (the ball steps against it)" } }}
+/>
+
+<Surface3D expr="x^2/2 + y^2" domain={{ x: [-2, 2], y: [-2, 2] }} point={[1.5, -1.2]} gradient descent={{ lr: 0.2, maxSteps: 40 }} title="Hover the formula to see ∇f" />
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="$f(x, y) = x^2 + y^2$, start at $(2, 1)$, learning rate $\eta = 0.25$. What is $f$ after one step?" answer={1.25} tolerance={0.001} hint="$\nabla f = (2x, 2y) = (4, 2)$ at the start." explain="New point $(2 - 1,\ 1 - 0.5) = (1, 0.5)$, so $f = 1 + 0.25 = 1.25$ (down from 5)." />
+
+<Exercise kind="number" prompt="For $f(x) = x^2$, gradient descent does $x \leftarrow (1 - 2\eta)x$. Above what learning rate does it blow up?" answer={1} tolerance={0.001} hint="It blows up when $|1 - 2\eta| > 1$." explain="$|1 - 2\eta| > 1$ with $\eta > 0$ means $\eta > 1$. At exactly $\eta = 1$ it bounces between $x$ and $-x$ forever." />
+
+<Surface3D expr="x^2/2 + y^2" domain={{ x: [-2, 2], y: [-2, 2] }} point={[1.8, 1.5]} descent={{ lr: 0.05, maxSteps: 60 }} map task={{ prompt: "Tune the learning rate and roll the ball until its height (loss) is below 0.01.", on: "loss", atMost: 0.01 }} title="Reach the bottom" />
+
+<Exercise kind="choice" prompt="Why does gradient descent zig-zag in a long, narrow valley?" choices={["The learning rate is too small", "The gradient points mostly across the valley, not along it", "The valley has many minima", "The gradient is zero there"]} answer={1} hint="Look at the contour lines: which way is steepest?" explain="The walls are steep and the floor is shallow, so $-\nabla f$ points across the valley; each step overshoots the floor and progress along the valley is slow." />
+
+</Try>
