@@ -42,7 +42,7 @@ partial — either finish it or re-run the package (prompts below).
 | p4-a | lagrangian-hamiltonian, symplectic-geometry, special-relativity, general-relativity | ✅ merged |
 | p4-b | complex-vector-spaces, wavefunctions-superposition, operators-observables, uncertainty, schrodinger-equation (+ **WavePacket**) | ⏳ |
 | p4-c | spin-bloch (**BlochSphere**), entanglement, density-matrices | ✅ merged |
-| p4-d | qubits-gates, deutsch-jozsa, grover, shor-qft, quantum-error-correction (+ **QuantumCircuit** → Playground) | ⏳ |
+| p4-d | qubits-gates, deutsch-jozsa, grover, shor-qft, quantum-error-correction (+ **QuantumCircuit** → Playground) | ✅ merged |
 | p4-e | fields-fock-space, path-integrals-feynman, renormalization, noether-theorem, gauge-fiber-bundles | ⏳ |
 | p4-f | extra-dimensions, dualities-susy, noncommutative-geometry, tqft-quantum-groups, anyons-jones | ✅ merged |
 | p4-g | langlands, homotopy-type-theory, condensed-perfectoid, millennium-problems, proof-assistants-ai, philosophy-of-math | ✅ merged |
