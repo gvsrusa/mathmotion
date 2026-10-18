@@ -1,0 +1,96 @@
+---
+id: cauchy-integral
+title: "Cauchy's Integral Formula"
+level: L8
+topic: complex-analysis
+summary: "Walk a loop around a point and add up f along the way: the total tells you f at the centre — exactly, no matter how you bend or shrink the loop."
+prerequisites: [holomorphic-maps, line-surface-integrals]
+next: [residues, riemann-zeta]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Lars Ahlfors, Complex Analysis, 3rd ed., ch. 4 §1–2 (Cauchy's theorem and integral formula) (McGraw-Hill, 1979)"
+  - "Elias M. Stein & Rami Shakarchi, Complex Analysis, ch. 2 (Goursat, Cauchy, Liouville) (Princeton, 2003)"
+  - "Tristan Needham, Visual Complex Analysis, ch. 8–9 (Oxford, 1997)"
+  - "Wikipedia: Cauchy's integral formula (https://en.wikipedia.org/wiki/Cauchy%27s_integral_formula)"
+realWorld: "Control engineers test whether an autopilot or cruise control is stable with the Nyquist criterion — a winding-number argument straight from Cauchy's theory. The same loop integrals let physicists evaluate wave and signal integrals that have no elementary antiderivative."
+---
+
+<Hook>
+
+<Dot pose="think" say="Shrink the loop. Squash it. Drag the corners. The number refuses to change." />
+
+<ContourIntegral mode="cauchy" preset="entire" editable={false} title="A loop that knows the centre" />
+
+The loop adds up <M t="\frac{e^z}{z - a}" /> all the way round. Divide by <M t="2\pi i" /> and out pops <M t="e^{a}" /> — the value of <M t="e^z" /> at the blue point <M t="a" />. Press play: the loop shrinks and grows, the answer holds still.
+
+</Hook>
+
+<Play>
+
+Drag the white handles to reshape the loop, and drag the blue point <M t="a" />.
+
+<ContourIntegral mode="cauchy" preset="entire" title="Move the loop, move the point" />
+
+Pull <M t="a" /> **outside** the loop: the integral drops to 0. A loop running clockwise would give <M t="-f(a)" />; twice round, <M t="2f(a)" />. The multiplier is the **winding number** <M t="n(\gamma, a)" />.
+
+<Dot pose="point" say="Like a fence around a field: the fence alone tells you what grows in the middle." />
+
+Where the fence picture breaks: it only works because <M t="f" /> is holomorphic inside. Put a pole inside the fence and the "crop" changes — that is the next lesson.
+
+</Play>
+
+<See>
+
+First, **Cauchy's theorem**: if <M t="f" /> is holomorphic everywhere inside the loop, the loop integral is 0.
+
+<ContourIntegral preset="entire" title="∮ eᶻ dz = 0 for every loop" />
+
+Now try <M t="1/z" />: one hole at 0, and the loop collects <M t="2\pi i" /> every time it goes round. Cauchy's formula is these two facts together: <M t="\frac{f(z)}{z-a}" /> is holomorphic except at <M t="a" />, where it behaves like <M t="\frac{f(a)}{z-a}" />.
+
+<ContourIntegral preset="inverse" editable={false} title="One hole: ∮ dz/z = 2πi" />
+
+<Depth level="student">
+
+**Cauchy's theorem** (Goursat's version). If <M t="f" /> is holomorphic on an open set containing a closed curve <M t="\gamma" /> and its inside, then <M t="\oint_\gamma f(z)\,dz = 0" />. With Green's theorem and continuous <M t="f'" />: <M t="\oint (u + iv)(dx + i\,dy) = \iint (-v_x - u_y) + i(u_x - v_y)\,dA = 0" /> by Cauchy–Riemann.
+
+**Derivatives for free.** Differentiating under the integral sign: <M t="f^{(n)}(a) = \frac{n!}{2\pi i}\oint_\gamma \frac{f(z)}{(z-a)^{n+1}}\,dz" />. So a holomorphic function has derivatives of every order.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Cauchy's integral formula.** If <M t="f" /> is holomorphic on and inside a closed curve <M t="\gamma" />, and <M t="a" /> is not on <M t="\gamma" />:
+
+<LinkedFormula
+  tex="n([[loop: \gamma]], [[a: a]])\; f(a) \;=\; [[integral: \frac{1}{2\pi i}\oint_{\gamma} \frac{f(z)}{z - a}\,dz]]"
+  links={{ loop: { c: 5, label: "γ — the loop" }, a: { c: 1, label: "a — the point" }, integral: { c: 3, label: "the loop integral ÷ 2πi" } }}
+/>
+
+<ContourIntegral mode="cauchy" preset="entire" a={[-0.5, -0.4]} shrink={0.8} editable={false} title="Hover a symbol to see its part" />
+
+<Depth level="rigorous">
+
+**Proof sketch.** Let <M t="g(z) = \frac{f(z) - f(a)}{z - a}" />, extended by <M t="g(a) = f'(a)" />; <M t="g" /> is continuous and holomorphic off <M t="a" />, so Cauchy's theorem (which tolerates one removable point) gives <M t="\oint_\gamma g = 0" />. Hence <M t="\oint_\gamma \frac{f(z)}{z-a}dz = f(a)\oint_\gamma \frac{dz}{z-a} = 2\pi i\, n(\gamma,a)\, f(a)" />. Shrinking the loop changes nothing because the integrand is holomorphic in the region swept out (deformation / homotopy form of Cauchy's theorem, Ahlfors 4.4).
+
+**Consequences.** (1) Holomorphic ⇒ analytic: expanding <M t="\frac{1}{z-a}" /> as a geometric series inside a disc gives a convergent power series. (2) **Liouville:** a bounded entire function is constant, since <M t="|f'(a)| \le M/R \to 0" />. (3) Hence the **fundamental theorem of algebra**: a nonconstant polynomial <M t="p" /> without roots would make <M t="1/p" /> bounded and entire.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<ContourIntegral mode="cauchy" preset="entire" editable={false} task={{ prompt: "Drag the point $a$ outside the loop, so that $n(\\gamma, a) = 0$.", on: "winding", target: 0 }} />
+
+<Exercise kind="number" prompt="Compute $\oint_{|z|=1} \frac{e^z}{z}\,dz$. Give its imaginary part." answer={6.2832} tolerance={0.01} hint="Cauchy's formula with $f = e^z$, $a = 0$." explain="$2\pi i \cdot e^0 = 2\pi i$, so the imaginary part is $2\pi \approx 6.2832$ (real part $0$)." />
+
+<Exercise kind="number" prompt="Compute $\frac{1}{2\pi i}\oint_{|z|=2} \frac{z^2}{z - 1}\,dz$." answer={1} tolerance={0.001} hint="$a = 1$ is inside $|z| = 2$." explain="It equals $f(1)$ with $f(z) = z^2$: the answer is $1$." />
+
+<Exercise kind="number" prompt="Use the derivative formula: $\oint_{|z|=1} \frac{\cos z}{z^3}\,dz = 2\pi i \cdot \frac{f''(0)}{2!}$ with $f = \cos$. What is the imaginary part?" answer={-3.1416} tolerance={0.01} hint="$\cos''(0) = -1$." explain="$2\pi i \cdot \tfrac{-1}{2} = -\pi i$, imaginary part $-\pi \approx -3.1416$." />
+
+<Exercise kind="choice" prompt="What is $\oint_{|z|=1} \frac{dz}{z - 3}$?" choices={["$0$", "$2\\pi i$", "$-2\\pi i$", "$2\\pi i/3$"]} answer={0} hint="Is $3$ inside the unit circle?" explain="$\frac{1}{z-3}$ is holomorphic on and inside $|z| = 1$, so Cauchy's theorem gives $0$." />
+
+</Try>

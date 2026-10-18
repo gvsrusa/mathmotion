@@ -1,0 +1,92 @@
+---
+id: residues
+title: "Residues"
+level: L8
+topic: complex-analysis
+summary: "Poles are whirlpools. A loop around them collects a fixed toll from each one — its residue — and the toll alone decides the whole integral."
+prerequisites: [cauchy-integral]
+next: [riemann-zeta]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Lars Ahlfors, Complex Analysis, 3rd ed., ch. 4 §5 (the calculus of residues) (McGraw-Hill, 1979)"
+  - "Elias M. Stein & Rami Shakarchi, Complex Analysis, ch. 3 (meromorphic functions, residue formula, argument principle) (Princeton, 2003)"
+  - "Tristan Needham, Visual Complex Analysis, ch. 9 (Oxford, 1997)"
+  - "Wikipedia: Residue theorem (https://en.wikipedia.org/wiki/Residue_theorem)"
+realWorld: "Residues turn hard integrals into bookkeeping. Control engineers use them to invert Laplace transforms and read off how a system responds; signal processing uses them for Fourier integrals; physicists use them to evaluate propagators in quantum field theory."
+---
+
+<Hook>
+
+<Dot pose="think" say="Three whirlpools. Wherever every colour meets in a bright spot, the function blows up." />
+
+<ContourIntegral preset="three" editable={false} title="Poles as whirlpools" />
+
+This is <M t="f(z) = \frac{1}{z^3 - z}" />, with poles at <M t="-1, 0, 1" />. The loop circles all three and the integral comes out to exactly the predicted number underneath. Each pole contributes its own fixed amount.
+
+</Hook>
+
+<Play>
+
+Drag the white handles. Let the loop swallow one whirlpool, two, or none, and compare the two lines of numbers.
+
+<ContourIntegral preset="three" shrink={0.6} title="Collect the tolls" />
+
+The top line is the honest numerical integral. The second line just adds up <M t="2\pi i \times" /> (winding number) <M t="\times" /> (residue) for each pole. They always agree.
+
+<Dot pose="point" say="Like a toll road: you pay at each booth you go around, and only there. The scenery in between costs nothing." />
+
+Where the toll picture breaks: some booths charge nothing — <M t="1/z^2" /> has a fierce pole at 0, yet its residue is 0 and so is every loop integral.
+
+</Play>
+
+<See>
+
+Try the different whirlpools. <M t="1/z^2" /> spins twice and still pays 0; <M t="e^z/z" /> pays <M t="2\pi i" />; <M t="1/(z^2+1)" /> has residues <M t="\pm\tfrac{i}{2}" /> at <M t="\mp i" /> that cancel when both are inside.
+
+<ContourIntegral preset="double" title="Which poles pay?" />
+
+<Depth level="student">
+
+**Laurent series.** Near an isolated singularity <M t="p" />, <M t="f(z) = \sum_{n=-\infty}^{\infty} a_n (z-p)^n" />. Integrating term by term around <M t="p" />, every power integrates to 0 except <M t="(z-p)^{-1}" />, which gives <M t="2\pi i" />. So <M t="\operatorname{Res}(f, p) = a_{-1}" />.
+
+**Computing residues.** Simple pole: <M t="\operatorname{Res}(f,p) = \lim_{z\to p}(z-p)f(z)" />; if <M t="f = g/h" /> with <M t="h(p) = 0 \ne h'(p)" />, then <M t="\operatorname{Res} = g(p)/h'(p)" />. Pole of order <M t="m" />: <M t="\frac{1}{(m-1)!}\lim_{z \to p}\frac{d^{m-1}}{dz^{m-1}}\big[(z-p)^m f(z)\big]" />. Example: <M t="\frac{1}{z^3 - z}" /> has <M t="h' = 3z^2 - 1" />, so residues <M t="-1" /> at 0 and <M t="\tfrac12" /> at <M t="\pm1" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The residue theorem.** For a loop <M t="\gamma" /> avoiding the poles of <M t="f" />, with <M t="n_p = n(\gamma, p)" /> its winding number around the pole <M t="p" />:
+
+<LinkedFormula
+  tex="\oint_{[[loop: \gamma]]} f\,dz = 2\pi i \sum_{[[pole: p]]} n_p\, [[res: \operatorname{Res}_p f]]"
+  links={{ loop: { c: 5, label: "γ — the loop" }, pole: { c: 4, label: "p — the poles" }, res: { c: 2, label: "residues — the tolls" } }}
+/>
+
+<ContourIntegral preset="two" editable={false} title="Hover a symbol to see its part" />
+
+<Depth level="rigorous">
+
+**Theorem** (Ahlfors 4.5, Stein–Shakarchi 3.2). Let <M t="f" /> be holomorphic on an open set <M t="U" /> except for isolated singularities <M t="p_1, \dots, p_k" />, and let <M t="\gamma" /> be a closed curve in <M t="U \setminus \{p_j\}" /> with <M t="n(\gamma, w) = 0" /> for all <M t="w \notin U" />. Then <M t="\oint_\gamma f = 2\pi i\sum_j n(\gamma,p_j)\operatorname{Res}(f,p_j)" />. *Proof:* subtract the principal parts <M t="P_j" />; <M t="f - \sum P_j" /> is holomorphic on <M t="U" />, so its integral vanishes by Cauchy, and <M t="\oint P_j = 2\pi i\, n(\gamma, p_j)\, a_{-1}^{(j)}" />.
+
+**A real integral.** Close <M t="[-R, R]" /> with the upper semicircle <M t="C_R" />: only <M t="z = i" /> lies inside, so <M t="\int_{-R}^{R}\frac{dx}{1+x^2} + \int_{C_R} = 2\pi i\cdot\frac{1}{2i} = \pi" />. On <M t="C_R" />, <M t="|f| \le \frac{1}{R^2 - 1}" />, so that piece is at most <M t="\frac{\pi R}{R^2-1} \to 0" />, giving <M t="\int_{-\infty}^{\infty}\frac{dx}{1+x^2} = \pi" />. **Argument principle:** <M t="\frac{1}{2\pi i}\oint \frac{f'}{f} = Z - P" /> (zeros minus poles inside) — the colour-cycle count from domain colouring.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<ContourIntegral preset="three" editable={false} task={{ prompt: "Reshape the loop so it winds around exactly **two** of the three poles.", on: "enclosed", target: 2 }} />
+
+<Exercise kind="number" prompt="$\operatorname{Res}\left(\frac{1}{z^2+1},\, i\right) = \frac{1}{2i}$. What is its imaginary part?" answer={-0.5} tolerance={0.001} hint="$\frac{1}{2i} = \frac{-i}{2}$." explain="Multiply top and bottom by $-i$: $\frac{1}{2i} = -\frac{i}{2}$, imaginary part $-0.5$." />
+
+<Exercise kind="number" prompt="Use residues to evaluate $\int_{-\infty}^{\infty} \frac{dx}{1 + x^2}$ (decimal)." answer={3.1416} tolerance={0.001} hint="Upper semicircle; only the pole at $i$ is inside; multiply its residue by $2\pi i$." explain="$2\pi i \cdot \frac{1}{2i} = \pi \approx 3.1416$ (matching $\arctan$ from $-\infty$ to $\infty$)." />
+
+<Exercise kind="number" prompt="Find $\operatorname{Res}\left(\frac{e^z}{z^3},\, 0\right)$." answer={0.5} tolerance={0.001} hint="$e^z = 1 + z + \frac{z^2}{2} + \cdots$; you need the coefficient of $z^{-1}$ in $e^z/z^3$." explain="$\frac{e^z}{z^3} = z^{-3} + z^{-2} + \frac{1}{2}z^{-1} + \cdots$, so the residue is $\tfrac12$." />
+
+<Exercise kind="choice" prompt="What is $\oint_{|z|=2} \frac{dz}{z^2}$?" choices={["$0$", "$2\\pi i$", "$4\\pi i$", "it diverges"]} answer={0} hint="The Laurent series is just $z^{-2}$: what is $a_{-1}$?" explain="$a_{-1} = 0$, so the residue is $0$ and the integral is $0$ — although $0$ is a double pole." />
+
+</Try>

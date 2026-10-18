@@ -1,0 +1,102 @@
+---
+id: riemann-zeta
+title: "Riemann Zeta & the Riemann Hypothesis"
+level: L8
+topic: complex-analysis
+summary: "Add up 1/nˢ, multiply over the primes — one function, ζ(s). Its zeros seem to line up on a single line, and nobody can prove they all do."
+prerequisites: [residues, prime-distribution]
+next: [analytic-number-theory, millennium-problems]
+tags: [history]
+depth: [intuition, student, rigorous]
+sources:
+  - "H. M. Edwards, Riemann's Zeta Function, ch. 1 (Riemann's paper), ch. 6 (Euler–Maclaurin computation), ch. 7 (Riemann–Siegel formula) (Academic Press, 1974; Dover 2001)"
+  - "Bernhard Riemann, Ueber die Anzahl der Primzahlen unter einer gegebenen Grösse, Monatsberichte der Berliner Akademie (1859)"
+  - "Elias M. Stein & Rami Shakarchi, Complex Analysis, ch. 6–7 (Princeton, 2003)"
+  - "Enrico Bombieri, The Riemann Hypothesis — official problem description, Clay Mathematics Institute (2000)"
+  - "Andrew Odlyzko, Tables of zeros of the Riemann zeta function (https://www-users.cse.umn.edu/~odlyzko/zeta_tables/)"
+realWorld: "The Riemann Hypothesis controls how evenly the primes are spread — the same primes that RSA and other public-key cryptography rely on. Proving (or disproving) it earns a $1 million Clay Millennium Prize, and physicists study the zeros because their spacings match energy levels of chaotic quantum systems."
+---
+
+<Hook>
+
+<Dot pose="wave" say="This wiggle hides the primes. Every time it crosses the line, mathematicians get a little more nervous." />
+
+<ZetaStrip mode="line" t={14.1} switchable={false} title="ζ along the critical line" />
+
+The orange wave is the size and sign of <M t="\zeta(\tfrac12 + it)" /> as <M t="t" /> grows. Each green dot is a **zero**. On the right, the value itself traces a path that passes through 0 at every one of them. The first is at <M t="t \approx 14.1347" />.
+
+</Hook>
+
+<Play>
+
+Start where everything is safe: a real <M t="s > 1" />. Then the sum <M t="1 + \frac{1}{2^s} + \frac{1}{3^s} + \cdots" /> (blue) settles down, and so does a product over the primes (yellow).
+
+<ZetaStrip mode="sums" sigma={2} t={0} N={30} switchable={false} title="Sum over n, product over primes" />
+
+Add terms: both close in on the orange circle, <M t="\zeta(s)" />. Now slide <M t="\sigma" /> below 1. The sum spirals away forever — it no longer adds up to anything. Yet <M t="\zeta(s)" /> is still there, waiting.
+
+<Dot pose="point" say="Like a recipe that works for big batches only. The cake still exists for small ones — you just need a smarter recipe." />
+
+Where the recipe picture breaks: the smarter recipe is *forced* — there is exactly one holomorphic way to extend <M t="\zeta" />.
+
+</Play>
+
+<See>
+
+That unique extension lives on the whole plane except <M t="s = 1" />. Here it is, domain-coloured, with <M t="\operatorname{Im} s" /> running across.
+
+<ZetaStrip mode="strip" T={40} sigma={0.5} t={14.1} switchable={false} title="The critical strip" />
+
+The dashed lines bound the **critical strip** <M t="0 < \operatorname{Re} s < 1" />. Every black spot inside sits exactly on the orange **critical line** <M t="\operatorname{Re} s = \tfrac12" />. The **Riemann Hypothesis**: all of them do, forever.
+
+<Depth level="student">
+
+**Euler product.** For <M t="\operatorname{Re} s > 1" />, <M t="\sum_{n} n^{-s} = \prod_p (1 - p^{-s})^{-1}" />: expand each factor as a geometric series <M t="1 + p^{-s} + p^{-2s} + \cdots" /> and multiply out — unique prime factorisation makes every <M t="n^{-s}" /> appear exactly once. Since the product has no zero factors, <M t="\zeta(s) \ne 0" /> for <M t="\operatorname{Re} s > 1" />.
+
+**Continuation to** <M t="\operatorname{Re} s > 0" />: the alternating series <M t="\eta(s) = \sum (-1)^{n-1} n^{-s}" /> converges there and <M t="\zeta(s) = \frac{\eta(s)}{1 - 2^{1-s}}" />. The **functional equation** <M t="\xi(s) = \xi(1-s)" />, with <M t="\xi(s) = \tfrac12 s(s-1)\pi^{-s/2}\Gamma(\tfrac s2)\zeta(s)" />, reflects the rest, giving the trivial zeros <M t="-2, -4, -6, \dots" /> and e.g. <M t="\zeta(-1) = -\tfrac{1}{12}" /> (a value of the continuation, not a sum of <M t="1 + 2 + 3 + \cdots" />).
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The Riemann zeta function**, defined first for <M t="\operatorname{Re} s > 1" /> two ways at once:
+
+<LinkedFormula
+  tex="\zeta(s) \;=\; \sum_{n=1}^{\infty} [[sum: \frac{1}{n^{s}}]] \;=\; \prod_{p\ \text{prime}} [[prod: \frac{1}{1 - p^{-s}}]]"
+  links={{ sum: { c: 1, label: "the Dirichlet series" }, prod: { c: 3, label: "the Euler product" } }}
+/>
+
+**Riemann Hypothesis.** For <M t="s" /> in the critical strip <M t="0 < \operatorname{Re} s < 1" />, every zero sits on the critical line:
+
+<LinkedFormula
+  tex="\zeta(s) = 0 \;\Longrightarrow\; s = [[crit: \tfrac12 + i t]]"
+  links={{ crit: { c: 5, label: "the critical line Re s = ½" } }}
+/>
+
+<ZetaStrip mode="sums" sigma={1.5} t={3} N={80} switchable={false} title="Hover a symbol to see its part" />
+
+<Depth level="rigorous">
+
+**Primes from zeros** (Riemann 1859; von Mangoldt). For <M t="x > 1" /> not a prime power, <M t="\psi(x) = \sum_{p^k \le x}\log p = x - \sum_{\rho} \frac{x^{\rho}}{\rho} - \log 2\pi - \tfrac12\log(1 - x^{-2})" />, the sum over nontrivial zeros <M t="\rho" /> taken symmetrically. Each zero adds an oscillation of size <M t="x^{\operatorname{Re}\rho}" />. Hadamard and de la Vallée Poussin (1896) showed <M t="\zeta(1 + it) \ne 0" />, which gives the **Prime Number Theorem** <M t="\pi(x) \sim x/\log x" />. RH is equivalent to <M t="\pi(x) = \operatorname{Li}(x) + O(\sqrt{x}\log x)" /> (von Koch, 1901).
+
+**What is known.** Hardy (1914): infinitely many zeros lie on the line. Over <M t="10^{13}" /> zeros have been checked (Gourdon, 2004). **How this page computes ζ:** Euler–Maclaurin summation (Edwards ch. 6) with <M t="N \approx 10 + 0.6|s|" /> terms and 15 Bernoulli corrections; on the line, Hardy's <M t="Z(t) = e^{i\theta(t)}\zeta(\tfrac12 + it)" /> with <M t="\theta(t) = \arg\Gamma(\tfrac14 + \tfrac{it}{2}) - \tfrac t2\log\pi" /> is real, and its sign changes locate the zeros — unit-tested to <M t="10^{-6}" /> against Odlyzko's tables.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<ZetaStrip mode="line" t={18} switchable={false} task={{ prompt: "Move $t$ onto the **second** zero on the critical line (within $0.01$).", on: "t", target: 21.022, tolerance: 0.01 }} />
+
+<Exercise kind="number" prompt="Euler showed $\zeta(2) = \frac{\pi^2}{6}$. Give it to 4 decimal places." answer={1.6449} tolerance={0.0001} hint="$\pi^2 \approx 9.8696$." explain="$9.8696 / 6 \approx 1.6449$ — the Basel problem, solved by Euler in the 1730s." />
+
+<Exercise kind="number" prompt="Multiply the first two Euler factors at $s = 2$: $\frac{1}{1 - 2^{-2}} \cdot \frac{1}{1 - 3^{-2}}$." answer={1.5} tolerance={0.001} hint="$\frac{4}{3} \cdot \frac{9}{8}$." explain="$\frac43 \cdot \frac98 = \frac{3}{2} = 1.5$, already within $0.15$ of $\zeta(2) \approx 1.645$." />
+
+<Exercise kind="choice" prompt="Where are the **trivial** zeros of $\zeta$?" choices={["on the line $\\operatorname{Re} s = \\tfrac12$", "at $s = -2, -4, -6, \\dots$", "at $s = 1$", "at the primes"]} answer={1} hint="They come from the poles of $\Gamma(s/2)$ in the functional equation." explain="$\zeta(-2n) = 0$ for $n = 1, 2, 3, \dots$; $s = 1$ is a pole, not a zero." />
+
+<Exercise kind="number" prompt="Use the critical-line view (window up to $t = 50$). How many zeros have $0 < t \le 50$?" answer={10} hint="Count the green dots; the last two are near $48.0$ and $49.8$." explain="$14.13, 21.02, 25.01, 30.42, 32.94, 37.59, 40.92, 43.33, 48.01, 49.77$: ten zeros." />
+
+</Try>

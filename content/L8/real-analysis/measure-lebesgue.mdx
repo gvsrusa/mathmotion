@@ -1,0 +1,98 @@
+---
+id: measure-lebesgue
+title: "Measure & Lebesgue Integration"
+level: L8
+topic: real-analysis
+summary: "Riemann slices an area into vertical strips. Lebesgue slices it into horizontal layers and asks how much of the x-axis sits under each — which works even for functions that jump everywhere."
+prerequisites: [uniform-convergence, integrals]
+next: [axiom-of-choice, banach-hilbert]
+tags: [history]
+depth: [intuition, student, rigorous]
+sources:
+  - "Elias M. Stein & Rami Shakarchi, Real Analysis: Measure Theory, Integration, and Hilbert Spaces, ch. 1–2 (Princeton, 2005)"
+  - "Walter Rudin, Principles of Mathematical Analysis, 3rd ed., ch. 11 (Lebesgue theory) (McGraw-Hill, 1976)"
+  - "Henri Lebesgue, Sur une généralisation de l'intégrale définie, Comptes Rendus 132 (1901), 1025–1028"
+  - "Wikipedia: Lebesgue integration (https://en.wikipedia.org/wiki/Lebesgue_integration)"
+realWorld: "Modern probability is built on measure: an expected value is a Lebesgue integral. That is how finance prices options, how insurers compute risk, and how machine learning defines the 'expected loss' it minimises."
+---
+
+<Hook>
+
+<Dot pose="think" say="Two ways to count a pile of coins: one by one as they lie… or sort them by value first." />
+
+<LebesgueSlices preset="wave" mode="lebesgue" n={6} switchable={false} title="Slice sideways" />
+
+Same area, sliced the other way. Each yellow layer is a height <M t="\Delta y" /> times **how much of the x-axis** lies under the curve at that height. Lebesgue's idea: sort by value, not by position.
+
+</Hook>
+
+<Play>
+
+Switch between the two slicings and change the number of slices. Both sums close in on the same area.
+
+<LebesgueSlices preset="wave" mode="riemann" n={8} title="Riemann ↕ or Lebesgue ↔" />
+
+In Lebesgue mode, drag the **level y**. The pink bar on the axis is the set where <M t="f > y" /> — sometimes one piece, sometimes several. Its total length is its **measure**.
+
+<Dot pose="point" say="Riemann counts coins in the order they lie. Lebesgue first sorts them into piles of 1¢, 5¢, 10¢ — then multiplies." />
+
+Where the coin picture breaks: the "piles" can be wild sets — scattered dust with no intervals at all — so we need a way to measure their size.
+
+</Play>
+
+<See>
+
+Now a function that jumps at every point: 1 on fractions, 0 on everything else (Dirichlet's function).
+
+<LebesgueSlices preset="dirichlet" mode="riemann" n={10} switchable={false} title="Dirichlet's function" />
+
+Riemann is stuck: every strip, however thin, contains a fraction (height 1) and a non-fraction (height 0). Switch to **Lebesgue**: list the fractions and cover the k-th one by an interval of length <M t="\varepsilon/2^{k}" />. The total length stays below <M t="\varepsilon" />, for every <M t="\varepsilon" />. So the fractions have measure 0 and the integral is 0.
+
+<Depth level="student">
+
+**Lebesgue outer measure.** For <M t="E \subseteq \mathbb{R}" />, <M t="m^*(E) = \inf \{\sum_k |I_k| : E \subseteq \bigcup_k I_k\}" /> over countable covers by intervals. Every countable set has <M t="m^* = 0" /> (the <M t="\varepsilon/2^k" /> trick above).
+
+**The integral.** For a simple function <M t="\varphi = \sum_j c_j \mathbf 1_{E_j}" /> set <M t="\int \varphi = \sum_j c_j\, m(E_j)" />; for measurable <M t="f \ge 0" />, <M t="\int f = \sup\{\int \varphi : 0 \le \varphi \le f\}" />. Equivalently (the layer-cake picture) <M t="\int f = \int_0^\infty m\{f > y\}\, dy" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The Lebesgue integral** adds up layers: height times the measure of where <M t="f" /> is taller.
+
+<LinkedFormula
+  tex="\int [[f: f]]\, d\mu \;=\; \int_0^{\infty} [[E: \mu\{x : f(x) > y\}]]\,[[dy: dy]]"
+  links={{ f: { c: 5, label: "f — the function" }, E: { c: 4, label: "μ{f > y} — measure of the level set" }, dy: { c: 3, label: "dy — layer height" } }}
+/>
+
+The yellow layers approximate it by <M t="\sum_k \Delta y\, \mu(E_{y_k})" />.
+
+<LebesgueSlices preset="spiky" mode="lebesgue" n={10} level={0.5} switchable={false} title="Hover a symbol to see its part" />
+
+<Depth level="rigorous">
+
+**Lebesgue measure** <M t="m" /> is <M t="m^*" /> restricted to the σ-algebra of measurable sets (Carathéodory): it is countably additive, translation invariant, and <M t="m([a,b]) = b - a" />. Measurable <M t="f" />: every <M t="\{f > y\}" /> is measurable.
+
+**Monotone convergence.** <M t="0 \le f_n \uparrow f" /> ⇒ <M t="\int f_n \to \int f" />. **Dominated convergence.** <M t="f_n \to f" /> a.e. and <M t="|f_n| \le g \in L^1" /> ⇒ <M t="\int f_n \to \int f" />. These replace the uniform-convergence hypothesis Riemann theory needs (compare <M t="n^2 x(1-x)^n" />, which has no integrable dominating function).
+
+**Lebesgue's criterion.** A bounded <M t="f" /> on <M t="[a,b]" /> is Riemann integrable iff its discontinuities form a null set — Dirichlet's function is discontinuous everywhere. **Limits:** not every set is measurable; Vitali's construction of a non-measurable set uses the axiom of choice (Stein–Shakarchi §1.3).
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="On $[0, 1]$, what is the measure of the level set $\{x : x^2 > \tfrac14\}$?" answer={0.5} tolerance={0.001} hint="$x^2 > \tfrac14$ means $x > \tfrac12$ here." explain="The set is $(\tfrac12, 1]$, of length $\tfrac12$." />
+
+<LebesgueSlices preset="peak" mode="lebesgue" n={8} level={0.2} switchable={false} task={{ prompt: "For $f = 4x(1-x)$, move the level $y$ until the level set $\\{f > y\\}$ has measure $0.5$.", on: "measure", target: 0.5, tolerance: 0.01 }} />
+
+<Exercise kind="number" prompt="Cover the $k$-th fraction by an interval of length $0.1/2^k$ ($k = 1, 2, 3, \dots$). What is the total length of all the intervals?" answer={0.1} tolerance={0.0001} hint="A geometric series: $\sum_{k\ge1} 2^{-k} = 1$." explain="$0.1 \cdot (\tfrac12 + \tfrac14 + \cdots) = 0.1$. Shrink $0.1$ to any $\varepsilon$: the fractions have measure $0$." />
+
+<Exercise kind="choice" prompt="What is the Lebesgue integral of Dirichlet's function ($1$ on $\mathbb{Q}$, $0$ elsewhere) over $[0, 1]$?" choices={["$0$", "$\\tfrac12$", "$1$", "it does not exist"]} answer={0} hint="It equals $1 \cdot m(\mathbb{Q} \cap [0,1]) + 0 \cdot m(\text{rest})$." explain="$\mathbb{Q} \cap [0,1]$ is countable, so it has measure $0$, and the integral is $1\cdot 0 = 0$. (The Riemann integral does not exist.)" />
+
+<LebesgueSlices preset="wave" mode="lebesgue" n={4} switchable={false} task={{ prompt: "Add layers until the Lebesgue sum is within $0.015$ of the true area.", on: "error", atMost: 0.015 }} />
+
+</Try>

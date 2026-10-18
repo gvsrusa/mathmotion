@@ -1,0 +1,96 @@
+---
+id: holomorphic-maps
+title: "Holomorphic Maps"
+level: L8
+topic: complex-analysis
+summary: "Paint every point of the plane by where a complex function sends it. Functions with a complex derivative turn tiny squares into tiny squares — they only rotate and stretch."
+prerequisites: [euler-formula, partial-derivatives]
+next: [cauchy-integral, residues]
+tags: [art]
+depth: [intuition, student, rigorous]
+sources:
+  - "Tristan Needham, Visual Complex Analysis, ch. 4 (amplitwist) and ch. 5 (Cauchy–Riemann) (Oxford, 1997)"
+  - "Lars Ahlfors, Complex Analysis, 3rd ed., ch. 2 §1 and ch. 3 §2 (conformal mapping) (McGraw-Hill, 1979)"
+  - "Elias Wegert, Visual Complex Functions: An Introduction with Phase Portraits (Birkhäuser, 2012)"
+  - "Wikipedia: Domain coloring (https://en.wikipedia.org/wiki/Domain_coloring)"
+realWorld: "Conformal (angle-preserving) maps shaped early aircraft wings (the Joukowski map turns a circle into an aerofoil), keep the Mercator projection's compass bearings true for navigation, and turn heat-flow and electrostatics problems around awkward shapes into easy ones."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Every pixel is painted by where the function sends it. Spot the black dots and the white ones." />
+
+<DomainColoring preset="mobius" editable={false} title="A function, painted" />
+
+The **colour** shows which direction <M t="f(z)" /> points: red is positive, cyan is negative. **Dark** means small, **bright** means huge. Every colour meets at the black dots (where <M t="f = 0" />) and at the white blow-ups (where <M t="f" /> is infinite).
+
+</Hook>
+
+<Play>
+
+Pick a function and drag the orange probe. The readout shows <M t="f(z_0)" /> and how strongly <M t="f" /> stretches and turns near <M t="z_0" />.
+
+<DomainColoring preset="square" title="Your turn: try z², 1/z, eᶻ, sin z — or type one" />
+
+Walk once around a black dot of <M t="z^2" />: the rainbow goes round **twice**. Around a zero of order <M t="k" /> the colours cycle <M t="k" /> times. Around a pole they cycle the other way.
+
+</Play>
+
+<See>
+
+Now press **Show grid image**: a square grid on the left, its image under <M t="f" /> on the right.
+
+<DomainColoring preset="square" view="grid" probe={[0.8, 0.5]} editable={false} title="Squares stay square (small ones)" />
+
+The curved image lines still cross at **right angles**, and the tiny yellow square lands as a tiny square: turned by some angle, scaled by some factor. That pair is the complex derivative <M t="f'(z_0)" />.
+
+<Dot pose="point" say="Needham calls it an 'amplitwist': amplify and twist. Up close, a holomorphic map is just a rotate-and-stretch stamp." />
+
+Where the stamp picture breaks: where <M t="f'(z_0) = 0" />. At 0, <M t="z^2" /> **doubles** angles — the stamp crushes. And <M t="\bar z" /> flips squares over, so it is no stamp at all.
+
+<Depth level="student">
+
+**Complex derivative.** <M t="f'(z_0) = \lim_{h \to 0} \frac{f(z_0 + h) - f(z_0)}{h}" />, with <M t="h \to 0" /> from **every** direction in <M t="\mathbb{C}" />. Writing <M t="f = u + iv" />, <M t="z = x + iy" />, comparing <M t="h" /> real and <M t="h" /> imaginary gives the **Cauchy–Riemann equations**
+
+<M display t="u_x = v_y, \qquad u_y = -v_x," />
+
+so the Jacobian is <M t="\begin{pmatrix} a & -b \\ b & a \end{pmatrix}" /> with <M t="f'(z_0) = a + ib" /> — a rotation times a scaling, of determinant <M t="|f'(z_0)|^2" />. Example: <M t="z^2 = (x^2 - y^2) + i\,2xy" /> has <M t="u_x = 2x = v_y" />, <M t="u_y = -2y = -v_x" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Holomorphic** = complex-differentiable at every point of an open set. Near <M t="z_0" />, multiplying by <M t="f'(z_0)" /> is the whole story:
+
+<LinkedFormula
+  tex="f([[z: z_0]] + h) \;\approx\; [[fz: f(z_0)]] + [[fprime: f'(z_0)]]\,h"
+  links={{ z: { c: 5, label: "z₀ — the probe" }, fz: { c: 1, label: "f(z₀) — where it lands" }, fprime: { c: 3, label: "f′(z₀) — rotate & stretch" } }}
+/>
+
+<DomainColoring preset="exp" probe={[0.5, 1]} editable={false} title="Hover a symbol to see its part" />
+
+<Depth level="rigorous">
+
+**Theorem.** If <M t="u, v \in C^1(U)" /> satisfy Cauchy–Riemann on an open set <M t="U" />, then <M t="f = u + iv" /> is holomorphic on <M t="U" />; conversely every holomorphic <M t="f" /> satisfies them (Looman–Menchoff: continuity plus existing partials already suffice). **Conformality** (Ahlfors 3.2): if <M t="f" /> is holomorphic and <M t="f'(z_0) \ne 0" />, then <M t="f" /> preserves angles and orientation between curves through <M t="z_0" />, since every tangent vector is multiplied by the same <M t="f'(z_0)" />. If <M t="f - f(z_0)" /> has a zero of order <M t="k \ge 2" /> at <M t="z_0" />, angles there are multiplied by <M t="k" />.
+
+**Domain colouring** is a phase portrait (Wegert): hue <M t="= \arg f" />. By the argument principle, the number of colour cycles around a small loop equals (zeros − poles) inside, counted with order — the legend above finds zeros and poles exactly this way. Holomorphic functions turn out to be analytic (power series) — the next lesson proves it from Cauchy's integral formula.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<DomainColoring preset="mobius" editable={false} task={{ prompt: "Drag the probe onto a zero of $f$ (make $|f(z_0)| < 0.02$).", on: "abs", atMost: 0.02 }} />
+
+<Exercise kind="number" prompt="For $f(z) = z^2$, $f'(z) = 2z$. By how many degrees does $f$ rotate tiny shapes near $z_0 = 1 + i$?" answer={45} tolerance={0.5} hint="Find $\arg(2 + 2i)$." explain="$f'(1+i) = 2 + 2i$, whose argument is $45^\circ$ (and it stretches by $|2+2i| = 2\sqrt2 \approx 2.83$)." />
+
+<DomainColoring preset="square" editable={false} probe={[0.3, 0.2]} task={{ prompt: "For $f = z^2$, move the probe to a point where tiny shapes are stretched by exactly $2$ ($|f'(z_0)| = 2$).", on: "scale", target: 2, tolerance: 0.05 }} />
+
+<Exercise kind="choice" prompt="Which function is **not** holomorphic?" choices={["$z^2$", "$e^z$", "$\\bar z$", "$1/z$ (for $z \\ne 0$)"]} answer={2} hint="Check Cauchy–Riemann: for $\bar z$, $u = x$, $v = -y$." explain="$u_x = 1$ but $v_y = -1$: Cauchy–Riemann fails everywhere. Geometrically $\bar z$ is a reflection — it reverses orientation." />
+
+<Exercise kind="number" prompt="Walk once around $0$ in the domain colouring of $f(z) = z^3$. How many full times do the colours cycle?" answer={3} hint="$\arg(z^3) = 3\arg z$." explain="As $\arg z$ goes once round ($2\pi$), $\arg z^3$ goes round $6\pi$: three colour cycles, one per order of the zero." />
+
+</Try>
