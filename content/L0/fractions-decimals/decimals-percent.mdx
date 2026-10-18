@@ -1,0 +1,97 @@
+---
+id: decimals-percent
+title: "Decimals & Percentages"
+level: L0
+topic: fractions-decimals
+summary: "Cut one whole into 100 tiny squares. Shade 37 of them: that's 37/100, 0.37 and 37% — three names for one amount."
+prerequisites: [fractions, place-value]
+next: [ratios-rates, scientific-notation, probability-basics]
+tags: [kids, finance]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Decimal (https://en.wikipedia.org/wiki/Decimal)"
+  - "Wikipedia: Percentage (https://en.wikipedia.org/wiki/Percentage)"
+  - "Simon Stevin, De Thiende ('The Tenth', 1585) — the pamphlet that popularised decimal fractions in Europe"
+  - "Common Core State Standards for Mathematics, 4.NF.5–7, 5.NBT.1–4, 6.RP.3c"
+  - "Hardy & Wright, An Introduction to the Theory of Numbers, §9.1–9.2 (decimal expansions)"
+realWorld: "Prices ($4.99), sports times (9.58 seconds), battery and phone charge (73%), sales (25% off), test scores, interest rates and taxes are all decimals or percentages. A dollar is a hundred-square grid: each cent is one little square."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Which is more: 0.5 or 0.45? Lots of people say 0.45, because 45 is bigger than 5…" />
+
+<HundredGrid value={45} title="0.45 — now slide to 0.5 (50 squares)" />
+
+0.45 shades **45** little squares. 0.5 means five **tenths** — five full columns, which is **50** squares. So 0.5 is bigger!
+
+</Hook>
+
+<Play>
+
+This big square is **one whole**. It's cut into 100 little squares. Tap or drag to shade. Each full column is **one tenth**. Each little square is **one hundredth**.
+
+<HundredGrid value={37} title="Shade some squares" />
+
+<Dot pose="point" say="37 little squares: 3 full columns and 7 more. That's 0.37 — the 3 tenths and 7 hundredths are right there in the digits!" />
+
+</Play>
+
+<See>
+
+**Percent** means "out of 100". So 37 squares out of 100 is **37%**. The grid is a percent machine.
+
+<FormulaMorph
+  title="Three names, one amount"
+  frames={["\\tfrac{37}{100}", "0.37", "37\\%", "\\tfrac{37}{100} | = | 0.37 | = | 37\\%"]}
+  captions={["A fraction: 37 parts out of 100…", "…a decimal: 3 tenths and 7 hundredths…", "…a percent: 37 out of every 100…", "…all the same amount."]}
+/>
+
+Decimals live **between** whole numbers on the number line. Each tick here is one tenth.
+
+<NumberLine min={0} max={2} step={0.1} value={0.7} title="Tenths between 0 and 2" />
+
+The grid is like money: one whole is one dollar, one square is one cent. But money stops at cents. Decimals keep going — thousandths, millionths, forever.
+
+<Depth level="student">
+
+Decimal places continue place value to the right: tenths <M t="\tfrac{1}{10}" />, hundredths <M t="\tfrac{1}{100}" />, thousandths <M t="\tfrac{1}{1000}" />. To turn a fraction into a decimal, divide: <M t="\tfrac{3}{4} = 3 \div 4 = 0.75 = 75\%" />.
+
+**Percent of** a number: 25% of 80 means <M t="\tfrac{25}{100} \times 80 = 20" />.
+
+</Depth>
+
+<Depth level="rigorous">
+
+A decimal <M t="0.d_1 d_2 d_3\ldots" /> denotes <M t="\sum_{k \ge 1} d_k 10^{-k}" />, a convergent series. A fraction <M t="p/q" /> in lowest terms has a **terminating** expansion iff the only prime factors of <M t="q" /> are 2 and 5 (then <M t="q \mid 10^n" /> for some <M t="n" />); otherwise it **repeats** with period dividing <M t="\varphi(q')" />, where <M t="q'" /> is <M t="q" /> with factors 2 and 5 removed. Example: <M t="\tfrac{1}{3} = 0.333\ldots" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Decimals** extend place value past the ones. **Percent** means hundredths.
+
+<LinkedFormula
+  tex="\frac{37}{100} = 0.[[tenths: 3]][[hundredths: 7]] = [[percent: 37\%]]"
+  links={{ tenths: { c: 1, label: "tenths (full columns)" }, hundredths: { c: 2, label: "hundredths (extra squares)" }, percent: { c: 5, label: "per cent = out of 100" } }}
+/>
+
+<HundredGrid value={37} title="Tap a chip to light up the part" />
+
+</NameIt>
+
+<Try>
+
+<HundredGrid value={0} task={{ prompt: "Shade one quarter of the whole.", target: 0.25 }} title="One quarter" />
+
+<Exercise kind="number" prompt="Write 0.4 as a percent." answer={40} unit="%" hint="0.4 is 4 tenths. How many hundredths is that?" explain="0.4 = 0.40 = 40 hundredths = 40%." />
+
+<Exercise kind="choice" prompt="Which is bigger?" choices={["0.5", "0.45", "They are equal"]} answer={0} hint="Compare tenths first: 5 tenths vs 4 tenths." explain="0.5 = 0.50, which is 50 hundredths. 0.45 is only 45." />
+
+<Exercise kind="number" prompt="What is 25% of 80?" answer={20} hint="25% is one quarter." explain="One quarter of 80 is 20." />
+
+<HundredGrid value={0} money task={{ prompt: "Shade $0.75 — three quarters of a dollar.", target: 75, on: "hundredths" }} title="Money grid" />
+
+</Try>

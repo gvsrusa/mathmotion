@@ -1,0 +1,93 @@
+---
+id: lcm-gcd
+title: "LCM & GCD"
+level: L0
+topic: number-patterns
+summary: "Two frogs hop by 4 and by 6. Where do they first land together? And what is the biggest square tile that covers a 12 × 18 floor exactly?"
+prerequisites: [factors-primes]
+next: [fractions, euclid-algorithm, modular-arithmetic]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Least common multiple (https://en.wikipedia.org/wiki/Least_common_multiple)"
+  - "Wikipedia: Greatest common divisor (https://en.wikipedia.org/wiki/Greatest_common_divisor)"
+  - "Euclid, Elements VII.1–2 (the Euclidean algorithm) and VII.34 (least common multiple)"
+  - "Hardy & Wright, An Introduction to the Theory of Numbers, §2.10 and §5.1 (6th ed., Oxford, 2008)"
+  - "Knuth, The Art of Computer Programming, Vol. 2, §4.5.2 The greatest common divisor"
+realWorld: "When will two buses that leave every 10 and 15 minutes leave together again? (LCM: 30 minutes.) What's the biggest tile that fits a floor with no cutting? (GCD.) Adding fractions needs a common denominator (an LCM), simplifying them needs a GCD, and gears, planets and traffic lights line up on LCM schedules."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Frog A hops 4 at a time. Frog B hops 6 at a time. Where do they land on the same spot first?" />
+
+<SkipCount a={4} b={6} title="Press play and watch the frogs" />
+
+Frog A lands on 4, 8, **12**, 16, 20, **24**… Frog B lands on 6, **12**, 18, **24**… They first meet at **12**. That's the **least common multiple** of 4 and 6.
+
+</Hook>
+
+<Play>
+
+Pick your own hops. The coloured spots are where both frogs land. The first one (orange) is the **LCM**.
+
+<SkipCount a={3} b={5} title="Choose the hops" />
+
+<Dot pose="think" say="3 and 5 first meet at 15 — just 3 × 5. But 4 and 6 met at 12, not 24. Why?" />
+
+4 and 6 share a factor: both are even. Shared factors make the frogs meet sooner.
+
+</Play>
+
+<See>
+
+Now the opposite question. A floor is 12 tiles tall and 18 wide. Which square tiles fit **exactly**, with no cutting? Slide **tile** to test.
+
+<SkipCount mode="tiles" a={12} b={18} tile={4} title="Find the biggest square tile" />
+
+The tile must divide **both** sides. 1, 2, 3 and 6 all fit; the biggest is **6**. That's the **greatest common divisor** (GCD) of 12 and 18.
+
+The LCM is the first place two **rhythms** meet. The GCD is the biggest **ruler** that measures both lengths exactly. One looks forward along multiples; the other looks down into factors.
+
+<Depth level="student">
+
+Use prime factors. <M t="12 = 2^2 \cdot 3" /> and <M t="18 = 2 \cdot 3^2" />. The **GCD** takes the smaller power of each prime: <M t="2 \cdot 3 = 6" />. The **LCM** takes the bigger power: <M t="2^2 \cdot 3^2 = 36" />. And always:
+
+<M display t="\gcd(a,b) \times \operatorname{lcm}(a,b) = a \times b \qquad (6 \times 36 = 12 \times 18)" />
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Euclid's algorithm** (Elements VII.1–2): <M t="\gcd(a, b) = \gcd(b, a \bmod b)" />, since every common divisor of <M t="a" /> and <M t="b" /> also divides <M t="a - qb" />. On the tiles: cut off the largest squares you can; the last square left is the GCD. It ends in <M t="O(\log \min(a,b))" /> steps (Lamé). **Bézout:** there are integers <M t="x, y" /> with <M t="ax + by = \gcd(a,b)" />. With exponents <M t="v_p" />, <M t="v_p(\gcd) = \min" /> and <M t="v_p(\operatorname{lcm}) = \max" />; since <M t="\min + \max = v_p(a) + v_p(b)" />, the product identity follows.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**LCM:** the smallest number both divide into. **GCD:** the biggest number that divides both.
+
+<LinkedFormula
+  tex="\begin{gathered} \operatorname{lcm}([[a: 4]], [[b: 6]]) = [[lcm: 12]] \\ \gcd(4, 6) = 2 \\ 2 \times 12 = 4 \times 6 \end{gathered}"
+  links={{ a: { c: 1, label: "frog A's hop" }, b: { c: 2, label: "frog B's hop" }, lcm: { c: 5, label: "first meeting spot" } }}
+/>
+
+<SkipCount a={4} b={6} title="Tap a chip to light up the part" />
+
+</NameIt>
+
+<Try>
+
+<SkipCount a={2} b={2} task={{ prompt: "Choose two different hops whose LCM is 15.", target: 15, on: "lcm" }} title="Meet at 15" />
+
+<SkipCount mode="tiles" a={8} b={20} tile={1} task={{ prompt: "Find the biggest square tile that fits 8 × 20 exactly.", target: 4, on: "tile" }} title="Biggest tile" />
+
+<Exercise kind="number" prompt="What is the LCM of 6 and 8?" answer={24} hint="Multiples of 8: 8, 16, 24… Which is also a multiple of 6?" explain="24 is the first number in both lists: 6 × 4 = 8 × 3 = 24." />
+
+<Exercise kind="number" prompt="What is the GCD of 24 and 36?" answer={12} hint="List the factors of 24. Which is the biggest that also divides 36?" explain="Common factors: 1, 2, 3, 4, 6, 12. The greatest is 12." />
+
+<Exercise kind="number" prompt="One bus leaves every 10 minutes, another every 15. They both leave now. In how many minutes do they next leave together?" answer={30} unit="min" hint="Find the LCM of 10 and 15." explain="Multiples of 10: 10, 20, 30. Multiples of 15: 15, 30. They meet at 30 minutes." />
+
+</Try>

@@ -1,0 +1,98 @@
+---
+id: measurement
+title: "Measurement, Time & Money"
+level: L0
+topic: shapes-measure
+summary: "How long? What time? How much? Measuring means counting units: centimetres on a ruler, minutes on a clock, cents in your pocket."
+prerequisites: [counting, shapes]
+next: [decimals-percent, area-volume, pi-circumference, ratios-rates]
+tags: [kids, finance]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Measurement (https://en.wikipedia.org/wiki/Measurement)"
+  - "Wikipedia: Sexagesimal (https://en.wikipedia.org/wiki/Sexagesimal) — why an hour has 60 minutes"
+  - "BIPM, The International System of Units (SI Brochure, 9th ed., 2019)"
+  - "Common Core State Standards for Mathematics, 1.MD.3, 2.MD.1–8 (length, time to 5 minutes, money)"
+  - "United States Mint: Coin specifications (https://www.usmint.gov/learn/coins-and-medals/circulating-coins)"
+  - "Kozen & Zaks, 'Optimal bounds for the change-making problem', Theoretical Computer Science 123 (1994)"
+realWorld: "Builders measure twice and cut once. Bakers time cakes. Buses run to a timetable. Shops add up coins and give change. Doctors measure height, nurses measure medicine, and scientists agree on units (metres, seconds) so a measurement means the same thing everywhere."
+---
+
+<Hook>
+
+<Dot pose="wave" say="This bar starts at 2, not 0. How long is it? Careful…" />
+
+<MeasureTools mode="ruler" start={2} end={9} title="How long is the orange bar?" />
+
+The bar ends at 9, but it starts at 2. Count the spaces between: 3, 4, 5, 6, 7, 8, 9 — that's **7** centimetres. Length is <M t="9 - 2 = 7" />, not 9!
+
+</Hook>
+
+<Play>
+
+Drag the two round ends to make the bar longer or shorter. The length is the number of **centimetre spaces** it covers.
+
+<MeasureTools mode="ruler" start={0} end={4} title="Stretch the bar" />
+
+<Dot pose="point" say="Each little line between the numbers is a millimetre. 10 millimetres make 1 centimetre!" />
+
+Now the clock. Drag the long **minute** hand all the way round. The short **hour** hand creeps to the next number.
+
+<MeasureTools mode="clock" time={180} title="Turn the minute hand" />
+
+</Play>
+
+<See>
+
+One lap of the minute hand is **60 minutes** — one hour. The orange slice shows how much of the hour is gone. Half the circle is **half past**. A quarter is **quarter past**.
+
+<MeasureTools mode="clock" time={195} title="Quarter past: a quarter of the circle" />
+
+Money is measuring too. Tap coins to add them. A **dime** is the smallest coin but worth 10 cents — size doesn't tell you value!
+
+<MeasureTools mode="coins" coins={[25, 10, 5, 1]} title="Count the coins" />
+
+Measuring is like counting footsteps across a room. But feet come in different sizes! So everyone agrees on one **unit** — the centimetre, the minute, the cent.
+
+<Depth level="student">
+
+Units chain together: <M t="1\ \text{m} = 100\ \text{cm} = 1000\ \text{mm}" />, <M t="1\ \text{h} = 60\ \text{min}" />, <M t="\$1 = 100" /> cents. Elapsed time: from 3:15 to 4:00 is 45 minutes (count up to the hour). For change, **count up** from the price to what you paid.
+
+The fewest coins for 41¢: take the biggest coin that fits, again and again — 25 + 10 + 5 + 1, four coins.
+
+</Depth>
+
+<Depth level="rigorous">
+
+A measurement assigns a number to an object relative to a unit, and must be **additive**: if <M t="A" /> and <M t="B" /> don't overlap, <M t="m(A \cup B) = m(A) + m(B)" /> — the seed of measure theory. Length on a ruler is <M t="|b - a|" />, a metric. The greedy coin rule is optimal for US coins (25, 10, 5, 1) but not for every system: with coins <M t="\{1, 3, 4\}" />, greedy pays 6 as <M t="4+1+1" /> while <M t="3+3" /> is better. Base 60 for time comes from Babylonian sexagesimal numerals.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Length** is end minus start, counted in units.
+
+<LinkedFormula
+  tex="[[length: \text{length}]] = [[end: 9]] - [[start: 2]] = 7\ \text{cm}"
+  links={{ length: { c: 5, label: "length (the bar)" }, end: { c: 2, label: "where it ends" }, start: { c: 1, label: "where it starts" } }}
+/>
+
+<MeasureTools mode="ruler" start={2} end={9} title="Tap a chip to light up the part" />
+
+</NameIt>
+
+<Try>
+
+<MeasureTools mode="ruler" start={1} end={3} task={{ prompt: "Make the bar exactly 5 cm long.", target: 5, on: "length" }} title="5 centimetres" />
+
+<MeasureTools mode="clock" time={0} task={{ prompt: "Set the clock to half past 2.", target: 150, on: "minutes" }} title="Half past 2" />
+
+<MeasureTools mode="coins" task={{ prompt: "Make exactly 41¢.", target: 41, on: "total" }} title="Pay 41¢" />
+
+<Exercise kind="number" prompt="A show starts at 3:15 and ends at 4:00. How many minutes long is it?" answer={45} unit="min" hint="Count from 15 minutes past up to the hour (60)." explain="60 − 15 = 45 minutes." />
+
+<Exercise kind="number" prompt="How many cents are in $2.35?" answer={235} unit="¢" hint="Each dollar is 100 cents." explain="2 dollars = 200 cents, plus 35 cents = 235 cents." />
+
+</Try>

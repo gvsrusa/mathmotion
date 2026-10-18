@@ -1,0 +1,97 @@
+---
+id: number-bases
+title: "Other Bases & Binary"
+level: L0
+topic: place-value
+summary: "Why trade at ten? Trade at two instead and you get binary — the language every computer speaks."
+prerequisites: [place-value]
+next: [exponents-roots, boolean-algebra, modular-arithmetic]
+tags: [kids]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Binary number (https://en.wikipedia.org/wiki/Binary_number)"
+  - "Wikipedia: Radix (https://en.wikipedia.org/wiki/Radix)"
+  - "G. W. Leibniz, 'Explication de l'Arithmétique Binaire', Mémoires de l'Académie Royale des Sciences (1703)"
+  - "Knuth, The Art of Computer Programming, Vol. 2, §4.1 Positional number systems (Addison-Wesley, 1997)"
+  - "Wikipedia: Sexagesimal (https://en.wikipedia.org/wiki/Sexagesimal)"
+realWorld: "Every photo, song and message on a phone is stored as 0s and 1s — binary. Clocks still count minutes in base 60 (from ancient Babylon), colours on web pages are written in base 16 (#FF7A00), and egg boxes and dozens are a little bit of base 12."
+---
+
+<Hook>
+
+<Dot pose="wave" say="How high can you count on one hand? Five? I can count to 31!" />
+
+<BaseBlocks base={2} value={1} places={5} switchable={false} title="Trade at TWO: press + on the ones" />
+
+Here the rule is: **two** of a block trade for one bigger block. So each column can only hold **0 or 1**. Each finger is up (1) or down (0) — that's 31 on one hand!
+
+</Hook>
+
+<Play>
+
+Slide the **base** to change the trading rule. The amount stays the same — only the way we write it changes. Like the same song played on a different instrument.
+
+<BaseBlocks base={10} value={13} places={4} baseControl title="Same amount, different bases" />
+
+<Dot pose="think" say="Thirteen is 13 in base ten, but 1101 in base two. Same cubes!" />
+
+</Play>
+
+<See>
+
+In binary the columns are worth 1, 2, 4, 8, 16, … Each one is **double** the last.
+
+<FormulaMorph
+  title="Reading 1101 in binary"
+  frames={["1101_2", "1 | 1 | 0 | 1", "8 | + | 4 | + | 0 | + | 1", "13"]}
+  captions={["A binary number…", "…four columns…", "…worth 8, 4, 2 and 1. Add the ones that are switched on…", "…thirteen."]}
+/>
+
+Why do computers love binary? A wire is either **on** or **off**. Two choices, two digits. A tiny switch can hold one binary digit — a **bit**.
+
+The finger trick works until you run out of fingers. Real bases never run out: there is always one more column.
+
+<Depth level="student">
+
+In base <M t="b" /> the columns are <M t="1, b, b^2, b^3, \dots" /> and the digits are <M t="0" /> to <M t="b-1" />. To write a number in base 2, keep halving and write down the remainders:
+
+<M display t="13 \to 6\ \text{r}\ 1 \to 3\ \text{r}\ 0 \to 1\ \text{r}\ 1 \to 0\ \text{r}\ 1" />
+
+Read the remainders from the bottom up: <M t="1101_2" />.
+
+</Depth>
+
+<Depth level="rigorous">
+
+For any base <M t="b \ge 2" />, every <M t="n \ge 1" /> has a unique representation <M t="n = \sum_{i=0}^{k} d_i b^i" /> with <M t="0 \le d_i < b" /> and <M t="d_k \ne 0" /> (same proof as base 10: repeated Euclidean division by <M t="b" />). The number of digits is <M t="k + 1 = \lfloor \log_b n \rfloor + 1" />. With <M t="k" /> binary digits the largest value is <M t="\sum_{i=0}^{k-1} 2^i = 2^k - 1" /> — a geometric series.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Base <M t="b" />.** Trade <M t="b" /> pieces for one of the next size. In base 2 (binary) the columns double.
+
+<LinkedFormula
+  tex="\begin{gathered} 1011_2 = 11 \\ [[p3: 1]] \cdot 8 + [[p2: 0]] \cdot 4 + [[p1: 1]] \cdot 2 + [[p0: 1]] \cdot 1 \end{gathered}"
+  links={{ p3: { c: 4, label: "eights" }, p2: { c: 3, label: "fours" }, p1: { c: 2, label: "twos" }, p0: { c: 1, label: "ones" } }}
+/>
+
+<BaseBlocks base={2} value={11} places={4} switchable={false} title="11 in binary — tap a chip" />
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="What is $1011_2$ in our usual base ten?" answer={11} hint="Columns are worth 8, 4, 2, 1. Add the ones that are switched on." explain="$8 + 0 + 2 + 1 = 11$." />
+
+<BaseBlocks base={2} value={0} places={5} switchable={false} task={{ prompt: "Make 13 in binary (each column 0 or 1).", target: 13, on: "tidy" }} title="Build 13 with binary blocks" />
+
+<Exercise kind="choice" prompt="How many different digits does base 2 use?" choices={["1", "2", "10"]} answer={1} hint="In base 10 we use 0 to 9 — that's ten digits." explain="Base 2 uses just 0 and 1." />
+
+<Exercise kind="number" prompt="What is the biggest number you can show with 5 binary digits?" answer={31} hint="All five switched on: 16 + 8 + 4 + 2 + 1." explain="$11111_2 = 16+8+4+2+1 = 31 = 2^5 - 1$. That's the one-hand trick!" />
+
+<BaseBlocks base={10} value={20} places={5} baseControl task={{ prompt: "Write 20 in base 2: slide the base until the blocks read 10100.", target: 2, on: "base" }} title="Find base 2" />
+
+</Try>
