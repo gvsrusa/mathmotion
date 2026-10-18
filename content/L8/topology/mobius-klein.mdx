@@ -1,0 +1,96 @@
+---
+id: mobius-klein
+title: "Möbius Strip & Klein Bottle"
+level: L8
+topic: topology
+summary: "Give a paper strip a half-twist and glue the ends: an ant can now walk to the 'other side' without ever crossing an edge. Glue two such strips together and you get a bottle with no inside."
+prerequisites: [homeomorphism]
+next: [fundamental-group, manifolds, knot-theory]
+tags: [art, puzzles]
+depth: [intuition, student, rigorous]
+sources:
+  - "M. A. Armstrong, Basic Topology, ch. 7 (surfaces, orientability, classification) (Springer UTM, 1983)"
+  - "Jeffrey Weeks, The Shape of Space, 2nd ed., ch. 4–7 (gluing diagrams, one-sided surfaces) (CRC Press, 2001)"
+  - "Allen Hatcher, Algebraic Topology, ch. 0 (cell complexes, surfaces from polygons) (Cambridge, 2002)"
+  - "Wikipedia: Klein bottle (https://en.wikipedia.org/wiki/Klein_bottle)"
+realWorld: "Conveyor belts and old typewriter ribbons were made as Möbius strips so both 'sides' wear evenly and last twice as long. The international recycling symbol is a Möbius strip, M. C. Escher drew ants crawling on one, and physicists study Möbius-shaped molecules and metamaterials."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Follow the orange ant. It never crosses the edge of the paper… so how does it end up underneath?" />
+
+<MobiusKlein mode="mobius" modeToggle={false} title="An ant on a Möbius strip" />
+
+After one lap the ant is at its starting spot — but on the other face of the paper. After a second lap it is home. The strip has **one side** and **one edge**. Make one with a strip of paper, a half-twist and tape.
+
+</Hook>
+
+<Play>
+
+<MobiusKlein mode="glue" modeToggle={false} gluing="mobius" title="Walk the F through a glued square" />
+
+Topologists draw surfaces as squares whose edges are glued so the **arrows match**. Walk the **F** with the arrow buttons or keys. Through the cylinder's glued edge it stays an F; through the Möbius edge (arrows opposite) it comes back **mirror-imaged**.
+
+<Dot pose="point" say="Try every gluing. Which ones can flip the F?" />
+
+</Play>
+
+<See>
+
+A surface is **orientable** if no walk can turn an F into its mirror image — like a sphere or a torus. Otherwise it is **non-orientable**, and the Möbius strip is the simplest example. Every non-orientable surface hides a Möbius strip inside it.
+
+Glue *both* pairs of edges of the square:
+
+- both pairs straight: the **torus** (orientable);
+- one pair flipped: the **Klein bottle**;
+- both pairs flipped: the **projective plane** <M t="\mathbb{RP}^2" />.
+
+<MobiusKlein mode="klein" modeToggle={false} title="The Klein bottle in 3D" />
+
+The Klein bottle has no inside and no outside: a fly inside can walk to the outside without crossing anything. In our 3D world its neck has to pass through its own wall. The analogy: a bottle whose neck goes back in through its side. Where it breaks: the real Klein bottle does not touch itself — it needs a fourth dimension to slip past.
+
+<Depth level="student">
+
+Cut a Klein bottle along a suitable circle and it falls into **two Möbius strips**; conversely, glue two Möbius strips along their edges and you get a Klein bottle. Similarly, <M t="\mathbb{RP}^2" /> is a Möbius strip with a disc glued onto its single edge. Cutting a Möbius strip down its centre line gives one long strip with two full twists, not two strips.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Klein bottle.** With <M t="M" /> the Möbius strip, whose boundary <M t="\partial M" /> is a single circle:
+
+<LinkedFormula
+  tex="\begin{gathered} [[side: K]] = M \cup_{[[edge: \partial M]]} M, \\ \chi(K) = 0, \qquad \chi(\mathbb{RP}^2) = 1 \end{gathered}"
+  links={{ side: { c: 1, label: "K — the Klein bottle" }, edge: { c: 5, label: "∂M — the glued edges" } }}
+/>
+
+<MobiusKlein mode="glue" modeToggle={false} gluing="klein" title="Hover a symbol: the surface and its glued edges" />
+
+<Depth level="rigorous">
+
+**Orientability.** A surface <M t="S" /> is orientable if it admits a consistent choice of local orientation; equivalently, no closed loop reverses orientation, or the orientation double cover is disconnected. Polygon models: the torus is <M t="aba^{-1}b^{-1}" />, the Klein bottle <M t="aba^{-1}b" />, <M t="\mathbb{RP}^2" /> is <M t="abab" /> (or <M t="aa" />). Counting cells of the square (1 vertex for torus and Klein bottle, 2 for <M t="\mathbb{RP}^2" />; 2 edges; 1 face) gives <M t="\chi = 0, 0, 1" />.
+
+**Classification.** Every closed connected surface is <M t="S^2" />, <M t="\#^g T^2" />, or <M t="\#^k \mathbb{RP}^2" />; e.g. <M t="K \cong \mathbb{RP}^2 \# \mathbb{RP}^2" />, and <M t="T^2 \# \mathbb{RP}^2 \cong \#^3 \mathbb{RP}^2" />.
+
+**No embedding in ℝ³.** A closed surface embedded in <M t="\mathbb{R}^3" /> separates it into an inside and an outside (Jordan–Brouwer / Alexander duality), and the outward normal then orients it. Hence closed non-orientable surfaces only *immerse* in <M t="\mathbb{R}^3" />; all of them embed in <M t="\mathbb{R}^4" />.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="How many edges (boundary curves) does a Möbius strip have?" answer={1} hint="Run your finger along the edge of a paper Möbius strip." explain="The two edges of the original paper strip are joined by the half-twist into a single circle." />
+
+<Exercise kind="number" prompt="How many laps must the ant walk to return to its start on the same side of the paper?" answer={2} hint="One lap puts it underneath its starting point." explain="After one lap the normal direction has flipped; a second lap flips it back." />
+
+<MobiusKlein mode="glue" modeToggle={false} gluing="klein" task={{ prompt: "On the Klein bottle square, walk the F until it comes back **mirror-imaged**.", on: "flips", atLeast: 1 }} />
+
+<Exercise kind="choice" prompt="Why does every model of a Klein bottle in our 3D space pass through itself?" choices={["The models are badly made", "A closed surface sitting in 3D would separate inside from outside, and so would be two-sided", "The Klein bottle has a hole that must be filled"]} answer={1} hint="Think about what having an inside would force." explain="A closed surface embedded in $\mathbb{R}^3$ bounds an inside region, and 'pointing outward' gives it two sides. The Klein bottle is one-sided, so it can only be immersed (with self-intersection) in 3D; in 4D it embeds." />
+
+<Exercise kind="number" prompt="What is the Euler characteristic of the projective plane $\mathbb{RP}^2$?" answer={1} hint="Its square has 2 vertices after gluing, 2 edges and 1 face." explain="$\chi = V - E + F = 2 - 2 + 1 = 1$." />
+
+</Try>

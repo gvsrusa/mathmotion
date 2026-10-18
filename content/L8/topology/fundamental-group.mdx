@@ -1,0 +1,99 @@
+---
+id: fundamental-group
+title: "Fundamental Group & Homology"
+level: L8
+topic: topology
+summary: "Throw a lasso around a pole and try to pull it in without lifting it. Loops that cannot shrink detect holes — and they add up like numbers, forming a group."
+prerequisites: [homeomorphism, groups]
+next: [knot-theory, cauchy-integral, homotopy-type-theory]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Allen Hatcher, Algebraic Topology, §1.1–1.2 (fundamental group, van Kampen) and §2.A (H₁ as abelianised π₁) (Cambridge, 2002)"
+  - "James Munkres, Topology, 2nd ed., ch. 9 (§51–54: homotopy, π₁ of the circle) (Prentice Hall, 2000)"
+  - "M. A. Armstrong, Basic Topology, ch. 5 and 8 (Springer UTM, 1983)"
+  - "Wikipedia: Fundamental group (https://en.wikipedia.org/wiki/Fundamental_group)"
+realWorld: "Winding numbers count how many times a robot arm's cable has wrapped round its joint, decide whether a point is inside a polygon in every graphics engine, and compute integrals in complex analysis. Homology finds holes and loops in data (topological data analysis) and gaps in sensor-network coverage."
+---
+
+<Hook>
+
+<Dot pose="think" say="A rope is looped around a pole. Can you pull the loop in to a single point without lifting it over the pole?" />
+
+<LoopShrink space="punctured" spaceToggle={false} title="A lasso round a pole" />
+
+Press ▶. The loop slides towards its base point — and snags on the hole. Pick the loop **beside it** instead and it shrinks to nothing. The hole is detected purely by which loops can shrink.
+
+</Hook>
+
+<Play>
+
+<LoopShrink space="punctured" title="Draw your own loops" />
+
+Draw a loop with your finger or mouse, then shrink it. The **winding number** counts how many times it goes round the hole: anticlockwise counts +1, clockwise −1. Switch to the plain **plane**: now every loop shrinks.
+
+<Dot pose="point" say="Can you draw a loop with winding number 2? What happens when you shrink it?" />
+
+</Play>
+
+<See>
+
+Two loops are **homotopic** if one can slide into the other without leaving the space. In the punctured plane, sliding never changes the winding number — and loops with the same winding number always slide into each other. So the winding number captures everything.
+
+Loops can be **added**: go round the first, then the second. Winding numbers add too, and going backwards undoes a loop. That makes the loop classes a group — the **fundamental group** <M t="\pi_1" />. Here <M t="\pi_1 = \mathbb{Z}" />.
+
+<LoopShrink space="torus" m={1} n={1} title="Loops on a torus" />
+
+On a donut surface there are two independent kinds of loop: **a** around one way, **b** the other. A loop of class <M t="a^m b^n" /> shrinks only when <M t="m = n = 0" />. Going <M t="a" /> then <M t="b" /> is homotopic to <M t="b" /> then <M t="a" />, so <M t="\pi_1(\text{torus}) = \mathbb{Z} \times \mathbb{Z}" />.
+
+The analogy: a loop is a rubber band stuck to the surface. Where it breaks: a band can be stretched across empty space, a loop never leaves the surface.
+
+<Depth level="student">
+
+**Homology** is a coarser, additive count of holes. <M t="H_1" /> keeps only "how many times round each hole", forgetting the order of travel: <M t="H_1 = \pi_1" /> made abelian. For the torus <M t="H_0, H_1, H_2" /> have ranks 1, 2, 1, and <M t="1 - 2 + 1 = 0 = \chi" />. For a figure-eight of two circles, <M t="\pi_1" /> is the free group on <M t="a, b" /> (so <M t="ab \neq ba" />) while <M t="H_1 = \mathbb{Z}^2" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Definition.** For a space <M t="X" /> with base point <M t="x_0" />, <M t="\pi_1(X, x_0)" /> is the set of loops at <M t="x_0" /> up to homotopy, with "first one loop, then the other" as the operation. For the punctured plane:
+
+<LinkedFormula
+  tex="\begin{aligned} &\pi_1(\mathbb{R}^2 \setminus \{0\}) \cong \mathbb{Z}, \\ &\left[ [[loop: \gamma]] \right] \mapsto [[w: \tfrac{1}{2\pi i} \oint_\gamma \tfrac{dz}{z}]] \end{aligned}"
+  links={{ loop: { c: 1, label: "γ — the loop" }, w: { c: 3, label: "winding number round the hole" } }}
+/>
+
+<LoopShrink space="punctured" spaceToggle={false} title="Hover a symbol: the loop and its winding number" />
+
+<LinkedFormula
+  tex="\pi_1(T^2) = \langle [[a: a]], [[b: b]] \mid ab = ba \rangle \cong \mathbb{Z}^2"
+  links={{ a: { c: 2, label: "a — round one way" }, b: { c: 4, label: "b — round the other" } }}
+/>
+
+<Depth level="rigorous">
+
+**π₁(S¹) = ℤ.** Let <M t="p : \mathbb{R} \to S^1" />, <M t="p(t) = e^{2\pi i t}" />. Every loop <M t="\gamma" /> at 1 lifts uniquely to a path <M t="\tilde\gamma" /> with <M t="\tilde\gamma(0) = 0" />, and homotopies lift too (homotopy lifting for covering spaces), so <M t="[\gamma] \mapsto \tilde\gamma(1) \in \mathbb{Z}" /> is a well-defined isomorphism. <M t="\mathbb{R}^2 \setminus \{0\}" /> deformation-retracts onto <M t="S^1" />, so it has the same <M t="\pi_1" />; the degree equals <M t="\frac{1}{2\pi i}\oint dz/z" />.
+
+**Products and wedges.** <M t="\pi_1(X \times Y) \cong \pi_1(X) \times \pi_1(Y)" /> gives <M t="\pi_1(T^2) = \mathbb{Z}^2" />. Van Kampen gives <M t="\pi_1(S^1 \vee S^1) = F_2" /> and, for the genus-<M t="g" /> surface, <M t="\langle a_1, b_1, \dots, a_g, b_g \mid \prod [a_i, b_i] \rangle" />.
+
+**Hurewicz.** For path-connected <M t="X" />, <M t="H_1(X; \mathbb{Z}) \cong \pi_1(X)^{\mathrm{ab}} = \pi_1 / [\pi_1, \pi_1]" />. Both are homotopy invariants, hence homeomorphism invariants: e.g. <M t="S^2 \not\cong T^2" /> because <M t="\pi_1(S^2) = 0" />.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="A loop goes twice round the hole clockwise. What is its winding number?" answer={-2} hint="Anticlockwise counts +1 per turn." explain="Each clockwise turn counts −1, so two turns give −2." />
+
+<LoopShrink space="punctured" spaceToggle={false} task={{ prompt: "Make a loop with winding number **2** (draw it, or pick a preset).", on: "winding", target: 2 }} />
+
+<LoopShrink space="torus" spaceToggle={false} m={1} n={1} task={{ prompt: "Choose a torus loop class that **can** shrink, then shrink it all the way.", on: "shrunk", target: 1 }} />
+
+<Exercise kind="choice" prompt="Is the fundamental group of the torus abelian?" choices={["Yes: $ab = ba$, it is $\\mathbb{Z} \\times \\mathbb{Z}$", "No: it is the free group on $a$ and $b$"]} answer={0} hint="Picture the torus as a square with opposite sides glued: going right then up versus up then right." explain="The square itself gives a homotopy between $ab$ and $ba$, so $\pi_1(T^2) \cong \mathbb{Z}^2$. (The free group appears for a figure-eight of two circles.)" />
+
+<Exercise kind="number" prompt="What is the rank of $H_1$ of the torus (its first Betti number)?" answer={2} hint="How many independent kinds of loop does the donut surface have?" explain="$H_1(T^2) = \pi_1(T^2)^{\mathrm{ab}} = \mathbb{Z}^2$, of rank 2." />
+
+</Try>

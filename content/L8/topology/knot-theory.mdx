@@ -1,0 +1,94 @@
+---
+id: knot-theory
+title: "Knot Theory"
+level: L8
+topic: topology
+summary: "Tie a knot in a rope and glue the ends together: can it ever be untangled? Three simple moves and a game with three colours can prove that some knots never come undone."
+prerequisites: [homeomorphism]
+next: [anyons-jones, tqft-quantum-groups, fundamental-group]
+tags: [puzzles]
+depth: [intuition, student, rigorous]
+sources:
+  - "Colin Adams, The Knot Book, ch. 1 (Reidemeister moves, tricolourability, crossing number) (AMS, 2004)"
+  - "W. B. R. Lickorish, An Introduction to Knot Theory, ch. 1 and 3 (Springer GTM 175, 1997)"
+  - "Dale Rolfsen, Knots and Links, ch. 1 and 3 (AMS Chelsea, 2003)"
+  - "Wikipedia: Reidemeister move (https://en.wikipedia.org/wiki/Reidemeister_move)"
+realWorld: "Inside your cells, enzymes called topoisomerases cut and re-join DNA to untangle it — some antibiotics and cancer drugs work by jamming them, and knot theory measures what they do. Knots also appear in polymer physics, in fluid vortices, and in topological quantum computing, where braiding particles stores information."
+---
+
+<Hook>
+
+<Dot pose="think" say="Two tangles. One of them can be shaken loose into a plain circle. The other never can, no matter what. Which is which?" />
+
+<KnotDiagram knot="twisted" knots={["twisted", "trefoil"]} modeToggle={false} title="Knotted or not?" />
+
+A **knot** is a tangled loop with its ends glued, so you can't just pull an end through. The kinked loop untwists into a circle. The **trefoil** looks almost as simple — yet it can never be undone. How could anyone *prove* that?
+
+</Hook>
+
+<Play>
+
+<KnotDiagram knot="trefoil" knots={["trefoil", "figure8", "unknot"]} modeToggle={false} title="The three-colour game" />
+
+Tap a strand to colour it blue, orange or green. The rule: **at every crossing the three strands meeting there are all the same colour, or all different.** A crossing circle turns green when it obeys the rule. Can you colour the trefoil using more than one colour?
+
+<Dot pose="point" say="Now try the figure-eight knot. Keep trying… is it even possible?" />
+
+</Play>
+
+<See>
+
+Pictures of a knot can change a lot while the knot stays the same. Reidemeister showed that three local moves are all you ever need to get from one picture of a knot to any other:
+
+<KnotDiagram mode="moves" modeToggle={false} title="The three Reidemeister moves" />
+
+**I** adds or removes a twist, **II** slides one strand over another, **III** slides a strand across a crossing. So anything that does not change under these three moves is a **knot invariant** — the same for every picture of the knot.
+
+The three-colour game is such an invariant: each move can be checked to keep a valid colouring valid. The trefoil can be coloured with three colours; the plain circle (one strand) cannot use more than one. So **the trefoil is really knotted**.
+
+<Depth level="student">
+
+The analogy is a tangled phone charger cable. Where it breaks: a cable has free ends, and any tangle with free ends can be undone. Knots are closed loops. Another invariant is the **crossing number** <M t="c(K)" />, the fewest crossings in any picture: <M t="c = 0" /> for the unknot, 3 for the trefoil, 4 for the figure-eight. The figure-eight is not tricolourable, so it is not the trefoil either.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Definition.** A **knot** is a closed loop in space (an embedding <M t="S^1 \hookrightarrow \mathbb{R}^3" />), up to continuous deformation without passing through itself. A diagram is **tricolourable** if its arcs can be coloured with three colours, using at least two, so that:
+
+<LinkedFormula
+  tex="\begin{gathered} \text{at every } [[cross: \text{crossing}]]: \\ \text{the three } [[arc: \text{arcs}]] \text{ show} \\ \text{one colour, or all three} \end{gathered}"
+  links={{ cross: { c: 5, label: "a crossing (orange)" }, arc: { c: 1, label: "arcs meeting there" } }}
+/>
+
+<KnotDiagram knot="trefoil" knots={["trefoil"]} modeToggle={false} title="Hover a symbol: crossings and arcs" />
+
+**Theorem (Reidemeister, 1927).** Two diagrams show the same knot if and only if they are related by moves I, II, III (and wiggling in the plane). Tricolourability is preserved by all three, so it is a knot invariant.
+
+<Depth level="rigorous">
+
+**Invariance.** R I: the kink's arc meets itself, forcing one colour locally, which extends uniquely after the move. R II: if the outer under-arcs carry colour <M t="x" /> and the over-arc <M t="y" />, the new middle arc must be <M t="2y - x \pmod 3" />, so colourings before and after correspond one-to-one. R III: a case check (or the linear algebra below). Fox's <M t="p" />-colourings: assign <M t="a_i \in \mathbb{Z}/p" /> with <M t="2a_{\text{over}} = a_{\text{in}} + a_{\text{out}}" /> at each crossing — "all equal or all different" is exactly this for <M t="p = 3" />.
+
+**Counting.** The colourings form a <M t="\mathbb{Z}/3" />-vector space of some dimension <M t="k \ge 1" /> (constants are always solutions), so their number is <M t="3^{\,k}" />: trefoil 9, figure-eight 3, unknot 3. The knot is tricolourable iff <M t="3 \mid \det K" />, where <M t="\det K = |\Delta_K(-1)|" />; <M t="\det 3_1 = 3" />, <M t="\det 4_1 = 5" />, <M t="\det 5_1 = 5" />.
+
+**Crossing number.** A knot diagram with at most 2 crossings is unknotted (check the few cases), so <M t="c(3_1) = 3" />; since <M t="4_1" /> is not tricolourable it is not <M t="3_1" />, and <M t="c(4_1) = 4" />. For alternating reduced diagrams, Kauffman–Murasugi–Thistlethwaite (via the Jones polynomial) shows the diagram's crossings equal <M t="c(K)" />.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<KnotDiagram knot="trefoil" knots={["trefoil"]} modeToggle={false} task={{ prompt: "Give the trefoil a **valid tricolouring** (at least two colours).", on: "valid", target: 1 }} />
+
+<Exercise kind="number" prompt="What is the crossing number of the figure-eight knot?" answer={4} hint="Count the crossings in its simplest picture." explain="The figure-eight knot $4_1$ has a 4-crossing diagram and no diagram with fewer crossings shows a knot other than the unknot or the trefoil." />
+
+<Exercise kind="number" prompt="Counting the three one-colour ones, how many valid colourings with three colours does the trefoil diagram have?" answer={9} hint="Choose the colours of two arcs freely; the third is then forced." explain="Two arcs can be coloured in $3 \times 3 = 9$ ways and the rule fixes the third. That gives $9 = 3^2$ colourings: 3 one-colour ones and 6 using all three colours." />
+
+<Exercise kind="choice" prompt="The figure-eight knot is not tricolourable. What does that prove?" choices={["It is the unknot", "It is not the trefoil", "It has 3 crossings"]} answer={1} hint="Tricolourability is the same for every picture of a knot." explain="The trefoil is tricolourable and the figure-eight is not, so no sequence of Reidemeister moves turns one into the other. (It does not prove the figure-eight is knotted — other invariants do that.)" />
+
+<KnotDiagram mode="moves" modeToggle={false} task={{ prompt: "Pick the Reidemeister move that adds or removes **one** crossing (I, II or III).", on: "move", target: 1 }} />
+
+</Try>

@@ -1,0 +1,100 @@
+---
+id: homeomorphism
+title: "Homeomorphism"
+level: L8
+topic: topology
+summary: "To a topologist a coffee mug and a donut are the same thing: one can be squished into the other without tearing or gluing. What survives the squishing — like the number of holes — is what topology studies."
+prerequisites: [open-sets-continuity]
+next: [mobius-klein, fundamental-group, knot-theory]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "M. A. Armstrong, Basic Topology, ch. 1 and 7 (homeomorphism, classification of surfaces) (Springer UTM, 1983)"
+  - "James Munkres, Topology, 2nd ed., §18 (homeomorphisms) (Prentice Hall, 2000)"
+  - "David Richeson, Euler's Gem: The Polyhedron Formula and the Birth of Topology (Princeton, 2008)"
+  - "Wikipedia: Homeomorphism (https://en.wikipedia.org/wiki/Homeomorphism)"
+realWorld: "Mesh-processing software in 3D printing and games checks a model's genus to catch broken surfaces; brain-imaging tools map the folded cortex onto a sphere (a homeomorphism) to compare patients; and materials scientists classify foams and porous rocks by counting their holes."
+---
+
+<Hook>
+
+<Dot pose="cheer" say="Watch closely: a donut turns into a coffee mug. Nothing is cut and nothing is stuck together." />
+
+<MugDonut autoplay title="Donut ↔ coffee mug" />
+
+The orange band of the donut becomes the mug's handle; the blue band is pushed in to make the cup. Through the whole morph there is exactly **one hole** — the one you put your finger through.
+
+</Hook>
+
+<Play>
+
+<MugDonut t={0.3} title="Do the morph yourself" />
+
+Drag the slider slowly from donut to mug, and turn the shape around. Find the moment the cup appears. Does the hole ever close up, or a new one open?
+
+<Dot pose="think" say="Could you morph the mug into a ball? What would you have to do to the handle?" />
+
+</Play>
+
+<See>
+
+Two shapes are **homeomorphic** when there is a way to match up their points that is continuous in both directions — a stretch with no tearing, and an un-stretch with no tearing. That forbids cutting (tearing) and gluing (whose undo is a tear).
+
+Properties that survive every homeomorphism are **topological invariants**:
+
+- the number of pieces (connectedness),
+- the number of holes in a surface, its **genus** <M t="g" />,
+- the **Euler characteristic** <M t="\chi = V - E + F" /> of any drawing of it with vertices, edges and faces.
+
+<FormulaMorph
+  title="Euler characteristic of a cube, then of a donut"
+  frames={["V - E + F", "8 - 12 + 6", "2", "\\chi(\\text{torus}) = 0"]}
+  captions={["Count vertices, edges, faces.", "A cube (a squashed sphere).", "Every drawing of a sphere gives 2.", "Any grid on a donut gives 0 = 2 − 2·1."]}
+/>
+
+The analogy is modelling clay. Where it breaks: a homeomorphism needn't be a motion you can perform in space — a knotted tube and an unknotted one are homeomorphic as surfaces, though you can't untie one into the other.
+
+<Depth level="student">
+
+Closed, connected surfaces that have an inside and an outside are completely classified by genus: sphere (<M t="g = 0" />), torus (1), two-holed torus (2), … Equivalently by <M t="\chi = 2 - 2g" />. A mug and a donut both have <M t="g = 1" />, <M t="\chi = 0" />. A ball has <M t="\chi = 2" />, so no stretching turns a mug into a ball.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Definition.** A **homeomorphism** <M t="h : X \to Y" /> is a bijection such that both <M t="h" /> and <M t="h^{-1}" /> are continuous. For closed orientable surfaces:
+
+<LinkedFormula
+  tex="\begin{gathered} \chi = V - E + F = 2 - 2\,[[genus: g]], \\ g(\text{mug}) = g(\text{donut}) = [[handle: 1]] \end{gathered}"
+  links={{ genus: { c: 2, label: "g — number of holes" }, handle: { c: 5, label: "the handle is the hole" } }}
+/>
+
+<MugDonut t={1} title="Hover a symbol: genus and handle" />
+
+<Depth level="rigorous">
+
+**Both directions matter.** <M t="h : [0, 1) \to S^1" />, <M t="t \mapsto (\cos 2\pi t, \sin 2\pi t)" /> is a continuous bijection, but <M t="h^{-1}" /> tears the circle at <M t="(1, 0)" />: the open set <M t="[0, \tfrac12)" /> maps to a non-open arc. In fact no homeomorphism exists: removing an interior point disconnects <M t="[0,1)" />, while removing any point of <M t="S^1" /> leaves it connected.
+
+**Invariants.** If <M t="X \cong Y" /> then <M t="X \setminus \{x\} \cong Y \setminus \{h(x)\}" />; this proves <M t="\mathbb{R} \not\cong \mathbb{R}^2" /> (removing a point disconnects <M t="\mathbb{R}" /> only). Compactness, connectedness, the fundamental group and homology are invariants; the Euler characteristic is well defined because it equals <M t="\sum (-1)^k \operatorname{rank} H_k" />.
+
+**Classification theorem.** Every closed connected surface is homeomorphic to exactly one of <M t="S^2" />, a connected sum of <M t="g \ge 1" /> tori, or a connected sum of <M t="k \ge 1" /> projective planes. Invariants: orientability and <M t="\chi" /> (Armstrong, ch. 7).
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Which capital letter is homeomorphic to the letter O (drawn as thin lines)?" choices={["P", "D", "B", "X"]} answer={1} hint="O is a single loop. Which letter is just a loop, with no tails or extra loops?" explain="D is a single closed loop, like O. P has a tail (removing the junction point leaves two pieces), B has two loops, X has a crossing point of degree 4." />
+
+<Exercise kind="number" prompt="A pretzel surface has 3 holes. What is its Euler characteristic $\chi = 2 - 2g$?" answer={-4} hint="Put $g = 3$." explain="$\chi = 2 - 2 \cdot 3 = -4$." />
+
+<MugDonut t={0} task={{ prompt: "Morph the donut all the way into a mug.", on: "t", atLeast: 0.99 }} />
+
+<Exercise kind="number" prompt="A grid drawn on a torus has 16 vertices, 32 edges and 16 square faces. What is $V - E + F$?" answer={0} hint="Just compute it." explain="$16 - 32 + 16 = 0 = 2 - 2 \cdot 1$, as for every drawing on a genus-1 surface." />
+
+<Exercise kind="choice" prompt="The map $t \mapsto (\cos 2\pi t, \sin 2\pi t)$ from $[0, 1)$ to the circle is a continuous bijection. Is it a homeomorphism?" choices={["Yes", "No — its inverse is not continuous at $(1, 0)$"]} answer={1} hint="What does the inverse do to points just below $(1,0)$ on the circle?" explain="Points of the circle just below $(1,0)$ go to $t$ near 1, while $(1, 0)$ itself goes to $t = 0$: the inverse tears the circle open." />
+
+</Try>
