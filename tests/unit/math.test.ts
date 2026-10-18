@@ -98,3 +98,11 @@ describe("formula helpers", () => {
     expect(expandLinks("[[theta: \\theta]] = [[s: s]]/r")).toBe("\\htmlData{link=theta}{\\theta} = \\htmlData{link=s}{s}/r");
   });
 });
+
+import { fmt } from "@/components/visuals/shared";
+it("fmt keeps whole-number zeros", () => {
+  expect(fmt(60, 0)).toBe("60");
+  expect(fmt(2.5)).toBe("2.5");
+  expect(fmt(-1.2)).toBe("−1.2");
+  expect(fmt(100)).toBe("100");
+});

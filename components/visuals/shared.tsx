@@ -121,6 +121,10 @@ export function useRaf(running: boolean, cb: (dt: number) => void) {
   }, [running, reduced]);
 }
 
-export const fmt = (v: number, d = 2) => (Math.abs(v) < 10 ** -d / 2 ? "0" : v.toFixed(d).replace(/\.?0+$/, "")).replace("-", "−");
+export const fmt = (v: number, d = 2) => {
+  if (Math.abs(v) < 10 ** -d / 2) return "0";
+  const s = v.toFixed(d);
+  return (s.includes(".") ? s.replace(/\.?0+$/, "") : s).replace("-", "−");
+};
 export const fmtAngle = (rad: number, units: "rad" | "deg") =>
   units === "deg" ? `${Math.round((rad * 180) / Math.PI)}°` : `${fmt(rad / Math.PI, 2)}π`;
