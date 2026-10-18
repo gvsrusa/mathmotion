@@ -1,0 +1,98 @@
+---
+id: finite-fields
+title: "Finite Fields"
+level: L8
+topic: abstract-algebra
+summary: "A number system with only 4, 8 or 256 numbers where division always works. Clocks give you prime sizes; polynomials give you the rest — and every one hides a single number that generates them all."
+prerequisites: [rings-fields, fermat-rsa]
+next: [galois-theory, elliptic-curves, quantum-error-correction]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Lidl & Niederreiter, Introduction to Finite Fields and Their Applications, rev. ed., ch. 1–2 (Cambridge, 1994)"
+  - "Dummit & Foote, Abstract Algebra, 3rd ed., §13.5 and §14.3 (finite fields) (Wiley, 2004)"
+  - "Michael Artin, Algebra, 2nd ed., ch. 15.7 (Pearson, 2011)"
+  - "NIST FIPS 197, Advanced Encryption Standard, §4 (arithmetic in GF(2⁸)) (https://csrc.nist.gov/pubs/fips/197/final)"
+realWorld: "Every QR code, CD, DVD and deep-space radio link uses Reed–Solomon codes built on the field GF(256), so a scratched or smudged message can still be decoded. The AES cipher that protects your Wi-Fi and banking scrambles bytes by multiplying them in GF(2⁸)."
+---
+
+<Hook>
+
+<Dot pose="think" say="Can we make a number system with exactly 4 numbers where you can always divide? The 4-hour clock fails… but something else works." />
+
+<FiniteFieldGrid field="Z4" fields={["Z4", "4"]} title="ℤ/4 versus GF(4)" />
+
+On the 4-hour clock, <M t="2 \times 2 = 0" />, so 2 can never be divided by. Switch to **GF(4)**: its four "numbers" are 0, 1, x and x+1, and every non-zero row of its × table contains a 1.
+
+</Hook>
+
+<Play>
+
+<FiniteFieldGrid field="7" fields={["5", "7", "11", "13"]} title="Powers in GF(p)" />
+
+Pick an element **g**. Its powers <M t="g, g^2, g^3, \dots" /> hop around the ring of non-zero numbers until they land on 1. Some g visit every non-zero number — they are called **primitive**.
+
+<Dot pose="point" say="In GF(7), which g reach all six? Try 2 and then 3." />
+
+</Play>
+
+<See>
+
+For a prime <M t="p" />, clock arithmetic <M t="\mathbb{Z}/p" /> is already a field, written <M t="\mathrm{GF}(p)" /> or <M t="\mathbb{F}_p" />. For other sizes we need a new idea: use **polynomials** with coefficients in <M t="\mathbb{F}_p" /> and reduce them modulo one that cannot be factored.
+
+For GF(4), take coefficients 0 and 1 (so <M t="1 + 1 = 0" />) and the rule <M t="x^2 = x + 1" />, which comes from the irreducible <M t="x^2 + x + 1" />. Then:
+
+<M display t="\begin{aligned} x \cdot (x+1) &= x^2 + x \\ &= (x + 1) + x = 1 \end{aligned}" />
+
+So <M t="x" /> and <M t="x+1" /> are each other's inverses. The analogy: it is like the complex numbers, where <M t="i" /> is a new symbol with the rule <M t="i^2 = -1" />. Where it breaks: here the coefficients themselves wrap round a clock.
+
+<FiniteFieldGrid field="8" fields={["4", "8", "9", "16"]} title="Polynomial fields GF(4), GF(8), GF(9), GF(16)" />
+
+In every field the non-zero elements form a **cyclic** group: one primitive <M t="g" /> generates all <M t="q - 1" /> of them, so the ring of hops is just a clock with <M t="q-1" /> hours. Consequently every non-zero <M t="a" /> satisfies <M t="a^{q-1} = 1" /> — Fermat's little theorem, generalised.
+
+<Depth level="student">
+
+Not every size is possible: a finite field always has <M t="q = p^k" /> elements for a prime <M t="p" />. So there are fields of size 2, 3, 4, 5, 7, 8, 9, 11, 13, 16 … but **none of size 6, 10 or 12**. For each prime power there is essentially one field — a different irreducible modulus just relabels the elements.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Theorem (structure of finite fields).** A finite field has <M t="q = p^k" /> elements, it is unique up to isomorphism, and its multiplicative group is cyclic of order <M t="q - 1" />. In particular:
+
+<LinkedFormula
+  tex="\begin{gathered} [[g: g]]^{\,q-1} = [[one: 1]] \\ \text{for every } g \neq 0 \text{ in } \mathrm{GF}(q) \end{gathered}"
+  links={{ g: { c: 5, label: "g — any non-zero element" }, one: { c: 2, label: "1 — where the powers return" } }}
+/>
+
+<FiniteFieldGrid field="8" fields={["8"]} g={3} title="Hover a symbol: powers of x + 1 in GF(8)" />
+
+<Depth level="rigorous">
+
+**Size.** The prime subfield of a finite field <M t="F" /> is <M t="\mathbb{F}_p" /> with <M t="p = \operatorname{char} F" />, and <M t="F" /> is a vector space over it of some dimension <M t="k" />, so <M t="|F| = p^k" />.
+
+**Construction.** If <M t="m \in \mathbb{F}_p[x]" /> is irreducible of degree <M t="k" />, the ideal <M t="(m)" /> is maximal and <M t="\mathbb{F}_p[x]/(m)" /> is a field with basis <M t="1, x, \dots, x^{k-1}" />. Irreducibles of every degree exist (counting by Gauss's formula <M t="\tfrac{1}{k}\sum_{d \mid k}\mu(d)\,p^{k/d} > 0" />).
+
+**Cyclicity.** Let <M t="G = F^\times" />, of order <M t="q-1" />, and <M t="e" /> its exponent (lcm of element orders). Every element is a root of <M t="x^e - 1" />, which has at most <M t="e" /> roots in a field, so <M t="q - 1 \le e" />. Since also <M t="e \mid q-1" />, <M t="e = q-1" />, and a finite abelian group always has an element of order equal to its exponent.
+
+**Uniqueness.** <M t="F" /> is the splitting field of <M t="x^{q} - x" /> over <M t="\mathbb{F}_p" /> (its <M t="q" /> elements are exactly the roots), and splitting fields are unique up to isomorphism. The Frobenius map <M t="a \mapsto a^p" /> is a field automorphism generating <M t="\operatorname{Gal}(\mathbb{F}_{p^k}/\mathbb{F}_p) \cong C_k" />.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="In GF(4) with the rule $x^2 = x + 1$, what is $x \cdot x \cdot x$?" choices={["$x$", "$x + 1$", "$1$", "$0$"]} answer={2} hint="$x^3 = x \cdot x^2 = x(x+1) = x^2 + x$." explain="$x^3 = x^2 + x = (x + 1) + x = 1$ (since $x + x = 0$). So $x$ has order 3 = $q - 1$: it is primitive." />
+
+<Exercise kind="number" prompt="What is the multiplicative order of $2$ in GF(7)?" answer={3} hint="Compute $2, 4, 8 \equiv 1, \dots$" explain="$2^1 = 2$, $2^2 = 4$, $2^3 = 8 \equiv 1$. So 2 is not primitive in GF(7); 3 and 5 are." />
+
+<FiniteFieldGrid field="9" fields={["9"]} g={1} task={{ prompt: "Find a **primitive** element of GF(9): one whose powers reach all 8 non-zero elements.", on: "primitive", target: 1 }} />
+
+<Exercise kind="number" prompt="How many primitive elements does GF(8) have?" answer={6} hint="The non-zero elements form a cyclic group of order 7. How many generators does $C_7$ have?" explain="$C_7$ has $\varphi(7) = 6$ generators: every element except 1." />
+
+<Exercise kind="choice" prompt="Is there a field with exactly 6 elements?" choices={["Yes, $\\mathbb{Z}/6$", "Yes, polynomials mod $x^2 + 1$ over $\\mathbb{F}_3$", "No — 6 is not a prime power"]} answer={2} hint="The size of a finite field is $p^k$." explain="$6 = 2 \cdot 3$ is not a prime power, so no field has 6 elements. ($\mathbb{Z}/6$ has $2 \cdot 3 = 0$; $\mathbb{F}_3[x]/(x^2+1)$ has 9 elements.)" />
+
+</Try>

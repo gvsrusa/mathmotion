@@ -1,0 +1,107 @@
+---
+id: galois-theory
+title: "Galois Theory: Why No Quintic Formula"
+level: L8
+topic: abstract-algebra
+summary: "There is a formula for quadratics, cubics and quartics — but none for degree five. The reason is a group: the ways you can shuffle a polynomial's roots without anyone noticing."
+prerequisites: [rings-fields, quadratics]
+next: [algebraic-number-theory, representation-theory, lie-groups]
+tags: [history]
+depth: [intuition, student, rigorous]
+sources:
+  - "Ian Stewart, Galois Theory, 4th ed., ch. 1, 8, 15 (CRC Press, 2015)"
+  - "Dummit & Foote, Abstract Algebra, 3rd ed., ch. 14 (Galois theory; §14.7 solvable and radical extensions) (Wiley, 2004)"
+  - "Michael Artin, Algebra, 2nd ed., ch. 16 (Pearson, 2011)"
+  - "V. B. Alekseev, Abel's Theorem in Problems and Solutions, based on lectures of V. I. Arnold (Kluwer, 2004)"
+  - "Wikipedia: Abel–Ruffini theorem (https://en.wikipedia.org/wiki/Abel%E2%80%93Ruffini_theorem)"
+realWorld: "Galois's idea — study an object through the symmetries that preserve its structure — runs through modern physics (particles are classified by symmetry groups), chemistry (molecular spectra) and cryptography. And it tells engineers when to stop looking for a formula and use numerical root-finders instead."
+---
+
+<Hook>
+
+<Dot pose="think" say="√2 and −√2: is there any true sentence with whole numbers and fractions that one makes true and the other false?" />
+
+<RootShuffle poly="x2-2" polys={["x2-2"]} chain={false} title="Swap the roots of x² − 2" />
+
+Tap label 1, then label 2, to swap the roots. The relation <M t="r_1 + r_2 = 0" /> stays true. In fact *every* rational fact about <M t="\sqrt2" /> stays true for <M t="-\sqrt2" />: algebra cannot tell them apart. Évariste Galois, aged 20, turned that idea into a proof that the quintic has no formula.
+
+</Hook>
+
+<Play>
+
+<RootShuffle poly="x3-2" polys={["x3-2", "x3-3x+1"]} chain={false} title="Shuffle the roots of a cubic" />
+
+Swap labels and watch the **relations** list. For <M t="x^3 - 2" /> every one of the 6 shuffles is allowed. Switch to <M t="x^3 - 3x + 1" />: the relation <M t="r_1^2 - 2 = r_2" /> breaks under most swaps.
+
+<Dot pose="point" say="How many shuffles survive for x³ − 3x + 1? (Hint: try rotating all three labels.)" />
+
+</Play>
+
+<See>
+
+The allowed shuffles always form a group — the **Galois group** of the polynomial. It records how much the roots "look alike" to rational algebra. Big group: very alike. Small group: the roots can be told apart.
+
+<RootShuffle poly="x4-2" polys={["x4-2", "cyclo5"]} title="Quartics: only some shuffles survive" />
+
+For <M t="x^4 - 2" /> the roots come in opposite pairs (<M t="r_1 + r_3 = 0" />), so a shuffle must keep the pairs together: 8 of the 24 shuffles survive — the symmetries of a square, <M t="D_4" />. For the 5th roots of unity, squaring sends each root to another, and only 4 shuffles respect that.
+
+The analogy: roots are identical twins, and the Galois group lists the swaps no rational test can detect. Where it breaks: unlike twins, some roots can be told apart — and that is information, not a flaw.
+
+<FormulaMorph
+  title="A cubic's group, chipped into abelian layers"
+  frames={["x^3 + px + q = 0", "S_3 \\triangleright A_3 \\triangleright 1", "\\Delta = \\tfrac{q^2}{4} + \\tfrac{p^3}{27}", "x = u + v, \\quad u^3, v^3 = -\\tfrac{q}{2} \\pm \\sqrt{\\Delta}"]}
+  captions={["A depressed cubic.", "Its group has two abelian layers: C₂ then C₃.", "The C₂ layer costs one square root…", "…the C₃ layer one cube root: Cardano's formula."]}
+/>
+
+**Why formulas need solvable groups.** A formula with <M t="\sqrt{\ }" />, <M t="\sqrt[3]{\ }" />, … builds the roots by adjoining radicals one at a time, and each radical peels off an *abelian* layer of the group. So a formula exists only if the group can be chipped down to nothing through abelian layers — a **solvable** group. For <M t="S_3" />: <M t="S_3 \triangleright A_3 \triangleright 1" />, both layers abelian; that chain *is* Cardano's formula.
+
+<RootShuffle poly="x5-x-1" polys={["x5-x-1"]} title="The quintic x⁵ − x − 1: loop the coefficient" />
+
+Press **b1 … b4**: the constant term travels once round a point where two roots collide, and the roots trade places continuously. Loops round the four branch points generate all <M t="5! = 120" /> shuffles: the group is <M t="S_5" />. Its chain gets stuck at <M t="A_5" />, which is not abelian and has no smaller normal subgroup. No radical formula can exist.
+
+<Depth level="student">
+
+Why must a radical "layer" be abelian? Adjoining <M t="\sqrt[n]{a}" /> (with the <M t="n" />th roots of unity already present) only lets the group act by <M t="\sqrt[n]{a} \mapsto \zeta \sqrt[n]{a}" />, and multiplying by roots of unity commutes. Stacking such steps gives a chain of subgroups, each normal in the previous one with an abelian quotient.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Definition.** For a polynomial <M t="f" /> with rational coefficients and roots <M t="r_1, \dots, r_n" />, the Galois group is the set of shuffles that preserve every polynomial relation with rational coefficients:
+
+<LinkedFormula
+  tex="\begin{aligned} \mathrm{Gal}(f) = \{\, [[sigma: \sigma]] \in S_n :\ & [[rel: R(r_1,\dots,r_n) = 0]] \\ & \Rightarrow R(r_{\sigma(1)},\dots,r_{\sigma(n)}) = 0 \,\} \end{aligned}"
+  links={{ sigma: { c: 5, label: "σ — a shuffle of the roots" }, rel: { c: 2, label: "every rational relation survives" } }}
+/>
+
+<RootShuffle poly="x3-3x+1" polys={["x3-3x+1"]} chain={false} title="Hover a symbol: σ and the relations" />
+
+**Theorem (Galois, 1832).** <M t="f(x) = 0" /> is solvable by radicals if and only if <M t="\mathrm{Gal}(f)" /> is a solvable group. Since <M t="S_5" /> is not solvable, there is no general formula for degree 5 (Abel–Ruffini, 1824).
+
+<Depth level="rigorous">
+
+**Field-theoretic version.** Let <M t="K" /> be the splitting field of <M t="f" /> over <M t="\mathbb{Q}" />; <M t="\mathrm{Gal}(K/\mathbb{Q}) = \operatorname{Aut}(K/\mathbb{Q})" /> acts faithfully on the roots, giving the subgroup of <M t="S_n" /> above, with <M t="|\mathrm{Gal}| = [K:\mathbb{Q}]" /> (<M t="K/\mathbb{Q}" /> is normal and separable). The **fundamental theorem** gives an inclusion-reversing bijection <M t="H \mapsto K^H" /> between subgroups and intermediate fields, with <M t="H \trianglelefteq G \iff K^H/\mathbb{Q}" /> normal, and then <M t="\mathrm{Gal}(K^H/\mathbb{Q}) \cong G/H" />.
+
+**Radicals ⇒ solvable.** A radical tower <M t="\mathbb{Q} \subset \mathbb{Q}(\zeta) \subset \mathbb{Q}(\zeta, \alpha_1) \subset \cdots" /> with <M t="\alpha_i^{m_i} \in" /> the previous field has successive Galois groups that are abelian (cyclotomic) or cyclic (Kummer), so the Galois group of its normal closure is solvable, and a quotient of a solvable group is solvable.
+
+**x⁵ − x − 1 has group S₅.** It is irreducible mod 5 (Artin–Schreier: <M t="x^p - x - a" /> with <M t="a \neq 0" /> is irreducible over <M t="\mathbb{F}_p" />), so <M t="\mathrm{Gal}" /> contains a 5-cycle; mod 2 it factors as <M t="(x^2+x+1)(x^3+x^2+1)" />, so by Dedekind's theorem it contains a permutation of type (2,3), whose cube is a transposition. A 5-cycle and a transposition generate <M t="S_5" />. Finally <M t="A_5" /> is simple and non-abelian, so <M t="S_5" /> is not solvable. Arnold's topological proof uses exactly the coefficient loops above: commutators of monodromies stay non-trivial at every depth.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="How many shuffles of the three roots of $x^3 - 2$ preserve every rational relation?" answer={6} hint="The only relations are symmetric ones like $r_1 + r_2 + r_3 = 0$." explain="All $3! = 6$ shuffles survive: $\mathrm{Gal}(x^3 - 2) = S_3$." />
+
+<RootShuffle poly="x3-2" polys={["x3-2"]} chain={false} task={{ prompt: "Find all **6** allowed shuffles of the roots of $x^3 - 2$.", on: "found", target: 6 }} />
+
+<Exercise kind="number" prompt="Of the 24 shuffles of the four roots of $x^4 - 2$, how many are in the Galois group?" answer={8} hint="A shuffle must send opposite roots to opposite roots." explain="Keeping the pairs $\{r_1, r_3\}$ and $\{r_2, r_4\}$ gives $2 \cdot 2 \cdot 2 = 8$ shuffles: the dihedral group $D_4$." />
+
+<Exercise kind="choice" prompt="Why does $x^3 - 3x + 1$ have only 3 allowed shuffles, not 6?" choices={["Its roots are not real", "The relation $r_1^2 - 2 = r_2$ links the roots in a cycle, so only rotations survive", "Cubics always have group $C_3$"]} answer={1} hint="Look at which swaps break $r_1^2 - 2 = r_2$." explain="The roots are $2\cos\frac{2\pi}{9}, 2\cos\frac{4\pi}{9}, 2\cos\frac{8\pi}{9}$, and $r^2 - 2$ doubles the angle, sending each root to the next in a cycle. A shuffle must respect that cycle, leaving the 3 rotations: $C_3 = A_3$." />
+
+<Exercise kind="choice" prompt="Is the group $S_5$ solvable?" choices={["Yes, $S_5 \\triangleright A_5 \\triangleright 1$ works", "No — $A_5$ is simple and not abelian, so the chain gets stuck"]} answer={1} hint="A solvable chain needs every layer to be abelian." explain="$S_5/A_5 \cong C_2$ is abelian, but $A_5$ has no proper non-trivial normal subgroup and is not abelian. So $S_5$ is not solvable, and a general quintic has no radical formula." />
+
+</Try>
