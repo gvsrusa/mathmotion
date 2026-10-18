@@ -1,0 +1,100 @@
+---
+id: symplectic-geometry
+title: "Symplectic Geometry"
+level: L9
+topic: classical-mechanics
+summary: "Physics can stretch a blob of states into a thread, but it can never change its area. That one rule is the geometry behind mechanics, and the secret of simulators that stay stable for billions of years."
+prerequisites: [lagrangian-hamiltonian, manifolds]
+next: [noether-theorem, path-integrals-feynman]
+tags: [physics]
+depth: [intuition, student, rigorous]
+sources:
+  - "V. I. Arnold, Mathematical Methods of Classical Mechanics, 2nd ed. (Springer GTM 60, 1989), §16 (Liouville), ch. 8 (symplectic manifolds)"
+  - "D. McDuff, D. Salamon, Introduction to Symplectic Topology, 3rd ed. (Oxford, 2017), ch. 1–3 (Darboux, non-squeezing)"
+  - "E. Hairer, C. Lubich, G. Wanner, Geometric Numerical Integration, 2nd ed. (Springer, 2006), ch. VI (symplectic integrators, Störmer–Verlet)"
+  - "Wikipedia: Symplectic integrator (https://en.wikipedia.org/wiki/Symplectic_integrator)"
+realWorld: "Solar-system simulations that look billions of years ahead (to ask whether Mercury could one day crash into Venus) and molecular-dynamics codes for drug design all use symplectic integrators like leapfrog. An ordinary method slowly leaks or pumps energy; a symplectic one keeps the phase-space area, so the energy only wobbles and never drifts away."
+---
+
+<Hook>
+
+<Dot pose="think" say="The blob gets stretched into a long noodle. Has it grown, or shrunk?" />
+
+<PhaseSpaceFlow autoplay toggle={false} scene={false} q0={0.6} p0={1.2} r={0.6} title="Stretch, but never grow" />
+
+Watch the number "area ÷ start". The blob twists into a thin thread, yet that number stays at 1. Physics can bend a region of states however it likes, but it cannot change its **area**.
+
+</Hook>
+
+<Play>
+
+Now compare two ways a computer can step the motion forward. **Leapfrog** nudges momentum, then position, then momentum again. **Euler** updates both at once, from the old values.
+
+<PhaseSpaceFlow system="oscillator" methodToggle toggle={false} scene={false} r={0.5} title="Leapfrog versus Euler" />
+
+<Dot pose="point" say="Switch to Euler, press play, and watch the area number. Then watch the energy H." />
+
+Think of the blob as a drop of ink in a swirling, incompressible liquid: it can stretch, but there is never more or less ink. The analogy breaks in higher dimensions, where much more than volume is kept (see below).
+
+</Play>
+
+<See>
+
+Why does leapfrog keep the area? Each of its moves is a **shear**: a kick changes <M t="p" /> by an amount that depends only on <M t="q" />, and a drift changes <M t="q" /> by an amount that depends only on <M t="p" />. A shear slides layers past each other, like pushing a deck of cards, so it has area 1.
+
+<MatrixTransform matrix={[[1, 0], [-0.25, 1]]} compose={[[1, 0.5], [0, 1]]} editable={false} presets={false} title="Drift, then kick: two shears, det = 1" />
+
+Euler's step for the spring is the matrix <M t="\begin{pmatrix}1 & \Delta t\\ -\Delta t & 1\end{pmatrix}" />, with determinant <M t="1 + \Delta t^2" />. A tiny bit too big, every single step, so the area and the energy creep upward forever.
+
+<Depth level="student">
+
+**Area as a form.** The area of the parallelogram spanned by two small changes <M t="u = (\delta q_1, \delta p_1)" /> and <M t="v = (\delta q_2, \delta p_2)" /> is
+
+<M display t="\omega(u, v) = \delta q_1\,\delta p_2 - \delta p_1\,\delta q_2 = \det\begin{pmatrix}\delta q_1 & \delta q_2\\ \delta p_1 & \delta p_2\end{pmatrix}." />
+
+A map is **symplectic** if it keeps <M t="\omega" />: in one degree of freedom, its Jacobian determinant is 1. For the spring <M t="H = \tfrac12 p^2 + \tfrac12\omega^2 q^2" />, the level <M t="H = E" /> is an ellipse with area <M t="2\pi E/\omega" />, and that area is the *action*, which stays put as the flow goes round.
+
+</Depth>
+
+The rule behind all of this is **Liouville's theorem**: the exact flow of any Hamiltonian system keeps phase-space area (volume, in more dimensions). The pendulum, a planet and a gas of molecules all obey it.
+
+<Depth level="rigorous">
+
+**Symplectic manifolds.** A symplectic form on a <M t="2n" />-manifold <M t="M" /> is a closed, non-degenerate 2-form <M t="\omega" />. On <M t="T^*Q" />, <M t="\omega = \sum_i dq^i \wedge dp_i" />. Each <M t="H" /> defines a vector field by <M t="\iota_{X_H}\omega = dH" />, which in these coordinates is Hamilton's equations. Cartan's formula gives <M t="\mathcal L_{X_H}\omega = d\,\iota_{X_H}\omega + \iota_{X_H} d\omega = ddH = 0" />, so the flow <M t="\varphi_t" /> satisfies <M t="\varphi_t^*\omega = \omega" />, hence also preserves <M t="\omega^n/n!" />: Liouville's theorem.
+
+**More than volume.** Darboux: every symplectic manifold is locally <M t="(\mathbb{R}^{2n}, \sum dq^i\wedge dp_i)" />, so there are no local invariants. Gromov's non-squeezing theorem (1985): a ball <M t="B^{2n}(r)" /> embeds symplectically into a cylinder <M t="B^2(R)\times\mathbb{R}^{2n-2}" /> only if <M t="r \le R" />, although volume-preserving maps can squeeze it into any cylinder.
+
+**Integrators.** Störmer–Verlet is the composition of the exact flows of <M t="T(p)" /> and <M t="V(q)" />, each symplectic, so it is symplectic. Backward error analysis: it is the exact flow of a modified Hamiltonian <M t="\tilde H = H + O(\Delta t^2)" />, so <M t="H" /> stays within <M t="O(\Delta t^2)" /> for exponentially long times (Hairer–Lubich–Wanner, ch. IX).
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Symplectic form and Liouville's theorem.** Phase-space area is the 2-form
+
+<LinkedFormula
+  tex="[[area: \omega]] = d[[q: q]] \wedge d[[p: p]], \qquad \varphi_t^{*}\,[[area: \omega]] = [[area: \omega]]"
+  links={{ area: { c: 5, label: "ω — oriented area of the blob" }, q: { c: 1, label: "q — position" }, p: { c: 2, label: "p — momentum" } }}
+/>
+
+<PhaseSpaceFlow toggle={false} q0={-1} p0={1.4} r={0.45} title="Hover a symbol to see its part" />
+
+The Hamiltonian flow <M t="\varphi_t" /> pulls <M t="\omega" /> back to itself: every region of states keeps its area for all time.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="One Euler step for the spring (with $\omega = 1$, $\Delta t = 0.1$) multiplies area by $1 + \Delta t^2 = 1.01$. By what factor has the area grown after 100 steps? (decimal)" answer={2.705} tolerance={0.01} hint="Multiply 1.01 by itself 100 times." explain="$1.01^{100} \approx 2.705$: the blob has nearly tripled, so a long simulation would be garbage." />
+
+<PhaseSpaceFlow system="oscillator" methodToggle toggle={false} scene={false} task={{ prompt: "Use the non-symplectic steps: grow the blob to at least $1.5\\times$ its starting area.", atLeast: 1.5, on: "area" }} />
+
+<Exercise kind="choice" prompt="What is the determinant of the shear $\begin{pmatrix}1 & 0.5\\ 0 & 1\end{pmatrix}$?" choices={["$0.5$", "$1$", "$1.5$", "$0$"]} answer={1} hint="For a triangular matrix, multiply the diagonal." explain="$1 \cdot 1 - 0.5 \cdot 0 = 1$: shears keep area, which is why leapfrog (built from shears) is symplectic." />
+
+<Exercise kind="number" prompt="For $H = \tfrac12 p^2 + \tfrac12 q^2$, the level $H = 1.5$ is a circle. What area does it enclose? (decimal)" answer={9.425} tolerance={0.01} hint="The area is $2\pi E/\omega$, or find the radius: $p^2 + q^2 = 3$." explain="Radius $\sqrt 3$, so the area is $3\pi \approx 9.425$, matching $2\pi E/\omega = 2\pi(1.5)/1$." />
+
+<Exercise kind="choice" prompt="Over a very long run, what does a symplectic integrator do to the energy $H$?" choices={["Keeps it exactly constant", "Lets it wobble a little but never drift away", "Makes it grow steadily", "Makes it decay to zero"]} answer={1} hint="It exactly follows a slightly different Hamiltonian." explain="Leapfrog is the exact flow of a nearby $\tilde H$, so the true $H$ wobbles by $O(\Delta t^2)$ but has no long-term drift." />
+
+</Try>
