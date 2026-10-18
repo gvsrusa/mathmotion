@@ -1,0 +1,107 @@
+---
+id: renormalization
+title: "The Renormalisation Idea"
+level: L9
+topic: qft
+summary: "Zoom out of a magnet, blur away the details, and ask what the new, coarser magnet looks like. The answer tells you which details matter at every scale — and which never did."
+prerequisites: [path-integrals-feynman]
+next: [noether-theorem, gauge-fiber-bundles]
+tags: [physics]
+depth: [intuition, student, rigorous]
+sources:
+  - "L. P. Kadanoff, Scaling laws for Ising models near Tc, Physics 2, 263 (1966)"
+  - "K. G. Wilson, The renormalization group and critical phenomena, Nobel lecture (1982), Rev. Mod. Phys. 55, 583 (1983)"
+  - "J. Cardy, Scaling and Renormalization in Statistical Physics (Cambridge, 1996), ch. 3"
+  - "L. Onsager, Crystal statistics I, Phys. Rev. 65, 117 (1944) — exact critical coupling of the 2D Ising model"
+  - "Wikipedia: Renormalization group (https://en.wikipedia.org/wiki/Renormalization_group)"
+realWorld: "Renormalisation explains why water at its critical point and a magnet at its Curie temperature share the same exponents, and it is why the strength of electromagnetism changes slightly with energy (about 1/137 at low energy, about 1/128 at the energies of the LHC). Image pyramids and multigrid solvers use the same coarse-graining trick."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Here is a magnet made of tiny arrows, up (white) or down (dark). Let's squint at it. Press zoom out!" />
+
+<LatticeZoom control={false} K={0.44} title="Squint at a magnet" />
+
+Each zoom replaces a 3×3 block by its **majority vote**. At this special setting the picture looks about as patchy after every zoom. That is a magnet at its critical point.
+
+</Hook>
+
+<Play>
+
+Turn the **coupling K** (how strongly neighbours want to agree). Then zoom out three times and watch the percentage of agreeing neighbours.
+
+<LatticeZoom K={0.3} />
+
+<Dot pose="point" say="Low K: zooming makes it MORE random. High K: zooming makes it MORE ordered. Can you find the K where nothing changes?" />
+
+It is like looking at a pointillist painting from further and further away: dots merge into patches. The analogy breaks because here we also ask what *rule* the patches obey, not just what they look like.
+
+</Play>
+
+<See>
+
+After each zoom we measure how strongly neighbouring blocks agree and turn that into an **effective coupling** <M t="K_{\text{eff}}" />. The green dots on the line show it changing: the coupling **flows**.
+
+<LatticeZoom K={0.6} title="A cold magnet flows towards order" />
+
+Three destinations: <M t="K = 0" /> (pure noise), <M t="K = \infty" /> (all aligned), and a knife-edge <M t="K_c \approx 0.4407" /> in between where the flow stands still. That still point is a **fixed point**.
+
+<Depth level="student">
+
+Coarse-graining can be done exactly in one dimension. Summing over every other spin of an Ising chain <M t="-\beta H = K\sum_i s_i s_{i+1}" /> gives a chain of the same form with
+
+<M display t="K' = \tfrac12\ln\cosh 2K." />
+
+Since <M t="K' < K" /> for every <M t="K > 0" />, the 1D flow always runs to <M t="K = 0" />: a 1D magnet never orders at any temperature above zero. In 2D the Migdal–Kadanoff approximation <M t="K' = \tfrac12\ln\cosh 4K" /> has an unstable fixed point near <M t="0.305" />. Onsager's exact answer is <M t="K_c = \tfrac12\ln(1+\sqrt2) \approx 0.4407" />.
+
+</Depth>
+
+Quantum field theory needs the same idea. The sum over paths includes wiggles at every tiny scale, and they make the loop diagrams blow up. Renormalisation says: blur out wiggles shorter than a cutoff, and let the couplings **run** with the scale.
+
+<FormulaMorph
+  title="Running couplings"
+  frames={["K | \\to | K' | \\to | K''", "g(\\mu) | \\to | g(\\mu / b)", "\\mu\\frac{dg}{d\\mu} | = | \\beta(g)", "\\beta(g^*) | = | 0"]}
+  captions={["Zoom out: the coupling changes.", "In QFT: the coupling depends on the energy scale μ.", "The beta function says how fast it runs.", "Fixed points: scale-invariant theories."]}
+/>
+
+<Depth level="rigorous">
+
+**Wilsonian RG.** Split the field into slow and fast modes, <M t="\phi = \phi_< + \phi_>" />, with momenta below and above <M t="\Lambda/b" />, and integrate out the fast ones:
+
+<M display t="e^{-S'_{\Lambda/b}[\phi_<]} = \int\mathcal D\phi_>\,e^{-S_\Lambda[\phi_< + \phi_>]}." />
+
+After rescaling <M t="x \to x/b" /> this defines a map <M t="R_b" /> on the space of couplings, with <M t="R_b R_{b'} = R_{bb'}" /> (a semigroup). Near a fixed point <M t="K^*" />, linearise: <M t="\delta K' = b^{y}\,\delta K" />. Directions with <M t="y > 0" /> are **relevant** (they grow; temperature at the Ising point, <M t="y_t = 1/\nu = 1" /> in 2D), <M t="y < 0" /> are **irrelevant**. Irrelevant couplings explain **universality**: microscopically different systems flow to the same fixed point and share exponents. In QED the one-loop beta function <M t="\beta(e) = \frac{e^3}{12\pi^2}" /> makes the charge grow at short distances. In QCD <M t="\beta(g) < 0" /> (asymptotic freedom), so quarks interact weakly at high energy.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Renormalisation group.** Coarse-graining by a factor <M t="b" /> maps the coupling <M t="K" /> to a new one. Fixed points of that map are scale-invariant:
+
+<LinkedFormula
+  tex="[[flow: K']] = R_{[[block: b]]}([[lattice: K]]), \qquad [[fixed: K^*]] = R_b(K^*)"
+  links={{ flow: { c: 2, label: "K′ — coupling after one zoom" }, block: { c: 5, label: "b — block size (3×3 here)" }, lattice: { c: 1, label: "K — coupling of the fine lattice" }, fixed: { c: 3, label: "K* — fixed point (critical point)" } }}
+/>
+
+<LatticeZoom K={0.44} level={1} title="Hover a symbol to see its part" />
+
+Couplings that grow under zooming are **relevant**; those that shrink are **irrelevant** and wash out. This is why simple theories describe complicated matter.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Start with an $81 \times 81$ lattice and replace $3 \times 3$ blocks by one spin, twice. How many spins wide is the result?" answer={9} hint="Each step divides the width by 3." explain="$81 \to 27 \to 9$." />
+
+<Exercise kind="number" prompt="For the 1D Ising chain, $K' = \frac12\ln\cosh 2K$. What is $K'$ when $K = 1$? (decimal)" answer={0.6625} tolerance={0.005} hint="$\cosh 2 \approx 3.762$." explain="$\frac12\ln 3.762 \approx 0.6625$, smaller than 1: the chain flows towards disorder." />
+
+<LatticeZoom K={0.25} task={{ on: "K", prompt: "Find the critical point: set $K$ within 0.02 of $K_c = 0.4407$.", target: 0.4407, tolerance: 0.02 }} />
+
+<LatticeZoom K={0.6} task={{ on: "flow", prompt: "Make the flow run towards randomness: after three zoom-outs $K_{\\text{eff}}$ must be at least 0.15 lower than at the start.", atMost: -0.15 }} />
+
+<Exercise kind="choice" prompt="Why do water near its critical point and a magnet near its Curie point share the same critical exponents?" choices={["They are made of the same atoms", "Both flow to the same fixed point; the details are irrelevant couplings", "It is a coincidence", "Because both are quantum systems"]} answer={1} hint="What happens to irrelevant couplings as you zoom out?" explain="Under coarse-graining the microscopic differences shrink away, and both systems flow to the same (Ising) fixed point: universality." />
+
+</Try>

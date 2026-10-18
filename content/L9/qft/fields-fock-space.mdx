@@ -1,0 +1,107 @@
+---
+id: fields-fock-space
+title: "Fields & Fock Space"
+level: L9
+topic: qft
+summary: "Space is a mattress of springs. Pluck it and the wobble splits into notes; quantise each note and its energy comes in lumps. Those lumps are particles."
+prerequisites: [schrodinger-equation, special-relativity]
+next: [path-integrals-feynman, dualities-susy, tqft-quantum-groups]
+tags: [physics, quantum]
+depth: [intuition, student, rigorous]
+sources:
+  - "A. Zee, Quantum Field Theory in a Nutshell, 2nd ed. (Princeton, 2010), ch. I.1–I.8 (the mattress picture)"
+  - "M. E. Peskin & D. V. Schroeder, An Introduction to Quantum Field Theory (Westview, 1995), ch. 2 (free Klein–Gordon field, Fock space)"
+  - "D. Tong, Lectures on Quantum Field Theory (Cambridge, 2006), ch. 2 (https://www.damtp.cam.ac.uk/user/tong/qft.html)"
+  - "Wikipedia: Fock space (https://en.wikipedia.org/wiki/Fock_space)"
+  - "Wikipedia: Normal mode (https://en.wikipedia.org/wiki/Normal_mode)"
+realWorld: "Every photon from a lamp, every phonon carrying heat through a microchip and every electron in a wire is a quantum of a field. Lasers, LEDs, solar cells and the Higgs boson discovery at CERN all rest on counting quanta in field modes, which is exactly what Fock space does."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Grab a bead and pull it. Let go. Does the chain wobble randomly, or is there a hidden pattern?" />
+
+<SpringMattress modes={false} title="A row of beads on springs" />
+
+The wobble looks messy. But the green bars underneath never change: the motion is a mix of a few pure **notes**, and each note keeps its own energy forever.
+
+</Hook>
+
+<Play>
+
+Press **mode 1**, then **mode 2**, then **mode 3**. Each is a clean shape where every bead moves in step at one frequency.
+
+<SpringMattress beads={6} startMode={2} title="Pure notes of the chain" />
+
+<Dot pose="point" say="Higher modes have more wiggles and higher frequencies ω. Pluck the end bead and see which notes it rings." />
+
+Think of a guitar string: pluck it anywhere and you hear a mix of harmonics. The analogy breaks at the next step — a quantum string can only hold energy in whole lumps.
+
+</Play>
+
+<See>
+
+Now make the springs quantum. Each note is its own harmonic oscillator, and a quantum oscillator's energy comes in steps of <M t="\hbar\omega" />. Add lumps with the **+** buttons.
+
+<SpringMattress mode="quanta" modes={false} beads={6} occupation={[1, 0, 2, 0, 0, 0]} title="Count the quanta in each note" />
+
+A list of how many lumps sit in each note — like <M t="|1,0,2,0,0,0\rangle" /> — is a complete description of the state. A lump in note <M t="k" /> behaves exactly like **one particle** with energy <M t="\hbar\omega_k" />.
+
+<Depth level="student">
+
+For <M t="N" /> beads of mass <M t="m" /> joined by springs <M t="k" /> with fixed ends, the equations <M t="m\ddot u_j = k(u_{j+1} - 2u_j + u_{j-1})" /> decouple in normal coordinates <M t="q_n = \sum_j \varphi_n(j) u_j" /> with <M t="\varphi_n(j) = \sqrt{\tfrac{2}{N+1}}\sin\tfrac{jn\pi}{N+1}" />, giving
+
+<M display t="\omega_n = 2\sqrt{k/m}\,\sin\frac{n\pi}{2(N+1)}, \qquad n = 1,\dots,N." />
+
+Each <M t="q_n" /> is an independent oscillator. Quantising it gives ladder operators <M t="a_n, a_n^\dagger" /> with <M t="a_n^\dagger|\dots,n_n,\dots\rangle = \sqrt{n_n+1}\,|\dots,n_n+1,\dots\rangle" />.
+
+</Depth>
+
+Let the beads get closer and closer until the chain is a smooth **field** <M t="\phi(x,t)" /> filling space. The notes become waves with momentum <M t="p" />, and relativity fixes their energy: <M t="E^2 = p^2c^2 + m^2c^4" />.
+
+<FormulaMorph
+  title="From beads to a field"
+  frames={["u_j(t) | , | j = 1 \\dots N", "q_n | \\to | \\omega_n", "\\phi(x,t) | \\to | \\omega_p", "\\omega_p | = | \\sqrt{p^2 + m^2}"]}
+  captions={["A row of beads, each with its own height.", "Normal modes: N independent notes.", "Infinitely many beads: a field with a note for every momentum p.", "Relativity (c = ħ = 1) fixes each note's frequency: a particle of mass m."]}
+/>
+
+<Depth level="rigorous">
+
+**Free scalar field.** The Klein–Gordon Lagrangian density <M t="\mathcal L = \tfrac12(\partial_\mu\phi)^2 - \tfrac12 m^2\phi^2" /> is the continuum limit of the chain plus an on-site spring <M t="m^2" />. Expanding
+
+<M display t="\phi(\mathbf x) = \int \frac{d^3p}{(2\pi)^3}\frac{1}{\sqrt{2\omega_p}}\left(a_{\mathbf p} e^{i\mathbf p\cdot\mathbf x} + a_{\mathbf p}^\dagger e^{-i\mathbf p\cdot\mathbf x}\right)" />
+
+with <M t="[a_{\mathbf p}, a^\dagger_{\mathbf q}] = (2\pi)^3\delta^3(\mathbf p - \mathbf q)" /> gives <M t="H = \int \frac{d^3p}{(2\pi)^3}\,\omega_p\left(a^\dagger_{\mathbf p}a_{\mathbf p} + \tfrac12[a_{\mathbf p},a^\dagger_{\mathbf p}]\right)" />. The infinite zero-point constant is dropped by normal ordering. **Fock space** is <M t="\mathcal F = \bigoplus_{n\ge 0} \mathrm{Sym}^n(\mathcal H_1)" />: the vacuum <M t="|0\rangle" /> (with <M t="a_{\mathbf p}|0\rangle = 0" />), one-particle states <M t="a^\dagger_{\mathbf p}|0\rangle" />, symmetric two-particle states, and so on. Bosons are automatically identical: <M t="a^\dagger_{\mathbf p}a^\dagger_{\mathbf q} = a^\dagger_{\mathbf q}a^\dagger_{\mathbf p}" />. A state with definite occupation numbers has <M t="\langle\phi\rangle = 0" />. The visual's moving beads show each mode's energy, not a literal motion.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Fock space.** A free field is a collection of independent oscillators, one per mode <M t="k" />. A state lists the occupation numbers <M t="|n_1, n_2, \dots\rangle" />, and its energy is
+
+<LinkedFormula
+  tex="E = \sum_k \hbar\,[[omega: \omega_k]]\left([[n: n_k]] + [[half: \tfrac12]]\right)"
+  links={{ omega: { c: 1, label: "ω_k — frequency of mode k" }, n: { c: 5, label: "n_k — number of quanta (particles) in mode k" }, half: { c: 3, label: "½ — zero-point energy of the vacuum" } }}
+/>
+
+<SpringMattress mode="quanta" modes={false} beads={5} occupation={[0, 0, 0, 0, 0]} title="Hover a symbol to see its part" />
+
+A particle is one quantum <M t="n_k \to n_k + 1" /> of a field mode. The empty state <M t="|0,0,\dots\rangle" /> still jiggles: that is the **vacuum energy**.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="A chain of $N = 3$ beads with $k = m = 1$. What is $\omega_2 = 2\sin\frac{2\pi}{8}$? (decimal)" answer={1.414} tolerance={0.01} hint="$\sin\frac{\pi}{4} = \frac{\sqrt2}{2}$." explain="$\omega_2 = 2 \cdot \frac{\sqrt2}{2} = \sqrt2 \approx 1.414$." />
+
+<Exercise kind="number" prompt="Same chain: $\omega_1 \approx 0.765$, $\omega_3 \approx 1.848$. How much energy above the vacuum does $|2,0,1\rangle$ have, in units of $\hbar$? (decimal)" answer={3.378} tolerance={0.01} hint="Two quanta of mode 1 and one quantum of mode 3; the ½'s cancel against the vacuum." explain="$2\omega_1 + \omega_3 = 2(0.765) + 1.848 \approx 3.378$." />
+
+<SpringMattress mode="quanta" modes={false} beads={6} task={{ prompt: "Build a state with exactly 4 quanta in total.", target: 4 }} />
+
+<Exercise kind="choice" prompt="What does the creation operator $a^\dagger$ do to $|n\rangle$?" choices={["$a^\\dagger|n\\rangle = |n-1\\rangle$", "$a^\\dagger|n\\rangle = \\sqrt{n+1}\\,|n+1\\rangle$", "$a^\\dagger|n\\rangle = n\\,|n\\rangle$", "$a^\\dagger|n\\rangle = 0$"]} answer={1} hint="It creates one more quantum." explain="$a^\dagger$ adds one quantum, with factor $\sqrt{n+1}$ so that $a^\dagger a$ counts: $a^\dagger a|n\rangle = n|n\rangle$." />
+
+<SpringMattress modes={false} beads={6} pluck={1} task={{ on: "dominant", prompt: "Set the chain moving so that **mode 2** holds the most energy.", target: 2 }} />
+
+</Try>

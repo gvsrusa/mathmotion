@@ -1,0 +1,103 @@
+---
+id: gauge-fiber-bundles
+title: "Gauge Theory & Fibre Bundles"
+level: L9
+topic: gauge-symmetry
+summary: "Glue a little space above every point of a circle — with or without a twist. Carry an arrow once round and it may come home changed. Forces of nature are exactly this twist."
+prerequisites: [noether-theorem, geodesics-connections]
+next: [tqft-quantum-groups, dualities-susy]
+tags: [physics]
+depth: [intuition, student, rigorous]
+sources:
+  - "M. Nakahara, Geometry, Topology and Physics, 2nd ed. (IOP, 2003), ch. 9–10 (fibre bundles, connections)"
+  - "J. Baez & J. P. Muniain, Gauge Fields, Knots and Gravity (World Scientific, 1994), part II"
+  - "T. T. Wu & C. N. Yang, Concept of nonintegrable phase factors and global formulation of gauge fields, Phys. Rev. D 12, 3845 (1975)"
+  - "Y. Aharonov & D. Bohm, Significance of electromagnetic potentials in the quantum theory, Phys. Rev. 115, 485 (1959)"
+  - "Wikipedia: Fiber bundle (https://en.wikipedia.org/wiki/Fiber_bundle)"
+realWorld: "The Standard Model of particle physics is a gauge theory with group U(1) × SU(2) × SU(3): electromagnetism, the weak force and the strong force are connections on bundles. The Aharonov–Bohm phase has been measured with electron beams, and the same geometric phase shows up in Foucault pendulums, optical fibres and topological materials."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Take a paper strip, give it a half twist, tape the ends. Now walk my orange arrow once around…" />
+
+<TwistedRibbon modes={false} halfTwists={1} title="An arrow on a Möbius band" />
+
+Press play. The arrow never flips along the way, yet it comes home pointing the **opposite** way to the pink starting arrow. The twist is in how the pieces are glued.
+
+</Hook>
+
+<Play>
+
+Switch between the **cylinder**, the **Möbius band** and more twists. Drag the picture to turn it. Blue and pink are the two faces.
+
+<TwistedRibbon halfTwists={0} />
+
+<Dot pose="think" say="On the cylinder the arrow comes back the same. Which other ribbons flip it?" />
+
+Think of a ribbon as a circle with a tiny ruler stuck on at every point. Locally every ribbon looks like a flat strip. The analogy breaks globally: the twist lives nowhere in particular, only in the whole loop.
+
+</Play>
+
+<See>
+
+That is a **fibre bundle**: a base space (the circle), a fibre over each point (the ruler), glued together smoothly. The Möbius band is a bundle that is *not* a plain product <M t="S^1 \times \mathbb R" />.
+
+Quantum mechanics glues a **clock** over every point instead: the phase of the wavefunction. A **connection** <M t="A" /> is the rule for how the hand should turn as you move.
+
+<TwistedRibbon mode="phase" modes={false} flux={90} title="A clock at every point" />
+
+After one lap the hand is turned by the **flux** <M t="\Phi = \oint A" />. Now slide the **gauge λ**: every clock's local reading changes, but the lap mismatch does not. Only the mismatch is physical.
+
+<Depth level="student">
+
+Along a loop <M t="C" /> carry the phase by <M t="\frac{d\varphi}{d\theta} = A(\theta)" />. After one lap, <M t="\varphi(2\pi) - \varphi(0) = \oint_C A" />. A **gauge transformation** re-labels each clock, <M t="\psi \to e^{i\lambda(\theta)}\psi" />, and changes the connection to <M t="A \to A + \frac{d\lambda}{d\theta}" />. Since <M t="\lambda" /> comes back to itself after one lap, <M t="\oint d\lambda = 0" />, and the **holonomy** <M t="e^{i\oint A}" /> is gauge invariant. In electromagnetism <M t="A" /> is <M t="\tfrac{q}{\hbar}" /> times the vector potential, and <M t="\oint A" /> is the magnetic flux enclosed: the **Aharonov–Bohm** phase, felt even where the magnetic field is zero.
+
+</Depth>
+
+<FormulaMorph
+  title="From global to local symmetry"
+  frames={["\\psi \\to e^{i\\alpha}\\psi", "\\psi \\to e^{i\\alpha(x)}\\psi", "\\partial_\\mu \\to D_\\mu | = | \\partial_\\mu - iA_\\mu", "F | = | dA"]}
+  captions={["Noether: one phase everywhere gives charge conservation.", "Allow a different phase at each point…", "…then derivatives need a connection A to compare neighbouring clocks.", "Its curvature F is the electromagnetic field."]}
+/>
+
+<Depth level="rigorous">
+
+**Principal bundles.** A principal <M t="G" />-bundle <M t="\pi: P \to M" /> has a free right <M t="G" />-action that is transitive on fibres and locally trivial: <M t="\pi^{-1}(U_i) \cong U_i \times G" />. Transition functions <M t="g_{ij}: U_i\cap U_j \to G" /> satisfy the cocycle condition <M t="g_{ij}g_{jk} = g_{ik}" />. A connection is a <M t="\mathfrak g" />-valued 1-form <M t="\omega" /> on <M t="P" />. Its local pull-backs <M t="A_i" /> transform as
+
+<M display t="A_j = g_{ij}^{-1}A_i\,g_{ij} + g_{ij}^{-1}dg_{ij}," />
+
+and the curvature is <M t="F = dA + A\wedge A" />. Parallel transport around a loop <M t="\gamma" /> gives the holonomy <M t="\mathcal P\exp\oint_\gamma A \in G" />, defined up to conjugation. The Wilson loop <M t="\mathrm{tr}\,\mathcal P e^{\oint A}" /> is gauge invariant. Real line bundles over <M t="S^1" /> are classified by <M t="\pi_0(GL_1\mathbb R) = \mathbb Z/2" />: cylinder or Möbius, with holonomy <M t="\pm1" /> of the flat connection. <M t="U(1)" /> bundles over <M t="S^2" /> are classified by the first Chern number <M t="\frac{1}{2\pi}\int F \in \mathbb Z" /> (Dirac's monopole quantisation). Yang–Mills theory takes the action <M t="S \propto \frac{1}{g^2}\int\mathrm{tr}\,F\wedge\star F" /> with <M t="G = SU(2), SU(3)" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Holonomy of a connection.** Transport a phase once around a loop <M t="C" /> in the base. It returns multiplied by
+
+<LinkedFormula
+  tex="[[flux: e^{i\Phi}]] = \exp\left(i\oint_{[[base: C]]} A\right)"
+  links={{ flux: { c: 3, label: "e^{iΦ} — the holonomy (phase picked up)" }, base: { c: 1, label: "C — the loop in the base space" } }}
+/>
+
+<TwistedRibbon mode="phase" modes={false} flux={135} finished title="Hover a symbol to see its part" />
+
+A **gauge theory** is physics built from a connection on a bundle. Its field strength is the curvature, and its gauge-invariant observables are holonomies.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="An arrow is carried once around a Möbius band without ever flipping. What is the holonomy?" choices={["$+1$", "$-1$", "$i$", "$0$"]} answer={1} hint="Which way does the orange arrow point at the end, compared with the pink one?" explain="The half-twist glues the fibre to itself reversed, so the arrow returns as its negative: holonomy $-1$." />
+
+<TwistedRibbon modes={false} halfTwists={0} task={{ on: "halfTwists", prompt: "Find a ribbon that is **not** the Möbius band but still flips the arrow.", target: 3 }} />
+
+<TwistedRibbon mode="phase" modes={false} flux={90} task={{ on: "mismatch", prompt: "Set the flux so that one lap turns the hand exactly upside down (180°).", target: 180, tolerance: 3 }} />
+
+<Exercise kind="number" prompt="The flux through the loop is $\Phi = 450^\circ$. After one lap, by how many degrees (between −180 and 180) is the hand turned?" answer={90} tolerance={0.5} hint="A full turn of 360° looks like no turn at all." explain="$450^\circ - 360^\circ = 90^\circ$: only $e^{i\Phi}$ matters." />
+
+<Exercise kind="choice" prompt="A gauge transformation $A \to A + d\lambda$ (with $\lambda$ periodic around the loop) changes the holonomy how?" choices={["Multiplies it by $e^{i\lambda}$", "It does not change it", "Reverses its sign", "Sets it to 1"]} answer={1} hint="What is $\oint d\lambda$ around a closed loop?" explain="$\oint d\lambda = \lambda(\text{end}) - \lambda(\text{start}) = 0$, so the holonomy is gauge invariant." />
+
+</Try>
