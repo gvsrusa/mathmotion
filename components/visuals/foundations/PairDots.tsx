@@ -20,8 +20,11 @@ export type PairDotsProps = {
   /** Start already paired up. */
   paired?: boolean;
   title?: string;
-  /** on: "n" (dots, single; default), "sum" (a + b), "pairs", "leftover" (0 or 1, counted only once paired). */
-  task?: TaskSpec & { on?: "n" | "sum" | "pairs" | "leftover" };
+  /**
+   * on: "n" (dots, single; default), "sum" (a + b), "oddSum" (a + b, counted only when a and b are both odd and
+   * "Put together" is pressed), "pairs", "leftover" (0 or 1, counted only once paired).
+   */
+  task?: TaskSpec & { on?: "n" | "sum" | "oddSum" | "pairs" | "leftover" };
 };
 
 type D = { g: "a" | "b"; x: number; y: number; lone: boolean };
@@ -44,7 +47,13 @@ export function PairDots({ mode = "single", n: n0 = 7, a: a0 = 3, b: b0 = 5, max
   const total = mode === "sum" ? a + b : n;
   const { pairs, leftover } = pairUp(total);
   const on = task?.on ?? (mode === "sum" ? "sum" : "n");
-  const done = useTask(task, on === "pairs" ? (paired ? pairs : NaN) : on === "leftover" ? (paired ? leftover : NaN) : on === "sum" ? a + b : n);
+  const val =
+    on === "pairs" ? (paired ? pairs : NaN)
+    : on === "leftover" ? (paired ? leftover : NaN)
+    : on === "sum" ? a + b
+    : on === "oddSum" ? (a % 2 === 1 && b % 2 === 1 && joined ? a + b : NaN)
+    : n;
+  const done = useTask(task, val);
   const spring = reduced ? { duration: 0 } : { type: "spring" as const, stiffness: 220, damping: 20 };
 
   // ---------- layout ----------
@@ -116,11 +125,11 @@ export function PairDots({ mode = "single", n: n0 = 7, a: a0 = 3, b: b0 = 5, max
               }} />
           ) : (
             <>
-              <Slider label="a" value={a} min={1} max={Math.floor(max / 2)} onChange={(v) => {
+              <Slider label="first" value={a} min={1} max={Math.floor(max / 2)} onChange={(v) => {
                   setA(v);
                   setJoined(false);
                 }} color="var(--link-1)" />
-              <Slider label="b" value={b} min={1} max={Math.floor(max / 2)} onChange={(v) => {
+              <Slider label="second" value={b} min={1} max={Math.floor(max / 2)} onChange={(v) => {
                   setB(v);
                   setJoined(false);
                 }} color="var(--link-2)" />

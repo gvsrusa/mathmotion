@@ -1,6 +1,6 @@
 "use client";
 // @visual ssr
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { Frame, fmt } from "./shared";
 import { TaskBanner, useTask, type TaskSpec } from "@/components/lesson/Task";
@@ -22,9 +22,18 @@ export type NumberLineProps = {
   task?: TaskSpec;
   link?: string;
   linkColorSlot?: number;
+  /** Show values as fractions with this denominator (e.g. 4 → "3/4", "5/4") on the handle and the step ticks. */
+  frac?: number;
 };
 
-/** Draggable number line. Keyboard: ←/→ (or ↓/↑) step, Home/End jump to ends. */
+const fracText = (v: number, d: number) => {
+  const n = Math.round(v * d);
+  return n % d === 0 ? String(n / d).replace("-", "−") : `${n < 0 ? "−" : ""}${Math.abs(n)}/${d}`;
+};
+
+/** Draggable number line. Keyboard: ←/→ (or ↓/↑) step, Home/End jump to ends. On narrow screens the
+ * horizontal line keeps its labels readable (it re-fits its drawing width and labels every 2nd/5th… number
+ * when space is short). `frac` shows values as fractions. task value = position. */
 export function NumberLine({
   min = -10,
   max = 10,
@@ -37,6 +46,7 @@ export function NumberLine({
   task,
   link,
   linkColorSlot = 1,
+  frac,
 }: NumberLineProps) {
   const [value, setValue] = useState(initial);
   const svg = useRef<SVGSVGElement>(null);
@@ -45,7 +55,17 @@ export function NumberLine({
   const done = useTask(task, value);
   const l = useLink(link);
 
-  const L = vertical ? 300 : 640;
+  // Horizontal: the drawing width follows the real width on narrow screens (≥ 300, ≤ 640 viewBox units),
+  // so labels and the handle keep their pixel size on phones instead of shrinking to ~6 px.
+  const [Lh, setLh] = useState(640);
+  useEffect(() => {
+    const el = svg.current?.parentElement;
+    if (vertical || !el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(([e]) => setLh(Math.round(Math.max(300, Math.min(640, e.contentRect.width)))));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [vertical]);
+  const L = vertical ? 300 : Lh;
   const pad = 30;
   const pos = (v: number) => pad + ((v - min) / (max - min)) * (L - 2 * pad);
   const set = (v: number) => {
@@ -64,6 +84,10 @@ export function NumberLine({
 
   const ticks = [];
   for (let v = Math.ceil(min); v <= max; v++) ticks.push(v);
+  // label every k-th whole number so labels never overlap (k = 1, 2, 5, 10, …)
+  const unit = (L - 2 * pad) / Math.max(1e-9, max - min);
+  const every = vertical ? 1 : [1, 2, 5, 10, 20, 50, 100].find((k) => unit * k >= 24) ?? 100;
+  const fracLabels = !!frac && !vertical && step < 1 && unit * step >= 30;
   const color = linkColor(linkColorSlot);
   // in vertical mode the axis runs bottom→top
   const P = (v: number) => (vertical ? L - pos(v) : pos(v));
@@ -95,7 +119,16 @@ export function NumberLine({
             .filter((v) => Math.abs(v - Math.round(v)) > 1e-9)
             .map((v) => {
               const p = at(v);
-              return <line key={`m${v}`} {...(vertical ? { x1: 57, x2: 63, y1: p.y, y2: p.y } : { x1: p.x, x2: p.x, y1: 57, y2: 63 })} stroke="var(--muted)" strokeOpacity={0.6} />;
+              return (
+                <g key={`m${v}`}>
+                  <line {...(vertical ? { x1: 57, x2: 63, y1: p.y, y2: p.y } : { x1: p.x, x2: p.x, y1: 57, y2: 63 })} stroke="var(--muted)" strokeOpacity={0.6} />
+                  {fracLabels && (
+                    <text x={p.x} y={86} textAnchor="middle" fontSize={11} fill="var(--muted)" className="font-mono">
+                      {fracText(v, frac!)}
+                    </text>
+                  )}
+                </g>
+              );
             })}
         {ticks.map((v) => {
           const p = at(v);
@@ -113,7 +146,7 @@ export function NumberLine({
                 fill={v === 0 ? "var(--ink)" : "var(--muted)"}
                 className="font-mono"
               >
-                {vertical && v === 0 ? "0 ground" : String(v).replace("-", "−")}
+                {vertical && v === 0 ? "0 ground" : v % every === 0 ? String(v).replace("-", "−") : ""}
               </text>
             </g>
           );
@@ -158,7 +191,7 @@ export function NumberLine({
           aria-valuemin={min}
           aria-valuemax={max}
           aria-valuenow={value}
-          aria-valuetext={String(value).replace("-", "minus ")}
+          aria-valuetext={(frac ? fracText(value, frac) : String(value)).replace(/[-−]/, "minus ")}
           onKeyDown={(e) => {
             const k = e.key;
             if (k === "ArrowRight" || k === "ArrowUp") set(value + step);
@@ -173,7 +206,7 @@ export function NumberLine({
         >
           <circle r={l.on ? 13 : 11} fill={color} stroke="var(--surface)" strokeWidth={3} />
           <text y={vertical ? 4 : -20} x={vertical ? -38 : 0} textAnchor="middle" fontSize={15} fill={color} className="font-mono font-bold">
-            {fmt(value)}
+            {frac ? fracText(value, frac) : fmt(value)}
           </text>
         </motion.g>
       </svg>

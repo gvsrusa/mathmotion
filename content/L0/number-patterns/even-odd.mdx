@@ -34,7 +34,7 @@ Slide to change how many dots. Pair them up. Which numbers leave someone alone?
 
 <Dot pose="point" say="2, 4, 6, 8, 10 — everyone has a partner. 1, 3, 5, 7, 9 — one is always alone!" />
 
-Look at the **last digit**. Even numbers end in 0, 2, 4, 6 or 8. Odd numbers end in 1, 3, 5, 7 or 9. Even 1,000,001 is odd!
+Look at the **last digit**. Even numbers end in 0, 2, 4, 6 or 8. Odd numbers end in 1, 3, 5, 7 or 9. So 1,000,001 is odd!
 
 </Play>
 
@@ -91,7 +91,7 @@ An integer <M t="n" /> is even iff <M t="2 \mid n" />, odd iff <M t="n = 2k+1" /
 
 <Exercise kind="choice" prompt="Odd + odd is always…" choices={["Even", "Odd", "It depends"]} answer={0} hint="The two lonely dots pair up." explain="The leftover dots from each odd number become one more pair." />
 
-<PairDots mode="sum" a={2} b={2} task={{ prompt: "Pick two odd numbers that add up to 10, then press 'Put together'.", target: 10, on: "sum" }} title="Two odds make 10" />
+<PairDots mode="sum" a={2} b={2} task={{ prompt: "Pick two odd numbers that add up to 10, then press 'Put together'.", target: 10, on: "oddSum" }} title="Two odds make 10" />
 
 <Exercise kind="number" prompt="How many pairs can you make from 18 socks?" answer={9} hint="Half of 18." explain="18 = 2 × 9: 9 pairs, none left over." />
 

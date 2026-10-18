@@ -16,7 +16,7 @@ export type FractionPizzaProps = {
   task?: TaskSpec;
 };
 
-const CX = 110;
+const CX = 200;
 const CY = 110;
 const R = 90;
 function slicePath(i: number, d: number) {

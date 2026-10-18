@@ -161,14 +161,14 @@ export function ArrayModel({
       ) : mode === "array" ? (
         <span className="text-base text-muted"> ({adds})</span>
       ) : (
-        <span className="text-base text-muted"> squares of area</span>
+        <span className="text-base text-muted"> {rows * cols === 1 ? "square" : "squares"}</span>
       )}
     </Readout>
   );
 
   // ---------- division ----------
   const IS = 20;
-  const pile = (i: number) => ({ x: 22 + (i % 15) * 24, y: 26 + Math.floor(i / 15) * 24 });
+  const pile = (i: number) => ({ x: 22 + (i % 15) * 24, y: 32 + Math.floor(i / 15) * 22 });
   let place: (i: number) => { x: number; y: number };
   let boxes: { x: number; y: number; w: number; h: number }[] = [];
   const top = 84;
@@ -198,7 +198,7 @@ export function ArrayModel({
   const divH = Math.max(top + 140, ...shownBoxes.map((b) => b.y + b.h + 10));
   const divSvg = (
     <svg viewBox={`0 0 ${W} ${divH}`} className="w-full select-none" style={{ maxHeight: 380 }}>
-      <text x={8} y={12} fontSize={11} fill="var(--muted)">
+      <text x={8} y={14} fontSize={15} fill="var(--muted)">
         {n - Math.min(n, rounds * d) > 0 ? (finished && r > 0 ? "left over" : "to share") : ""}
       </text>
       {shownBoxes.map((b, j) => (
@@ -215,7 +215,7 @@ export function ArrayModel({
             strokeWidth={L.divisor.on ? 3.5 : 1.5}
           />
           {mode === "share" && (
-            <text x={b.x + b.w / 2} y={b.y + b.h - 10} textAnchor="middle" fontSize={13} fill="var(--link-2)" className="font-mono">
+            <text x={b.x + b.w / 2} y={b.y + b.h - 10} textAnchor="middle" fontSize={18} fontWeight={700} fill="var(--link-2)" className="font-mono">
               {Math.min(rounds, q)}
             </text>
           )}

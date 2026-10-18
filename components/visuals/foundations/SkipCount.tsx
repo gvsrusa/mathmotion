@@ -79,6 +79,19 @@ function Hops({ a: a0 = 4, b: b0 = 6, max = 12, title = "Two frogs skip-counting
         />
       );
     });
+  // a little frog sits on each frog's latest landing spot
+  const frog = (s: number, up: boolean, color: string) => {
+    const v = Math.floor(Math.min(shown, end) / s + 1e-9) * s;
+    const cx = X(v);
+    const cy = up ? Y - 14 : Y + 46;
+    return (
+      <g key={up ? "fa" : "fb"} pointerEvents="none" aria-hidden>
+        <ellipse cx={cx} cy={cy} rx={11} ry={8} fill={color} stroke="var(--surface)" strokeWidth={2} />
+        <circle cx={cx - 5} cy={cy - 7} r={3.6} fill="var(--ink)" stroke={color} strokeWidth={1.5} />
+        <circle cx={cx + 5} cy={cy - 7} r={3.6} fill="var(--ink)" stroke={color} strokeWidth={1.5} />
+      </g>
+    );
+  };
   const reset = (na: number, nb: number) => {
     setA(na);
     setB(nb);
@@ -145,6 +158,8 @@ function Hops({ a: a0 = 4, b: b0 = 6, max = 12, title = "Two frogs skip-counting
             {v}
           </text>
         ))}
+        {frog(a, true, "var(--link-1)")}
+        {frog(b, false, "var(--link-2)")}
         {L0 <= shown && (
           <g pointerEvents="none">
             <line x1={X(L0)} x2={X(L0)} y1={30} y2={Y - 10} stroke="var(--accent)" strokeWidth={1.5} strokeDasharray="3 3" />

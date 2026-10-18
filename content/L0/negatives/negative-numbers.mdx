@@ -32,7 +32,7 @@ Ride the elevator! Ground floor is 0. Floors above are positive. The car park fl
 
 <NumberLine vertical min={-5} max={8} value={0} title="The elevator" />
 
-<Dot pose="point" say="Press the down arrow from 0. One floor down is −1, not 'nothing'!" />
+<Dot pose="point" say="Drag the elevator down from 0. One floor down is −1, not 'nothing'!" />
 
 Going **down** is subtracting. Going **up** is adding. From floor 2, go down 5: you pass ground and land on −3.
 
@@ -42,7 +42,7 @@ Going **down** is subtracting. Going **up** is adding. From floor 2, go down 5: 
 
 On a flat number line, subtracting is hopping **left**. Start at 3 and hop 5 to the left. Where do you land?
 
-<NumberLine min={-6} max={6} start={3} value={-2} title="3 − 5 as five hops left" />
+<NumberLine min={-6} max={6} start={3} value={3} title="3 − 5: drag five hops left" />
 
 You crossed zero and kept going. So <M t="3 - 5 = -2" />.
 
@@ -52,7 +52,7 @@ You crossed zero and kept going. So <M t="3 - 5 = -2" />.
   captions={["Take away 5…", "…is the same as adding −5: five hops left.", "You land on −2."]}
 />
 
-**Debt analogy.** A negative is like money you owe. Have 3 dollars, spend 5: you owe 2, so your balance is −2. Paying off a debt (subtracting a negative) makes you richer.
+**Debt analogy.** A negative is like money you owe. Have 3 dollars, spend 5: you owe 2, so your balance is −2. If someone takes away your debt (subtracting a negative), you end up richer.
 
 **Where it breaks:** what is debt **times** debt? Owing × owing means nothing. The mirror explains it: multiplying by −1 **flips** across zero. Flip twice and you are back where you started.
 
@@ -87,7 +87,7 @@ so <M t="(-1)(-1)" /> is the number that adds to <M t="-1" /> to make 0, which i
   links={{ pos: { c: 1, label: "a — the number" }, neg: { c: 4, label: "−a — its mirror twin" } }}
 />
 
-<NumberLine mirror link="pos" linkColorSlot={1} min={-10} max={10} value={6} title="Hover a symbol: the number and its twin" />
+<NumberLine mirror link="pos" linkColorSlot={1} min={-10} max={10} value={6} title="Tap a chip: the number and its twin" />
 
 The whole numbers together with their mirror twins and zero are called the **integers**: …, −3, −2, −1, 0, 1, 2, 3, …
 

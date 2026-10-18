@@ -282,7 +282,7 @@ export function ShapeSorter({ mode = "sort", sides: sides0 = 6, symmetry = false
                 s.pts?.map(([x, y], k) => (
                   <g key={k}>
                     <circle cx={x * r} cy={y * r} r={6} fill="var(--link-2)" />
-                    <text x={x * r * 1.45} y={y * r * 1.45 + 4} textAnchor="middle" fontSize={11} fill="var(--link-2)" className="font-mono">
+                    <text x={x * r * 1.5} y={y * r * 1.5 + 5} textAnchor="middle" fontSize={15} fontWeight={700} fill="var(--link-2)" className="font-mono">
                       {k + 1}
                     </text>
                   </g>
