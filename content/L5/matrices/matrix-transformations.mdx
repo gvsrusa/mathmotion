@@ -1,0 +1,92 @@
+---
+id: matrix-transformations
+title: "Matrices as Transformations"
+level: L5
+topic: matrices
+summary: "A matrix is a machine that moves the whole plane at once — and you only need to know where two arrows land to know where everything lands."
+prerequisites: [span-basis, geometric-transformations]
+next: [determinant, tensors, markov-chains, qubits-gates]
+tags: [linear-algebra, flagship]
+depth: [intuition, student, rigorous]
+sources:
+  - "3Blue1Brown, Essence of Linear Algebra, ch. 3: Linear transformations and matrices; ch. 4: Matrix multiplication as composition (https://www.3blue1brown.com/topics/linear-algebra)"
+  - "Gilbert Strang, Introduction to Linear Algebra, 5th ed., §2.1 and §8.1 Linear Transformations (Wellesley-Cambridge, 2016)"
+  - "Sheldon Axler, Linear Algebra Done Right, 4th ed., ch. 3A–3C (Springer, 2024)"
+  - "Wikipedia: Transformation matrix (https://en.wikipedia.org/wiki/Transformation_matrix)"
+realWorld: "Every time a video game turns the camera, a phone rotates a photo, or a 3D printer slices a model, a computer multiplies millions of points by a small matrix. Graphics cards are, at heart, chips built to do matrix-times-vector as fast as possible."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Watch the whole grid move at once. Every line stays straight. The middle stays put." />
+
+<MatrixTransform title="The plane, transformed" matrix={[[1, 1], [0, 1]]} editable={false} presets={["rotation", "shear", "stretch", "reflection"]} />
+
+Press a button. The entire plane slides, spins, stretches or flips — yet grid lines stay straight, stay evenly spaced, and the origin never moves. A move with those rules is a **linear transformation**.
+
+</Hook>
+
+<Play>
+
+Here is the secret: watch only the green arrow <M t="\hat\imath" /> and the pink arrow <M t="\hat\jmath" />. Drag their tips. The rest of the grid follows.
+
+<MatrixTransform title="Drag î and ĵ" matrix={[[1, 0], [0, 1]]} autoplay={false} showArea={false} vectors={[{ v: [1, 1], label: "v" }]} task={{ prompt: "Make the blue arrow $\\mathbf{v} = (1, 1)$ land at horizontal position $x = 3$.", on: "vx", target: 3, tolerance: 0.05 }} />
+
+<Dot pose="point" say="The four numbers a, b, c, d are just the coordinates of where î and ĵ land." />
+
+</Play>
+
+<See>
+
+Think of the grid as a sheet of graph paper printed on stretchy rubber. Pin the centre, then pull two corners of one square: the whole sheet follows. Where the rubber analogy breaks: real rubber can bend into curves, but a linear map keeps every line perfectly straight.
+
+Since <M t="\mathbf{v} = x\hat\imath + y\hat\jmath" />, after the move <M t="\mathbf{v}" /> lands at <M t="x" /> copies of the new <M t="\hat\imath" /> plus <M t="y" /> copies of the new <M t="\hat\jmath" />. That is matrix-times-vector.
+
+Two moves in a row are one move. First rotate (<M t="B" />), then shear (<M t="A" />):
+
+<MatrixTransform title="First B, then A" matrix={[[1, 1], [0, 1]]} compose={[[0, -1], [1, 0]]} editable={false} presets={false} autoplay={false} />
+
+Step through it. The final grid is the single matrix <M t="AB" />. Read the product right to left: <M t="B" /> acts first.
+
+<Depth level="student">
+
+Multiplying out, column by column (each column of <M t="AB" /> is <M t="A" /> applied to a column of <M t="B" />):
+
+<M display t="\begin{gathered}AB = \begin{pmatrix}1&1\\0&1\end{pmatrix}\begin{pmatrix}0&-1\\1&0\end{pmatrix} = \begin{pmatrix}1&-1\\1&0\end{pmatrix}, \\ BA = \begin{pmatrix}0&-1\\1&1\end{pmatrix}.\end{gathered}" />
+
+Different! Matrix multiplication is not commutative, because "rotate then shear" is a different move from "shear then rotate".
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Matrix as a transformation.** The columns of a matrix are where the basis arrows land:
+
+<LinkedFormula
+  tex="\begin{pmatrix} a & b \\ c & d \end{pmatrix}\begin{pmatrix} x \\ y \end{pmatrix} = x\,[[i: \begin{pmatrix} a \\ c \end{pmatrix}]] + y\,[[j: \begin{pmatrix} b \\ d \end{pmatrix}]]"
+  links={{ i: { c: 2, label: "first column — where î lands" }, j: { c: 4, label: "second column — where ĵ lands" } }}
+/>
+
+<MatrixTransform title="Hover a column to find its arrow" matrix={[[2, -1], [1, 1]]} showArea={false} presets={false} />
+
+<Depth level="rigorous">
+
+A map <M t="T: V \to W" /> is **linear** if <M t="T(u + v) = T(u) + T(v)" /> and <M t="T(\lambda v) = \lambda T(v)" />. Given bases <M t="(e_j)" /> of <M t="V" /> and <M t="(f_i)" /> of <M t="W" />, <M t="T" /> is determined by the images <M t="T e_j = \sum_i a_{ij} f_i" />, and the matrix <M t="[a_{ij}]" /> represents it. Composition corresponds to the product: <M t="[S \circ T] = [S][T]" />, which is why <M t="(AB)_{ij} = \sum_k a_{ik} b_{kj}" />. Associativity of the product is inherited from associativity of composition.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Let $A = \begin{pmatrix} 2 & 1 \\ 0 & 1 \end{pmatrix}$ and $\mathbf{v} = (1, 2)$. What is the $x$-coordinate of $A\mathbf{v}$?" answer={4} hint="Take 1 copy of the first column plus 2 copies of the second." explain="$1\cdot(2,0) + 2\cdot(1,1) = (4, 2)$." />
+
+<Exercise kind="choice" prompt="Which matrix rotates the plane 90° counter-clockwise?" choices={["$\\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}$", "$\\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$", "$\\begin{pmatrix} -1 & 0 \\\\ 0 & -1 \\end{pmatrix}$"]} answer={1} hint="Where must $\hat\imath = (1,0)$ go? Where must $\hat\jmath = (0,1)$ go?" explain="$\hat\imath \to (0,1)$ and $\hat\jmath \to (-1,0)$; those are the columns." />
+
+<MatrixTransform title="Build a matrix" matrix={[[1, 0], [0, 1]]} autoplay={false} showArea={false} presets={false} vectors={[{ v: [1, 2], label: "v" }]} task={{ prompt: "Change the matrix so $\\mathbf{v} = (1, 2)$ lands on the horizontal axis (height 0).", on: "vy", target: 0, tolerance: 0.05 }} />
+
+<Exercise kind="choice" prompt="Rotate 90° then shear, versus shear then rotate 90°. Same result?" choices={["Always the same", "Different in general: $AB \\neq BA$"]} answer={1} hint="Step through the composition visual in both orders in your head." explain="Here $AB = \begin{pmatrix}1&-1\\1&0\end{pmatrix}$ but $BA = \begin{pmatrix}0&-1\\1&1\end{pmatrix}$." />
+
+</Try>

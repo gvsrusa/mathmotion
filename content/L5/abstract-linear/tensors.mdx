@@ -1,0 +1,95 @@
+---
+id: tensors
+title: "Tensors"
+level: L5
+topic: abstract-linear
+summary: "A number has no index, a vector has one, a matrix has two. Keep going and you get tensors: boxes of numbers with as many indices as you like."
+prerequisites: [dual-spaces, matrix-transformations]
+next: [general-relativity, entanglement]
+tags: [abstraction, physics]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Tensor (https://en.wikipedia.org/wiki/Tensor)"
+  - "Wikipedia: Tensor product (https://en.wikipedia.org/wiki/Tensor_product)"
+  - "Sheldon Axler, Linear Algebra Done Right, 4th ed., ch. 9 Multilinear Algebra and Determinants (Springer, 2024)"
+  - "Misner, Thorne & Wheeler, Gravitation, ch. 3 Tensors (Freeman, 1973)"
+  - "Kolda & Bader, Tensor Decompositions and Applications, SIAM Review 51(3), 2009"
+realWorld: "Einstein's gravity is written with tensors, the stress inside a steel beam is a tensor, and the 'tensors' in TensorFlow and PyTorch are exactly these boxes of numbers: a colour photo is an order-3 tensor (height × width × colour), a batch of photos is order 4."
+---
+
+<Hook>
+
+<Dot pose="wave" say="One number. A row of numbers. A grid of numbers. What comes next?" />
+
+<TensorCube order={0} title="From a single number to a cube" />
+
+Click through the **order** buttons. Each new order adds one more direction you can step in — one more index. Order 3 is a cube of 27 numbers, picked out by three indices <M t="i, j, k" />.
+
+</Hook>
+
+<Play>
+
+This cube was not filled at random. Every number is a product: one number from <M t="u" />, one from <M t="v" />, one from <M t="w" />.
+
+<TensorCube title="Every cell is u_i × v_j × w_k" />
+
+<Dot pose="point" say="Change one entry of w. A whole slice of the cube changes at once!" />
+
+Move the <M t="i, j, k" /> sliders to visit a cell and read its recipe. Switch to order 2: the grid is <M t="u" /> times <M t="v" />, one row per entry of <M t="u" />.
+
+</Play>
+
+<See>
+
+An order-2 tensor is a matrix, and a matrix moves the plane. The matrix built as "<M t="u" /> times <M t="v" />" is special: every column is a multiple of <M t="u" />, so it squashes the whole plane onto one line.
+
+<MatrixTransform matrix={[[2, 1], [4, 2]]} showKernel presets={false} title="u ⊗ v as a matrix: the plane collapses to u's line" />
+
+Here <M t="u = (1, 2)" /> and <M t="v = (2, 1)" />. The image is the line through <M t="u" />; the arrows <M t="v" /> can't see (the dashed null space) get crushed to 0. That is a **rank-1** tensor.
+
+Think of a multiplication table: rows labelled by <M t="u" />, columns by <M t="v" />, each cell the product. A cube is a 3D multiplication table.
+
+<Dot pose="oops" say="Where the analogy breaks: most tensors are NOT one multiplication table. They are sums of several, and finding the fewest is a famously hard problem." />
+
+<Depth level="student">
+
+The **outer product** <M t="u \otimes v" /> has entries <M t="(u \otimes v)_{ij} = u_i v_j" />, which as a matrix is <M t="u v^{\mathsf T}" />. Every matrix is a sum of such rank-1 pieces — the SVD writes <M t="A = \sum_k \sigma_k\, u_k \otimes v_k" />. An order-3 tensor in <M t="n" /> dimensions has <M t="n^3" /> entries, but a rank-1 one, <M t="u \otimes v \otimes w" />, needs only <M t="3n" /> numbers to describe.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Tensor (as an array).** An order-<M t="r" /> tensor is a box of numbers <M t="T_{i_1 i_2 \dots i_r}" /> with <M t="r" /> indices. The simplest are outer products of vectors:
+
+<LinkedFormula
+  tex="[[T: T_{ijk}]] = [[u: u_i]]\, [[v: v_j]]\, [[w: w_k]] \qquad [[T: T]] = [[u: u]] \otimes [[v: v]] \otimes [[w: w]]"
+  links={{ u: { c: 1, label: "u — first factor (index i)" }, v: { c: 2, label: "v — second factor (index j)" }, w: { c: 3, label: "w — third factor (index k)" }, T: { c: 5, label: "T — the cube of numbers" } }}
+/>
+
+<TensorCube u={[1, -1, 2]} v={[1, 2, 0]} w={[2, 1, -1]} title="Hover a symbol to light up its part" />
+
+The deeper view: a tensor is a **multilinear machine**. Feed a matrix one covector and one vector, <M t="\beta(Av)" />, and out comes a number that is linear in each input separately.
+
+<Depth level="rigorous">
+
+**Definition.** For finite-dimensional <M t="V, W" />, the tensor product <M t="V \otimes W" /> is a vector space with a bilinear map <M t="(v, w) \mapsto v \otimes w" /> such that every bilinear <M t="B : V \times W \to U" /> factors uniquely as a linear map on <M t="V \otimes W" /> (universal property). If <M t="(e_i)" />, <M t="(f_j)" /> are bases, <M t="(e_i \otimes f_j)" /> is a basis, so <M t="\dim(V\otimes W) = \dim V \cdot \dim W" />. A tensor of type <M t="(p, q)" /> on <M t="V" /> is an element of <M t="V^{\otimes p} \otimes (V^*)^{\otimes q}" />, equivalently a multilinear map <M t="(V^*)^p \times V^q \to \mathbb R" />; linear maps <M t="V \to V" /> are the type <M t="(1,1)" /> tensors <M t="V \otimes V^*" />. The array <M t="T_{i_1\dots}" /> is the list of coordinates in a basis: under a change of basis <M t="P" />, upper indices transform with <M t="P^{-1}" /> and lower ones with <M t="P^{\mathsf T}" />, and that transformation law is what physicists mean by "a tensor". **Rank:** the least number of simple tensors <M t="v_1 \otimes \cdots \otimes v_r" /> summing to <M t="T" />. For matrices it is the usual rank (computable by elimination); for order 3 it is NP-hard to compute (Håstad, 1990).
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<TensorCube order={1} task={{ prompt: "Choose an order whose tensor (in 3 dimensions) holds exactly 9 numbers.", target: 9, on: "count" }} title="How many numbers?" />
+
+<TensorCube task={{ prompt: "Edit $u$, $v$ or $w$ so that $T[1][1][1] = -6$.", target: -6, on: "entry" }} title="Hit a target entry" />
+
+<Exercise kind="number" prompt="An order-4 tensor in 3 dimensions: how many numbers does it hold?" answer={81} hint="Each of the 4 indices takes 3 values." explain="$3^4 = 81$." />
+
+<Exercise kind="number" prompt="Let $u = (1, 2)$ and $v = (3, 4)$. What is the entry $(u \otimes v)_{21}$, row 2, column 1?" answer={6} hint="$(u \otimes v)_{ij} = u_i v_j$." explain="$u_2 v_1 = 2 \cdot 3 = 6$. The whole matrix is $\begin{pmatrix} 3 & 4 \\ 6 & 8 \end{pmatrix}$." />
+
+<Exercise kind="choice" prompt="What is the rank of the matrix $u v^{\mathsf T}$ for non-zero $u$, $v$?" choices={["$0$", "$1$", "$2$", "It depends on $u$ and $v$"]} answer={1} hint="Every column is a multiple of which vector?" explain="Column $j$ is $v_j\,u$, so all columns lie on the line through $u$: rank 1." />
+
+</Try>

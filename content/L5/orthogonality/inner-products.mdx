@@ -1,0 +1,92 @@
+---
+id: inner-products
+title: "Inner Products & Projections"
+level: L5
+topic: orthogonality
+summary: "Shine a light straight down onto a line: the shadow an arrow casts is its projection, and the dot product measures how long that shadow is."
+prerequisites: [dot-cross-product, span-basis]
+next: [gram-schmidt, least-squares, banach-hilbert, complex-vector-spaces]
+tags: [geometry]
+depth: [intuition, student, rigorous]
+sources:
+  - "Gilbert Strang, Introduction to Linear Algebra, 5th ed., §1.2 Lengths and Dot Products, §4.2 Projections (Wellesley-Cambridge, 2016)"
+  - "Sheldon Axler, Linear Algebra Done Right, 4th ed., §6A Inner Products and Norms (Springer, 2024)"
+  - "3Blue1Brown, Essence of Linear Algebra, ch. 9 Dot products and duality (https://www.3blue1brown.com/topics/linear-algebra)"
+  - "Wikipedia: Inner product space (https://en.wikipedia.org/wiki/Inner_product_space)"
+realWorld: "Search engines and recommendation systems score how alike two documents or songs are with a dot product (cosine similarity). Game engines project velocities onto walls to make characters slide instead of stick, and GPS splits signals into parts with projections."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Sunlight falls straight down onto the grey line. How long is the orange shadow?" />
+
+<ProjectionShadow title="Every arrow casts a shadow" />
+
+Drag the pink arrow <M t="v" />. Its orange shadow grows, shrinks, flips — and vanishes completely at one special angle. One small calculation, the **dot product**, predicts all of it.
+
+</Hook>
+
+<Play>
+
+<ProjectionShadow u={[2, 0]} v={[1, 2]} title="Make the shadow disappear" />
+
+Drag <M t="v" /> until the shadow is gone. Then point <M t="v" /> backwards, against <M t="u" />. Watch the sign of <M t="u\cdot v" /> in the readout.
+
+<Dot pose="point" say="Zero shadow happens exactly when v stands at a right angle to the line." />
+
+</Play>
+
+<See>
+
+The dot product multiplies matching parts and adds: <M t="u\cdot v = u_1v_1 + u_2v_2" />. Geometrically it is the shadow's signed length times the length of <M t="u" />:
+
+<M display t="u\cdot v = |u|\,|v|\cos\theta" />
+
+Divide by <M t="|u|" /> to get the shadow's length; multiply by the unit arrow <M t="u/|u|" /> to get the shadow itself.
+
+<ProjectionShadow u={[2, 2]} v={[3, -1]} light={false} title="Shadow and leftover: always at a right angle" />
+
+The blue dashed leftover <M t="v - p" /> always meets the line at 90°. That makes the shadow the **closest point** on the line to the tip of <M t="v" />.
+
+Analogy: a shadow at noon. It breaks in one way — a real shadow can't point backwards, but a projection can (negative dot product).
+
+<Depth level="student">
+
+Why is <M t="v-p" /> perpendicular? With <M t="p = \frac{u\cdot v}{u\cdot u}u" />: <M t="(v-p)\cdot u = u\cdot v - \frac{u\cdot v}{u\cdot u}\,u\cdot u = 0" />. And the closest-point claim is Pythagoras: for any other point <M t="q" /> on the line, <M t="|v-q|^2 = |v-p|^2 + |p-q|^2 \ge |v-p|^2" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Inner product and projection.** For vectors <M t="u \ne 0" /> and <M t="v" />:
+
+<LinkedFormula
+  tex="[[proj: \operatorname{proj}_u v]] = \frac{[[v: v]]\cdot[[u: u]]}{u\cdot u}\,u, \qquad u\cdot v = |u|\,|v|\cos[[theta: \theta]], \qquad [[perp: v - \operatorname{proj}_u v]] \perp u"
+  links={{ proj: { c: 5, label: "the shadow p" }, v: { c: 4, label: "v — the arrow casting the shadow" }, u: { c: 2, label: "u — the direction of the line" }, theta: { c: 3, label: "θ — angle between u and v" }, perp: { c: 1, label: "v − p — the leftover, at a right angle" } }}
+/>
+
+<ProjectionShadow title="Hover the formula to light up each part" />
+
+<Depth level="rigorous">
+
+**Definition.** An inner product on a real vector space <M t="V" /> is a map <M t="\langle\cdot,\cdot\rangle : V\times V\to\mathbb{R}" /> that is bilinear, symmetric and positive definite (<M t="\langle v,v\rangle > 0" /> for <M t="v\ne 0" />). It induces the norm <M t="\|v\| = \sqrt{\langle v,v\rangle}" />. Cauchy–Schwarz, <M t="|\langle u,v\rangle| \le \|u\|\,\|v\|" />, is what makes <M t="\cos\theta := \frac{\langle u,v\rangle}{\|u\|\|v\|}" /> a legal cosine. The orthogonal projection onto a closed subspace <M t="W" /> is the unique <M t="p\in W" /> with <M t="v-p \perp W" />; for <M t="W=\operatorname{span}(u)" /> it is the formula above, and the projection matrix is <M t="P = \frac{uu^{\mathsf T}}{u^{\mathsf T}u}" />, with <M t="P^2=P=P^{\mathsf T}" />.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Compute $(2,3)\cdot(4,1)$." answer={11} hint="Multiply matching parts, then add." explain="$2\cdot 4 + 3\cdot 1 = 8 + 3 = 11$." />
+
+<ProjectionShadow task={{ on: "dot", prompt: "Drag $v$ so that $u \\cdot v = 0$ (no shadow at all).", target: 0, tolerance: 0.01 }} />
+
+<Exercise kind="number" prompt="How long is the shadow of $v=(2,1)$ on the line through $u=(3,4)$?" answer={2} tolerance={0.01} hint="Shadow length $= \frac{u\cdot v}{|u|}$, and $|u| = 5$." explain="$u\cdot v = 6+4 = 10$, so the shadow is $10/5 = 2$ long." />
+
+<ProjectionShadow u={[2, 0]} v={[2, 0.5]} light={false} task={{ on: "angle", prompt: "Drag $v$ so the angle between $u$ and $v$ is $60^\\circ$ (within 1°).", target: 60, tolerance: 1 }} />
+
+<Exercise kind="choice" prompt="If $u\cdot v$ is negative, the angle between $u$ and $v$ is…" choices={["less than 90°", "exactly 90°", "more than 90°", "impossible to say"]} answer={2} hint="The sign of $\cos\theta$ decides the sign of the dot product." explain="$|u||v|\cos\theta < 0$ means $\cos\theta<0$, so $\theta$ is between 90° and 180°: the shadow points backwards." />
+
+</Try>

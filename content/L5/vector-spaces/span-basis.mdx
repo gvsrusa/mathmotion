@@ -1,0 +1,90 @@
+---
+id: span-basis
+title: "Span, Independence & Basis"
+level: L5
+topic: vector-spaces
+summary: "Two arrows can build a grid that reaches every point of the plane — unless they point the same way, and the grid collapses onto a line."
+prerequisites: [vectors, systems-of-equations]
+next: [matrix-transformations, inner-products, abstract-vector-spaces]
+tags: [linear-algebra, foundations]
+depth: [intuition, student, rigorous]
+sources:
+  - "Gilbert Strang, Introduction to Linear Algebra, 5th ed., §3.4 Independence, Basis and Dimension (Wellesley-Cambridge, 2016)"
+  - "Sheldon Axler, Linear Algebra Done Right, 4th ed., ch. 2A–2C (Springer, 2024)"
+  - "3Blue1Brown, Essence of Linear Algebra, ch. 2: Linear combinations, span, and basis vectors (https://www.3blue1brown.com/topics/linear-algebra)"
+  - "Wikipedia: Basis (linear algebra) (https://en.wikipedia.org/wiki/Basis_(linear_algebra))"
+realWorld: "Every colour on your screen is a mix of three basis colours — red, green and blue light. Because those three are independent, every colour your screen can show has exactly one recipe. GPS, computer graphics and robot arms all describe positions as recipes in a chosen basis."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Two arrows. Only two. How many places in the plane can they reach?" />
+
+<SpanGrid title="Two arrows build a grid" combo={false} />
+
+Walk any number of steps along the green arrow, then any number along the pink one. The blue grid shows every place you land with whole steps. Allow fractions of a step and you can reach **every point** of the plane.
+
+</Hook>
+
+<Play>
+
+Move the sliders: the orange arrow is <M t="c_1" /> copies of <M t="\mathbf{u}" /> plus <M t="c_2" /> copies of <M t="\mathbf{v}" />. Mixing scaled arrows like this is called a **linear combination**.
+
+<SpanGrid title="Mix the two arrows" target={[0, 3]} task={{ prompt: "Use the sliders to land the orange arrow on the dashed ring at $(0, 3)$.", on: "dist", atMost: 0.05 }} />
+
+<Dot pose="point" say="Now drag v until it lies on u's line. Watch the grid." />
+
+</Play>
+
+<See>
+
+Think of <M t="\mathbf{u}" /> and <M t="\mathbf{v}" /> as two roads out of town. If the roads point in different directions, driving some distance on each gets you anywhere on the map.
+
+<SpanGrid title="Squash the grid" u={[2, 1]} v={[-1, 1]} task={{ prompt: "Drag $\\mathbf{v}$ onto the line through $\\mathbf{u}$ so the span becomes a single line.", on: "dim", target: 1 }} />
+
+When <M t="\mathbf{v}" /> points along <M t="\mathbf{u}" />, the second road is just the first road again. All your trips stay on one line: the vectors are **dependent**. The analogy breaks in one way: real roads have length limits, but vectors can be scaled by any real number, even negative ones (drive backwards).
+
+<Depth level="student">
+
+To find the recipe for a target <M t="\mathbf{w}" />, solve a system. With <M t="\mathbf{u} = (2,1)" />, <M t="\mathbf{v} = (-1,1)" /> and <M t="\mathbf{w} = (0,3)" />:
+
+<M display t="\begin{gathered}2c_1 - c_2 = 0,\quad c_1 + c_2 = 3 \\ \Rightarrow\; c_1 = 1,\; c_2 = 2.\end{gathered}" />
+
+Dependent vectors make the system's determinant <M t="u_1v_2 - u_2v_1" /> zero, so most targets have no solution and the rest have infinitely many.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Span.** The set of all linear combinations of some vectors:
+
+<LinkedFormula
+  tex="\operatorname{span}(\mathbf{u},\mathbf{v}) = \{\, [[combo: c_1]][[u: \mathbf{u}]] + [[combo: c_2]][[v: \mathbf{v}]] : c_1, c_2 \in \mathbb{R} \,\}"
+  links={{ u: { c: 2, label: "u — first arrow" }, v: { c: 4, label: "v — second arrow" }, combo: { c: 5, label: "c₁, c₂ — the recipe" } }}
+/>
+
+<SpanGrid title="Hover a symbol to light it up" target={[3, 0]} />
+
+Vectors are **linearly independent** if no one of them is a combination of the others: the only way to make <M t="\mathbf{0}" /> is with all coefficients zero. An independent set that spans the space is a **basis**; every vector then has exactly one recipe. The number of basis vectors is the **dimension**.
+
+<Depth level="rigorous">
+
+Let <M t="V" /> be a vector space over <M t="\mathbb{R}" />. A list <M t="v_1,\dots,v_n" /> is independent iff <M t="\sum a_i v_i = 0 \Rightarrow a_1 = \dots = a_n = 0" />. **Steinitz exchange lemma:** in a finite-dimensional space, the length of any independent list is at most the length of any spanning list. Hence all bases have the same length, and <M t="\dim V" /> is well defined. In <M t="\mathbb{R}^2" />, two vectors form a basis iff <M t="\det[\mathbf{u}\ \mathbf{v}] \neq 0" />; uniqueness of coordinates follows because the difference of two recipes is a dependence relation.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Are $(1, 2)$ and $(2, 4)$ linearly independent?" choices={["Yes — they span the plane", "No — the second is twice the first", "Only if we add a third vector"]} answer={1} hint="Is one a multiple of the other?" explain="$(2,4) = 2\,(1,2)$, so both lie on one line. Their span is that line, not the plane." />
+
+<Exercise kind="number" prompt="Write $(5, 1) = c_1(1, 1) + c_2(1, -1)$. What is $c_1$?" answer={3} tolerance={0.001} hint="Add the two equations $c_1 + c_2 = 5$ and $c_1 - c_2 = 1$." explain="Adding gives $2c_1 = 6$, so $c_1 = 3$ and $c_2 = 2$." />
+
+<SpanGrid title="Hit the target" u={[1, 1]} v={[1, -1]} coeffs={[0, 0]} target={[2, 4]} task={{ prompt: "Reach $(2, 4)$ using $\\mathbf{u} = (1,1)$ and $\\mathbf{v} = (1,-1)$.", on: "dist", atMost: 0.05 }} />
+
+<Exercise kind="number" prompt="What is the dimension of the span of $(1, 0)$, $(0, 1)$ and $(1, 1)$?" answer={2} hint="Three arrows in a flat plane — can they reach outside it?" explain="They span the whole plane, which has dimension 2. Three vectors in $\mathbb{R}^2$ are always dependent: $(1,1) = (1,0) + (0,1)$." />
+
+</Try>

@@ -1,0 +1,90 @@
+---
+id: inverse-rank-null
+title: "Inverse, Rank & Null Space"
+level: L5
+topic: matrices
+summary: "Some moves can be undone. Others squash the plane flat — and once points are squashed together, nothing can pull them apart again."
+prerequisites: [determinant]
+next: [diagonalization, least-squares]
+tags: [linear-algebra]
+depth: [intuition, student, rigorous]
+sources:
+  - "3Blue1Brown, Essence of Linear Algebra, ch. 7: Inverse matrices, column space and null space (https://www.3blue1brown.com/topics/linear-algebra)"
+  - "Gilbert Strang, Introduction to Linear Algebra, 5th ed., §2.5 Inverse Matrices, §3.2 The Nullspace of A, §3.5 Dimensions of the Four Subspaces (Wellesley-Cambridge, 2016)"
+  - "Sheldon Axler, Linear Algebra Done Right, 4th ed., §3B Null Spaces and Ranges (fundamental theorem of linear maps) (Springer, 2024)"
+  - "Wikipedia: Rank–nullity theorem (https://en.wikipedia.org/wiki/Rank%E2%80%93nullity_theorem)"
+realWorld: "A camera turns the 3D world into a flat 2D photo — a squashing map. The depth direction is its null space, which is why one photo can't tell you how far away things are, and why phones use two lenses or a depth sensor. Solving any system of equations, from circuit design to GPS, is asking whether a matrix can be undone."
+---
+
+<Hook>
+
+<Dot pose="wave" say="This matrix bends the grid. Press undo. Can every move be reversed?" />
+
+<MatrixTransform title="Do, then undo" matrix={[[2, 1], [1, 1]]} editable={false} presets={false} showInverse />
+
+The undo button runs the **inverse matrix** <M t="A^{-1}" />, and the grid snaps back to where it started. Now try the same trick on a matrix that squashes the plane.
+
+</Hook>
+
+<Play>
+
+Pick **Squash** or **Project**, then press undo. Red dots that sat on a whole line all land on the same spot: the origin.
+
+<MatrixTransform title="Squash the plane" matrix={[[1, 0], [0, 1]]} autoplay={false} presets={["identity", "shear", "singular", "projection"]} showInverse showKernel task={{ prompt: "Drag $\\hat\\imath$ and $\\hat\\jmath$ until the whole plane lands on one line (rank 1).", on: "rank", target: 1 }} />
+
+<Dot pose="oops" say="Many points, one landing spot. Which one did you start from? No way to know — so no undo." />
+
+</Play>
+
+<See>
+
+Think of a shadow puppet. Your hand is 3D; its shadow on the wall is flat. Many hand poses cast the same shadow, so from the shadow alone you can't rebuild the hand. The analogy breaks a little: a real shadow loses depth only, while a matrix can lose any direction — the one it crushes is its **null space**.
+
+<MatrixTransform title="Null space and column space" matrix={[[1, 2], [0.5, 1]]} editable={false} presets={false} showKernel />
+
+The red dashed line (the **null space**) collapses to the single point <M t="\mathbf{0}" />. Everything else lands on the yellow line (the **column space**). One dimension lost, one kept: <M t="1 + 1 = 2" />.
+
+<Depth level="student">
+
+For <M t="A = \begin{pmatrix} 1 & 2 \\ 0.5 & 1 \end{pmatrix}" />, <M t="\det A = 1 - 1 = 0" />. Solving <M t="A\mathbf{x} = \mathbf{0}" /> gives <M t="x_1 = -2x_2" />, so the null space is the line through <M t="(-2, 1)" />. For an invertible 2×2 matrix,
+
+<M display t="A^{-1} = \frac{1}{ad - bc}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}," />
+
+which is undefined exactly when <M t="ad - bc = 0" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Rank–nullity.** For an <M t="m \times n" /> matrix <M t="A" />: the dimension kept plus the dimension crushed is the dimension you started with.
+
+<LinkedFormula
+  tex="\underbrace{\dim [[image: C(A)]]}_{\operatorname{rank}} + \underbrace{\dim [[kernel: N(A)]]}_{\text{nullity}} = n"
+  links={{ image: { c: 3, label: "column space — where everything lands" }, kernel: { c: 4, label: "null space — what gets crushed to 0" } }}
+/>
+
+<MatrixTransform title="Hover to find each space" matrix={[[1, 0], [0, 0]]} editable={false} presets={false} showKernel autoplay={false} />
+
+<M t="A" /> is **invertible** (<M t="A^{-1}A = I" />) exactly when nothing is crushed: null space <M t="\{\mathbf{0}\}" />, full rank, <M t="\det A \neq 0" />.
+
+<Depth level="rigorous">
+
+**Fundamental theorem of linear maps.** If <M t="V" /> is finite-dimensional and <M t="T: V \to W" /> is linear, then <M t="\dim V = \dim \operatorname{null} T + \dim \operatorname{range} T" />. Proof sketch: extend a basis <M t="u_1,\dots,u_k" /> of <M t="\operatorname{null} T" /> to a basis <M t="u_1,\dots,u_k,v_1,\dots,v_r" /> of <M t="V" />; then <M t="Tv_1,\dots,Tv_r" /> span the range and are independent, since a dependence among them would put a combination of the <M t="v_j" /> in the null space. For square <M t="A" />, injective ⇔ surjective ⇔ invertible ⇔ <M t="\det A \neq 0" />.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="$A = \begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix}$. What is the bottom-right entry of $A^{-1}$?" answer={2} hint="Use $\frac{1}{ad-bc}\begin{pmatrix} d & -b \\ -c & a\end{pmatrix}$ with $ad - bc = 1$." explain="$A^{-1} = \begin{pmatrix} 1 & -1 \\ -1 & 2 \end{pmatrix}$; check: $AA^{-1} = I$." />
+
+<Exercise kind="choice" prompt="Which vector is in the null space of $\begin{pmatrix} 1 & 2 \\ 2 & 4 \end{pmatrix}$?" choices={["$(1, 2)$", "$(-2, 1)$", "$(2, 1)$"]} answer={1} hint="You need $x + 2y = 0$." explain="$(-2) + 2(1) = 0$ in both rows, so $(-2, 1)$ is crushed to $\mathbf{0}$." />
+
+<Exercise kind="number" prompt="A $3 \times 5$ matrix has rank 2. What is the dimension of its null space?" answer={3} hint="Rank + nullity = number of columns." explain="$5 - 2 = 3$." />
+
+<MatrixTransform title="Squash everything" matrix={[[1, 0.5], [0, 1]]} autoplay={false} presets={false} showKernel task={{ prompt: "Make the rank 0: send the entire plane to a single point.", on: "rank", target: 0 }} />
+
+</Try>
