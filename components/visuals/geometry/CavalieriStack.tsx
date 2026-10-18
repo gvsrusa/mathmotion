@@ -127,10 +127,10 @@ export function CavalieriStack({
         {drawStack(250, true)}
         <g {...L.h.props}>
           <line x1={12} y1={GROUND} x2={12} y2={GROUND - H * S} stroke="var(--link-2)" strokeWidth={L.h.on ? 5 : 2.5} />
-          <text x={18} y={GROUND - H * S + 12} fontSize={13} fill="var(--link-2)">h</text>
+          <text x={18} y={GROUND - H * S + 14} fontSize={15} fill="var(--link-2)">h</text>
         </g>
-        <text x={88} y={254} textAnchor="middle" fontSize={11} fill="var(--muted)">straight</text>
-        <text x={250} y={254} textAnchor="middle" fontSize={11} fill="var(--muted)">slid</text>
+        <text x={88} y={255} textAnchor="middle" fontSize={14} fill="var(--muted)">straight</text>
+        <text x={250} y={255} textAnchor="middle" fontSize={14} fill="var(--muted)">slid</text>
       </svg>
     </Frame>
   );

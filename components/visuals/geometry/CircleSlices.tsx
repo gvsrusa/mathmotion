@@ -12,7 +12,7 @@ export type CircleSlicesProps = {
   slices?: number;
   t?: number;
   title?: string;
-  task?: TaskSpec & { on?: "slices" | "t" };
+  task?: TaskSpec & { on?: "slices" | "t" | "strip" };
 };
 
 const R = 1;
@@ -24,7 +24,8 @@ const CY = 105;
  * Cut a circle (radius r) into `slices` equal wedges (even, 4–64) and lay them head-to-tail.
  * `t` (0–1) morphs circle → strip. The strip is r tall and half the circumference (πr) wide,
  * so its area is πr·r = πr². More slices ⇒ straighter sides. Props: slices, t, title.
- * Task `on`: "slices" (wedge count) or "t" (morph amount). Links: r (slot 4, height = radius),
+ * Task `on`: "slices" (wedge count), "t" (morph amount) or "strip" (wedge count once fully
+ * rearranged, 0 before). Links: r (slot 4, height = radius),
  * half (slot 5, the scalloped top/bottom edges = half the circumference each), area (slot 1, fill).
  */
 export function CircleSlices({ slices = 8, t: t0 = 0, title = "Slice the circle, rearrange the pieces", task }: CircleSlicesProps) {
@@ -34,7 +35,8 @@ export function CircleSlices({ slices = 8, t: t0 = 0, title = "Slice the circle,
   const reduced = useReducedMotion();
   const announce = useAnnounce();
   const L = { r: useLink("r"), half: useLink("half"), area: useLink("area") };
-  const done = useTask(task, task?.on === "t" ? t : n);
+  // "strip": the slice count, but only once the pieces are fully laid out as a strip (else 0)
+  const done = useTask(task, task?.on === "t" ? t : task?.on === "strip" ? (t > 0.98 ? n : 0) : n);
 
   useRaf(dir !== 0, (dt) => {
     setT((v) => {

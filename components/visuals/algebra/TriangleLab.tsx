@@ -44,6 +44,8 @@ function sector(V: Pt, P: Pt, Q: Pt, r: number): Pt[] {
   return pts;
 }
 const mid = (P: Pt, Q: Pt): Pt => [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2];
+/** Wedge radius: big enough to see past the drag handle, small enough to stay inside the triangle. */
+const wedgeR = (V: Pt, P: Pt, Q: Pt) => Math.max(0.6, Math.min(1.6, 0.4 * Math.min(Math.hypot(P[0] - V[0], P[1] - V[1]), Math.hypot(Q[0] - V[0], Q[1] - V[1]))));
 const unit = (P: Pt, Q: Pt): Pt => { const l = Math.hypot(Q[0] - P[0], Q[1] - P[1]) || 1; return [(Q[0] - P[0]) / l, (Q[1] - P[1]) / l]; };
 
 /**
@@ -152,7 +154,7 @@ export function TriangleLab({ mode = "angles", A: A0 = [-3, -2], B: B0 = [3, -2]
           !degenerate &&
           P.map((V, i) => (
             <g key={i} {...links[i].props}>
-              <Polygon points={sector(V, P[(i + 1) % 3], P[(i + 2) % 3], 1)} color={COLORS[i]} fillOpacity={links[i].on ? 0.85 : 0.5} weight={0} />
+              <Polygon points={sector(V, P[(i + 1) % 3], P[(i + 2) % 3], wedgeR(V, P[(i + 1) % 3], P[(i + 2) % 3]))} color={COLORS[i]} fillOpacity={links[i].on ? 0.85 : 0.5} weight={0} />
             </g>
           ))}
         {mode === "congruence" &&
@@ -168,10 +170,10 @@ export function TriangleLab({ mode = "angles", A: A0 = [-3, -2], B: B0 = [3, -2]
           <>
             <Line.ThroughPoints point1={C} point2={[C[0] + u[0], C[1] + u[1]]} color="var(--link-5)" style="dashed" />
             <g {...links[0].props}>
-              <Polygon points={sector(C, [C[0] - u[0], C[1] - u[1]], A, 1)} color={COLORS[0]} fillOpacity={0.8} weight={0} />
+              <Polygon points={sector(C, [C[0] - u[0], C[1] - u[1]], A, wedgeR(C, A, B))} color={COLORS[0]} fillOpacity={0.8} weight={0} />
             </g>
             <g {...links[1].props}>
-              <Polygon points={sector(C, [C[0] + u[0], C[1] + u[1]], B, 1)} color={COLORS[1]} fillOpacity={0.8} weight={0} />
+              <Polygon points={sector(C, [C[0] + u[0], C[1] + u[1]], B, wedgeR(C, A, B))} color={COLORS[1]} fillOpacity={0.8} weight={0} />
             </g>
           </>
         )}
@@ -179,7 +181,7 @@ export function TriangleLab({ mode = "angles", A: A0 = [-3, -2], B: B0 = [3, -2]
           const c = mid(mid(P[0], P[1]), P[2]);
           const off = unit([c[0] * 0.66 + V[0] * 0.34, c[1] * 0.66 + V[1] * 0.34], V);
           return (
-            <Text key={`n${i}`} x={V[0] + off[0] * 0.55} y={V[1] + off[1] * 0.55} size={15} color="var(--ink)">
+            <Text key={`n${i}`} x={V[0] + off[0] * 0.9} y={V[1] + off[1] * 0.9} size={15} color="var(--ink)">
               {names[i]}
             </Text>
           );

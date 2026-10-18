@@ -20,7 +20,7 @@ realWorld: "Architects of Gothic cathedrals laid out windows and arches with cor
 
 <Dot pose="wave" say="No numbers, no protractor. Just a compass and a blank ruler. Can you build a perfect triangle?" />
 
-<GeometryBoard preset="equilateral" />
+<GeometryBoard preset="equilateral" tools={["move", "point", "segment", "line", "circle", "intersect"]} />
 
 Press **Start**, then **Next step**. Two circles, one crossing point, three lines… and every side is exactly the same length. This is the very first construction in Euclid's *Elements*, written about 2,300 years ago.
 
@@ -42,15 +42,15 @@ Build something, then switch to **Move** and drag A or B. Everything you built f
 
 Three classic recipes. Step through each one.
 
-<GeometryBoard preset="perpBisector" />
+<GeometryBoard preset="perpBisector" tools={["move", "point", "segment", "line", "circle", "intersect"]} />
 
 Both crossing points are the same distance from A as from B. The line through them cuts AB exactly in half, at a right angle — the **perpendicular bisector**.
 
-<GeometryBoard preset="angleBisector" />
+<GeometryBoard preset="angleBisector" tools={["move", "point", "segment", "line", "circle", "intersect"]} />
 
 Equal circles make a kite shape; its line of symmetry splits the angle into two equal halves.
 
-<GeometryBoard preset="hexagon" />
+<GeometryBoard preset="hexagon" tools={["move", "point", "segment", "line", "circle", "intersect"]} />
 
 Keep the compass open to the radius and walk it around the circle: it fits **exactly six** times.
 
@@ -77,7 +77,7 @@ and triangle ABC is equilateral. The allowed moves: draw the line through two po
 
 <Depth level="rigorous">
 
-**Constructible numbers.** Starting from points <M t="0" /> and <M t="1" />, the constructible coordinates form the smallest field containing <M t="\mathbb{Q}" /> that is closed under square roots: intersecting lines solves linear equations, and intersecting circles solves quadratics. So a constructible number lies in a tower <M t="\mathbb{Q} = K_0 \subset \cdots \subset K_m" /> with <M t="[K_{i+1} : K_i] = 2" />, and has degree <M t="2^k" /> over <M t="\mathbb{Q}" />. **Wantzel (1837):** <M t="\sqrt[3]{2}" /> (doubling the cube) has degree 3 and <M t="\cos 20^\circ" /> (trisecting 60°) is a root of the irreducible cubic <M t="8x^3 - 6x - 1" />, so neither is constructible. Lindemann (1882): <M t="\pi" /> is transcendental, so the circle cannot be squared. **Gauss–Wantzel:** a regular <M t="n" />-gon is constructible iff <M t="n = 2^k p_1 \cdots p_r" /> with distinct Fermat primes <M t="p_i" />.
+**Constructible numbers.** Starting from points <M t="0" /> and <M t="1" />, the constructible coordinates form the smallest field containing <M t="\mathbb{Q}" /> that is closed under square roots of its positive elements: intersecting lines solves linear equations, and intersecting circles solves quadratics. So a constructible number lies in a tower <M t="\mathbb{Q} = K_0 \subset \cdots \subset K_m" /> with <M t="[K_{i+1} : K_i] = 2" />, and has degree <M t="2^k" /> over <M t="\mathbb{Q}" />. **Wantzel (1837):** <M t="\sqrt[3]{2}" /> (doubling the cube) has degree 3 and <M t="\cos 20^\circ" /> (trisecting 60°) is a root of the irreducible cubic <M t="8x^3 - 6x - 1" />, so neither is constructible. Lindemann (1882): <M t="\pi" /> is transcendental, so the circle cannot be squared. **Gauss–Wantzel:** a regular <M t="n" />-gon is constructible iff <M t="n = 2^k p_1 \cdots p_r" /> with distinct Fermat primes <M t="p_i" />.
 
 </Depth>
 
@@ -87,7 +87,7 @@ and triangle ABC is equilateral. The allowed moves: draw the line through two po
 
 <GeometryBoard tools={["move", "circle", "intersect", "segment"]} title="Build an equilateral triangle" task={{ prompt: "Using the compass and Intersect, construct an exact equilateral triangle on AB.", on: "equilateral", target: 1 }} />
 
-<GeometryBoard tools={["move", "circle", "intersect", "line", "segment"]} title="Find the midpoint" task={{ prompt: "Construct the exact midpoint of AB (no Midpoint tool!).", on: "midpoint", target: 1 }} />
+<GeometryBoard points={{ A: [-2, 0], B: [2, 0] }} tools={["move", "circle", "intersect", "line", "segment"]} title="Find the midpoint" task={{ prompt: "Construct the exact midpoint of AB (no Midpoint tool!).", on: "midpoint", target: 1 }} />
 
 <Exercise kind="choice" prompt="Which of these is impossible with compass and straightedge alone?" choices={["Bisect any angle", "Trisect any angle", "Draw a regular hexagon", "Draw a perpendicular bisector"]} answer={1} hint="Wantzel proved one of them impossible in 1837." explain="Trisecting a general angle (e.g. 60°) would construct $\cos 20^\circ$, a root of an irreducible cubic — impossible." />
 

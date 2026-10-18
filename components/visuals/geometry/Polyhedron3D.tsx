@@ -28,6 +28,8 @@ const SC = 108;
  * `solids` limits the menu). "Count" highlights and numbers vertices, edges or faces (`show`).
  * "Flatten" (`flat` 0–1) pushes the solid flat through its front face (a Schlegel diagram):
  * the front face becomes the outside, so V, E and F are unchanged and V − E + F = 2.
+ * When flat, "Erase a line" removes a map line that separates two regions (E and F both drop by
+ * one) until only a tree is left (E = V − 1, F = 1); press again to restore.
  * Drag or use the turn/tilt sliders to rotate. Task `on`: "V", "E", "F" (counts of the chosen
  * solid) or "flat". Links: V (slot 1, vertices), E (slot 5, edges), F (slot 2, faces).
  */
@@ -36,9 +38,14 @@ export function Polyhedron3D({ solid: s0 = "cube", solids = SOLID_NAMES, flat: f
   const [yaw, setYaw] = useState(0.6);
   const [pitch, setPitch] = useState(0.45);
   const [spin, setSpin] = useState(autoplay);
-  const [t, setT] = useState(f0);
+  const [t, setTRaw] = useState(f0);
+  const setT: typeof setTRaw = (v) => {
+    setErased([]);
+    setTRaw(v);
+  };
   const [dir, setDir] = useState(0);
   const [show, setShow] = useState<Show>(show0 ?? null);
+  const [erased, setErased] = useState<number[]>([]);
   const reduced = useReducedMotion();
   const announce = useAnnounce();
   const L = { V: useLink("V"), E: useLink("E"), F: useLink("F") };
@@ -49,7 +56,7 @@ export function Polyhedron3D({ solid: s0 = "cube", solids = SOLID_NAMES, flat: f
 
   useRaf(spin && t === 0 && dir === 0, (dt) => setYaw((y) => y + dt * 0.5));
   useRaf(dir !== 0, (dt) => {
-    setT((v) => {
+    setTRaw((v) => {
       const next = Math.min(1, Math.max(0, v + dir * dt * 0.6));
       if (next === 0 || next === 1) {
         setDir(0);
@@ -61,6 +68,7 @@ export function Polyhedron3D({ solid: s0 = "cube", solids = SOLID_NAMES, flat: f
 
   const flatten = () => {
     setSpin(false);
+    setErased([]);
     const to = t < 0.5 ? 1 : -1;
     if (reduced) {
       setT(to === 1 ? 1 : 0);
@@ -83,6 +91,35 @@ export function Polyhedron3D({ solid: s0 = "cube", solids = SOLID_NAMES, flat: f
     const depth = poly.faces.map((f) => f.reduce((s, i) => s + R[i][2], 0) / f.length);
     return { R, normals, front, fi, flat, p3, edgeFaces, depth };
   }, [poly, yaw, pitch]);
+
+  // ---- erasing map lines (flat only): each erased line merges the two regions it separated ----
+  const er = t > 0.99 ? erased : [];
+  const root = poly.faces.map((_, i) => i);
+  const find = (i: number): number => (root[i] === i ? i : (root[i] = find(root[i])));
+  for (const ei of er) {
+    const [f1, f2] = geo.edgeFaces[ei].map(find);
+    root[Math.max(f1, f2)] = Math.min(f1, f2);
+  }
+  const outerRoot = find(geo.fi);
+  const erasable = poly.edges.map((_, i) => i).filter((i) => !er.includes(i) && find(geo.edgeFaces[i][0]) !== find(geo.edgeFaces[i][1]));
+  // peel from the outside in: prefer a line on the outside region's border
+  const nextErase = erasable.find((i) => geo.edgeFaces[i].some((f) => find(f) === outerRoot)) ?? erasable[0];
+  const [Eshow, Fshow] = [E - er.length, F - er.length];
+  const eraseLine = () => {
+    if (nextErase === undefined) {
+      setErased([]);
+      announce(`Lines restored: ${V} − ${E} + ${F} = 2.`);
+      return;
+    }
+    const ne = [...er, nextErase];
+    setErased(ne);
+    const [e2, f2] = [E - ne.length, F - ne.length];
+    announce(
+      e2 === V - 1
+        ? `No loops left: a tree with ${V} dots, ${e2} lines and 1 region. ${V} − ${e2} + 1 = 2.`
+        : `Erased a line: two regions merged. ${V} − ${e2} + ${f2} = 2.`,
+    );
+  };
 
   const pos = geo.p3.map((p, i) => lerpV(p, [geo.flat[i][0] * 1.2, geo.flat[i][1] * 1.2], t));
   const px = ([x, y]: V2) => [SZ / 2 + x * SC, SZ / 2 - y * SC] as const;
@@ -118,7 +155,7 @@ export function Polyhedron3D({ solid: s0 = "cube", solids = SOLID_NAMES, flat: f
   return (
     <Frame
       title={title}
-      desc={`${name}: ${V} vertices, ${E} edges, ${F} faces. V − E + F = ${V - E + F}. ${t > 0.99 ? "Flattened into a map; the front face is now the outside." : "Shown in 3D."}`}
+      desc={`${name}: ${V} vertices, ${Eshow} edges, ${Fshow} faces. V − E + F = ${V - Eshow + Fshow}. ${t > 0.99 ? "Flattened into a map; the front face is now the outside." : "Shown in 3D."}`}
       controls={
         <>
           <label className="flex items-center gap-2 text-sm">
@@ -142,6 +179,7 @@ export function Polyhedron3D({ solid: s0 = "cube", solids = SOLID_NAMES, flat: f
           </label>
           <PlayButton playing={spin} onToggle={() => { setSpin((v) => !v); setT(0); setDir(0); }} />
           <Button onClick={flatten} pressed={t > 0.5}>{t > 0.5 ? "↑ Back to 3D" : "↓ Flatten"}</Button>
+          {t > 0.99 && <Button onClick={eraseLine}>{nextErase === undefined ? "↺ Restore lines" : "✂ Erase a line"}</Button>}
           <div className="flex flex-wrap gap-2" role="group" aria-label="Count">
             <Button pressed={show === "V"} onClick={() => count("V")}>Count V</Button>
             <Button pressed={show === "E"} onClick={() => count("E")}>Count E</Button>
@@ -150,8 +188,9 @@ export function Polyhedron3D({ solid: s0 = "cube", solids = SOLID_NAMES, flat: f
           <Slider label="turn" value={Number((((yaw % 6.28) + 6.28) % 6.28).toFixed(2))} min={0} max={6.28} step={0.05} onChange={(v) => { setSpin(false); setT(0); setDir(0); setYaw(v); }} format={(v) => `${Math.round((v * 180) / Math.PI)}°`} />
           <Slider label="tilt" value={Number(pitch.toFixed(2))} min={-1.4} max={1.4} step={0.05} onChange={(v) => { setT(0); setDir(0); setPitch(v); }} format={(v) => `${Math.round((v * 180) / Math.PI)}°`} />
           <p className="font-mono text-base tabular-nums">
-            <span style={{ color: "var(--link-1)" }}>V {V}</span> − <span style={{ color: "var(--link-5)" }}>E {E}</span> +{" "}
-            <span style={{ color: "var(--link-2)" }}>F {F}</span> = <span className="text-ink">{V - E + F}</span>
+            <span style={{ color: "var(--link-1)" }}>V {V}</span> − <span style={{ color: "var(--link-5)" }}>E {Eshow}</span> +{" "}
+            <span style={{ color: "var(--link-2)" }}>F {Fshow}</span> = <span className="text-ink">{V - Eshow + Fshow}</span>
+            {er.length > 0 && <span className="text-muted"> · {er.length} line{er.length > 1 ? "s" : ""} erased{nextErase === undefined ? " — a tree" : ""}</span>}
           </p>
         </>
       }
@@ -172,7 +211,7 @@ export function Polyhedron3D({ solid: s0 = "cube", solids = SOLID_NAMES, flat: f
         <g {...L.F.props}>
           {order.map((fi) => {
             const f = poly.faces[fi];
-            const isOuter = flatish && fi === geo.fi;
+            const isOuter = flatish && find(fi) === outerRoot;
             const lit = show === "F" || L.F.on;
             return (
               <polygon
@@ -188,6 +227,7 @@ export function Polyhedron3D({ solid: s0 = "cube", solids = SOLID_NAMES, flat: f
         {/* edges */}
         <g {...L.E.props}>
           {poly.edges.map(([a, b], i) => {
+            if (er.includes(i)) return null;
             const hidden = !flatish && geo.edgeFaces[i].every((fi) => !geo.front[fi]);
             const lit = show === "E" || L.E.on;
             return (
@@ -219,13 +259,14 @@ export function Polyhedron3D({ solid: s0 = "cube", solids = SOLID_NAMES, flat: f
             <text key={i} x={x + 6} y={y - 6} fontSize={10} fill="var(--link-1)">{i + 1}</text>
           ))}
         {show === "E" &&
-          poly.edges.map(([a, b], i) => (
+          poly.edges.map(([a, b], i) => er.includes(i) ? null : (
             <text key={i} x={(P[a][0] + P[b][0]) / 2} y={(P[a][1] + P[b][1]) / 2} fontSize={9} textAnchor="middle" fill="var(--link-5)" stroke="var(--surface)" strokeWidth={2.5} paintOrder="stroke">{i + 1}</text>
           ))}
         {show === "F" &&
           poly.faces.map((f, fi) => {
             if (!visibleFace(fi)) return null;
             const outer = flatish && fi === geo.fi;
+            if (!outer && (find(fi) !== fi || find(fi) === outerRoot)) return null; // merged away
             const [x, y] = outer ? [SZ - 30, 16] : centroid(f);
             return (
               <text key={fi} x={x} y={y + 4} fontSize={outer ? 11 : 12} textAnchor="middle" fill="var(--link-2)" stroke="var(--surface)" strokeWidth={2.5} paintOrder="stroke">

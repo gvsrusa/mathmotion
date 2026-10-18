@@ -45,13 +45,13 @@ Tetrahedron, prism, pyramid, the 20-faced icosahedron… the counts change wildl
 
 <Polyhedron3D solid="cube" flat={1} show="F" autoplay={false} title="A solid becomes a map" />
 
-Now erase map lines one at a time. Erasing a line that separates two regions merges them: **E** drops by 1 and **F** drops by 1, so <M t="V - E + F" /> doesn't change. Keep going until no loops are left: a tree with <M t="V" /> dots and <M t="V - 1" /> lines, and one region. Then <M t="V - (V-1) + 1 = 2" />.
+Now press **Erase a line** again and again. Each press rubs out a line between two regions, so they merge: **E** drops by 1 and **F** drops by 1, and <M t="V - E + F" /> doesn't change. At the end no loops are left: a *tree* with <M t="V" /> dots, <M t="V - 1" /> lines and one region. Then <M t="V - (V-1) + 1 = 2" />.
 
 **Analogy:** it's like a bank balance where every move is a deposit and a withdrawal of the same amount — the balance can't change. Where it breaks: a doughnut-shaped solid (with a hole through it) can't be flattened this way, and its balance is 0, not 2.
 
 <Depth level="student">
 
-The formula also explains why there are only **five** regular solids. If <M t="q" /> regular <M t="p" />-gons meet at each corner, their angles must add up to less than 360°, which leaves only (3,3), (3,4), (3,5), (4,3), (5,3): tetrahedron, octahedron, icosahedron, cube, dodecahedron. Euler's formula then fixes their counts: <M t="pF = 2E = qV" />.
+There are only **five** regular solids. If <M t="q" /> regular <M t="p" />-gons meet at each corner, their angles must add up to less than 360°, which leaves only <M t="(p, q)" /> = (3,3), (3,4), (3,5), (4,3), (5,3): tetrahedron, octahedron, icosahedron, cube, dodecahedron. Euler's formula gives the same list by counting: every face has <M t="p" /> edges and every corner <M t="q" />, so <M t="pF = 2E = qV" />. Put that into <M t="V - E + F = 2" /> and you get <M t="\tfrac1p + \tfrac1q = \tfrac12 + \tfrac1E" />, which is bigger than <M t="\tfrac12" /> only for those five pairs — and it fixes the counts (for the cube, <M t="\tfrac14 + \tfrac13 = \tfrac12 + \tfrac1{12}" />, so <M t="E = 12" />).
 
 </Depth>
 
