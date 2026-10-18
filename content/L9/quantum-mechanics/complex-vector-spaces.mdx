@@ -1,0 +1,102 @@
+---
+id: complex-vector-spaces
+title: "Complex Vector Spaces & Bra-Ket"
+level: L9
+topic: quantum-mechanics
+summary: "A quantum state is a list of arrows that can spin. Their lengths give the odds; the way they spin against each other is what makes quantum physics strange."
+prerequisites: [euler-formula, inner-products]
+next: [wavefunctions-superposition, operators-observables, spin-bloch]
+tags: [physics, quantum]
+depth: [intuition, student, rigorous]
+sources:
+  - "R. Shankar, Principles of Quantum Mechanics, 2nd ed. (Springer, 1994), ch. 1 (Mathematical introduction)"
+  - "P. A. M. Dirac, The Principles of Quantum Mechanics, 4th ed. (Oxford, 1958), ch. I–II (bra-ket notation)"
+  - "M. A. Nielsen & I. L. Chuang, Quantum Computation and Quantum Information (Cambridge, 2010), §2.1"
+  - "Wikipedia: Bra–ket notation (https://en.wikipedia.org/wiki/Bra%E2%80%93ket_notation)"
+realWorld: "Every qubit in a quantum computer is a two-arrow ket like the one on this page. Quantum algorithms work by turning those arrows so that the wrong answers cancel and the right one adds up — an inner product doing the job of a calculation."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Here is a quantum coin. Instead of heads OR tails, it holds an arrow for each — and the arrows can spin!" />
+
+<KetArrows title="A quantum coin: two spinning arrows" />
+
+The length of each arrow tells you the chance of seeing that side when you look. The direction it points — its **phase** — seems to do nothing at all. Spin one arrow round and the chances stay the same. So why keep it? Because two states can *cancel*.
+
+</Hook>
+
+<Play>
+
+Drag the arrow tips, or use the sliders. Make the green arrow long: the pink one has to shrink, because the two chances must add to 100%.
+
+<KetArrows psi={[0.6, 0, 0]} />
+
+Now turn **global phase γ**: both arrows spin together and the bars do not move. Only the *difference* between the two phases — the **relative phase** — will ever show up in an experiment.
+
+<Dot pose="think" say="Like a clock: what matters is the angle between the hands, not which way you hang the clock on the wall." />
+
+</Play>
+
+<See>
+
+Each arrow is a complex number, <M t="r e^{i\varphi}" />: length <M t="r" />, angle <M t="\varphi" />. A state of the coin is a pair of them, written as a **ket**:
+
+<M display t="|\psi\rangle = \alpha\,|0\rangle + \beta\,|1\rangle," />
+
+<M display t="|\alpha|^2 + |\beta|^2 = 1." />
+
+How alike are two states? Flip the first one into a **bra** <M t="\langle\varphi|" /> (conjugate its arrows), multiply component by component and add. The arrows join head to tail:
+
+<KetArrows mode="inner" title="⟨φ|ψ⟩: conjugate, multiply, add" />
+
+Set ψ to 50 : 50 and turn the phase of |1⟩. At 0° the two little arrows line up and the overlap is 100%. At 180° they point opposite ways and **cancel**: the states are perpendicular even though their chances are identical. That is interference.
+
+The analogy "a ket is just an arrow in space" breaks here: every component carries its own phase dial, which ordinary space has no room for. Even length needs the conjugate — without it, <M t="(1, i)" /> would have length zero.
+
+<Depth level="student">
+
+With <M t="\psi = (\alpha, \beta)" /> and <M t="\varphi = (\gamma, \delta)" />,
+
+<M display t="\langle \varphi | \psi \rangle = \bar\gamma\,\alpha + \bar\delta\,\beta, \qquad \langle \psi | \psi \rangle = |\alpha|^2 + |\beta|^2." />
+
+The conjugate is what makes <M t="\langle\psi|\psi\rangle" /> a real, non-negative length. Without it, <M t="(1, i)" /> would have "length squared" <M t="1 + i^2 = 0" />. The inner product is conjugate-symmetric, <M t="\langle\varphi|\psi\rangle = \overline{\langle\psi|\varphi\rangle}" />, so <M t="|\langle\varphi|\psi\rangle|^2" /> — the chance of finding a system prepared in ψ to be in φ — is the same both ways round.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Hilbert space.** A complex inner-product space is a vector space <M t="V" /> over <M t="\mathbb{C}" /> with a map <M t="\langle\cdot|\cdot\rangle" /> that is linear in the second slot, conjugate-symmetric and positive definite; it is a Hilbert space when complete in the induced norm. A bra is the continuous linear functional <M t="\langle\varphi| : |\psi\rangle \mapsto \langle\varphi|\psi\rangle" />; by the Riesz representation theorem every continuous functional is of this form, so <M t="V^* \cong V" /> (antilinearly). Cauchy–Schwarz gives <M t="|\langle\varphi|\psi\rangle| \le \|\varphi\|\,\|\psi\|" />, so for unit vectors <M t="|\langle\varphi|\psi\rangle|^2 \in [0, 1]" />. Physical states are **rays**: <M t="\psi" /> and <M t="e^{i\gamma}\psi" /> give identical predictions, so the state space of a qubit is <M t="\mathbb{CP}^1" />, the Bloch sphere.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Kets, bras and the inner product.** A state is a unit vector in a complex vector space; the overlap of two states is
+
+<LinkedFormula
+  tex="[[inner: \langle\varphi|\psi\rangle]] = \bar\varphi_0\,[[a: \alpha]] + \bar\varphi_1\,[[b: \beta]]"
+  links={{ inner: { c: 5, label: "⟨φ|ψ⟩ — the overlap arrow" }, a: { c: 2, label: "α — amplitude on |0⟩" }, b: { c: 4, label: "β — amplitude on |1⟩" } }}
+/>
+
+<KetArrows mode="inner" psi={[0.9, 0.4, 2.2]} title="Hover a symbol to see its part" />
+
+The chance of seeing <M t="|0\rangle" /> is <M t="|\alpha|^2" />, and multiplying the whole ket by a phase <M t="e^{i\gamma}" /> changes nothing you can measure.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="How long is the ket $(3,\ 4i)$? (Compute $\sqrt{\langle\psi|\psi\rangle}$.)" answer={5} tolerance={0.001} hint="$\langle\psi|\psi\rangle = |3|^2 + |4i|^2$." explain="$|3|^2 + |4i|^2 = 9 + 16 = 25$, so the length is $5$. Without the conjugate you would get $9 - 16 = -7$." />
+
+<Exercise kind="number" prompt="Let $\psi = \tfrac{1}{\sqrt2}(1,\ i)$ and $\varphi = \tfrac{1}{\sqrt2}(1,\ 1)$. What is $|\langle\varphi|\psi\rangle|^2$?" answer={0.5} tolerance={0.01} hint="$\langle\varphi|\psi\rangle = \tfrac12(\bar 1\cdot 1 + \bar 1\cdot i)$." explain="$\langle\varphi|\psi\rangle = \tfrac12(1 + i)$, whose squared length is $\tfrac14(1 + 1) = 0.5$." />
+
+<Exercise kind="choice" prompt="You multiply a ket by $e^{i\pi/3}$. What happens to the chances of seeing $|0\rangle$ and $|1\rangle$?" choices={["Both change", "Only the chance of $|1\\rangle$ changes", "Nothing changes", "They swap"]} answer={2} hint="Turn the global-phase slider and watch the bars." explain="A global phase spins every arrow by the same angle; lengths, and so every $|\alpha|^2$, stay the same." />
+
+<KetArrows task={{ prompt: "Make the chance of seeing $|0\\rangle$ exactly 25%.", target: 0.25, tolerance: 0.01, on: "p0" }} />
+
+<KetArrows mode="inner" task={{ prompt: "Make $|\\psi\\rangle$ perpendicular to $|\\varphi\\rangle = (|0\\rangle + |1\\rangle)/\\sqrt2$: overlap below 1%.", atMost: 0.01, on: "overlap" }} />
+
+</Try>

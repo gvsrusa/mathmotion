@@ -1,0 +1,101 @@
+---
+id: operators-observables
+title: "Operators, Observables & Eigenstates"
+level: L9
+topic: quantum-mechanics
+summary: "Every measurable quantity is a matrix whose eigenvectors are the possible 'pure' answers. Measuring casts the state's shadow onto those directions — and the squared shadows are the odds."
+prerequisites: [wavefunctions-superposition, eigenvectors]
+next: [uncertainty, schrodinger-equation, spin-bloch]
+tags: [physics, quantum]
+depth: [intuition, student, rigorous]
+sources:
+  - "R. Shankar, Principles of Quantum Mechanics, 2nd ed. (Springer, 1994), ch. 1.8 and 4 (postulates)"
+  - "J. J. Sakurai & J. Napolitano, Modern Quantum Mechanics, 2nd ed. (Addison-Wesley, 2011), ch. 1.3–1.4"
+  - "J. von Neumann, Mathematical Foundations of Quantum Mechanics (Princeton, 1955; orig. 1932), ch. III"
+  - "Wikipedia: Observable (https://en.wikipedia.org/wiki/Observable)"
+realWorld: "When a quantum computer reads out a qubit, it performs exactly this projection — and repeats the whole program thousands of times to estimate the Born probabilities from the histogram, just like the '100 fresh copies' button."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Ask a quantum particle a question and it answers with one of a few fixed numbers — chosen at random. But the dice are loaded in a very precise way." />
+
+<MeasurementProjection title="Ask the particle a question" />
+
+Press **Measure A** a few times. The first answer is a surprise. After that, it never changes. Measuring did not just *read* the state — it **moved** it.
+
+</Hook>
+
+<Play>
+
+Drag the orange state arrow. The blue and green axes are the two "pure" answers of the measurement. Each dashed line drops the state's **shadow** onto an axis.
+
+<MeasurementProjection theta={1} />
+
+The bars are the shadows *squared*. Point the arrow along the blue axis: blue is certain. Halfway between: a coin toss. Press **100 fresh copies** and watch the histogram agree with the bars.
+
+<Dot pose="think" say="Shadow lengths squared always add to 1 — Pythagoras! That's why the chances always add to 100%." />
+
+</Play>
+
+<See>
+
+A measurable quantity — energy, spin, position — is an **observable**: a Hermitian matrix <M t="A" />. Its eigenvectors <M t="e_1, e_2" /> are the states where the answer is certain, and the eigenvalues <M t="\lambda_1, \lambda_2" /> are the only numbers the meter can ever show.
+
+<MeasurementProjection values={[2, -1]} theta={0.5} alpha={0.3} title="Eigenvalues are the meter's numbers" />
+
+Measuring picks eigenvector <M t="e_k" /> with chance <M t="|\langle e_k|\psi\rangle|^2" />, shows <M t="\lambda_k" />, and leaves the state **on** <M t="e_k" />. The average over many copies is <M t="\langle A\rangle = \sum_k p_k\lambda_k" /> — the yellow marker.
+
+The analogy "measurement is a shadow" breaks here: a real shadow leaves the object alone. A quantum measurement replaces the state with its normalised shadow.
+
+<Depth level="student">
+
+Hermitian (<M t="A = A^\dagger" />) guarantees real eigenvalues and orthonormal eigenvectors, so
+
+<M display t="A = \lambda_1 |e_1\rangle\langle e_1| + \lambda_2 |e_2\rangle\langle e_2|, \qquad \langle A\rangle_\psi = \langle\psi|A|\psi\rangle." />
+
+Each <M t="P_k = |e_k\rangle\langle e_k|" /> is a projector (<M t="P_k^2 = P_k" />), and <M t="P_1 + P_2 = I" /> is why the probabilities sum to 1. Example: <M t="A = \begin{pmatrix} 2 & 1 \\ 1 & 2\end{pmatrix}" /> has eigenvalues 3 and 1 with eigenvectors <M t="(1, \pm 1)/\sqrt2" />.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Postulates (finite dimension).** Observables are self-adjoint operators; by the spectral theorem <M t="A = \sum_k \lambda_k P_k" /> with orthogonal projectors onto eigenspaces. Measuring a state <M t="\psi" /> yields <M t="\lambda_k" /> with probability <M t="\|P_k\psi\|^2" /> and updates the state to <M t="P_k\psi/\|P_k\psi\|" /> (Lüders rule; von Neumann for non-degenerate spectra). Then <M t="\langle A\rangle = \langle\psi|A|\psi\rangle" /> and <M t="(\Delta A)^2 = \langle A^2\rangle - \langle A\rangle^2" />, which vanishes iff <M t="\psi" /> is an eigenvector. In infinite dimensions (position, momentum) self-adjointness requires care with domains, and the spectral theorem uses projection-valued measures; position has continuous spectrum with no normalisable eigenvectors.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Spectral decomposition and the Born rule.**
+
+<LinkedFormula
+  tex="A = \lambda_1 [[e1: |e_1\rangle\langle e_1|]] + \lambda_2 [[e2: |e_2\rangle\langle e_2|]], \qquad P(\lambda_k) = |\langle e_k | [[psi: \psi]]\rangle|^2"
+  links={{ e1: { c: 1, label: "projector onto e₁" }, e2: { c: 2, label: "projector onto e₂" }, psi: { c: 5, label: "ψ — the state" } }}
+/>
+
+<LinkedFormula
+  tex="[[expect: \langle A\rangle]] = \langle\psi|A|\psi\rangle = \textstyle\sum_k \lambda_k\, P(\lambda_k)"
+  links={{ expect: { c: 3, label: "⟨A⟩ — average over many copies" } }}
+/>
+
+<MeasurementProjection theta={0.7} title="Hover a symbol to see its part" />
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="The state sits at 60° from $e_1$ (eigenvalue $+1$). What is the chance of measuring $+1$?" answer={0.25} tolerance={0.005} hint="Square the shadow: $\cos^2 60^\circ$." explain="$\cos^2 60^\circ = (1/2)^2 = 0.25$." />
+
+<Exercise kind="number" prompt="Same state, eigenvalues $+1$ and $-1$. What is $\langle A\rangle$?" answer={-0.5} tolerance={0.005} hint="$\langle A\rangle = (+1)p_1 + (-1)p_2$." explain="$0.25 \cdot 1 + 0.75 \cdot (-1) = -0.5$." />
+
+<Exercise kind="choice" prompt="You measure A and get $\lambda_1$. Immediately you measure A again. What do you get?" choices={["$\\lambda_1$ for sure", "$\\lambda_2$ for sure", "Each with 50% chance", "The average $\\langle A\\rangle$"]} answer={0} hint="Where does the state sit after the first measurement?" explain="The first measurement collapsed the state onto $e_1$, where the answer $\lambda_1$ is certain." />
+
+<Exercise kind="number" prompt="What is the largest value a measurement of $A = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$ can give?" answer={3} tolerance={0.001} hint="The meter can only show eigenvalues. Try the vector $(1, 1)$." explain="$A(1,1) = (3,3) = 3(1,1)$, so 3 is an eigenvalue; the other is 1. The largest possible reading is 3." />
+
+<MeasurementProjection task={{ prompt: "Turn the state until the average $\\langle A\\rangle$ is 0.", target: 0, tolerance: 0.02, on: "expect" }} />
+
+<MeasurementProjection theta={1.2} task={{ prompt: "Gather at least 300 measurements (fresh copies count).", atLeast: 300, on: "count" }} />
+
+</Try>
