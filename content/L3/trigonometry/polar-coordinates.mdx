@@ -1,0 +1,97 @@
+---
+id: polar-coordinates
+title: "Polar Coordinates"
+level: L3
+topic: trigonometry
+summary: "Instead of 'across and up', say 'which way and how far'. One tiny rule for the distance draws flowers, hearts and spirals."
+prerequisites: [radians-unit-circle]
+next: [parametric-curves, euler-formula, complex-rotation]
+tags: [nature]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Polar coordinate system (https://en.wikipedia.org/wiki/Polar_coordinate_system)"
+  - "Wikipedia: Rose (mathematics) (https://en.wikipedia.org/wiki/Rose_(mathematics))"
+  - "Stewart, Calculus: Early Transcendentals, §10.3 (Polar coordinates)"
+  - "Wikipedia: Archimedean spiral (https://en.wikipedia.org/wiki/Archimedean_spiral)"
+realWorld: "Radar screens, sonar and air-traffic control report every plane as a direction and a distance. Microphones are sold by their polar pattern — a cardioid mic hears what is in front and ignores the crowd behind. Spiral galaxies, snail shells and the grooves of a vinyl record are polar curves."
+---
+
+<Hook>
+
+<Dot pose="wave" say="This flower is drawn by one rule. Watch the orange arm: it only ever turns and stretches." />
+
+<PolarPlot title="A flower from one formula" />
+
+No pen was told where to go left or right. The arm just **turns** at a steady speed and **stretches** in and out. That alone draws the petals.
+
+</Hook>
+
+<Play>
+
+A point can be described by **which way** (the angle <M t="\theta" />, yellow) and **how far** (the distance <M t="r" />, orange). Try the buttons and the <M t="k" /> slider.
+
+<PolarPlot presets={[{ label: "Rose", expr: "2*sin(k*theta)" }, { label: "Cardioid", expr: "1 + cos(theta)" }, { label: "Circle", expr: "1.5" }, { label: "Spiral", expr: "theta/8", thetaMax: 18.85 }]} title="Turn and stretch" />
+
+<Dot pose="think" say="Try k = 2, 3, 4, 5. Can you guess the rule for how many petals appear?" />
+
+</Play>
+
+<See>
+
+Each rule tells the arm how long to be at each angle. <M t="r = 1.5" /> never changes length: a circle. <M t="r = \theta/8" /> grows as it turns: a spiral, like a snail shell.
+
+<PolarPlot expr="theta/8" params={[]} thetaMax={18.85} title="r = θ/8 — a spiral" />
+
+For the rose, <M t="r = 2\sin(k\theta)" /> swings between <M t="2" /> and <M t="-2" />. A negative <M t="r" /> means "walk backwards" — the dashed arm points the opposite way. That is why odd <M t="k" /> gives <M t="k" /> petals but even <M t="k" /> gives <M t="2k" />.
+
+<PolarPlot expr="2*sin(k*theta)" params={[{ name: "k", min: 1, max: 6, value: 2, step: 1 }]} autoplay={false} title="Drag θ slowly: watch the arm go negative" />
+
+Analogy: a lighthouse beam. The angle is where the beam points; <M t="r" /> is how far away the boat is. Where it breaks: a lighthouse can't see "negative distance", but polar maths can.
+
+<Depth level="student">
+
+To switch to ordinary coordinates, read the shadows of the arm, exactly as on the unit circle: <M t="x = r\cos\theta" />, <M t="y = r\sin\theta" />. Going back, <M t="r = \sqrt{x^2+y^2}" /> and <M t="\tan\theta = y/x" /> (pick the quadrant by the signs of <M t="x" /> and <M t="y" />). Polar points are **not unique**: <M t="(r, \theta)" />, <M t="(r, \theta + 2\pi)" /> and <M t="(-r, \theta + \pi)" /> are the same point.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Polar coordinates.** The point at distance <M t="r" /> in direction <M t="\theta" /> has Cartesian coordinates
+
+<LinkedFormula
+  tex="(x, y) = ([[r: r]]\cos[[theta: \theta]],\ [[r: r]]\sin[[theta: \theta]])"
+  links={{ r: { c: 5, label: "r — the arm's length" }, theta: { c: 3, label: "θ — the direction" } }}
+/>
+
+A **polar curve** gives the length as a rule of the direction:
+
+<LinkedFormula
+  tex="[[curve: r = f(\theta)]]"
+  links={{ curve: { c: 1, label: "the traced curve" } }}
+/>
+
+<PolarPlot expr="1 + cos(theta)" params={[]} rMax={2.2} autoplay={false} title="A cardioid — hover a symbol" />
+
+<Depth level="rigorous">
+
+The map <M t="(r, \theta) \mapsto (r\cos\theta, r\sin\theta)" /> from <M t="(0, \infty) \times [0, 2\pi)" /> to <M t="\mathbb{R}^2 \setminus \{0\}" /> is a bijection; on open sets it is smooth with Jacobian determinant <M t="r" />, which is why area elements become <M t="dA = r\,dr\,d\theta" />. A polar curve <M t="r = f(\theta)" /> is the parametric curve <M t="\theta \mapsto f(\theta)(\cos\theta, \sin\theta)" />; the area it sweeps is <M t="\frac12\int f(\theta)^2\,d\theta" /> and its arc length is <M t="\int\sqrt{f^2 + f'^2}\,d\theta" />. The rose <M t="\sin(k\theta)" /> closes after <M t="\pi" /> for odd <M t="k" /> (retracing itself) and after <M t="2\pi" /> for even <M t="k" />, which explains the petal count.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="A point has polar coordinates $r = 2$, $\theta = \frac{\pi}{2}$. What is its $y$-coordinate?" answer={2} tolerance={0.001} hint="$y = r\sin\theta$." explain="$y = 2\sin\frac{\pi}{2} = 2$: the point is straight up, 2 units away." />
+
+<PolarPlot expr="2*sin(k*theta)" params={[{ name: "k", min: 1, max: 8, value: 2, step: 1 }]} task={{ prompt: "Set $k$ so the rose has exactly 5 petals.", on: "k", target: 5 }} />
+
+<Exercise kind="number" prompt="Convert the point $(x, y) = (3, 4)$ to polar form. What is $r$?" answer={5} tolerance={0.001} hint="$r = \sqrt{x^2 + y^2}$." explain="$r = \sqrt{9 + 16} = 5$." />
+
+<Exercise kind="choice" prompt="What shape is $r = 3$?" choices={["A line", "A circle of radius 3", "A spiral", "A rose"]} answer={1} hint="The arm has the same length in every direction." explain="Every direction, distance 3: a circle of radius 3 around the origin." />
+
+<Exercise kind="choice" prompt="How many petals does $r = \sin(2\theta)$ have?" choices={["2", "3", "4", "8"]} answer={2} hint="Even $k$: the negative half of each swing draws extra petals." explain="For even $k$ the rose has $2k = 4$ petals." />
+
+</Try>

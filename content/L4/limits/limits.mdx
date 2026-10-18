@@ -1,0 +1,98 @@
+---
+id: limits
+title: "Limits"
+level: L4
+topic: limits
+summary: "A function can have a hole right where you want to look. Zoom in with a microscope and the graph still points at one height — that height is the limit."
+prerequisites: [functions]
+next: [continuity, epsilon-delta, derivatives]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Limit of a function (https://en.wikipedia.org/wiki/Limit_of_a_function)"
+  - "Stewart, Calculus: Early Transcendentals, §2.2–2.3 (The limit of a function; limit laws)"
+  - "Michael Spivak, Calculus, ch. 5 (Limits), 4th ed. (Publish or Perish, 2008)"
+  - "OpenStax, Calculus Volume 1, §2.2 (https://openstax.org/books/calculus-volume-1/pages/2-2-the-limit-of-a-function)"
+realWorld: "A speedometer shows your speed at one instant, but speed is distance ÷ time — and in one instant no time passes. The limit is how we make sense of that: look at shorter and shorter time windows and see what the ratio settles on. Every derivative, every integral and every computer simulation of motion is built on this idea."
+---
+
+<Hook>
+
+<Dot pose="wave" say="This graph has a hole at x = 1. Nothing lives there. So what height is the graph aiming at?" />
+
+<LimitZoom expr="(x^2 - 1)/(x - 1)" a={1} title="A hole in the graph" />
+
+The formula breaks at <M t="x = 1" />: it asks for <M t="0 \div 0" />. Yet the line runs straight at the hole from both sides. Press the buttons and watch where <M t="f(x)" /> is heading.
+
+</Hook>
+
+<Play>
+
+Drag **x** towards 1 yourself, or tap **from the left** and **from the right**. The microscope follows the point in, up to ×1000.
+
+<LimitZoom expr="(x^2 - 1)/(x - 1)" a={1} x={0.5} title="Sneak up on x = 1" />
+
+<Dot pose="point" say="Try x = 0.999 and x = 1.001. What number keeps showing up in f(x)?" />
+
+Closer and closer to 1, from either side, <M t="f(x)" /> gets closer and closer to **2**. That target is the **limit**.
+
+</Play>
+
+<See>
+
+Analogy: guessing where a thrown ball lands by watching the last few frames of the video — even if the very last frame is missing. Where it breaks: the ball really lands somewhere. A limit never asks what happens **at** 1, only what happens **near** it.
+
+Now a graph with a **jump**. Approach from each side.
+
+<LimitZoom expr="x < 1 ? x/2 + 1 : x/2 + 2" a={1} fa={2.5} view={{ x: [-2, 4], y: [-1, 4] }} title="Two sides, two answers" />
+
+From the left the values head to 1.5; from the right, to 2.5. These are the two **one-sided limits**. They disagree, so there is no single limit.
+
+<Depth level="student">
+
+**Notation.** Left limit <M t="\lim_{x \to 1^-} f(x) = 1.5" />, right limit <M t="\lim_{x \to 1^+} f(x) = 2.5" />. The two-sided limit exists exactly when both exist and are equal.
+
+**Algebra for the hole.** For <M t="x \ne 1" />, <M t="\frac{x^2-1}{x-1} = \frac{(x-1)(x+1)}{x-1} = x + 1" />, so the limit is <M t="1 + 1 = 2" />. Cancelling is allowed because the limit never uses <M t="x = 1" /> itself.
+
+</Depth>
+
+Zoom harder on a famous one: <M t="\frac{\sin x}{x}" /> at 0. Plugging in gives <M t="0 \div 0" /> again, yet the microscope shows a clear height.
+
+<LimitZoom expr="sin(x)/x" a={0} view={{ x: [-8, 8], y: [-0.5, 1.5] }} zoom={10} x={0.3} title="sin x ÷ x near 0" />
+
+</See>
+
+<NameIt>
+
+**The limit.** If <M t="f(x)" /> gets as close as we like to <M t="L" /> whenever <M t="x" /> is close enough to <M t="a" /> (but not equal to it), we write
+
+<LinkedFormula
+  tex="\lim_{[[x: x]] \to [[a: a]]} [[fx: f(x)]] = [[L: L]]"
+  links={{ x: { c: 1, label: "x — the probe" }, a: { c: 3, label: "a — the point we approach" }, fx: { c: 2, label: "f(x) — the height at the probe" }, L: { c: 5, label: "L — the limit (open circle)" } }}
+/>
+
+<LimitZoom expr="(x^2 - 1)/(x - 1)" a={1} zoom={20} x={1.05} title="Hover a symbol to see its part" />
+
+Read it as "the limit of f of x, as x approaches a, is L". The value <M t="f(a)" /> may be missing or different; it plays no part.
+
+<Depth level="rigorous">
+
+**Definition (Cauchy–Weierstrass).** Let <M t="f" /> be defined on a punctured neighbourhood of <M t="a" />. Then <M t="\lim_{x\to a} f(x) = L" /> means: for every <M t="\varepsilon > 0" /> there is a <M t="\delta > 0" /> such that <M t="0 < |x-a| < \delta \implies |f(x) - L| < \varepsilon" />. The condition <M t="0 < |x-a|" /> is why <M t="f(a)" /> is irrelevant. Limits are unique, and <M t="\lim_{x\to a} f = L" /> iff both one-sided limits equal <M t="L" />. For <M t="\frac{\sin x}{x}" />, the area inequality <M t="\cos x \le \frac{\sin x}{x} \le 1" /> (for <M t="0 < |x| < \frac{\pi}{2}" />) and the squeeze theorem give the limit 1.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Find $\displaystyle\lim_{x \to 3} \frac{x^2 - 9}{x - 3}$." answer={6} tolerance={0.001} hint="Factor the top: $x^2 - 9 = (x-3)(x+3)$." explain="For $x \ne 3$ the fraction equals $x + 3$, which heads to $3 + 3 = 6$." />
+
+<LimitZoom expr="(x^2 - 1)/(x - 1)" a={1} task={{ on: "gap", prompt: "Get the probe within $0.001$ of $x = 1$ (buttons or slider).", atMost: 0.001 }} />
+
+<Exercise kind="choice" prompt="For $f(x) = x + 1$ when $x < 1$ and $f(x) = x - 1$ when $x \ge 1$, what is $\displaystyle\lim_{x\to 1} f(x)$?" choices={["$2$", "$0$", "$1$", "It does not exist"]} answer={3} hint="Work out the left limit and the right limit separately." explain="From the left $f \to 2$, from the right $f \to 0$. The one-sided limits differ, so there is no limit." />
+
+<LimitZoom expr="sin(x)/x" a={0} view={{ x: [-8, 8], y: [-0.5, 1.5] }} x={2} task={{ on: "zoom", prompt: "Zoom to at least ×100 at $x = 0$ and read the hole's height.", atLeast: 100 }} />
+
+<Exercise kind="number" prompt="Using the microscope above: $\displaystyle\lim_{x \to 0} \frac{\sin x}{x} = \ ?$" answer={1} tolerance={0.001} hint="Look at the open circle when zoomed in." explain="The graph aims at height 1 from both sides: $\frac{\sin x}{x} \to 1$." />
+
+</Try>
