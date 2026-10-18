@@ -1,4 +1,5 @@
 "use client";
+// @visual view
 import { useState } from "react";
 import { Circle, MovablePoint, Point, Text, Vector, Line } from "mafs";
 import { Button, Frame, fmt } from "./shared";
@@ -106,3 +107,5 @@ export function ComplexPlane({ z: z0 = [2, 1], w: w0 = [0, 1], movableW = false,
     </Frame>
   );
 }
+
+export const demo: ComplexPlaneProps = { movableW: true };

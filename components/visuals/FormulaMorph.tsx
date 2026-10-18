@@ -1,4 +1,5 @@
 "use client";
+// @visual ssr
 import katex from "katex";
 import { useEffect, useId, useMemo, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
@@ -93,3 +94,5 @@ export function FormulaMorph({ frames, captions = [], autoplay = true, interval 
     </Frame>
   );
 }
+
+export const demo: FormulaMorphProps = { frames: ["\\cos\\pi | + | i | \\sin\\pi", "(-1) | + | i | \\cdot 0", "-1", "e^{i\\pi} | = | -1"] };

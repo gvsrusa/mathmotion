@@ -1,4 +1,5 @@
 "use client";
+// @visual ssr
 import { useRef, useState } from "react";
 import { motion } from "motion/react";
 import { Frame, fmt } from "./shared";
@@ -179,3 +180,5 @@ export function NumberLine({
     </Frame>
   );
 }
+
+export const demo: NumberLineProps = { start: 2, value: -3, mirror: true };

@@ -1,4 +1,5 @@
 "use client";
+// @visual view
 import { useMemo, useState } from "react";
 import { Plot } from "mafs";
 import { Frame, Slider, fmt } from "./shared";
@@ -65,3 +66,5 @@ function Curve({ f, slot, link }: { f: (x: number) => number; slot: number; link
   const l = useLink(link);
   return <Plot.OfX y={f} color={`var(--link-${slot})`} weight={l.on ? 5 : 3} svgPathProps={l.props as React.SVGProps<SVGPathElement>} />;
 }
+
+export const demo: FunctionPlotProps = { exprs: ["a*sin(x)", "x/2"], params: [{ name: "a", min: -3, max: 3, value: 1 }] };

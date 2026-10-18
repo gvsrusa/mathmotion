@@ -1,4 +1,5 @@
 "use client";
+// @visual view
 import { useState } from "react";
 import { Line, MovablePoint, Polyline, Text } from "mafs";
 import { Frame, fmt } from "./shared";
@@ -95,3 +96,5 @@ export function SlopeExplorer({ p: p0 = [-2, -1], q: q0 = [2, 1], title = "Slope
     </Frame>
   );
 }
+
+export const demo: SlopeExplorerProps = {};

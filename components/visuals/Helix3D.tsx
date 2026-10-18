@@ -1,4 +1,5 @@
 "use client";
+// @visual view
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Line } from "@react-three/drei";
@@ -138,3 +139,5 @@ export function Helix3D({ title = "e^{iθ} as a spiral through time", autoplay =
     </Frame>
   );
 }
+
+export const demo: Helix3DProps = { autoplay: false };

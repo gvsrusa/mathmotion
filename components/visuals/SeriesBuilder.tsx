@@ -1,4 +1,5 @@
 "use client";
+// @visual view
 import { useMemo, useRef, useState } from "react";
 import { Circle, Plot, Point, Text, Vector } from "mafs";
 import { Button, Frame, PlayButton, Slider, fmt, useRaf } from "./shared";
@@ -136,3 +137,5 @@ function RealSeries({ fn: fn0 = "sin", degree: d0 = 1, title = "Polynomials hugg
     </Frame>
   );
 }
+
+export const demo: SeriesBuilderProps = { mode: "complex", terms: 6 };

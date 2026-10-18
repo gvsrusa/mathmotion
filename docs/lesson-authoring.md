@@ -49,7 +49,10 @@ visuals**. Analogy first, then say where the analogy breaks. Never write "obviou
 - Leave a blank line after an opening step tag and before its closing tag.
 
 ## Components
-All are props-driven, keyboard accessible and reduced-motion aware.
+All are props-driven, keyboard accessible and reduced-motion aware. The table lists the
+originals; every visual (including newer ones) documents its props in the comment above its
+`export function` in `components/visuals/**/<Name>.tsx` and has a live demo at `/components`.
+Need a new visual? Follow `docs/visual-authoring.md` — it is auto-registered.
 
 | Component | Key props |
 |---|---|

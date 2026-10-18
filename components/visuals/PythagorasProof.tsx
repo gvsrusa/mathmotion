@@ -1,4 +1,5 @@
 "use client";
+// @visual ssr
 import { useState } from "react";
 import { animate } from "motion";
 import { Button, Frame, Slider, fmt } from "./shared";
@@ -123,3 +124,5 @@ export function PythagorasProof({ a: a0 = 3, b: b0 = 4, title = "Rearrangement p
     </Frame>
   );
 }
+
+export const demo: PythagorasProofProps = { a: 3, b: 4 };

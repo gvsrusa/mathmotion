@@ -1,4 +1,5 @@
 "use client";
+// @visual ssr
 import { useMemo, useState } from "react";
 import { animate } from "motion";
 import { interpolate } from "flubber";
@@ -112,3 +113,5 @@ export function FractionPizza({ numerator = 3, denominator = 8, title = "Fractio
     </Frame>
   );
 }
+
+export const demo: FractionPizzaProps = { numerator: 3, denominator: 8 };

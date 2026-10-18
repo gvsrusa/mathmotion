@@ -12,9 +12,8 @@ const root = path.resolve(import.meta.dirname, "..");
 const cur = JSON.parse(fs.readFileSync(path.join(root, "content/curriculum.json"), "utf8"));
 const lessons = new Map(cur.topics.flatMap((t) => t.lessons.map((l) => [l.id, { ...l, level: t.level, topic: t.id }])));
 const KNOWN = new Set([
-  "Hook", "Play", "See", "NameIt", "Try", "Depth", "Dot", "Exercise", "MathText", "M", "LinkedFormula", "Mascot",
-  "NumberLine", "UnitCircle", "DotGroups", "FractionPizza", "PythagorasProof", "FormulaMorph", "FunctionPlot",
-  "RiemannSum", "SeriesBuilder", "ComplexPlane", "SlopeExplorer", "SecantTangent", "Helix3D",
+  "Hook", "Play", "See", "NameIt", "Try", "Depth", "Dot", "Exercise", "MathText", "M",
+  ...JSON.parse(fs.readFileSync(path.join(root, "scripts/visuals.gen.json"), "utf8")),
 ]);
 
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith(".mdx") ? [path.join(d, e.name)] : []));
@@ -46,6 +45,8 @@ for (const file of files) {
   if (!(fm.sources ?? []).length) errs.push("cite at least one source");
   const used = new Set([...src.matchAll(/<([A-Z]\w*)/g)].map((m) => m[1]));
   for (const c of used) if (!KNOWN.has(c)) errs.push(`unknown component <${c}>`);
+  const VIS = new Set(JSON.parse(fs.readFileSync(path.join(root, "scripts/visuals.gen.json"), "utf8")));
+  if (![...used].some((c) => VIS.has(c) && !["LinkedFormula", "Mascot", "FormulaMorph"].includes(c))) errs.push("needs at least one interactive visual");
   for (const s of ["Hook", "Play", "See", "NameIt", "Try"]) if (!src.includes(`<${s}>`)) errs.push(`missing <${s}>`);
   const tasks = (src.match(/<Exercise\b/g) ?? []).length + (src.match(/task=\{\{/g) ?? []).length + (src.match(/<DotGroups[^>]*\bflash\b/g) ?? []).length;
   if (tasks < 3) errs.push(`needs ≥3 exercises/tasks (found ${tasks})`);

@@ -1,4 +1,5 @@
 "use client";
+// @visual ssr
 import { motion, AnimatePresence } from "motion/react";
 import { useReducedMotion } from "@/components/ui/Providers";
 
@@ -108,3 +109,5 @@ export function Mascot({ pose = "idle", say, walking = false, size = 96, classNa
     </div>
   );
 }
+
+export const demo: MascotProps = { pose: "wave", say: "Hi, I'm Dot!" };

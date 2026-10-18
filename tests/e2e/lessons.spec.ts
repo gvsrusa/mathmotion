@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { nodes, lessonHref } from "../../lib/curriculum";
 
-const built = nodes.filter((n) => n.built);
+// ONLY=id1,id2 limits the run to some lessons (handy in a worktree).
+const only = process.env.ONLY?.split(",");
+const built = nodes.filter((n) => n.built && (!only || only.includes(n.id)));
 
 for (const n of built) {
   test(`lesson renders: ${n.id}`, async ({ page }) => {

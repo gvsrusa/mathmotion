@@ -1,4 +1,5 @@
 "use client";
+// @visual view
 import { useState } from "react";
 import { Line, MovablePoint, Plot, Point } from "mafs";
 import { Frame, PlayButton, Slider, fmt, useRaf } from "./shared";
@@ -84,3 +85,5 @@ export function SecantTangent({
     </Frame>
   );
 }
+
+export const demo: SecantTangentProps = { showDerivative: true };

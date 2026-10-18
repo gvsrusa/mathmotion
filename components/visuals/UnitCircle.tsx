@@ -1,4 +1,5 @@
 "use client";
+// @visual ssr
 import { useRef, useState } from "react";
 import { Frame, PlayButton, Slider, fmt, fmtAngle, useRaf } from "./shared";
 import { TaskBanner, useTask, type TaskSpec } from "@/components/lesson/Task";
@@ -209,3 +210,5 @@ export function UnitCircle({
     </Frame>
   );
 }
+
+export const demo: UnitCircleProps = { wave: "both", tan: true };

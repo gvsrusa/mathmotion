@@ -44,3 +44,8 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 /.playwright-mcp/
+
+# generated (scripts/gen.mjs)
+*.gen.ts
+*.gen.tsx
+*.gen.json

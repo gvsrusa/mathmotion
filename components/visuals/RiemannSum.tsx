@@ -1,4 +1,5 @@
 "use client";
+// @visual view
 import { useMemo, useState } from "react";
 import { Plot, Polygon } from "mafs";
 import { Button, Frame, Slider, fmt } from "./shared";
@@ -98,3 +99,5 @@ export function RiemannSum({
     </Frame>
   );
 }
+
+export const demo: RiemannSumProps = {};

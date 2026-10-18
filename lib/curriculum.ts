@@ -1,4 +1,5 @@
 import data from "@/content/curriculum.json";
+import { BUILT_IDS } from "@/lib/built.gen";
 
 export type LevelId = "L0" | "L1" | "L2" | "L3" | "L4" | "L5" | "L6" | "L7" | "L8" | "L9";
 export type Level = { id: LevelId; title: string; blurb: string };
@@ -16,12 +17,8 @@ export type Node = {
   built: boolean;
 };
 
-/** The 12 Phase-1 lessons that have full MDX content. */
-export const BUILT = new Set([
-  "counting", "fractions", "negative-numbers", "linear-functions", "pythagoras",
-  "radians-unit-circle", "sine-cosine-waves", "derivatives", "integrals",
-  "taylor-series", "euler-formula", "complex-rotation",
-]);
+/** Lessons that have MDX content (generated from content/**.mdx). */
+export const BUILT = new Set(BUILT_IDS);
 
 function phaseOf(level: LevelId, tags: string[], id: string): Node["phase"] {
   if (BUILT.has(id)) return 1;

@@ -1,4 +1,5 @@
 "use client";
+// @visual ssr
 import katex from "katex";
 import { useEffect, useMemo, useRef } from "react";
 import { linkColor, useLesson } from "@/components/lesson/LessonContext";
@@ -80,3 +81,5 @@ export function LinkedFormula({ tex, links = {}, display = true, caption }: Link
     </figure>
   );
 }
+
+export const demo: LinkedFormulaProps = { tex: "[[theta: \\theta]] = \\frac{[[arc: s]]}{[[radius: r]]}", links: { theta: { c: 5, label: "θ" }, arc: { c: 3, label: "arc s" }, radius: { c: 4, label: "radius r" } } };

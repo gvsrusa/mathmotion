@@ -1,4 +1,5 @@
 "use client";
+// @visual ssr
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { Button, Frame, Slider } from "./shared";
@@ -121,3 +122,5 @@ export function DotGroups({ count: c0 = 7, max = 20, flash = false, title = "How
     </Frame>
   );
 }
+
+export const demo: DotGroupsProps = { count: 13 };
