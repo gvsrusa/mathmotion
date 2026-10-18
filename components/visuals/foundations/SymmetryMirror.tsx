@@ -138,7 +138,7 @@ export function SymmetryMirror({ mode: mode0 = "v", size = 10, cells = [], switc
       <svg
         ref={svg}
         viewBox="-10 -10 320 320"
-        className="mx-auto w-full max-w-md touch-none select-none outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+        className="group mx-auto w-full max-w-md touch-none select-none outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         role="application"
         tabIndex={0}
         aria-label={`Drawing grid. Arrow keys move, Space paints. Row ${cursor[0] + 1}, column ${cursor[1] + 1}.`}
@@ -200,7 +200,7 @@ export function SymmetryMirror({ mode: mode0 = "v", size = 10, cells = [], switc
             <path d="M118,150 l-6,-10 M118,150 l9,-7" stroke="var(--accent)" strokeWidth={2.5} />
           </g>
         )}
-        <rect x={cursor[1] * S} y={cursor[0] * S} width={S} height={S} fill="none" stroke="var(--ink)" strokeWidth={2} strokeDasharray="3 3" opacity={0.7} pointerEvents="none" />
+        <rect x={cursor[1] * S} y={cursor[0] * S} width={S} height={S} fill="none" stroke="var(--ink)" strokeWidth={2} strokeDasharray="3 3" pointerEvents="none" className="opacity-0 group-focus-visible:opacity-70" />
       </svg>
     </Frame>
   );

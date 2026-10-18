@@ -27,6 +27,7 @@ export type BaseBlocksProps = {
   task?: TaskSpec & { on?: "value" | "tidy" | "pieces" | "base" };
 };
 
+const MAX_PLACES = 7;
 const TEN_NAMES = ["ones", "tens", "hundreds", "thousands", "ten-thousands", "hundred-thousands"];
 const slot = (k: number) => (k < 4 ? k + 1 : 5);
 const placeName = (k: number, b: number, places = 3) => (b === 10 && (places < 5 || k < 3) ? TEN_NAMES[k] : `${b ** k}s`);
@@ -68,7 +69,9 @@ export function BaseBlocks({
   const COL = base === 10 ? 140 : Math.max(96, Math.round(base * u + 36));
   const W = places * COL;
   const H = base === 10 ? 250 : Math.max(130, Math.round(base * u + 90));
-  const fs = Math.max(15, W / 28);
+  // column labels: as large as the column allows (≈15 px on a phone), never wider than the column
+  const labelLen = Math.max(...counts.map((_, k) => placeName(k, base, places).length));
+  const fs = Math.min(Math.max(20, W / 21), (COL - 8) / (0.62 * labelLen));
   const PB = fs + 16;
 
   const say = (c: number[], msg: string) => announce(`${msg} Total ${fromCounts(c, base)}.`);
@@ -109,8 +112,16 @@ export function BaseBlocks({
     say(c, `Traded ${base} ${placeName(k, base)} for one ${placeName(k + 1, base).replace(/s$/, "")}.`);
   };
 
+  const [note, setNote] = useState<string | null>(null);
   const changeBase = (b: number) => {
     const d = toDigits(total, b, places0);
+    if (d.length > MAX_PLACES) {
+      // too many columns to draw or tap on a phone
+      const msg = `${total} needs ${d.length} columns in base ${b} — too many to show. Take some blocks away first.`;
+      setNote(msg);
+      return announce(msg);
+    }
+    setNote(null);
     setBase(b);
     setCounts(d);
     announce(`Base ${b}: ${total} is written ${[...d].reverse().join("")}.`);
@@ -274,6 +285,7 @@ export function BaseBlocks({
             <span className="text-muted"> = </span>
             <span className="text-base text-muted">{expanded} = </span>
             <span className="text-accent">{total}</span>
+            {note && <span className="block text-sm text-muted">{note}</span>}
           </Readout>
         </>
       }

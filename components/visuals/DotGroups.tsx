@@ -2,7 +2,8 @@
 // @visual ssr
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "motion/react";
-import { Button, Frame, Slider } from "./shared";
+import { Frame, Slider } from "./shared";
+import { BigButton } from "./foundations/kit";
 import { useLesson } from "@/components/lesson/LessonContext";
 import { useAnnounce, useReducedMotion } from "@/components/ui/Providers";
 
@@ -31,7 +32,9 @@ export function DotGroups({ count: c0 = 7, max = 20, flash = false, title = "How
   const [count, setCount] = useState(c0);
   const [grouped, setGrouped] = useState(false);
   const [round, setRound] = useState(1);
-  const [hidden, setHidden] = useState(false);
+  // flash game: wait for "Go!" so the dots don't flash before the child has scrolled to them
+  const [started, setStarted] = useState(false);
+  const [hidden, setHidden] = useState(flash);
   const [guess, setGuess] = useState<number | null>(null);
   const { solve, react } = useLesson();
   const announce = useAnnounce();
@@ -45,12 +48,17 @@ export function DotGroups({ count: c0 = 7, max = 20, flash = false, title = "How
   };
 
   useEffect(() => {
-    if (!flash || guess !== null) return;
+    if (!flash || !started || guess !== null) return;
     const t = setTimeout(() => setHidden(true), reduced ? 2500 : 1200);
     return () => clearTimeout(t);
-  }, [flash, round, guess, reduced]);
+  }, [flash, started, round, guess, reduced]);
 
   const newRound = () => {
+    if (!started) {
+      setStarted(true);
+      setHidden(false);
+      return;
+    }
     setCount(3 + Math.floor(Math.random() * 6));
     setRound((r) => r + 1);
     setHidden(false);
@@ -64,30 +72,45 @@ export function DotGroups({ count: c0 = 7, max = 20, flash = false, title = "How
       desc={`${hidden ? "Hidden" : count} dots, ${grouped ? "grouped in fives" : "scattered"}.`}
       controls={
         flash ? (
-          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="How many did you see?">
-            {Array.from({ length: Math.max(10, count) }, (_, i) => i + 1).map((k) => (
-              <Button
-                key={k}
-                pressed={guess === k}
-                onClick={() => {
-                  setGuess(k);
-                  setHidden(false);
-                  if (k === count) solve(`flash-${round}`);
-                  else react("think", `It was ${count}. Groups help!`);
-                  announce(k === count ? "Correct!" : `Not quite, it was ${count}.`);
-                }}
-              >
-                {k}
-              </Button>
-            ))}
-            <Button onClick={newRound}>New flash</Button>
-          </div>
+          !started ? (
+            <BigButton tone="accent" onClick={newRound}>
+              Go! Show the dots
+            </BigButton>
+          ) : (
+            <div className="flex w-full flex-col gap-2">
+              <div className="flex flex-wrap items-center gap-2" role="group" aria-label="How many did you see?">
+                {Array.from({ length: Math.max(10, count) }, (_, i) => i + 1).map((k) => (
+                  <BigButton
+                    key={k}
+                    pressed={guess === k}
+                    onClick={() => {
+                      setGuess(k);
+                      setHidden(false);
+                      if (k === count) solve(`flash-${round}`);
+                      else react("think", `It was ${count}. Groups help!`);
+                      announce(k === count ? "Correct!" : `Not quite, it was ${count}.`);
+                    }}
+                  >
+                    {k}
+                  </BigButton>
+                ))}
+                <BigButton tone="accent" onClick={newRound}>
+                  New flash
+                </BigButton>
+              </div>
+              {guess !== null && (
+                <p className="text-lg font-medium" style={{ color: guess === count ? "var(--ok)" : "var(--ink)" }}>
+                  {guess === count ? `Yes! ${count} dots.` : `It was ${count}. Press New flash and try again!`}
+                </p>
+              )}
+            </div>
+          )
         ) : (
           <>
             <Slider label="dots" value={count} min={1} max={max} onChange={(v) => setCount(v)} />
-            <Button pressed={grouped} onClick={() => setGrouped((g) => !g)}>
+            <BigButton tone="accent" pressed={grouped} onClick={() => setGrouped((g) => !g)}>
               {grouped ? "Scatter" : "Group in fives"}
-            </Button>
+            </BigButton>
             <p className="font-mono text-lg text-accent" aria-live="polite">
               {grouped ? `${Math.floor(count / 5)} five${Math.floor(count / 5) === 1 ? "" : "s"} + ${count % 5} = ${count}` : "?"}
             </p>
@@ -115,7 +138,7 @@ export function DotGroups({ count: c0 = 7, max = 20, flash = false, title = "How
         })}
         {hidden && (
           <text x={200} y={105} textAnchor="middle" fill="var(--muted)" fontSize={18}>
-            How many did you see?
+            {started ? "How many did you see?" : "Press Go, then look fast!"}
           </text>
         )}
       </svg>
