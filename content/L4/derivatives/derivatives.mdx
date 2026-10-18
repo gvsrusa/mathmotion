@@ -52,7 +52,7 @@ Analogy: a **zoom lens**. Zoom in on any smooth curve and it looks straight; the
 
 Where the analogy breaks: zoom into a sharp corner, like the tip of a V, and it stays a V forever — no single slope.
 
-<FunctionPlot exprs={["abs(x)"]} view={{ x: [-3, 3], y: [-1, 3] }} title="y = |x| — zoom forever, the corner never straightens" />
+<LimitZoom expr="abs(x)" a={0} x={1} view={{ x: [-3, 3], y: [-1, 3] }} title="y = |x| under the microscope: zoom in, the corner stays sharp" />
 
 Now slide the point along and record each tangent slope as a new dot. Those dots trace a brand new curve — the **derivative** <M t="f'(x)" /> (green).
 
@@ -103,7 +103,7 @@ so <M t="\lim_{h\to 0} f(a+h) = f(a)" />. The converse fails: <M t="|x|" /> is c
 
 <Exercise kind="number" prompt="For $f(x) = x^2$, what is the secant slope from $x = 1$ to $x = 1.1$ (so $h = 0.1$)?" answer={2.1} tolerance={0.001} hint="Rise over run: $\frac{1.1^2 - 1^2}{0.1}$. Or use the morph: the slope is $2x + h$." explain="$\frac{1.21 - 1}{0.1} = 2.1 = 2(1) + 0.1$. As $h \to 0$ it heads to $2$." />
 
-<SecantTangent expr="x^2/2" x={0.5} h={0.01} task={{ prompt: "Drag the point until the tangent slope is exactly 2.", on: "slope", target: 2, tolerance: 0.02 }} />
+<SecantTangent expr="x^2/2" x={0.5} h={0.01} task={{ prompt: "Move the point (drag it, or use the x slider) until the tangent slope is exactly 2.", on: "slope", target: 2, tolerance: 0.02 }} />
 
 <SecantTangent expr="x^3/3 - x" x={-2} h={0.5} view={{ x: [-3, 3], y: [-3, 4] }} showDerivative task={{ prompt: "Find a spot where the curve is flat: make the tangent slope 0.", on: "slope", target: 0, tolerance: 0.02 }} />
 

@@ -57,7 +57,7 @@ Each new term fixes one more derivative without spoiling the earlier ones, becau
   captions={["Match height and slope: sin x ≈ x.", "Match the 3rd derivative: subtract x³/6.", "Match the 5th: add x⁵/120.", "Signs alternate; factorials make terms shrink fast.", "Infinitely many terms: equal for every x."]}
 />
 
-Where the tailor analogy breaks: a suit fitted at the waist can fit **nowhere else**. Here is <M t="\tfrac{1}{1+x^2}" /> (blue) with its degree-10 polynomial (orange). The curve is smooth everywhere, yet past <M t="|x| = 1" /> the polynomial flies off — and more terms only make it worse.
+Where the tailor analogy breaks: a fitted suit fits the whole body, but a Taylor polynomial is only promised to fit **near** <M t="x = 0" />. Here is <M t="\tfrac{1}{1+x^2}" /> (blue) with its degree-10 polynomial (green). The curve is smooth everywhere, yet past <M t="|x| = 1" /> the polynomial flies off — and more terms only make it worse.
 
 <FunctionPlot exprs={["1/(1+x^2)", "1 - x^2 + x^4 - x^6 + x^8 - x^10"]} view={{ x: [-2, 2], y: [-1, 2] }} title="Smooth curve, but the series breaks at |x| = 1" />
 
@@ -68,7 +68,7 @@ Where the tailor analogy breaks: a suit fitted at the waist can fit **nowhere el
 **Taylor series** (at 0 it's also called a Maclaurin series). Pick the coefficients so that every derivative at 0 matches:
 
 <LinkedFormula
-  tex="[[f: f(x)]] \approx [[poly: f(0) + f'(0)\,x + \frac{f''(0)}{2!}\,x^2 + \cdots + \frac{f^{(N)}(0)}{N!}\,x^N]]"
+  tex="\begin{gathered}[[f: f(x)]] \approx [[poly: f(0) + f'(0)\,x + \frac{f''(0)}{2!}\,x^2]] \\ [[poly: {} + \cdots + \frac{f^{(N)}(0)}{N!}\,x^N]]\end{gathered}"
   links={{ f: { c: 1, label: "f — the true curve" }, poly: { c: 5, label: "the Taylor polynomial of degree N" } }}
 />
 

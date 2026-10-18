@@ -80,7 +80,7 @@ When the green velocity graph crosses zero, the dot turns around. When the arrow
 **Related rates.** When two quantities are tied by an equation, differentiate the equation in time:
 
 <LinkedFormula
-  tex="x^2 + y^2 = L^2 \;\implies\; x\,[[dxdt: \tfrac{dx}{dt}]] + y\,[[dydt: \tfrac{dy}{dt}]] = 0"
+  tex="\begin{gathered}x^2 + y^2 = L^2 \\ \implies\; x\,[[dxdt: \tfrac{dx}{dt}]] + y\,[[dydt: \tfrac{dy}{dt}]] = 0\end{gathered}"
   links={{ dxdt: { c: 1, label: "dx/dt — the foot's speed" }, dydt: { c: 2, label: "dy/dt — the top's speed" } }}
 />
 
@@ -88,7 +88,7 @@ When the green velocity graph crosses zero, the dot turns around. When the arrow
 
 <Depth level="rigorous">
 
-**Why Fermat's rule holds.** If <M t="f" /> has a local maximum at interior <M t="c" />, then for small <M t="h > 0" />, <M t="\frac{f(c+h)-f(c)}{h} \le 0" /> and <M t="\frac{f(c-h)-f(c)}{-h} \ge 0" />. Both tend to <M t="f'(c)" />, so <M t="f'(c) = 0" />. The converse is false (<M t="x^3" /> at 0). On a closed interval <M t="[a,b]" /> a continuous <M t="f" /> attains its maximum (Extreme Value Theorem), so the candidates are critical points and the endpoints. The second-derivative test follows from the Mean Value Theorem: if <M t="f'(c) = 0" /> and <M t="f''(c) < 0" />, then <M t="f'" /> changes sign from + to − at <M t="c" />.
+**Why Fermat's rule holds.** If <M t="f" /> has a local maximum at interior <M t="c" />, then for small <M t="h > 0" />, <M t="\frac{f(c+h)-f(c)}{h} \le 0" /> and <M t="\frac{f(c-h)-f(c)}{-h} \ge 0" />. Both tend to <M t="f'(c)" />, so <M t="f'(c) = 0" />. The converse is false (<M t="x^3" /> at 0). On a closed interval <M t="[a,b]" /> a continuous <M t="f" /> attains its maximum (Extreme Value Theorem), so the candidates are critical points and the endpoints. The second-derivative test: if <M t="f'(c) = 0" /> and <M t="f''(c) < 0" />, then <M t="\frac{f'(c+h)}{h} \to f''(c) < 0" />, so <M t="f'" /> changes sign from + to − at <M t="c" />; by the Mean Value Theorem <M t="f" /> rises before <M t="c" /> and falls after it, a local maximum.
 
 </Depth>
 

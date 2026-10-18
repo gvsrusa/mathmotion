@@ -298,7 +298,7 @@ function ChainPicture({
               <g key={k}>
                 <line x1={tickX(r.val, k)} x2={tickX(r.val, k)} y1={r.y - 4} y2={r.y + 4} stroke="var(--muted)" />
                 {Number.isInteger(k) && (
-                  <text x={tickX(r.val, k)} y={r.y + 18} textAnchor="middle" fontSize={10} fill="var(--muted)" className="font-mono">
+                  <text x={tickX(r.val, k)} y={r.y + 18} textAnchor="middle" fontSize={12} fill="var(--muted)" className="font-mono">
                     {fmt(k)}
                   </text>
                 )}
