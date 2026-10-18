@@ -1,0 +1,94 @@
+---
+id: philosophy-of-math
+title: "Is Math Invented or Discovered?"
+level: L9
+topic: modern-frontiers
+summary: "Was 2 + 2 = 4 true before anyone counted? Four great schools answer differently — and the answers change which proofs they allow. Place yourself on the map."
+prerequisites: [godel-incompleteness]
+next: [proof-assistants-ai, homotopy-type-theory]
+tags: [history, logic]
+depth: [intuition, student, rigorous]
+sources:
+  - "S. Shapiro, Thinking about Mathematics: The Philosophy of Mathematics (Oxford, 2000), ch. 1, 6–10"
+  - "P. Benacerraf, H. Putnam (eds.), Philosophy of Mathematics: Selected Readings, 2nd ed. (Cambridge, 1983) — Hilbert, Brouwer, Heyting, Gödel"
+  - "Stanford Encyclopedia of Philosophy: Philosophy of Mathematics (https://plato.stanford.edu/entries/philosophy-mathematics/)"
+  - "E. Wigner, The unreasonable effectiveness of mathematics in the natural sciences, Comm. Pure Appl. Math. 13 (1960) 1–14"
+  - "K. Gödel, What is Cantor's continuum problem?, Amer. Math. Monthly 54 (1947) 515–525"
+  - "P. Benacerraf, What numbers could not be, Philos. Rev. 74 (1965) 47–73"
+realWorld: "The debate has concrete consequences. Constructive (intuitionist) logic is the logic of programming languages and proof assistants: a constructive proof that a solution exists comes with an algorithm that finds it. And Wigner's puzzle — why maths invented on paper predicts electrons and gravitational waves — still drives how physicists choose their theories."
+---
+
+<Hook>
+
+<Dot pose="think" say="Did someone invent 7, like chess? Or was 7 out there, waiting, like a new planet?" />
+
+<PhilosophyCompass statement="humans" quiz={false} title="Was 2 + 2 = 4 true before us?" />
+
+Four schools of thought, four dots. Green means "yes", red "no", grey "the question is mis-posed". They can't all be right — but each has very good reasons.
+
+</Hook>
+
+<Play>
+
+Click through the six statements. Then answer them yourself — **agree**, **unsure** or **disagree** — and watch where your orange dot lands.
+
+<PhilosophyCompass />
+
+**Analogy:** is a song invented or discovered? The composer wrote it, yet it feels like the right notes were waiting. *Where it breaks:* songs can't be wrong. Maths can — and when it is right, it describes planets nobody had seen yet.
+
+<Dot pose="point" say="Notice: one statement splits the schools on LOGIC, not just on existence." />
+
+</Play>
+
+<See>
+
+**Logic follows philosophy.** If truth means "proved", then <M t="P \lor \neg P" /> may fail: we have neither a proof nor a refutation of many statements. Intuitionists drop excluded middle, and with it many proofs by contradiction.
+
+<PhilosophyCompass statement="lem" quiz={false} title="Excluded middle" />
+
+**Gödel's shadow.** Hilbert hoped to make maths a finite game proved consistent from inside. Gödel showed any consistent system rich enough for arithmetic has true but unprovable statements, and cannot prove its own consistency. Gödel himself drew a Platonist lesson: truth outruns proof.
+
+<GodelSentence mode="liar" tabs={false} title="A sentence that talks about itself" />
+
+<Depth level="student">
+
+**The continuum hypothesis.** Gödel (1940) and Cohen (1963) showed ZFC proves neither CH nor its negation. A formalist says: two games, both fine. A Platonist says: CH is true or false in the real universe of sets, and we need new axioms to find out. The *same* theorem leads to opposite conclusions.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Two hinges** separate the schools: do mathematical objects exist independently (**realism**), and which **logic** may we use?
+
+<LinkedFormula
+  tex="\underbrace{[[realism: \exists\,\mathbb{N}\ \text{(completed)}]]}_{\text{realism}} \qquad \underbrace{[[logic: P \lor \neg P]]}_{\text{classical logic}}"
+  links={{ realism: { c: 1, label: "invented ↔ discovered" }, logic: { c: 2, label: "constructive ↔ classical" } }}
+/>
+
+<PhilosophyCompass statement="inf" quiz={false} title="Hover a symbol" />
+
+**Platonism:** objects exist, we discover them. **Formalism:** maths is rule-governed symbol manipulation. **Intuitionism:** maths is mental construction; proofs must build. **Structuralism:** maths studies structures, and numbers are just positions in them.
+
+<Depth level="rigorous">
+
+**Intuitionistic logic** (Heyting) is the logic of the BHK interpretation: a proof of <M t="A \lor B" /> is a proof of one disjunct with a tag; of <M t="\exists x\,A" />, a witness and a proof; of <M t="\neg A" />, a map from proofs of <M t="A" /> to <M t="\bot" />. It proves <M t="\neg\neg(P \lor \neg P)" /> but not <M t="P \lor \neg P" />; by Glivenko, classical and intuitionistic propositional logic agree on negated formulas. Under Curry–Howard it is the type theory of Lean or Coq without classical axioms; Lean's <M t="\mathtt{Classical.em}" /> is derived from choice (Diaconescu). **Formalism** survives as the practice of working inside axiom systems, but Hilbert's programme (finitary consistency proofs) is blocked by Gödel's second theorem, though Gentzen proved <M t="\mathrm{Con}(\mathsf{PA})" /> using induction up to <M t="\varepsilon_0" />. **Structuralism** answers Benacerraf's problem: von Neumann's <M t="2 = \{\emptyset, \{\emptyset\}\}" /> and Zermelo's <M t="2 = \{\{\emptyset\}\}" /> differ, so numbers cannot be particular sets; only their place in any <M t="\omega" />-sequence matters — an idea univalent foundations makes literal (isomorphic structures are equal). **Platonism** faces Benacerraf's epistemic challenge: how do we know about acausal objects?
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<PhilosophyCompass task={{ on: "answered", prompt: "Answer all six statements and see which school you are closest to.", atLeast: 6 }} />
+
+<PhilosophyCompass quiz={false} task={{ on: "accepts", prompt: "Find a statement that exactly one school accepts.", target: 1 }} />
+
+<Exercise kind="choice" prompt="Which school rejects the law of excluded middle, $P \lor \neg P$, as a general principle?" choices={["Platonism", "Formalism", "Intuitionism", "Structuralism"]} answer={2} hint="Truth = having a proof." explain="Intuitionists (Brouwer, Heyting) accept $P \lor \neg P$ only when we can prove $P$ or prove $\neg P$." />
+
+<Exercise kind="choice" prompt="Gödel's incompleteness theorems dealt the heaviest blow to which project?" choices={["Plato's theory of forms", "Hilbert's programme to prove maths consistent by finite means", "Brouwer's intuitionism", "Euclid's geometry"]} answer={1} hint="Which school wanted a complete, provably consistent rulebook?" explain="Gödel's second theorem shows a consistent system containing arithmetic cannot prove its own consistency, so Hilbert's finitary consistency proof is impossible." />
+
+<Exercise kind="choice" prompt="ZFC can prove neither CH nor not-CH. What would a strict formalist conclude?" choices={["CH is secretly true", "CH is secretly false", "There are two equally legitimate games, ZFC + CH and ZFC + ¬CH", "Mathematics is inconsistent"]} answer={2} hint="For a formalist, truth means 'derivable in the system'." explain="A formalist sees no fact of the matter beyond derivability: both extensions are consistent (if ZFC is), so both games can be played." />
+
+</Try>

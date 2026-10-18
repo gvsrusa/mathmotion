@@ -1,0 +1,96 @@
+---
+id: langlands
+title: "The Langlands Program"
+level: L9
+topic: modern-frontiers
+summary: "Count the solutions of one equation modulo each prime. Then expand a strange infinite product. The two lists of numbers are the same — and nobody could have guessed it. That bridge is the Langlands program."
+prerequisites: [representation-theory, algebraic-number-theory, analytic-number-theory]
+next: [condensed-perfectoid, millennium-problems]
+tags: [history]
+depth: [intuition, student, rigorous]
+sources:
+  - "F. Diamond, J. Shurman, A First Course in Modular Forms (Springer GTM 228, 2005), ch. 8 (Eichler–Shimura) and §8.8 (the curve of conductor 11)"
+  - "E. Frenkel, Love and Math: The Heart of Hidden Reality (Basic Books, 2013), ch. 8–9"
+  - "A. Wiles, Modular elliptic curves and Fermat's Last Theorem, Ann. of Math. 141 (1995) 443–551"
+  - "LMFDB: Elliptic curve 11.a3 and modular form 11.2.a.a (https://www.lmfdb.org/EllipticCurve/Q/11/a/3)"
+  - "S. Gelbart, An elementary introduction to the Langlands program, Bull. AMS 10 (1984) 177–219"
+  - "Wikipedia: Langlands program (https://en.wikipedia.org/wiki/Langlands_program)"
+realWorld: "The bridge between elliptic curves and modular forms is how Andrew Wiles proved Fermat's Last Theorem in 1995. Elliptic curves also secure most of today's web traffic (ECDSA, Curve25519), and the same point-counting you do here is what cryptographers compute to choose safe curves."
+---
+
+<Hook>
+
+<Dot pose="think" say="One side counts dots. The other side multiplies brackets forever. Why do they keep getting the same number?" />
+
+<LanglandsBridge p={7} title="Two continents, one number" />
+
+On the left, a curve's solutions **modulo 7**. On the right, an infinite product. Both sides say **−2**. Pick other primes: they agree every single time.
+
+</Hook>
+
+<Play>
+
+**Continent 1.** Take <M t="y^2 + y = x^3 - x^2" />. Working modulo a prime <M t="p" /> (clock arithmetic), try every <M t="x" /> and <M t="y" /> from <M t="0" /> to <M t="p-1" />. Each dot is a solution. Add one extra "point at infinity", and call the total <M t="\#E(\mathbb{F}_p)" />.
+
+<LanglandsBridge p={5} showForm={false} title="Count the dots" />
+
+<Dot pose="point" say="Expect about p + 1 points. The score a_p is how far off you are: a_p = p + 1 − #E." />
+
+**Analogy:** two tribes who never met, one counting stones and one singing a song, turn out to sing the stone counts. *Where it breaks:* here nobody copied anybody — the match is a theorem, and it holds for every prime at once.
+
+</Play>
+
+<See>
+
+**Continent 2.** Multiply out <M t="q(1-q)^2(1-q^{11})^2(1-q^2)^2(1-q^{22})^2\cdots" /> and collect powers of <M t="q" />:
+
+<M display t="f(q) = q - 2q^2 - q^3 + 2q^4 + q^5 + 2q^6 - 2q^7 + \cdots" />
+
+Now press **play** and walk the bridge through every prime up to 47.
+
+<LanglandsBridge p={2} title="Walk the bridge" />
+
+The coefficient of <M t="q^p" /> is exactly <M t="a_p" />. That function <M t="f" /> is a **modular form**: it has a huge hidden symmetry under the maps <M t="\tau \mapsto \frac{a\tau + b}{c\tau + d}" /> with <M t="q = e^{2\pi i \tau}" />.
+
+<Depth level="student">
+
+**Why mod p?** An equation with whole-number coefficients can be read in every finite field <M t="\mathbb{F}_p" />. Hasse proved <M t="|a_p| \le 2\sqrt{p}" />, so <M t="\#E(\mathbb{F}_p)" /> stays near <M t="p+1" />. The numbers <M t="a_p" /> look random. The surprise is that a single analytic object, <M t="f" />, produces all of them. Notice too that the prime 11 is special: it is the curve's **conductor**, where the curve becomes singular mod p, and the 11 also appears inside the product.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Modularity (Eichler–Shimura; Wiles, Taylor–Wiles, Breuil–Conrad–Diamond–Taylor).** Every elliptic curve over <M t="\mathbb{Q}" /> of conductor <M t="N" /> matches a modular form of level <M t="N" />, prime by prime:
+
+<LinkedFormula
+  tex="[[ap: a_p]] = [[p: p]] + 1 - [[count: \#E(\mathbb{F}_p)]] = [[coef: c_p(f)]]"
+  links={{ ap: { c: 5, label: "a_p — the score" }, p: { c: 3, label: "p — the prime" }, count: { c: 1, label: "#E(F_p) — dots + ∞" }, coef: { c: 2, label: "coefficient of q^p" } }}
+/>
+
+<LanglandsBridge p={13} title="Hover a symbol" />
+
+The **Langlands program** is the vast generalisation: objects counted by arithmetic (Galois representations) correspond to objects with symmetry (automorphic representations), with matching L-functions.
+
+<Depth level="rigorous">
+
+**This example.** <M t="E: y^2 + y = x^3 - x^2" /> is Cremona 11a3 (LMFDB 11.a3), isogenous to <M t="X_0(11)" />, and the newform is <M t="f = \eta(\tau)^2\eta(11\tau)^2 \in S_2(\Gamma_0(11))" />, the unique normalised cusp form of weight 2 and level 11. For good primes <M t="p \ne 11" />, Eichler–Shimura gives <M t="a_p(E) = a_p(f)" /> via the trace of Frobenius on the Tate module, and the L-functions agree: <M t="L(E,s) = L(f,s) = \prod_{p \nmid 11}(1 - a_p p^{-s} + p^{1-2s})^{-1}(1 - a_{11}11^{-s})^{-1}" />. At <M t="p = 11" /> the reduction is split multiplicative and <M t="a_{11} = 1" /> — which the brute-force count also gives. The rational 5-torsion of <M t="E" /> injects into <M t="E(\mathbb{F}_p)" /> for <M t="p \ne 5, 11" />, which is why every count you see (except at 11) is a multiple of 5. **Langlands** (1967 letter to Weil) conjectures a correspondence between <M t="n" />-dimensional Galois representations and automorphic representations of <M t="GL_n(\mathbb{A}_\mathbb{Q})" />, preserving L-functions; modularity is the case <M t="n=2" /> for representations from elliptic curves. Fermat follows because Frey's curve for a counterexample would be semistable but not modular (Ribet).
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Over $\mathbb{F}_5$ the curve has 4 solutions plus the point at infinity, so $\#E(\mathbb{F}_5) = 5$. What is $a_5$?" answer={1} hint="$a_p = p + 1 - \#E(\mathbb{F}_p)$." explain="$a_5 = 5 + 1 - 5 = 1$, and the coefficient of $q^5$ is $+1$." />
+
+<LanglandsBridge p={2} task={{ on: "matched", prompt: "Compare at least 8 different primes on both continents.", atLeast: 8 }} />
+
+<Exercise kind="number" prompt="Mod 13 the curve has 10 points (counting ∞). What coefficient should the modular form have in front of $q^{13}$?" answer={4} hint="Compute $a_{13} = 13 + 1 - 10$." explain="$a_{13} = 4$, and indeed $f = \dots + 4q^{13} + \dots$." />
+
+<LanglandsBridge p={3} showForm={false} task={{ on: "ap", prompt: "Find a prime with $a_p = 0$: the curve has exactly $p + 1$ points.", target: 0 }} />
+
+<Exercise kind="choice" prompt="Which famous result was proved by building this bridge for (semistable) elliptic curves?" choices={["The four colour theorem", "Fermat's Last Theorem", "The Poincaré conjecture", "The prime number theorem"]} answer={1} hint="Andrew Wiles, 1995." explain="Wiles (with Taylor) proved semistable elliptic curves are modular; with Ribet's theorem this proves Fermat's Last Theorem." />
+
+</Try>

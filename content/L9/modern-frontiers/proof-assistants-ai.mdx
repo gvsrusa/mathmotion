@@ -1,0 +1,92 @@
+---
+id: proof-assistants-ai
+title: "Proof Assistants (Lean) & AI-Assisted Math"
+level: L9
+topic: modern-frontiers
+summary: "Write a proof one move at a time and let a tiny, paranoid program check every step. Then let an AI suggest the moves. The checker never trusts anyone — not you, not the AI."
+prerequisites: [model-proof-type-theory]
+next: [homotopy-type-theory, philosophy-of-math]
+tags: [logic, programming]
+depth: [intuition, student, rigorous]
+sources:
+  - "J. Avigad, K. Buzzard, R. Y. Lewis, P. Massot, Mathematics in Lean (https://leanprover-community.github.io/mathematics_in_lean/)"
+  - "K. Buzzard et al., The Natural Number Game (https://adam.math.hhu.de/#/g/leanprover-community/nng4)"
+  - "L. de Moura, S. Ullrich, The Lean 4 theorem prover and programming language, CADE-28 (2021)"
+  - "The mathlib Community, The Lean mathematical library, CPP 2020"
+  - "Google DeepMind, AI achieves silver-medal standard solving International Mathematical Olympiad problems (July 2024, https://deepmind.google/discover/blog/ai-solves-imo-problems-at-silver-medal-level/)"
+  - "T. Hales et al., A formal proof of the Kepler conjecture, Forum Math. Pi 5 (2017) e2"
+realWorld: "Formal proofs already guard real systems: the seL4 operating-system kernel and the CompCert C compiler are proved correct, and chip makers verify floating-point units. In mathematics, Lean's mathlib holds over a hundred thousand theorems, and AI systems that write Lean proofs can be trusted exactly because the kernel re-checks everything they produce."
+---
+
+<Hook>
+
+<Dot pose="think" say="0 + n = n. Surely a computer can see that? Try it. Press rfl." />
+
+<ProofStepper start="zero_add" puzzles={["add_zero", "zero_add"]} watch={false} title="Can you convince the checker?" />
+
+The checker answers **no**. Not because the claim is false, but because you haven't *shown* it yet. A proof assistant believes only what each step proves.
+
+</Hook>
+
+<Play>
+
+Pick **n + 0 = n** and press **rfl**: accepted at once. Now go back to **0 + n = n**. You'll need **induction**: prove it for 0, then show that if it holds for <M t="k" /> it holds for <M t="k+1" />.
+
+<ProofStepper start="add_zero" puzzles={["two", "add_zero", "zero_add"]} />
+
+<Dot pose="point" say="Stuck? Press play to watch a correct proof, one tactic at a time." />
+
+**Analogy:** a chess referee who knows only the rules, not strategy. *Where it breaks:* a referee watches a game in progress; a proof checker can re-check a finished proof forever, years later, and get the same verdict.
+
+</Play>
+
+<See>
+
+**Why the asymmetry?** In Lean, <M t="+" /> is defined by recursion on the **right** number: <M t="n + 0 = n" /> and <M t="n + \mathrm{succ}\,m = \mathrm{succ}(n+m)" />. So <M t="n + 0" /> computes to <M t="n" /> immediately, but <M t="0 + n" /> is stuck until we know what <M t="n" /> is.
+
+<ProofStepper start="succ_add" puzzles={["zero_add", "succ_add"]} title="Induction on the right argument" />
+
+**The kernel.** Tactics are helpers that build a proof term; a small kernel re-checks that term. Press **sorry** and the goal vanishes, but the kernel then rejects the theorem. That small, trusted core is what makes the whole system reliable.
+
+<Depth level="student">
+
+**AI meets the kernel.** A language model can propose the next tactic, or a whole proof. Most suggestions fail; the kernel says so instantly, and the model tries again. In 2024 DeepMind's AlphaProof found Lean proofs of three IMO problems this way (with AlphaGeometry 2, four of six: silver-medal level). Hallucinations are harmless when every claim must pass the checker.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Propositions as types.** A theorem is a type; a proof is a program of that type; checking a proof is type-checking. The induction proof of <M t="0 + n = n" /> is the program
+
+<LinkedFormula
+  tex="\begin{aligned} &[[tactic: \mathtt{Nat.rec}\ \mathtt{rfl}\ (\lambda\,k\ \mathit{ih}.\ \ldots)]] \\ &\quad : [[goal: \forall n,\ 0 + n = n]] \quad\checkmark_{[[kernel: \text{kernel}]]} \end{aligned}"
+  links={{ tactic: { c: 2, label: "the proof term the tactics built" }, goal: { c: 5, label: "the goal — a type" }, kernel: { c: 3, label: "the kernel's verdict" } }}
+/>
+
+<ProofStepper start="zero_add" puzzles={["zero_add"]} title="Hover a symbol" />
+
+The **de Bruijn criterion**: a system is trustworthy if its proofs can be checked by a small, independent kernel. Lean's kernel is a few thousand lines; it can even be re-implemented and run separately.
+
+<Depth level="rigorous">
+
+**Lean 4** implements the calculus of inductive constructions with a non-cumulative universe hierarchy, definitional proof irrelevance and quotient types. <M t="\mathbb{N}" /> is an inductive type with recursor <M t="\mathsf{Nat.rec} : C\,0 \to (\forall k, C\,k \to C(k+1)) \to \forall n, C\,n" />; <M t="\mathsf{Nat.add}" /> is defined by structural recursion on its second argument, so <M t="n + 0 \equiv n" /> holds by <M t="\iota" />-reduction (definitional equality, checked by <M t="\mathsf{rfl}" />) while <M t="0 + n = n" /> needs the recursor with motive <M t="C\,n := (0 + n = n)" />. In the successor case the goal <M t="0 + (k+1) = k+1" /> reduces to <M t="\mathrm{succ}(0+k) = \mathrm{succ}\,k" />, closed by congruence from the hypothesis. <M t="\mathtt{sorry}" /> elaborates to the axiom <M t="\mathtt{sorryAx}" />; <M t="\texttt{\#print axioms}" /> exposes it. Landmark formalisations: Four Colour Theorem (Gonthier, Coq, 2005), Feit–Thompson (2012), Kepler (Flyspeck, HOL Light/Isabelle, 2014), the Liquid Tensor Experiment (Lean, 2022). Neural provers trained on mathlib search the tactic tree with the kernel as a perfect verifier — a reinforcement signal with no false positives.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<ProofStepper puzzles={["two", "add_zero", "zero_add"]} task={{ on: "solved", prompt: "Get the kernel to accept at least two different theorems.", atLeast: 2 }} />
+
+<Exercise kind="choice" prompt="Why does **rfl** prove $n + 0 = n$ but not $0 + n = n$?" choices={["$0 + n = n$ is false for large $n$", "+ is defined by recursion on the right argument, so only $n + 0$ computes", "rfl only works on numbers below 10", "Lean has a bug"]} answer={1} hint="Look at how + is defined." explain="$n + 0$ unfolds to $n$ by definition. $0 + n$ cannot unfold until $n$ is known to be $0$ or a successor — hence induction." />
+
+<ProofStepper start="zero_add" puzzles={["zero_add"]} watch={false} task={{ on: "refused", prompt: "Make the checker refuse a move: try a tactic that doesn't fit the goal.", atLeast: 1 }} />
+
+<Exercise kind="number" prompt="How many tactics does the proof of $0 + n = n$ here need (induction, then each case)?" answer={4} hint="induction; rfl for zero; then two rewrites for the successor case." explain="induction · rfl · rw [Nat.add_succ] · rw [ih] — four tactics." />
+
+<Exercise kind="choice" prompt="An AI writes a 500-line Lean proof that uses **sorry** once. What does the kernel say?" choices={["Accepted: 499 lines are correct", "Rejected: the theorem depends on an unproved step", "Accepted, with a 0.2% error", "It asks the AI to try harder"]} answer={1} hint="sorry is an IOU, not a proof." explain="The declaration depends on the axiom sorryAx, so it is not accepted as a proof — however good the other lines are." />
+
+</Try>

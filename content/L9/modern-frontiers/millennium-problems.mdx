@@ -1,0 +1,95 @@
+---
+id: millennium-problems
+title: "Millennium Prize Problems"
+level: L9
+topic: modern-frontiers
+summary: "In 2000 the Clay Institute put a million dollars behind each of seven doors. One has opened. Peek behind all seven and see which ideas from this course they guard."
+prerequisites: [riemann-zeta, algorithms-complexity, fundamental-group, elliptic-curves]
+next: [langlands, proof-assistants-ai, philosophy-of-math]
+tags: [history, puzzles]
+depth: [intuition, student, rigorous]
+sources:
+  - "Clay Mathematics Institute, The Millennium Prize Problems (https://www.claymath.org/millennium-problems/), with the official problem descriptions"
+  - "J. Carlson, A. Jaffe, A. Wiles (eds.), The Millennium Prize Problems (Clay / AMS, 2006)"
+  - "J. Morgan, G. Tian, Ricci Flow and the Poincaré Conjecture (Clay / AMS, 2007)"
+  - "K. Devlin, The Millennium Problems: The Seven Greatest Unsolved Mathematical Puzzles of Our Time (Basic Books, 2002)"
+  - "Wikipedia: Millennium Prize Problems (https://en.wikipedia.org/wiki/Millennium_Prize_Problems)"
+realWorld: "These are not just puzzles. If P = NP with a fast algorithm, most internet encryption would break overnight. Navier–Stokes is the equation inside every weather forecast and aircraft design code. The Riemann hypothesis controls how evenly primes are spread — the primes that cryptography is built on."
+---
+
+<Hook>
+
+<Dot pose="cheer" say="Seven doors. A million dollars behind each. Only one has ever been opened!" />
+
+<MillenniumDoors open={7} title="Seven doors, one open" />
+
+In the year 2000 the Clay Mathematics Institute named seven problems and offered **$1 000 000** for each. More than twenty years later, six doors are still locked.
+
+</Hook>
+
+<Play>
+
+Tap each door to peek behind it. Every card asks the question in kid language first, then states it precisely.
+
+<MillenniumDoors />
+
+<Dot pose="point" say="You've met four of these already: zeta zeros, complexity, loops in shapes, and elliptic curves." />
+
+**Analogy:** a treasure hunt where the map is written in maths. *Where it breaks:* a treasure is found once, by luck or digging. Here a solution must be a proof that convinces the whole community — and it often needs whole new branches of mathematics.
+
+</Play>
+
+<See>
+
+**The open door.** Poincaré asked: if every loop on a closed 3D shape can be shrunk to a point, is the shape a 3-sphere? In the plane every loop shrinks. Poke a hole and some loops get stuck.
+
+<LoopShrink space="punctured" spaceToggle title="Loops that shrink, loops that snag" />
+
+Perelman (2002–03) let the shape **flow**, smoothing its curvature like heat spreading out (Ricci flow), cutting it cleanly where it pinched. What is left is round. He declined both the Fields Medal and the prize.
+
+**A locked door: BSD.** Count the points of an elliptic curve modulo each prime, as on the Langlands bridge. Birch and Swinnerton-Dyer noticed that when the counts run high on average, the curve has infinitely many rational points.
+
+<LanglandsBridge p={7} showForm={false} title="Counting points mod p (BSD's raw data)" />
+
+<Depth level="student">
+
+**Where they live.** *Riemann:* the zeros of <M t="\zeta(s)" /> control the error in the prime counting function. *P vs NP:* SAT is NP-complete, so a polynomial algorithm for SAT gives one for every NP problem. *BSD:* for <M t="y^2 + y = x^3 - x^2" />, <M t="L(E,1) \ne 0" />, and indeed the curve has only 5 rational points (rank 0).
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The seven problems** (Clay, 2000): P vs NP, the Hodge conjecture, the Riemann hypothesis, Yang–Mills existence and mass gap, Navier–Stokes existence and smoothness, the Birch and Swinnerton-Dyer conjecture — and the **Poincaré conjecture**, solved by Perelman:
+
+<LinkedFormula
+  tex="\begin{aligned} &M \text{ closed 3-manifold},\ [[solved: \pi_1(M) = 1]] \\ &\Longrightarrow\; M \cong S^3 \end{aligned}"
+  links={{ solved: { c: 5, label: "simply connected: every loop shrinks" } }}
+/>
+
+<MillenniumDoors open={3} title="Hover the formula, then visit the Riemann door" />
+
+The rules ask for a proof published in a refereed journal and accepted by the community for two years.
+
+<Depth level="rigorous">
+
+**Statements.** *RH:* every non-trivial zero of <M t="\zeta" /> lies on <M t="\operatorname{Re}s = \tfrac12" />, equivalently <M t="\pi(x) = \operatorname{Li}(x) + O(\sqrt{x}\log x)" />. *BSD:* <M t="\operatorname{ord}_{s=1}L(E,s) = \operatorname{rank}E(\mathbb{Q})" />, with the leading coefficient given by <M t="\Omega_E\,\mathrm{Reg}_E\,\#\text{Sha}\prod c_p/\#E(\mathbb{Q})_{\mathrm{tors}}^2" />; known for analytic rank <M t="\le 1" /> (Gross–Zagier, Kolyvagin). *Navier–Stokes:* for smooth, divergence-free, rapidly decaying data on <M t="\mathbb{R}^3" />, prove a global smooth solution exists, or exhibit finite-time blow-up. *Yang–Mills:* construct a quantum Yang–Mills theory on <M t="\mathbb{R}^4" /> satisfying Wightman/Osterwalder–Schrader axioms with a positive mass gap. *Hodge:* on a non-singular complex projective variety, every class in <M t="H^{2k}(X,\mathbb{Q}) \cap H^{k,k}(X)" /> is a rational combination of algebraic cycle classes. *Poincaré:* Perelman proved Thurston's geometrisation conjecture using Ricci flow with surgery, <M t="\partial_t g = -2\,\mathrm{Ric}(g)" />, with the <M t="\mathcal{W}" />-entropy giving non-collapsing; the Clay prize was awarded in 2010 and declined.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<MillenniumDoors task={{ on: "opened", prompt: "Peek behind all seven doors.", atLeast: 7 }} />
+
+<Exercise kind="number" prompt="How many of the seven Millennium Prize Problems have been solved?" answer={1} hint="Only one door stands open." explain="Only the Poincaré conjecture, by Grigori Perelman (2002–03)." />
+
+<Exercise kind="choice" prompt="Which tool did Perelman use to prove the Poincaré conjecture?" choices={["Computer search", "Ricci flow with surgery", "Elliptic curves", "Fourier series"]} answer={1} hint="The shape flows, smoothing its curvature." explain="Hamilton's Ricci flow, with surgery at singularities, rounds the manifold out; Perelman controlled every possible singularity." />
+
+<LoopShrink space="punctured" task={{ on: "stuck", prompt: "Show the punctured plane is not simply connected: make a loop snag on the hole.", target: 1 }} />
+
+<Exercise kind="number" prompt="The Riemann hypothesis says every non-trivial zero of $\zeta$ has the same real part. What is it? (decimal)" answer={0.5} tolerance={0.001} hint="The critical line." explain="All non-trivial zeros should lie on $\operatorname{Re} s = \tfrac12$; the first $10^{13}$ zeros do." />
+
+</Try>
