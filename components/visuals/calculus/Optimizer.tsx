@@ -186,7 +186,7 @@ function LadderMode({ L = 5, rate = 1, x: x0 = 1, title = "A sliding ladder: rel
   const lL = useLink("L");
 
   const S = 240 / L;
-  const ox = 50;
+  const ox = 74;
   const oy = 275;
   const fx = ox + x * S;
   const ty = oy - y * S;

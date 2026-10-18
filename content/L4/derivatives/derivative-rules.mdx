@@ -13,7 +13,7 @@ sources:
   - "Wikipedia: Chain rule (https://en.wikipedia.org/wiki/Chain_rule)"
   - "Stewart, Calculus: Early Transcendentals, §3.2 (product and quotient rules) and §3.4 (the chain rule)"
   - "Spivak, Calculus, ch. 10 (Differentiation), Theorems 4–5 and 9"
-  - "Leibniz's manuscript of 11 November 1675, where he first writes d(xy) = x dy + y dx (Child, The Early Mathematical Manuscripts of Leibniz, 1920)"
+  - "Leibniz's manuscript of 11 November 1675, where he tests whether d(xy) = dx·dy and finds it fails; the correct d(xy) = x dy + y dx follows in 1677 (Child, The Early Mathematical Manuscripts of Leibniz, 1920; C. H. Edwards, The Historical Development of the Calculus, 1979, ch. 9)"
 realWorld: "Every neural network learns by the chain rule: 'backpropagation' passes a nudge backwards through millions of little machines and multiplies their stretch factors. The product rule turns up whenever two things change together, like revenue = price × number sold."
 ---
 
@@ -55,7 +55,7 @@ Where the story breaks: if <M t="u" /> or <M t="v" /> is negative or shrinking, 
 
 <ProductRuleArea mode="chain" inner="x^2" outer="sin(x)" x={1} dx={0.1} title="A nudge passes through two machines" />
 
-All three windows use the same scale, so you can see the yellow nudge grow (or flip) as it passes through. Stretch factors **multiply**.
+All three windows use the same scale. Watch the nudge (yellow, then blue, then orange) grow, shrink or flip as it passes through each machine. Stretch factors **multiply**.
 
 <Depth level="student">
 

@@ -176,15 +176,15 @@ export function EpsilonDeltaGame({
         }}
         onPointerMove={(e) => e.buttons && onPointer(e)}
       >
-        <Grid s={S} />
+        <Grid s={S} fontSize={20} />
         {/* challenger's ε band */}
         <g {...lk.eps.props}>
           <rect x={0} width={W} y={S.sy(L + eps)} height={Math.max(1, S.sy(L - eps) - S.sy(L + eps))} fill="var(--accent)" fillOpacity={lk.eps.on ? 0.3 : 0.15} />
           {[L + eps, L - eps].map((y) => (
             <line key={y} x1={0} x2={W} y1={S.sy(y)} y2={S.sy(y)} stroke="var(--accent)" strokeDasharray="6 4" strokeWidth={lk.eps.on ? 3 : 1.5} />
           ))}
-          <text x={W - 6} y={S.sy(L + eps) - 5} textAnchor="end" fontSize={17} fill="var(--accent)">L + ε</text>
-          <text x={W - 6} y={S.sy(L - eps) + 15} textAnchor="end" fontSize={17} fill="var(--accent)">L − ε</text>
+          <text x={W - 6} y={S.sy(L + eps) - 5} textAnchor="end" fontSize={22} fill="var(--accent)">L + ε</text>
+          <text x={W - 6} y={S.sy(L - eps) + 20} textAnchor="end" fontSize={22} fill="var(--accent)">L − ε</text>
         </g>
         <line x1={0} x2={W} y1={S.sy(L)} y2={S.sy(L)} stroke="var(--link-3)" strokeWidth={lk.L.on ? 3.5 : 1.2} {...lk.L.props} />
         {/* defender's δ window */}
@@ -203,7 +203,7 @@ export function EpsilonDeltaGame({
         {Number.isFinite(worstY) && (
           <circle cx={S.sx(result!.worstX)} cy={Math.min(H - 8, Math.max(8, S.sy(worstY)))} r={9} fill="none" stroke="var(--bad)" strokeWidth={3} />
         )}
-        <text x={6} y={S.sy(L) - 6} fontSize={17} fill="var(--link-3)">L = {fmt(L, 3)}</text>
+        <text x={W - 6} y={S.sy(L) - 6} textAnchor="end" fontSize={22} fill="var(--link-3)">L = {fmt(L, 3)}</text>
         {/* keyboard / drag handle for δ */}
         <g
           role="slider"
@@ -223,7 +223,7 @@ export function EpsilonDeltaGame({
           }}
         >
           <rect x={handleX - 9} y={H - 34} width={18} height={28} rx={6} fill="var(--link-1)" stroke="var(--surface)" strokeWidth={2} />
-          <text x={handleX} y={H - 40} textAnchor="middle" fontSize={17} fill="var(--link-1)">δ</text>
+          <text x={handleX} y={H - 40} textAnchor="middle" fontSize={22} fill="var(--link-1)">δ</text>
         </g>
       </svg>
     </Frame>

@@ -35,7 +35,7 @@ const tick = (v: number, step: number) => {
 };
 
 /** Grid, axes and edge labels for a Scale. */
-export function Grid({ s, labels = true }: { s: Scale; labels?: boolean }) {
+export function Grid({ s, labels = true, fontSize = 15 }: { s: Scale; labels?: boolean; fontSize?: number }) {
   const { box, W, H } = s;
   const xs: number[] = [];
   const ys: number[] = [];
@@ -55,13 +55,13 @@ export function Grid({ s, labels = true }: { s: Scale; labels?: boolean }) {
       {box.x[0] < 0 && box.x[1] > 0 && <line y1={0} y2={H} x1={s.sx(0)} x2={s.sx(0)} stroke="var(--muted)" />}
       {labels &&
         xs.slice(1, -1).map((v) => (
-          <text key={`tx${v}`} x={s.sx(v)} y={H - 4} fontSize={15} textAnchor="middle" fill="var(--muted)" className="font-mono">
+          <text key={`tx${v}`} x={s.sx(v)} y={H - 4} fontSize={fontSize} textAnchor="middle" fill="var(--muted)" className="font-mono">
             {tick(v, stx)}
           </text>
         ))}
       {labels &&
         ys.slice(1, -1).map((v) => (
-          <text key={`ty${v}`} x={4} y={s.sy(v) - 3} fontSize={15} fill="var(--muted)" className="font-mono">
+          <text key={`ty${v}`} x={4} y={s.sy(v) - 3} fontSize={fontSize} fill="var(--muted)" className="font-mono">
             {tick(v, sty)}
           </text>
         ))}

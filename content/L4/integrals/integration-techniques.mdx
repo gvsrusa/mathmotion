@@ -51,7 +51,7 @@ The analogy: **changing currency**. A price in dollars and the same price in eur
 
 <FunctionPlot exprs={["1/x", "-1/(x+1)", "1/x - 1/(x+1)"]} links={["p1", "p2", "sum"]} view={{ x: [0.2, 4], y: [-1.2, 3] }} height={260} title="1/x minus 1/(x+1) is 1/(x(x+1))" />
 
-Each piece integrates to a logarithm, so the whole thing does too: <M t="\int \frac{dx}{x(x+1)} = \ln|x| - \ln|x+1| + C" />.
+Blue is <M t="\frac{1}{x}" />, green is <M t="-\frac{1}{x+1}" />, and the yellow curve is their sum. Each piece integrates to a logarithm, so the whole thing does too: <M t="\int \frac{dx}{x(x+1)} = \ln|x| - \ln|x+1| + C" />.
 
 <Depth level="student">
 
@@ -77,7 +77,7 @@ Each piece integrates to a logarithm, so the whole thing does too: <M t="\int \f
 **Substitution** is the chain rule read backwards. With <M t="u = g(x)" />:
 
 <LinkedFormula
-  tex="[[xside: \int_a^b f(g(x))\,g'(x)\,dx]] = [[uside: \int_{g(a)}^{g(b)} f(u)\,du]]"
+  tex="\begin{gathered}[[xside: \int_a^b f(g(x))\,g'(x)\,dx]] \\ = [[uside: \int_{g(a)}^{g(b)} f(u)\,du]]\end{gathered}"
   links={{ xside: { c: 1, label: "the area in the x world" }, uside: { c: 2, label: "the same area in the u world" } }}
 />
 
@@ -97,7 +97,7 @@ Each piece integrates to a logarithm, so the whole thing does too: <M t="\int \f
 
 <Try>
 
-<PartsArea task={{ prompt: "Drag $b$ until the green area $\\int_1^b \\ln x\\,dx$ is exactly 1.", on: "udv", target: 1, tolerance: 0.02 }} />
+<PartsArea b={1.5} task={{ prompt: "Drag $b$ until the green area $\\int_1^b \\ln x\\,dx$ is exactly 1.", on: "udv", target: 1, tolerance: 0.02 }} />
 
 <Exercise kind="number" prompt="By parts: $\int_0^1 x e^x\,dx = ?$" answer={1} tolerance={0.001} hint="$u = x$, $dv = e^x\,dx$. An antiderivative is $(x-1)e^x$." explain="$[(x-1)e^x]_0^1 = 0 - (-1) = 1$." />
 

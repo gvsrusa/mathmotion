@@ -19,7 +19,7 @@ const LIFT_TEXT: Record<Discontinuity, string> = {
   continuous: "No lift needed: the pen glides straight through x = 1.",
   removable: "Lift! Hop over the hole to the stray dot f(1), then hop back — 2 lifts.",
   jump: "Lift! The graph jumps from −1 up to 1. The pen has to leap.",
-  infinite: "Lift! The graph shoots off to +∞ and comes back from −∞.",
+  infinite: "Lift! The graph dives down to −∞ and comes back from +∞.",
   oscillating: "Stuck: infinitely many wiggles before x = 1. The pen can never get there.",
 };
 const CANT_FIX: Record<Discontinuity, string> = {
@@ -141,7 +141,7 @@ export function ContinuityPen({ kind = "removable", kinds = KINDS, hideNames = f
     >
       <TaskBanner task={task} done={done} />
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-xl border border-line" role="img" aria-label={`Graph ${reveal ? c.label : ""} with a pen at x = ${fmt(penX, 2)}`}>
-        <Grid s={S} />
+        <Grid s={S} fontSize={22} />
         <line x1={S.sx(c.a)} x2={S.sx(c.a)} y1={0} y2={H} stroke="var(--link-3)" strokeDasharray="5 4" strokeWidth={lk.a.on ? 4 : 1.5} {...lk.a.props} />
         <path d={pathOf(segs, S)} fill="none" stroke="var(--muted)" strokeOpacity={0.6} strokeWidth={2.5} strokeDasharray="3 5" />
         <path d={pathOf(drawn, S)} fill="none" stroke="var(--ink)" strokeWidth={3} strokeLinejoin="round" />
@@ -161,7 +161,7 @@ export function ContinuityPen({ kind = "removable", kinds = KINDS, hideNames = f
           />
         )}
         {passed && lifts > 0 && (
-          <text x={S.sx(c.a) + 10} y={20} fontSize={14} fill="var(--bad)" className="font-mono">
+          <text x={S.sx(c.a) + 10} y={26} fontSize={26} fill="var(--bad)" className="font-mono">
             {k === "oscillating" ? "stuck!" : "lift!"}
           </text>
         )}

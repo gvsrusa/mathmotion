@@ -87,7 +87,7 @@ A **jump** loses too. The defender claims 2, right in the middle of the jump.
 
 <EpsilonDeltaGame delta={0.8} task={{ on: "wins", prompt: "Beat at least 3 different values of ε.", atLeast: 3 }} />
 
-<EpsilonDeltaGame expr="x < 1 ? x/2 + 1 : x/2 + 2" L={2} delta={0.3} task={{ on: "epsilon", prompt: "Be the challenger: set ε to $0.5$ or less, then Check — no δ can save the claim $L = 2$.", atMost: 0.5 }} />
+<EpsilonDeltaGame expr="x < 1 ? x/2 + 1 : x/2 + 2" L={2} delta={0.3} task={{ on: "epsilon", prompt: "Be the challenger: set ε to $0.5$ or less. (Then press Check with any δ: none can save the claim $L = 2$.)", atMost: 0.5 }} />
 
 <Exercise kind="choice" prompt="To prove that a limit is not $L$, you must find…" choices={["one ε that beats every δ", "one δ that fails for every ε", "one x with $f(x) \\ne L$", "that $f(a) \\ne L$"]} answer={0} hint="The challenger only needs one winning move." explain="The negation is: there is an ε such that every δ lets some x escape the band." />
 

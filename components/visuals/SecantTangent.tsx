@@ -8,6 +8,7 @@ import { useExprFn } from "@/lib/math/useExpr";
 import { derivative, secantSlope } from "@/lib/math/calculus";
 import { TaskBanner, useTask, type TaskSpec } from "@/components/lesson/Task";
 import { useLink } from "@/components/lesson/LessonContext";
+import { useReducedMotion } from "@/components/ui/Providers";
 
 const ZERO = () => 0;
 
@@ -22,7 +23,10 @@ export type SecantTangentProps = {
   task?: TaskSpec & { on: "x" | "slope" | "h" };
 };
 
-/** Shrink h and the secant turns into the tangent. Links: "secant", "tangent", "h". */
+/**
+ * Shrink h and the secant turns into the tangent. Move the point by dragging it or with the x
+ * slider. Task `on`: "x", "slope" (tangent slope at x), "h". Links: "secant", "tangent", "h".
+ */
 export function SecantTangent({
   expr = "x^2/2",
   x: x0 = 1,
@@ -36,6 +40,7 @@ export function SecantTangent({
   const [x, setX] = useState(x0);
   const [h, setH] = useState(h0);
   const [playing, setPlaying] = useState(false);
+  const reduced = useReducedMotion();
   const m = secantSlope(f, x, h);
   const d = derivative(f, x);
   const done = useTask(task, task?.on === "x" ? x : task?.on === "h" ? h : d);
@@ -55,7 +60,16 @@ export function SecantTangent({
       desc={`Curve y = ${expr}. Secant from x = ${fmt(x)} to x + h with h = ${fmt(h, 3)} has slope ${fmt(m, 3)}; the tangent slope is ${fmt(d, 3)}.`}
       controls={
         <>
-          <PlayButton playing={playing} onToggle={() => setPlaying((p) => !p)} />
+          <PlayButton
+            playing={playing}
+            onToggle={() => {
+              // reduced motion: jump straight to the final frame; at the end, start again from h0
+              if (reduced) return setH(h <= 0.001 ? h0 : 0.001);
+              if (!playing && h <= 0.001) setH(h0 > 0.001 ? h0 : 2);
+              setPlaying((p) => !p);
+            }}
+          />
+          <Slider label="x" value={x} min={view.x[0]} max={view.x[1]} step={0.01} onChange={(v) => setX(Number(v.toFixed(2)))} format={(v) => fmt(v)} color="var(--accent)" />
           <Slider label="h" value={Number(h.toFixed(3))} min={0.001} max={3} step={0.001} onChange={setH} format={(v) => fmt(v, 3)} color="var(--link-3)" />
           <p className="font-mono text-sm tabular-nums">
             <span style={{ color: "var(--link-1)" }}>secant slope {fmt(m, 3)}</span>

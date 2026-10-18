@@ -58,7 +58,13 @@ function ComplexSeries({ theta: theta0 = Math.PI, terms: n0 = 1, autoplay = fals
       desc={`Each arrow is the next term (iθ)^n / n!. Laid tip to tail they curl around and land on e^{iθ} = ${fmt(target.re)} + ${fmt(target.im)}i.`}
       controls={
         <>
-          <PlayButton playing={playing} onToggle={() => setPlaying((p) => !p)} />
+          <PlayButton
+            playing={playing}
+            onToggle={() => {
+              if (!playing && n >= 14) setN(1); // finished: play again from the first term
+              setPlaying((p) => !p);
+            }}
+          />
           <Button onClick={() => setTerms(Math.min(20, n + 1))}>+1 term</Button>
           <Button onClick={() => setTerms(1)}>Reset</Button>
           <Slider label="terms" value={n} min={1} max={20} onChange={setTerms} />
@@ -91,7 +97,7 @@ function ComplexSeries({ theta: theta0 = Math.PI, terms: n0 = 1, autoplay = fals
         <g {...(targetL.props as React.SVGProps<SVGGElement>)}>
           <Point x={target.re} y={target.im} color="var(--ink)" />
           <Text x={target.re} y={target.im} attach="nw" size={14} color="var(--ink)">
-            {theta.toFixed(2) === Math.PI.toFixed(2) ? "−1" : "e^{iθ}"}
+            {theta.toFixed(2) === Math.PI.toFixed(2) ? "−1" : "e^(iθ)"}
           </Text>
         </g>
         <g {...(sumL.props as React.SVGProps<SVGGElement>)}>
@@ -125,7 +131,7 @@ function RealSeries({ fn: fn0 = "sin", degree: d0 = 1, title = "Polynomials hugg
             ))}
           </div>
           <Slider label="degree" value={deg} min={0} max={21} onChange={setDeg} />
-          <p className="font-mono text-sm tabular-nums text-muted">at x = 2: poly {fmt(maclaurin(fn, deg, 2), 4)} vs {fmt(exact(2), 4)}</p>
+          <p className="font-mono text-sm tabular-nums text-muted">at x = 2: poly {fmt(maclaurin(fn, deg, 2), 4)} vs {fmt(exact(2), 4)} · gap {fmt(Math.abs(maclaurin(fn, deg, 2) - exact(2)), 4)}</p>
         </>
       }
     >
