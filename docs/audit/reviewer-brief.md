@@ -40,6 +40,12 @@ default), and list them in your report — other reviewers run in parallel. Do n
 or anything under `docs/` except your own audit file. If a fix needs one of those, describe it
 in your report instead. No new dependencies, no `git push`.
 
+**Exercise rules (the /review spaced-repetition feature depends on them):** keep every
+`<Exercise>` prop a static literal (numbers, strings, arrays — no variables or expressions such
+as `Math.sqrt(2)`; write `1.41421356`), because `scripts/gen.mjs` extracts them into
+`lib/exercises.gen.json`. Exercise ids are `<lesson>#<position>`: never reorder, insert before,
+or delete existing exercises — fix them in place, and append new ones at the end of `<Try>`.
+
 ## Verify (all green before you commit)
 `npm run gen && npx tsc --noEmit && npx eslint <changed files>`, `npm test`,
 `node scripts/check-mdx.mjs <your lessons>`, `npm run build`, then with `npx serve out -l $PORT`:
