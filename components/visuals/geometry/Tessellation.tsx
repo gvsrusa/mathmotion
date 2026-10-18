@@ -74,7 +74,8 @@ export function Tessellation({ mode: m0 = "regular", sides = 6, bump = [0.25, 0.
   const announce = useAnnounce();
   const L = { angle: useLink("angle"), gap: useLink("gap"), tile: useLink("tile") };
   const fit = vertexFit(n);
-  const bumpSize = Math.abs(b[0]) + Math.abs(b[1]) + Math.abs(b[2]) + Math.abs(b[3]);
+  // rounded: slider steps of 0.05 add up with float error (0.35 + 0.35 + 0.1 = 0.7999…), which would miss an atLeast: 0.8 task
+  const bumpSize = Math.round((Math.abs(b[0]) + Math.abs(b[1]) + Math.abs(b[2]) + Math.abs(b[3])) * 1e6) / 1e6;
   const done = useTask(task, { sides: n, gap: fit.gap, bump: bumpSize }[task?.on ?? "sides"]);
   const tiles = useMemo(() => tiling(n, n === 8 ? 26 : n === 3 ? 34 : 30), [n]);
 
@@ -159,6 +160,7 @@ export function Tessellation({ mode: m0 = "regular", sides = 6, bump = [0.25, 0.
               <Slider label="bottom twist" value={b[1]} min={-0.35} max={0.35} step={0.05} onChange={setBump(1)} format={(v) => fmt(v)} />
               <Slider label="side bump" value={b[2]} min={-0.35} max={0.35} step={0.05} onChange={setBump(2)} format={(v) => fmt(v)} />
               <Slider label="side twist" value={b[3]} min={-0.35} max={0.35} step={0.05} onChange={setBump(3)} format={(v) => fmt(v)} />
+              <p className="w-full font-mono text-sm tabular-nums text-muted">total bump size (ignoring − signs) = <span style={{ color: "var(--link-5)" }}>{fmt(bumpSize, 2)}</span> · the tiles still fit</p>
             </>
           )}
         </>
@@ -180,13 +182,13 @@ export function Tessellation({ mode: m0 = "regular", sides = 6, bump = [0.25, 0.
           {!fit.exact && (
             <g {...L.gap.props}>
               <path d={arc(70, gapStart, 2 * Math.PI)} fill="var(--link-4)" fillOpacity={L.gap.on ? 0.6 : 0.3} stroke="var(--link-4)" strokeDasharray="4 3" />
-              <text x={O[0] + 44 * Math.cos((gapStart + 2 * Math.PI) / 2)} y={O[1] + 44 * Math.sin((gapStart + 2 * Math.PI) / 2) + 4} textAnchor="middle" fontSize={12} fill="var(--ink)">
+              <text x={O[0] + 44 * Math.cos((gapStart + 2 * Math.PI) / 2)} y={O[1] + 44 * Math.sin((gapStart + 2 * Math.PI) / 2) + 4} textAnchor="middle" fontSize={14} fill="var(--ink)">
                 {fmt(fit.gap)}°
               </text>
             </g>
           )}
           <circle cx={O[0]} cy={O[1]} r={3} fill="var(--accent)" />
-          <text x={8} y={W - 8} fontSize={11} fill="var(--muted)">around one corner</text>
+          <text x={8} y={W - 8} fontSize={13} fill="var(--muted)">around one corner</text>
           {/* right: the tiling */}
           <g transform={`translate(${W + 10},0)`}>
             <clipPath id={`tess-clip-${n}`}>
@@ -205,7 +207,7 @@ export function Tessellation({ mode: m0 = "regular", sides = 6, bump = [0.25, 0.
                 <tspan x={W / 2} dy={18}>gaps at every corner</tspan>
               </text>
             )}
-            <text x={8} y={W - 8} fontSize={11} fill="var(--ink)" stroke="var(--surface-2)" strokeWidth={3} paintOrder="stroke">
+            <text x={8} y={W - 8} fontSize={13} fill="var(--ink)" stroke="var(--surface-2)" strokeWidth={3} paintOrder="stroke">
               {n === 8 ? "needs squares: 135+135+90" : [3, 4, 6].includes(n) ? "tiles the plane" : ""}
             </text>
           </g>

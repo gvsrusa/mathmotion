@@ -23,7 +23,9 @@ export type AngleRaysProps = {
 
 const C = 200;
 const rad = (d: number) => (d * Math.PI) / 180;
-const pt = (cx: number, cy: number, r: number, d: number) => [cx + r * Math.cos(rad(d)), cy - r * Math.sin(rad(d))] as const;
+// rounded so server- and client-rendered SVG agree (Math.cos can differ in the last bits → hydration mismatch)
+const r2 = (v: number) => Math.round(v * 100) / 100;
+const pt = (cx: number, cy: number, r: number, d: number) => [r2(cx + r * Math.cos(rad(d))), r2(cy - r * Math.sin(rad(d)))] as const;
 function arc(cx: number, cy: number, r: number, d0: number, d1: number) {
   const [x0, y0] = pt(cx, cy, r, d0);
   const [x1, y1] = pt(cx, cy, r, d1);
@@ -67,7 +69,8 @@ export function AngleRays({ mode = "angle", angle: a0 = 50, step = 1, title, tas
     const x = ((e.clientX - r.left) / r.width) * 400;
     const y = ((e.clientY - r.top) / r.height) * (mode === "transversal" ? 420 : 400);
     const d = (Math.atan2(-(y - cy), x - C) * 180) / Math.PI;
-    set(mode === "angle" ? (d + 360) % 360 : Math.abs(d), false);
+    // a full line through the vertex: pointing below it means the same line, direction d + 180°
+    set(mode === "angle" ? (d + 360) % 360 : d < 0 ? d + 180 : d, false);
   };
   const key = (e: React.KeyboardEvent) => {
     const big = e.shiftKey ? 15 : 1;

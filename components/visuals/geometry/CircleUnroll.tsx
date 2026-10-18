@@ -126,13 +126,13 @@ export function CircleUnroll({ d: d0 = 1.5, mode: m0 = "roll", sides: n0 = 6, au
           {sticks.map((x, k) => (
             <g key={k}>
               <line x1={x} y1={GROUND + 4} x2={x} y2={GROUND + 14} stroke="var(--link-1)" strokeWidth={2} />
-              <text x={x} y={GROUND + 28} textAnchor="middle" fontSize={11} fill="var(--link-1)">{k + 1}d</text>
+              <text x={x} y={GROUND + 28} textAnchor="middle" fontSize={13} fill="var(--link-1)">{k + 1}d</text>
             </g>
           ))}
           <line x1={X0} y1={GROUND + 9} x2={X0 + 3 * d * S} y2={GROUND + 9} stroke="var(--link-1)" strokeWidth={L.d.on ? 4 : 2} strokeOpacity={0.7} {...L.d.props} />
           <line x1={X0 + 3 * d * S} y1={GROUND + 9} x2={X0 + Math.PI * d * S} y2={GROUND + 9} stroke="var(--link-3)" strokeWidth={3} />
           {shownP >= 0.999 && d >= 1 && (
-            <text x={X0 + Math.PI * d * S} y={GROUND + 28} textAnchor="start" dx={4} fontSize={11} fill="var(--link-3)">+0.14d</text>
+            <text x={X0 + Math.PI * d * S} y={GROUND + 28} textAnchor="start" dx={4} fontSize={13} fill="var(--link-3)">+0.14d</text>
           )}
           {/* the unrolled part of the rim */}
           <line x1={X0} y1={GROUND} x2={cx} y2={GROUND} stroke="var(--link-5)" strokeWidth={L.C.on ? 7 : 4} strokeLinecap="round" {...L.C.props} />

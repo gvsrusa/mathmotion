@@ -73,8 +73,9 @@ const TOOL_HINT: Record<Tool, string> = {
 };
 const PRESET_POINTS: Record<Preset, Record<string, [number, number]>> = {
   equilateral: { A: [-1.2, -1], B: [1.2, -1] },
-  perpBisector: { A: [-2.2, -0.6], B: [2, 0.6] },
-  angleBisector: { A: [-3, -2], B: [3, -1.4], C: [-0.6, 3] },
+  perpBisector: { A: [-2, -0.5], B: [2, 0.5] },
+  // AB shorter than AC so the copied point D lands well away from C, and E stays in view
+  angleBisector: { A: [-4, -2], B: [0, -2], C: [-1, 3.5] },
   hexagon: { A: [0, 0], B: [2.2, 0] },
 };
 const PRESET_STEPS: Record<Preset, number> = { equilateral: 4, perpBisector: 5, angleBisector: 4, hexagon: 5 };

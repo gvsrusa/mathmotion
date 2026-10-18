@@ -90,7 +90,8 @@ export function TransformPlayground({
   const err = target ? mismatch(img, target) : NaN;
   const value = { match: err, deg, k, steps: kept.length }[task?.on ?? "match"];
   const done = useTask(task, value);
-  const flipped = Math.sign(signedArea(img)) !== Math.sign(signedArea(shape));
+  const collapsed = Math.abs(signedArea(img)) < 1e-9; // dilation by k = 0 squashes the flag to a point
+  const flipped = !collapsed && Math.sign(signedArea(img)) !== Math.sign(signedArea(shape));
   const areaRatio = Math.abs(signedArea(img) / signedArea(shape));
 
   const say = (next: Transform) => {
@@ -148,7 +149,7 @@ export function TransformPlayground({
           <p className="w-full font-mono text-sm">
             <span style={{ color: "var(--link-5)" }}>{rule(T)}</span>
             <span className="text-muted">
-              {"  "}· {flipped ? "flipped" : "same handedness"} · area ×{fmt(areaRatio)}
+              {"  "}· {collapsed ? "squashed to a point" : flipped ? "flipped" : "same handedness"} · area ×{fmt(areaRatio)}
               {kept.length > 0 && ` · kept: ${kept.map((x) => NAME[x.type]).join(" → ")}`}
               {target && ` · off target by ${fmt(err)}`}
             </span>
@@ -165,6 +166,7 @@ export function TransformPlayground({
             <Line.ThroughPoints point1={mirrorPts[axis][0]} point2={mirrorPts[axis][1]} color="var(--link-4)" weight={ink(L.mirror.on, 2.5)} style="dashed" />
           </g>
         )}
+        {kept.length > 0 && <Polygon points={shape} color="var(--link-1)" fillOpacity={0} weight={1} strokeStyle="dashed" strokeOpacity={0.5} />}
         <g {...(L.pre.props as React.SVGProps<SVGGElement>)}>
           <Polygon points={base} color="var(--link-1)" fillOpacity={L.pre.on ? 0.45 : 0.2} weight={ink(L.pre.on, 2)} />
         </g>
