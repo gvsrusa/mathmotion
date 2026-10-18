@@ -1,0 +1,95 @@
+---
+id: compactness
+title: "Compactness"
+level: L8
+topic: real-analysis
+summary: "Cover a set with infinitely many open pieces. If you can always throw away all but finitely many, the set is compact — and on the line that happens exactly for closed, bounded sets."
+prerequisites: [sequences-completeness]
+next: [uniform-convergence, condensed-perfectoid]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Walter Rudin, Principles of Mathematical Analysis, 3rd ed., §2.31–2.42 (compact sets, Heine–Borel Thm. 2.41) and Thm. 4.16 (McGraw-Hill, 1976)"
+  - "Stephen Abbott, Understanding Analysis, 2nd ed., §3.3 (compact sets) (Springer, 2015)"
+  - "Wikipedia: Heine–Borel theorem (https://en.wikipedia.org/wiki/Heine%E2%80%93Borel_theorem)"
+realWorld: "Compactness is why optimisation works: a continuous cost over a closed, bounded set of choices is guaranteed to have a best choice (the Extreme Value Theorem). Engineers, economists and machine-learning theorists check it before they spend time searching for an optimum."
+---
+
+<Hook>
+
+<Dot pose="think" say="Infinitely many umbrellas cover the street from 0 to 1. Can we fold all but a few?" />
+
+<OpenCover cover="shrink" closed={false} keep={6} switchable={false} title="Infinitely many open sets, one street" />
+
+Each blue bar is an **open** interval: it does not include its own ends (the hollow dots). Together, all infinitely many of them cover <M t="(0,1)" />. Slide **keep**: with any finite number, a red gap near 0 survives.
+
+</Hook>
+
+<Play>
+
+Now try both streets. The open street <M t="(0,1)" /> has no end at 0; the closed street <M t="[0,1]" /> includes 0 and 1.
+
+<OpenCover cover="shrink" closed={false} keep={10} title="Open or closed?" />
+
+Switch to **closed [0, 1]**. A cover of <M t="[0,1]" /> must also contain 0, so it needs a set like <M t="(-\varepsilon, \varepsilon)" />. That one set swallows the troublesome corner — and two sets suffice.
+
+<Dot pose="point" say="Think of guards, each watching an open stretch of road. Compact means: finitely many guards always suffice." />
+
+Where the guard picture breaks: it is the *road* that is compact, not the guards — every possible open cover must reduce, not just a clever one.
+
+</Play>
+
+<See>
+
+Here is the proof's engine. On <M t="[0,1]" />, start at 0 and always pick an open set that contains the frontier and reaches farthest right.
+
+<OpenCover cover="local" closed={true} eps={0.05} keep={16} title="The greedy march" />
+
+Press **Greedy subcover**. Each set <M t="(x/2,\ 3x/2)" /> roughly triples the frontier, so after finitely many steps it passes 1. On the open street, the march toward 0 shrinks the gap forever and never finishes.
+
+<Depth level="student">
+
+**Definitions.** An **open cover** of <M t="K" /> is a family of open sets <M t="\{U_\alpha\}" /> with <M t="K \subseteq \bigcup_\alpha U_\alpha" />. <M t="K" /> is **compact** if every open cover has a finite subcover. <M t="K" /> is **sequentially compact** if every sequence in <M t="K" /> has a subsequence converging to a point of <M t="K" />; in <M t="\mathbb{R}^n" /> (and every metric space) the two notions agree.
+
+Why <M t="(0,1)" /> fails: <M t="U_n = (\tfrac{1}{n+1},\, 1.1)" /> covers it, but <M t="U_1 \cup \dots \cup U_N = (\tfrac{1}{N+1}, 1.1)" /> misses <M t="(0, \tfrac{1}{N+1}]" />. Why <M t="[0,\infty)" /> fails: the cover <M t="(-1, n)" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Compactness.** <M t="K" /> is compact when every open cover can be cut down to finitely many sets:
+
+<LinkedFormula
+  tex="[[set: K]] \subseteq {\textstyle\bigcup_{\alpha}} [[cover: U_\alpha]] \Rightarrow [[set: K]] \subseteq [[sub: {\textstyle\bigcup_{j=1}^{n}} U_{\alpha_j}]]"
+  links={{ set: { c: 3, label: "K — the set being covered" }, cover: { c: 1, label: "U_α — the open cover" }, sub: { c: 5, label: "a finite subcover" } }}
+/>
+
+<OpenCover cover="local" closed={true} eps={0.1} keep={14} switchable={false} title="Hover a symbol to see its part" />
+
+**Heine–Borel theorem.** A subset of <M t="\mathbb{R}^n" /> is compact if and only if it is closed and bounded.
+
+<Depth level="rigorous">
+
+**Proof sketch for** <M t="[a,b]" />. Let <M t="\{U_\alpha\}" /> cover <M t="[a,b]" /> and <M t="S = \{x \in [a,b] : [a,x] \text{ has a finite subcover}\}" />. <M t="a \in S" />, so <M t="s = \sup S" /> exists by completeness. Pick <M t="U_\beta \ni s" />; it contains <M t="(s-\delta, s+\delta)" />. Some <M t="x \in S" /> lies in <M t="(s-\delta, s]" />; adding <M t="U_\beta" /> to its finite subcover covers <M t="[a, \min(s+\delta/2, b)]" />. So <M t="s \in S" />, and <M t="s < b" /> would contradict <M t="s = \sup S" />. Hence <M t="b \in S" />. (In <M t="\mathbb{Q}" /> the sup may not exist — compactness genuinely needs completeness.)
+
+**Consequences** (Rudin 4.14–4.19): the continuous image of a compact set is compact, so a continuous <M t="f : K \to \mathbb{R}" /> attains a maximum and minimum, and is uniformly continuous. **Caution:** in infinite dimensions closed + bounded is not enough — the unit ball of <M t="\ell^2" /> contains <M t="e_1, e_2, \dots" /> with <M t="\|e_i - e_j\| = \sqrt2" />, a sequence with no convergent subsequence.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<OpenCover cover="local" closed={false} eps={0.05} task={{ prompt: "Find a finite subcover: switch to the closed interval and run **Greedy subcover**.", on: "subcover", atLeast: 1 }} />
+
+<Exercise kind="number" prompt="Keeping $U_1, \dots, U_N$ of $U_n = (\tfrac{1}{n+1}, 1.1)$ leaves $(0, \tfrac{1}{N+1}]$ uncovered. What is the smallest $N$ for which that gap is shorter than $0.01$?" answer={100} hint="Solve $\tfrac{1}{N+1} < 0.01$." explain="$N + 1 > 100$, so $N = 100$ (gap $1/101 \approx 0.0099$). No finite $N$ makes the gap vanish." />
+
+<Exercise kind="choice" prompt="Which set is compact?" choices={["$[0, 1]$", "$(0, 1]$", "$[0, \\infty)$", "$\\mathbb{Q} \\cap [0, 1]$"]} answer={0} hint="Heine–Borel: closed **and** bounded." explain="$(0,1]$ and $\mathbb{Q} \cap [0,1]$ are not closed (they miss the limits $0$ and $\sqrt2/2$, say); $[0,\infty)$ is not bounded." />
+
+<Exercise kind="number" prompt="Greedy march on $[0,1]$ with $U_0 = (-0.01, 0.01)$ and the sets $(x/2, 3x/2)$: each new set roughly triples the frontier. How many sets in total (including $U_0$) does it pick?" answer={6} hint="Find the smallest $k$ with $0.01 \cdot 3^k > 1$, then add $U_0$." explain="$3^4 = 81 < 100 < 243 = 3^5$, so five tripling steps plus $U_0$: six sets." />
+
+<OpenCover cover="shrink" closed={false} keep={5} switchable={false} task={{ prompt: "On $(0,1)$, keep enough sets that the uncovered gap is shorter than $0.03$ (it can never reach $0$).", on: "gap", atMost: 0.03 }} />
+
+</Try>

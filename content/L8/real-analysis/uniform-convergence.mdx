@@ -1,0 +1,93 @@
+---
+id: uniform-convergence
+title: "Uniform Convergence"
+level: L8
+topic: real-analysis
+summary: "Every curve xⁿ flattens towards 0 — yet some part of it always lags behind. Uniform convergence asks the whole graph to arrive at once, inside a tube."
+prerequisites: [sequences-completeness, convergence-tests]
+next: [measure-lebesgue, banach-hilbert]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Walter Rudin, Principles of Mathematical Analysis, 3rd ed., ch. 7 (Thms. 7.9, 7.10, 7.12, 7.16) (McGraw-Hill, 1976)"
+  - "Stephen Abbott, Understanding Analysis, 2nd ed., §6.2 (uniform convergence and continuity) (Springer, 2015)"
+  - "Wikipedia: Uniform convergence (https://en.wikipedia.org/wiki/Uniform_convergence)"
+realWorld: "When engineers approximate a signal or a function by polynomials or Fourier terms, uniform convergence is the guarantee that the worst-case error — not just the average — falls below a tolerance everywhere. That is what a safety-critical controller or a graphics renderer actually needs."
+---
+
+<Hook>
+
+<Dot pose="think" say="Each curve is flatter than the last. So the whole thing goes to zero… right?" />
+
+<EpsilonTube preset="pow" n={3} eps={0.1} switchable={false} title="xⁿ on [0, 1]" />
+
+Press play. At every single point <M t="x < 1" />, <M t="x^n" /> drops to 0. But look at the pink bar: somewhere near 1 the curve is still almost 1 above the limit. It never all arrives together.
+
+</Hook>
+
+<Play>
+
+Around the limit (orange) we draw a **tube** of radius <M t="\varepsilon" /> (yellow). The question is simple: does the *whole* graph of <M t="f_n" /> fit inside, from some <M t="n" /> on?
+
+<EpsilonTube preset="powc" n={5} eps={0.1} title="Fit the graph in the tube" />
+
+Try each sequence. Shrink <M t="\varepsilon" />, then hunt for an <M t="n" /> that fits. The bar chart below shows the worst gap for every <M t="n" />: green bars are inside the tube.
+
+<Dot pose="point" say="It's like a convoy: each car reaches the town, but uniform means the slowest car arrives within a known time too." />
+
+Where the convoy picture breaks: here "slowest car" is the worst point <M t="x" />, and there may be no single worst point — only a supremum.
+
+</Play>
+
+<See>
+
+Three verdicts. On <M t="[0, 0.9]" /> the worst gap is <M t="0.9^n \to 0" />: uniform. On <M t="[0,1]" /> it is always 1: not uniform. The travelling bump <M t="n x e^{-nx}" /> keeps a hump of height <M t="1/e" /> that slides into the corner: not uniform either.
+
+<EpsilonTube preset="bump" n={8} eps={0.1} switchable={false} title="The bump that never shrinks" />
+
+<Depth level="student">
+
+**Definitions.** <M t="f_n \to f" /> **pointwise** on <M t="E" /> if for each <M t="x" /> and <M t="\varepsilon" /> there is <M t="N(x,\varepsilon)" /> with <M t="|f_n(x) - f(x)| < \varepsilon" /> for <M t="n \ge N" />. **Uniformly** if one <M t="N(\varepsilon)" /> works for every <M t="x" />, i.e. <M t="\|f_n - f\|_\infty = \sup_{x \in E} |f_n(x) - f(x)| \to 0" />.
+
+**Weierstrass M-test.** If <M t="|g_k(x)| \le M_k" /> on <M t="E" /> and <M t="\sum M_k < \infty" />, then <M t="\sum g_k" /> converges uniformly on <M t="E" />. That is why the Taylor polynomials of <M t="e^x" /> converge uniformly on every <M t="[-R, R]" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Uniform convergence.** <M t="f_n \to f" /> uniformly when the worst gap shrinks below every tolerance:
+
+<LinkedFormula
+  tex="[[sup: \sup_{x}]]\,\bigl|[[fn: f_n(x)]] - [[f: f(x)]]\bigr| < [[eps: \varepsilon]]"
+  links={{ sup: { c: 4, label: "sup |f_n − f| — the worst gap" }, fn: { c: 1, label: "f_n — the n-th function" }, f: { c: 5, label: "f — the limit" }, eps: { c: 3, label: "ε — the tube radius" } }}
+/>
+
+This must hold for every <M t="n \ge N(\varepsilon)" />, whatever <M t="\varepsilon > 0" /> you pick.
+
+<EpsilonTube preset="taylor" n={4} eps={0.3} switchable={false} title="Hover a symbol to see its part" />
+
+<Depth level="rigorous">
+
+**Theorem** (Rudin 7.12). If continuous <M t="f_n \to f" /> uniformly on <M t="E" />, then <M t="f" /> is continuous. *Proof (ε/3).* Fix <M t="x_0" /> and pick <M t="n" /> with <M t="\|f_n - f\|_\infty < \varepsilon/3" />, then <M t="\delta" /> with <M t="|f_n(x) - f_n(x_0)| < \varepsilon/3" /> for <M t="|x - x_0| < \delta" />; the triangle inequality gives <M t="|f(x) - f(x_0)| < \varepsilon" />. Contrapositive: <M t="x^n" /> has a discontinuous limit on <M t="[0,1]" />, so the convergence cannot be uniform.
+
+**Theorem** (Rudin 7.16). If <M t="f_n \to f" /> uniformly on <M t="[a,b]" /> (Riemann-integrable <M t="f_n" />), then <M t="\int_a^b f_n \to \int_a^b f" />, since <M t="|\int (f_n - f)| \le (b-a)\|f_n - f\|_\infty" />. Without uniformity this fails: <M t="f_n(x) = n^2 x (1-x)^n \to 0" /> pointwise on <M t="[0,1]" />, but <M t="\int_0^1 f_n = \frac{n^2}{(n+1)(n+2)} \to 1" />. The space <M t="C[a,b]" /> with <M t="\|\cdot\|_\infty" /> is complete — uniform limits are where "Cauchy implies convergent" lives for functions.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<EpsilonTube preset="powc" n={3} eps={0.1} switchable={false} task={{ prompt: "On $[0, 0.9]$, raise $n$ until the worst gap $\\sup|x^n - 0|$ is below $0.1$.", on: "sup", atMost: 0.1 }} />
+
+<Exercise kind="number" prompt="For $f_n(x) = x^n$ on $[0, 0.9]$, compute $\sup_x |f_n(x) - 0|$ when $n = 10$." answer={0.3487} tolerance={0.001} hint="$x^n$ is increasing, so the sup is at the right end." explain="$0.9^{10} \approx 0.3487$." />
+
+<Exercise kind="number" prompt="Same sequence: what is the smallest $n$ with $0.9^n < 0.01$?" answer={44} hint="Solve $n > \ln 0.01 / \ln 0.9$." explain="$\ln 0.01 / \ln 0.9 \approx 43.7$, so $n = 44$ ($0.9^{44} \approx 0.0097$, while $0.9^{43} \approx 0.0108$)." />
+
+<Exercise kind="choice" prompt="For $f_n(x) = x^n$ on $[0, 1]$ with its pointwise limit $f$, what is $\sup_x |f_n(x) - f(x)|$?" choices={["$0$", "$1/n$", "$1$", "$\\infty$"]} answer={2} hint="Look just to the left of $x = 1$, where $f = 0$." explain="As $x \to 1^-$, $x^n \to 1$ while $f(x) = 0$, so the sup is $1$ for every $n$: not uniform." />
+
+<Exercise kind="choice" prompt="$f_n(x) = n x e^{-nx}$ on $[0, 3]$ tends to $0$ at every point. Is the convergence uniform?" choices={["Yes: the sup tends to 0", "No: the sup stays $1/e$", "No: the sup tends to $\\infty$"]} answer={1} hint="Differentiate: the maximum is at $x = 1/n$." explain="$f_n(1/n) = n \cdot \tfrac1n \cdot e^{-1} = 1/e$ for every $n$, so $\|f_n\|_\infty = 1/e \not\to 0$." />
+
+</Try>

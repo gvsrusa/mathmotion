@@ -1,0 +1,103 @@
+---
+id: sequences-completeness
+title: "Sequences & Completeness"
+level: L8
+topic: real-analysis
+summary: "Fractions can crowd forever around a spot that isn't there. The real numbers are the fractions with every such hole filled in."
+prerequisites: [epsilon-delta, cardinality]
+next: [compactness, uniform-convergence, banach-hilbert]
+tags: [history]
+depth: [intuition, student, rigorous]
+sources:
+  - "Stephen Abbott, Understanding Analysis, 2nd ed., ch. 1 (Axiom of Completeness) and §2.3–2.6 (Springer, 2015)"
+  - "Walter Rudin, Principles of Mathematical Analysis, 3rd ed., ch. 1 (Dedekind cuts) and Thm. 3.11 (Cauchy sequences) (McGraw-Hill, 1976)"
+  - "Wikipedia: Completeness of the real numbers (https://en.wikipedia.org/wiki/Completeness_of_the_real_numbers)"
+realWorld: "Every algorithm that 'converges' — the square-root key on a calculator, Newton's method inside engineering software, the iterative solvers behind weather forecasts — relies on completeness: a sequence of better and better approximations is guaranteed to be approaching an actual number."
+---
+
+<Hook>
+
+<Dot pose="think" say="Cut the interval in half. Keep the half with √2 in it. Again. Again…" />
+
+<NestedIntervals mode="bisect" steps={4} switchable={false} title="Halve, keep, repeat" />
+
+Every interval here has **fraction** endpoints, and every one is half as wide as the last. They shrink onto one single point. But that point, <M t="\sqrt2" />, is **not** a fraction. So where exactly are these intervals going, if you only own fractions?
+
+</Hook>
+
+<Play>
+
+Here is another way to sneak up on <M t="\sqrt2" />: Newton's recipe "average <M t="x" /> and <M t="2/x" />". Start at 1. You get <M t="\tfrac32,\ \tfrac{17}{12},\ \tfrac{577}{408},\dots" /> — every one a fraction.
+
+<NestedIntervals mode="cauchy" steps={3} switchable={false} title="A sequence of fractions that crowds together" />
+
+Add terms and watch the magnifier: the terms bunch up tighter and tighter. Now press **Only rationals (ℚ)**. The line turns to dust — and right where they bunch there is a **hole**.
+
+<Dot pose="point" say="Like people walking toward a chair. They all gather around it… but in ℚ, the chair was never built." />
+
+The analogy breaks a little: a sequence need not walk steadily (it can zig-zag), and "crowding" is a property of the walkers alone — no chair is mentioned. That is exactly the point.
+
+</Play>
+
+<See>
+
+A third view: the set of positive fractions whose square is below 2. Lower a ceiling onto it.
+
+<NestedIntervals mode="sup" switchable={false} title="Slide the ceiling down" />
+
+Above <M t="\sqrt2" /> the ceiling is always an upper bound — but never the *least* one: there is always a lower one. Push it below <M t="\sqrt2" /> and a fraction pokes through. The perfect ceiling exists only if <M t="\sqrt2" /> exists.
+
+<Depth level="student">
+
+**Definitions.** A sequence <M t="(a_n)" /> **converges** to <M t="L" /> if for every <M t="\varepsilon > 0" /> there is <M t="N" /> with <M t="|a_n - L| < \varepsilon" /> for all <M t="n \ge N" />. It is **Cauchy** if for every <M t="\varepsilon > 0" /> there is <M t="N" /> with <M t="|a_m - a_n| < \varepsilon" /> for all <M t="m, n \ge N" />. Notice: the Cauchy condition never mentions a limit.
+
+From <M t="3/2" /> on, Newton's fractions <M t="p/q" /> satisfy <M t="p^2 - 2q^2 = 1" /> (try <M t="17^2 - 2\cdot 12^2" />), so <M t="|p/q - \sqrt2| < 1/q^2" />: they are Cauchy. Yet <M t="p^2 = 2q^2" /> never holds, so no term is <M t="\sqrt 2" />, and no fraction is their limit.
+
+</Depth>
+
+<FormulaMorph
+  title="Four faces of one axiom"
+  frames={["\\sup S \\text{ exists}", "\\textstyle\\bigcap_k [a_k, b_k] \\ne \\varnothing", "\\text{Cauchy} \\Rightarrow \\text{converges}", "\\text{monotone} \\Rightarrow \\text{converges}"]}
+  captions={["Least upper bound: every bounded-above set S has a sup (the ceiling).", "Nested intervals: closed nested intervals share a point (the bisection).", "Cauchy completeness: every Cauchy sequence converges (the crowding).", "Monotone convergence: bounded monotone sequences converge. With the Archimedean property, all four are equivalent."]}
+/>
+
+</See>
+
+<NameIt>
+
+**Nested interval property.** If <M t="[a_1,b_1] \supseteq [a_2,b_2] \supseteq \cdots" /> and the widths shrink to 0, exactly one real number lies in all of them:
+
+<LinkedFormula
+  tex="[[a: a_k]] \le [[limit: x]] \le [[b: b_k]],\ \ [[width: b_k - a_k]] \to 0"
+  links={{ a: { c: 1, label: "a_k — left ends" }, b: { c: 4, label: "b_k — right ends" }, limit: { c: 5, label: "x — the common point (√2)" }, width: { c: 3, label: "b_k − a_k — the width" } }}
+/>
+
+<NestedIntervals mode="bisect" steps={6} switchable={false} title="Hover a symbol to see its part" />
+
+<M t="\mathbb{R}" /> is **complete**: it has this property (and the three equivalent ones). <M t="\mathbb{Q}" /> does not.
+
+<Depth level="rigorous">
+
+**Axiom of Completeness** (Abbott 1.3): every nonempty set of reals that is bounded above has a least upper bound. Rudin builds <M t="\mathbb{R}" /> from Dedekind cuts and *proves* this; either way it is the defining extra property of <M t="\mathbb{R}" /> over <M t="\mathbb{Q}" />.
+
+**Theorem** (Cauchy criterion). A real sequence converges iff it is Cauchy. *Sketch.* (⇒) triangle inequality. (⇐) A Cauchy sequence is bounded; by Bolzano–Weierstrass — proved by bisection plus nested intervals — it has a convergent subsequence <M t="a_{n_k} \to L" />; the Cauchy condition drags the whole sequence to <M t="L" /> (an <M t="\varepsilon/2" /> argument).
+
+**Nested intervals from sup.** With <M t="a_k" /> increasing and bounded by every <M t="b_j" />, let <M t="x = \sup_k a_k" />; then <M t="a_k \le x \le b_k" /> for all <M t="k" />, and uniqueness follows from widths <M t="\to 0" />. In <M t="\mathbb{Q}" /> the set <M t="\{q > 0 : q^2 < 2\}" /> is bounded with no rational sup — the gap the pictures show.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Bisection starts from $[1, 2]$. How wide is the interval after 10 halvings? (decimal)" answer={0.0009765625} tolerance={0.000001} hint="Each step halves the width: $2^{-10}$." explain="$2^{-10} = 1/1024 \approx 0.000977$." />
+
+<NestedIntervals mode="bisect" steps={2} switchable={false} task={{ prompt: "Bisect until the interval trapping $\\sqrt2$ is narrower than $0.001$.", on: "width", atMost: 0.001 }} />
+
+<Exercise kind="number" prompt="Newton's recipe gives $a_3 = 17/12$. Compute $a_4 = \tfrac12\left(a_3 + \tfrac{2}{a_3}\right)$ to 6 decimal places." answer={1.414216} tolerance={0.000001} hint="$a_4 = 577/408$." explain="$\tfrac12\left(\tfrac{17}{12} + \tfrac{24}{17}\right) = \tfrac{577}{408} \approx 1.414216$ — already within $2\times10^{-6}$ of $\sqrt2$." />
+
+<Exercise kind="choice" prompt="Which sequence is Cauchy in $\mathbb{Q}$ but has **no** limit in $\mathbb{Q}$?" choices={["$1/n$", "$(-1)^n$", "the decimal truncations $1, 1.4, 1.41, 1.414, \\dots$ of $\\sqrt2$", "$n$"]} answer={2} hint="One converges to a rational, two are not Cauchy at all." explain="The truncations differ by less than $10^{-N}$ after step $N$, so they are Cauchy, but their only possible limit $\sqrt2$ is irrational. $1/n \to 0 \in \mathbb{Q}$; $(-1)^n$ and $n$ are not Cauchy." />
+
+<NestedIntervals mode="sup" ceiling={1.8} switchable={false} task={{ prompt: "Slide the ceiling down until it is an upper bound of $S$ within $0.001$ of the least one.", on: "gap", atMost: 0.001 }} />
+
+</Try>
