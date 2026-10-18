@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mathmotion",
+  "compatibility_date": "2026-10-01",
+  // Static export (next.config.ts output: "export") served as Worker assets.
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page"
+  },
+  "routes": [{ "pattern": "mathmotion.gorantla.dev", "custom_domain": true }]
+}
