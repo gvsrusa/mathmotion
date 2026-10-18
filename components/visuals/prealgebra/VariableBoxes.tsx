@@ -85,7 +85,7 @@ export function VariableBoxes({ a = 3, b = 2, x: x0 = 4, letter = "x", mystery, 
         <>
           <Slider label={mystery !== undefined ? `guess ${letter}` : `${letter} =`} value={x} min={0} max={9} onChange={setVal} color="var(--link-1)" />
           <Button pressed={open} onClick={() => { setOpen((o) => !o); announce(open ? "Lids closed." : `Lids open: ${x} in each box.`); }}>
-            {open ? "Close lids" : "Open lids"}
+            {open ? "Close lids" : mystery !== undefined ? "Put my guess inside" : "Open lids"}
           </Button>
         </>
       }
@@ -141,7 +141,7 @@ export function VariableBoxes({ a = 3, b = 2, x: x0 = 4, letter = "x", mystery, 
         </text>
         <g {...lb.props}>{dots(b, 20 + a * (BOX + GAP) + 50 + (loose - 1) * 13, 116, 8, "var(--link-3)", "loose")}</g>
         <text x={20} y={196} fontSize={17} fill="var(--muted)">
-          Every box marked {letter} holds the same number.
+          {mystery !== undefined && open ? `Showing your guess: ${x} in every box.` : `Every box marked ${letter} holds the same number.`}
         </text>
       </svg>
     </Frame>

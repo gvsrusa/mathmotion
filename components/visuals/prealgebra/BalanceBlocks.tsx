@@ -106,6 +106,7 @@ export function BalanceBlocks({ data: d0 = [2, 3, 3, 5, 7], max = 10, findBalanc
     >
       <TaskBanner task={task} done={done} />
       <p className="mb-1 text-center font-mono text-sm sm:text-base">
+        <span className="whitespace-nowrap">
         mean ={" "}
         <span style={{ color: "var(--link-3)" }} {...L.sum.props} className={L.sum.on ? "underline" : ""}>
           {data.reduce((a, b) => a + b, 0)}
@@ -115,17 +116,18 @@ export function BalanceBlocks({ data: d0 = [2, 3, 3, 5, 7], max = 10, findBalanc
           {data.length}
         </span>{" "}
         = <span style={{ color: "var(--accent)" }}>{fmt(m)}</span>
+        </span>
         {showMed && (
-          <span style={{ color: "var(--link-1)" }} className="ml-3">
+          <span style={{ color: "var(--link-1)" }} className="ml-3 whitespace-nowrap">
             median = {fmt(med)}
           </span>
         )}
         {showMode && (
-          <span style={{ color: "var(--link-2)" }} className="ml-3">
+          <span style={{ color: "var(--link-2)" }} className="ml-3 whitespace-nowrap">
             mode = {mo.length ? mo.join(", ") : "none"}
           </span>
         )}
-        <span className="ml-3 text-muted">range = {fmt(range(data))}</span>
+        <span className="ml-3 whitespace-nowrap text-muted">range = {fmt(range(data))}</span>
       </p>
       <svg
         ref={svg}

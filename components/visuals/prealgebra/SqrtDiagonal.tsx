@@ -158,7 +158,7 @@ export function SqrtDiagonal({ a: a0 = 1, b: b0 = 1, q: q0 = 5, noHunt = false, 
               √{n}
             </text>
             <text x={(M.x0 + M.x1) / 2} y={M.y + 70} textAnchor="middle" fontSize={23} fill={best.error < 1e-12 ? "var(--ok)" : "var(--ink)"} className="font-mono">
-              {best.error < 1e-12 ? `${best.p}/${q} hits it exactly` : `closest: ${best.p}/${q} ≈ ${fmt(best.p / q, 6)}, off by ${best.error.toExponential(1).replace("-", "−")}`}
+              {best.error < 1e-12 ? `${best.p}/${q} hits it exactly` : `closest: ${best.p}/${q} ≈ ${fmt(best.p / q, 6)}, off by ${Number(best.error.toPrecision(2))}`}
             </text>
           </g>
         )}

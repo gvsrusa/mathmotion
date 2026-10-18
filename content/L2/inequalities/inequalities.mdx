@@ -73,8 +73,8 @@ With two variables, <M t="y < x + 1" /> is true for every point **below** the li
 **Order rules.** Adding <M t="c" /> to both sides keeps <M t="a + c < b + c" />. Multiplying needs care:
 
 <LinkedFormula
-  tex="[[boundary: a < b]] \Rightarrow \begin{cases} [[region: ac < bc]] & c > 0 \\ [[test: ac > bc]] & c < 0 \end{cases}"
-  links={{ boundary: { c: 5, label: "the starting inequality" }, region: { c: 1, label: "positive multiplier: sign stays" }, test: { c: 4, label: "negative multiplier: sign flips" } }}
+  tex="[[boundary: a < b]] \Rightarrow \begin{cases} [[region: ac < bc]] & c > 0 \\ [[flip: ac > bc]] & c < 0 \end{cases}"
+  links={{ boundary: { c: 5, label: "the starting inequality" }, region: { c: 1, label: "positive multiplier: sign stays" }, flip: { c: 4, label: "negative multiplier: sign flips" } }}
 />
 
 <InequalityRegion mode="line" rel=">=" c={-2} allowNegate title="Hover the rules" />

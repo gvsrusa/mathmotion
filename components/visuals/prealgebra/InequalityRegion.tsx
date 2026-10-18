@@ -33,6 +33,8 @@ export type InequalityRegionProps = {
 };
 
 const RELS: Rel[] = ["<", "<=", ">", ">="];
+/** Snap to halves (as `constrain`, so Mafs's arrow keys step half a unit at a time). */
+const half = (v: [number, number]): P => [Math.round(v[0] * 2) / 2, Math.round(v[1] * 2) / 2];
 
 /**
  * An inequality is a region, not a point. Line mode: the solutions of x < c form a ray, with an
@@ -40,7 +42,9 @@ const RELS: Rel[] = ["<", "<=", ">", ">="];
  * order reverses, so the sign must flip. Plane mode: y < m·x + b shades everything below the
  * line (dashed boundary when strict); add a `second` inequality and the doubly shaded overlap
  * solves the system. Drag the pink test point to check any point.
- * Links: "boundary" (5, accent — c or the line), "region" (1, blue — solution set), "region2" (2, green), "test" (4, pink).
+ * Links: "boundary" (5, accent — c or the line), "region" (1, blue — solution set), "region2" (2, green), "test" (4, pink),
+ * "flip" (4, pink — the relation sign, which flips under × (−1); line mode).
+ * Line mode: press or drag anywhere on the number line to move the test value.
  */
 export function InequalityRegion({ mode = "line", rel: r0 = "<", c: c0 = 3, m: m0 = 0.5, b: b0 = 1, second, allowNegate = false, title, task }: InequalityRegionProps) {
   const [rel, setRel] = useState<Rel>(r0);
@@ -56,6 +60,7 @@ export function InequalityRegion({ mode = "line", rel: r0 = "<", c: c0 = 3, m: m
   const lr = useLink("region");
   const lr2 = useLink("region2");
   const lt = useLink("test");
+  const lf = useLink("flip");
   const two: Ineq | null = second ? { rel: second[0], m: second[1], b: second[2] } : null;
 
   // line mode: after × (−1) the statement reads −x (flip rel) −c
@@ -88,6 +93,16 @@ export function InequalityRegion({ mode = "line", rel: r0 = "<", c: c0 = 3, m: m
     const closed = rel === "<=" || rel === ">=";
     const ticks = Array.from({ length: MAX - MIN + 1 }, (_, i) => MIN + i);
     const sample = [-8, -4, 0, 4, 8].filter((v) => v !== c);
+    const pointTo = (e: React.PointerEvent<SVGSVGElement>) => {
+      const r = e.currentTarget.getBoundingClientRect();
+      const vx = ((e.clientX - r.left) / r.width) * 640;
+      const shown = Math.round(MIN + ((vx - 30) / 580) * (MAX - MIN));
+      const v = Math.max(MIN, Math.min(MAX, neg ? -shown : shown));
+      if (v !== tx) {
+        setTx(v);
+        announce(`${v}: ${lineOk(v) ? "true" : "false"}`);
+      }
+    };
     return (
       <Frame
         title={title ?? "Inequality on a number line"}
@@ -106,13 +121,26 @@ export function InequalityRegion({ mode = "line", rel: r0 = "<", c: c0 = 3, m: m
       >
         <TaskBanner task={task} done={done} />
         <p className="mb-1 text-center font-mono text-xl sm:text-2xl">
-          {neg ? "−x" : "x"} <span style={{ color: "var(--accent)" }}>{relText(shownRel)}</span>{" "}
+          {neg ? "−x" : "x"}{" "}
+          <span style={{ color: lf.on ? "var(--link-4)" : "var(--accent)" }} {...lf.props} className={lf.on ? "underline" : ""}>
+            {relText(shownRel)}
+          </span>{" "}
           <span style={{ color: "var(--accent)" }} {...lb.props} className={lb.on ? "underline" : ""}>
             {fmt(shownC)}
           </span>
           {neg && <span className="ml-3 text-sm text-muted">(same as x {relText(rel)} {fmt(c)} — the sign flipped)</span>}
         </p>
-        <svg viewBox="0 0 640 162" className="w-full touch-none select-none" role="group" aria-label="Number line">
+        <svg
+          viewBox="0 0 640 162"
+          className="w-full touch-none select-none"
+          role="group"
+          aria-label="Number line"
+          onPointerDown={(e) => {
+            (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
+            pointTo(e);
+          }}
+          onPointerMove={(e) => e.buttons && pointTo(e)}
+        >
           <g {...lr.props}>
             <rect x={goesRight ? bx : 22} y={50} width={goesRight ? 618 - bx : bx - 22} height={20} rx={10} fill="var(--link-1)" fillOpacity={lr.on ? 0.7 : 0.45} />
             <path d={goesRight ? `M630,60 l-14,-12 v24 Z` : `M10,60 l14,-12 v24 Z`} fill="var(--link-1)" />
@@ -150,18 +178,6 @@ export function InequalityRegion({ mode = "line", rel: r0 = "<", c: c0 = 3, m: m
             aria-valuenow={tx}
             aria-valuetext={`${tx}: ${lineOk(tx) ? "true" : "false"}`}
             className="cursor-grab outline-none focus-visible:[&>circle]:stroke-[var(--ink)]"
-            onPointerDown={(e) => (e.currentTarget as Element).setPointerCapture?.(e.pointerId)}
-            onPointerMove={(e) => {
-              if (!e.buttons) return;
-              const r = (e.currentTarget as SVGGElement).ownerSVGElement!.getBoundingClientRect();
-              const vx = ((e.clientX - r.left) / r.width) * 640;
-              const shown = Math.round(MIN + ((vx - 30) / 580) * (MAX - MIN));
-              const v = Math.max(MIN, Math.min(MAX, neg ? -shown : shown));
-              if (v !== tx) {
-                setTx(v);
-                announce(`${v}: ${lineOk(v) ? "true" : "false"}`);
-              }
-            }}
             onKeyDown={(e) => {
               const step = (e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0) * (neg ? -1 : 1);
               if (!step) return;
@@ -225,8 +241,9 @@ export function InequalityRegion({ mode = "line", rel: r0 = "<", c: c0 = 3, m: m
         <MovablePoint
           point={tp}
           color="var(--link-4)"
+          constrain={half}
           onMove={(v) => {
-            const s: P = [Math.round(v[0] * 2) / 2, Math.round(v[1] * 2) / 2];
+            const s = half(v);
             setTp(s);
             announce(`(${fmt(s[0])}, ${fmt(s[1])}) is ${planeOk(s) ? "a solution" : "not a solution"}.`);
           }}

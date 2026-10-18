@@ -107,7 +107,11 @@ export function BalanceScale({ eq = [3, 4, 1, 10], letter = "x", allowCheat = fa
         xCursor += big + 4;
       }
     });
-    const tileStart = xCursor > cx - 114 ? xCursor + 4 : cx - 114;
+    // tiles go beside the x boxes; if fewer than 3 fit there, they stack above the boxes instead
+    const besideStart = xCursor > cx - 114 ? xCursor + 4 : cx - 114;
+    const above = Math.floor((cx + 116 - besideStart) / (small + 3)) < 3;
+    const tileStart = above ? cx - 114 : besideStart;
+    const tileBase = above && xCursor > cx - 114 ? big + 4 : 0;
     const perRow = Math.max(3, Math.floor((cx + 116 - tileStart) / (small + 3)));
     items
       .filter((it) => it.kind === "+" || it.kind === "-")
@@ -115,7 +119,7 @@ export function BalanceScale({ eq = [3, 4, 1, 10], letter = "x", allowCheat = fa
         row = Math.floor(i / perRow);
         col = i % perRow;
         const tx = tileStart + col * (small + 3);
-        const ty = cy - small - 2 - row * (small + 3);
+        const ty = cy - small - 2 - tileBase - row * (small + 3);
         out.push(
           <g key={`${side}t${i}`} {...lc.props}>
             <rect x={tx} y={ty} width={small} height={small} rx={3} fill={it.kind === "+" ? "var(--link-3)" : "var(--bad)"} fillOpacity={lc.on ? 1 : 0.85} />

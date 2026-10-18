@@ -135,7 +135,7 @@ export function CoordinateGame({ point = [3, 2], size = 6, targets = [], hideTar
               <text x={C + (sx as number) * size * U * 0.78} y={C - (sy as number) * size * U * 0.86} textAnchor="middle" fontSize={34} fill="var(--muted)" className="font-bold">
                 {name}
               </text>
-              <text x={C + (sx as number) * size * U * 0.78} y={C - (sy as number) * size * U * 0.86 + 26} textAnchor="middle" fontSize={18} fill="var(--muted)" className="font-mono">
+              <text x={C + (sx as number) * size * U * 0.78} y={C - (sy as number) * size * U * 0.86 + 28} textAnchor="middle" fontSize={22} fill="var(--muted)" className="font-mono">
                 ({(sx as number) > 0 ? "+" : "−"}, {(sy as number) > 0 ? "+" : "−"})
               </text>
             </g>
@@ -157,7 +157,7 @@ export function CoordinateGame({ point = [3, 2], size = 6, targets = [], hideTar
         {ticks
           .filter((v) => v !== 0 && (size <= 8 || v % 2 === 0))
           .map((v) => (
-            <g key={`l${v}`} fontSize={21} className="font-mono">
+            <g key={`l${v}`} fontSize={22} className="font-mono">
               <text x={SX(v)} y={C + 24} textAnchor="middle" fill="var(--link-1)" fillOpacity={0.8}>
                 {n(v)}
               </text>
@@ -176,7 +176,7 @@ export function CoordinateGame({ point = [3, 2], size = 6, targets = [], hideTar
           <g key={i} opacity={i < hit ? 0.35 : i === hit ? 1 : 0.6}>
             <circle cx={SX(t[0])} cy={SY(t[1])} r={15} fill="none" stroke={i < hit ? "var(--ok)" : "var(--link-4)"} strokeWidth={2.5} strokeDasharray={i === hit ? "0" : "4 3"} />
             {!hideTargetLabels && (
-              <text x={SX(t[0]) + 16} y={SY(t[1]) - 12} fontSize={20} fill="var(--link-4)" className="font-mono">
+              <text x={SX(t[0]) + 16} y={SY(t[1]) - 12} fontSize={24} fill="var(--link-4)" className="font-mono font-bold">
                 {i < hit ? "✓" : `${String.fromCharCode(65 + i)}`}
               </text>
             )}
