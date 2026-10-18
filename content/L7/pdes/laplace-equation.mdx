@@ -1,0 +1,97 @@
+---
+id: laplace-equation
+title: "Laplace's Equation"
+level: L7
+topic: pdes
+summary: "Bend a wire loop, dip it in soap, and the film finds the calmest surface the wire allows. Every point is the average of its neighbours — that is Laplace's equation."
+prerequisites: [heat-equation]
+next: [separation-of-variables, holomorphic-maps]
+tags: [physics]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Laplace's equation (https://en.wikipedia.org/wiki/Laplace%27s_equation)"
+  - "Wikipedia: Harmonic function — mean value property and maximum principle (https://en.wikipedia.org/wiki/Harmonic_function)"
+  - "Lawrence C. Evans, Partial Differential Equations, 2nd ed., §2.2 (AMS, 2010)"
+  - "Walter A. Strauss, Partial Differential Equations: An Introduction, 2nd ed., ch. 6 (Wiley, 2008)"
+  - "Saad, Iterative Methods for Sparse Linear Systems, 2nd ed., §4.1 (Jacobi, Gauss–Seidel, SOR) (SIAM, 2003)"
+realWorld: "Laplace's equation gives the voltage around circuits and lightning rods, the steady temperature inside an engine block, the flow of groundwater and of air over a wing (potential flow), and the shape of a drum skin pushed at its rim. Image editors use it to fill holes seamlessly ('content-aware' and Poisson blending)."
+---
+
+<Hook>
+
+<Dot pose="wave" say="This wire frame goes up on two sides and down on the other two. Stretch a soap film across it. What shape does it make?" />
+
+<SoapFilm frame="saddle" autoplay title="A soap film on a saddle-shaped wire" />
+
+The film starts flat and crumples into a smooth saddle. It has no bumps of its own — every bit of shape comes from the wire.
+
+</Hook>
+
+<Play>
+
+Pick a wire, or drag the round handles on the frame up and down to bend it. Then press **Relax** and watch the film settle.
+
+<SoapFilm frame="bump" title="Bend the wire, relax the film" />
+
+Each sweep does one simple thing: every inner point becomes **the average of its four neighbours**. Do that over and over and the film stops changing.
+
+<Dot pose="point" say="Hover over the film. The green box compares a point with its four neighbours. When it's settled, they match!" />
+
+Where the analogy breaks: a real soap film minimises its *area*, which is a harder (nonlinear) equation. For gentle slopes the two agree; for steep wires they differ.
+
+</Play>
+
+<See>
+
+Where does this come from? Take the heat equation and wait forever. When nothing changes any more, <M t="u_t = 0" />, so the heat equation leaves only
+
+<FormulaMorph
+  title="Heat that has stopped changing"
+  frames={["\\frac{\\partial u}{\\partial t} | = | \\kappa | \\nabla^2 u", "0 | = | \\kappa | \\nabla^2 u", "\\nabla^2 u | = | 0"]}
+  captions={["The heat equation.", "Steady state: the temperature has stopped changing.", "Laplace's equation: the steady temperature with the edges held fixed."]}
+/>
+
+Try the **Twist** wire, then **Crumple** the film into noise. However messy the start, relaxing always reaches the *same* surface.
+
+<SoapFilm frame="twist" show3d={false} title="Crumple it — it always comes back" />
+
+<Depth level="student">
+
+**Why the average?** The 5-point Laplacian is <M t="\nabla^2 u \approx (u_E + u_W + u_N + u_S - 4u)/h^2" />. Setting it to 0 gives <M t="u = \tfrac14(u_E + u_W + u_N + u_S)" />. Sweeping that update is the **Gauss–Seidel** method. The ω slider *over-relaxes*: it moves each point a bit past the average (<M t="1 < \omega < 2" />), which converges far faster — watch the yellow chart drop.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Laplace's equation.** A function whose Laplacian is zero is **harmonic**. With the boundary values fixed by the wire <M t="g" />:
+
+<LinkedFormula
+  tex="\begin{aligned} [[film: \nabla^2 u]] = \frac{\partial^2 u}{\partial x^2} + \frac{\partial^2 u}{\partial y^2} &= 0 \ \text{inside} \\ [[wire: u]] &= [[wire: g]] \ \text{on the wire} \end{aligned}"
+  links={{ film: { c: 1, label: "the film — harmonic inside" }, wire: { c: 5, label: "the wire — boundary heights" } }}
+/>
+
+<SoapFilm frame="saddle" relaxed show3d={false} title="Hover the formula: film and wire" />
+
+Harmonic functions have the **mean value property** (each point is the average of any circle around it) and the **maximum principle**: the highest and lowest points sit on the wire, never inside.
+
+<Depth level="rigorous">
+
+**Dirichlet problem.** On a bounded domain <M t="\Omega" /> with <M t="g \in C(\partial\Omega)" />, a solution <M t="u \in C^2(\Omega)\cap C(\bar\Omega)" /> of <M t="\nabla^2 u = 0" />, <M t="u|_{\partial\Omega} = g" /> is unique: the difference of two solutions is harmonic with zero boundary values, so by the maximum principle it is 0. It also minimises the Dirichlet energy <M t="\int_\Omega |\nabla u|^2" /> among functions with those boundary values (its Euler–Lagrange equation is <M t="\nabla^2 u = 0" />), and the minimal-surface equation <M t="\nabla\cdot(\nabla u/\sqrt{1 + |\nabla u|^2}) = 0" /> reduces to it when <M t="|\nabla u| \ll 1" />. In the plane, real parts of holomorphic functions are harmonic: <M t="\operatorname{Re}(z^2) = x^2 - y^2" /> is the saddle above. For the discrete problem, Jacobi and Gauss–Seidel converge because the 5-point matrix is irreducibly diagonally dominant; SOR with optimal <M t="\omega" /> cuts the iteration count from <M t="O(n^2)" /> to <M t="O(n)" /> on an <M t="n\times n" /> grid.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="A point on a settled film has four neighbours at heights $0.2$, $0.4$, $0.6$ and $0.8$. What is its height?" answer={0.5} tolerance={0.001} hint="Harmonic means: equal to the average of the neighbours." explain="$(0.2 + 0.4 + 0.6 + 0.8)/4 = 0.5$." />
+
+<SoapFilm frame="ramp" show3d={false} task={{ prompt: "Relax the film until the biggest change in a sweep is below $0.0001$.", on: "change", atMost: 0.0001 }} title="Let it settle" />
+
+<Exercise kind="choice" prompt="A wire's heights range from $-1$ to $2$. What can the highest point of the settled film be?" choices={["higher than 2, if the wire curves a lot", "at most 2", "exactly 0.5", "anything"]} answer={1} hint="Think of the maximum principle — or of averages." explain="A harmonic function's maximum is on the boundary, so no inner point can exceed 2." />
+
+<Exercise kind="number" prompt="Compute $\nabla^2 u = u_{xx} + u_{yy}$ for $u = x^2 + y^2$." answer={4} tolerance={0} hint="$u_{xx} = 2$ and $u_{yy} = 2$." explain="$2 + 2 = 4 \ne 0$, so this bowl is *not* harmonic: a bowl has a lowest point inside, which harmonic functions never do. ($x^2 - y^2$ gives $2 - 2 = 0$: harmonic.)" />
+
+</Try>

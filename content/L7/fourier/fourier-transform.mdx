@@ -1,0 +1,101 @@
+---
+id: fourier-transform
+title: "Fourier Transform"
+level: L7
+topic: fourier
+summary: "Wrap a signal around a circle and spin it. At most speeds it balances; at the signal's own frequencies its centre of mass jumps out. That jump is the Fourier transform."
+prerequisites: [fourier-series]
+next: [laplace-transform, uncertainty, shor-qft]
+tags: [music]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Fourier transform (https://en.wikipedia.org/wiki/Fourier_transform)"
+  - "Grant Sanderson (3Blue1Brown), 'But what is the Fourier Transform? A visual introduction' (2018) (https://www.3blue1brown.com/lessons/fourier-transforms)"
+  - "Elias M. Stein & Rami Shakarchi, Fourier Analysis: An Introduction, ch. 5 (Princeton, 2003)"
+  - "Ronald N. Bracewell, The Fourier Transform and Its Applications, 3rd ed. (McGraw-Hill, 2000)"
+  - "Cooley & Tukey, 'An algorithm for the machine calculation of complex Fourier series', Math. Comp. 19 (1965)"
+realWorld: "Your phone's tuner app, Shazam, noise-cancelling headphones, Wi-Fi and 5G radios, MRI scanners and image compression all run Fourier transforms (as FFTs) millions of times a second to see which frequencies are inside a signal."
+---
+
+<Hook>
+
+<Dot pose="wave" say="This wiggle hides a musical note. Can a circle find it?" />
+
+<WindingMachine f={0.6} mixer={false} title="Wind a signal around a circle" />
+
+The blue signal is wrapped around the middle like thread on a spool. Slide **Winding f**. Most of the time the green flower is balanced. At one special speed it suddenly leans to one side.
+
+</Hook>
+
+<Play>
+
+Press ▶ to sweep the winding speed from 0 to 5 turns per second. Watch the orange dot (the **centre of mass** of the green curve) and the yellow graph it leaves behind.
+
+<WindingMachine tones={[{ freq: 2, amp: 1 }]} f={0} title="Sweep the winding speed" />
+
+Now press **+ second tone** to play a chord. The graph grows a second spike. Each spike is one note inside the mix.
+
+<Dot pose="point" say="Like pushing a swing: push at the swing's own rhythm and it builds up. Push at any other rhythm and your pushes cancel out." />
+
+Where the analogy breaks: the real transform keeps the dot's *direction* too (a complex number), not just its distance, and it winds over all time, not 4 seconds.
+
+</Play>
+
+<See>
+
+Why does the match work? When the winding speed equals the signal's frequency, every peak of the signal lands on the same side of the circle, so the curve piles up there. At any other speed the peaks spread all the way round and cancel.
+
+The centre of mass is an average of the wound points:
+
+<FormulaMorph
+  title="From centre of mass to Fourier transform"
+  frames={["\\text{centre} | = | \\frac{1}{T}\\int_0^T | g(t) | e^{-2\\pi i f t} | \\,dt", "\\hat g(f) | = | \\int_{-\\infty}^{\\infty} | g(t) | e^{-2\\pi i f t} | \\,dt"]}
+  captions={["Wind g(t) at f turns per second: each moment becomes g(t)·e^(−2πift); average them.", "Drop the 1/T and wind over all time: the Fourier transform."]}
+/>
+
+Wind only **1 second** of signal instead of 4. The spike gets fatter: a short sound has a blurry pitch.
+
+<WindingMachine tones={[{ freq: 3, amp: 1 }]} f={3} duration={1} mixer={false} title="One second of signal: wider spikes" />
+
+<Depth level="student">
+
+**Series versus transform.** A Fourier *series* needs a repeating signal and only allows whole-number frequencies <M t="k" />. Let the period grow without bound and the allowed frequencies crowd together into a continuum <M t="f" />: the sum <M t="\sum_k c_k e^{ikt}" /> becomes the integral <M t="g(t) = \int \hat g(f)\,e^{2\pi i f t}\,df" />. The narrower <M t="g" /> is in time, the wider <M t="\hat g" /> is in frequency — the root of the uncertainty principle.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The Fourier transform** turns a signal of time into a spectrum of frequencies:
+
+<LinkedFormula
+  tex="[[spectrum: \hat g(f)]] = \int_{-\infty}^{\infty} [[signal: g(t)]]\;[[wound: e^{-2\pi i f t}]]\,dt"
+  links={{ spectrum: { c: 3, label: "ĝ(f) — the spectrum" }, signal: { c: 1, label: "g(t) — the signal" }, wound: { c: 2, label: "e^(−2πift) — winding at f turns per second" } }}
+/>
+
+<WindingMachine tones={[{ freq: 2, amp: 1 }, { freq: 4, amp: 0.5 }]} f={2} title="Hover the formula: signal, winding, spectrum" />
+
+Its size <M t="|\hat g(f)|" /> says how much of frequency <M t="f" /> is present; its angle says the timing (phase). The inverse transform rebuilds <M t="g" /> from <M t="\hat g" />.
+
+<Depth level="rigorous">
+
+**Definitions and theorems.** For <M t="g \in L^1(\mathbb{R})" />, <M t="\hat g(f) = \int g(t)e^{-2\pi i ft}dt" /> is bounded and uniformly continuous, and <M t="\hat g(f) \to 0" /> as <M t="|f| \to \infty" /> (Riemann–Lebesgue). If also <M t="\hat g \in L^1" />, inversion holds: <M t="g(t) = \int \hat g(f)e^{2\pi ift}df" /> a.e. The transform extends to a unitary map on <M t="L^2" /> (Plancherel: <M t="\|\hat g\|_2 = \|g\|_2" />), turns convolution into multiplication, <M t="\widehat{g*h} = \hat g\,\hat h" />, and satisfies Heisenberg's inequality <M t="\sigma_t\,\sigma_f \ge \frac{1}{4\pi}" />. A pure tone <M t="\cos(2\pi f_0 t)" /> is not in <M t="L^1" />: its transform is the distribution <M t="\tfrac12(\delta_{f_0} + \delta_{-f_0})" />, which our finite-window machine approximates by spikes of height <M t="\tfrac12" /> and width <M t="\sim 1/T" />. On a computer one samples <M t="N" /> points and computes the DFT by the FFT in <M t="O(N\log N)" /> operations instead of <M t="O(N^2)" />.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<WindingMachine tones={[{ freq: 2.5, amp: 1 }]} f={0.8} mixer={false} task={{ prompt: "Find the note hidden in this signal: set the winding speed $f$ right on its spike.", on: "f", target: 2.5, tolerance: 0.05 }} title="Find the hidden note" />
+
+<Exercise kind="number" prompt="The signal is $g(t) = 1 + \cos(2\pi \cdot 3t)$. Wound at $f = 3$, where does the centre of mass sit (its distance from the middle)?" answer={0.5} tolerance={0.02} hint="$\cos\theta = \tfrac12(e^{i\theta} + e^{-i\theta})$. Only one of those pieces stops spinning." explain="Winding at 3 cancels the $e^{2\pi i 3t}$ half of the cosine, which averages to $\tfrac12$; everything else keeps spinning and averages to 0." />
+
+<Exercise kind="choice" prompt="A chord mixes a 2 Hz tone and a 5 Hz tone (on top of a constant 1). Where does the winding graph spike?" choices={["only at 3.5", "at 0, 2 and 5", "at 2 and 5 only", "at 7"]} answer={1} hint="The constant part never spins at all." explain="Each tone gives a spike at its own frequency, and the constant 1 gives a spike at $f = 0$ (its average)." />
+
+<Exercise kind="number" prompt="A direct DFT of $N = 1024$ samples takes about $N^2$ steps; the FFT about $N\log_2 N$. How many times faster is the FFT? (nearest whole number)" answer={102} tolerance={1} hint="$\log_2 1024 = 10$." explain="$N^2/(N\log_2N) = 1024/10 \approx 102$. For a million samples the speed-up is about 50 000." />
+
+<WindingMachine tones={[{ freq: 1.5, amp: 1 }]} f={0} task={{ prompt: "Make a chord: switch on a second tone.", on: "tones", atLeast: 2 }} title="Two notes, two spikes" />
+
+</Try>

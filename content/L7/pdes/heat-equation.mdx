@@ -1,0 +1,105 @@
+---
+id: heat-equation
+title: "The Heat Equation"
+level: L7
+topic: pdes
+summary: "Paint hot and cold onto a metal plate and watch it even out. One rule — become the average of your neighbours — is all of heat flow, and it hides a second derivative."
+prerequisites: [partial-derivatives, slope-fields]
+next: [wave-equation, laplace-equation]
+tags: [physics]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Heat equation (https://en.wikipedia.org/wiki/Heat_equation)"
+  - "Walter A. Strauss, Partial Differential Equations: An Introduction, 2nd ed., ch. 2 (Wiley, 2008)"
+  - "Lawrence C. Evans, Partial Differential Equations, 2nd ed., §2.3 (AMS, 2010)"
+  - "Joseph Fourier, Théorie analytique de la chaleur (1822)"
+  - "LeVeque, Finite Difference Methods for Ordinary and Partial Differential Equations, ch. 9 (SIAM, 2007) — explicit scheme and its stability limit"
+realWorld: "Engineers use the heat equation to keep phone chips from cooking, to design oven walls and spacecraft heat shields, and to time how long a steak needs to rest. The same equation describes ink spreading in water, and — with a twist — the pricing of stock options (the Black–Scholes equation is a heat equation in disguise)."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Here's a cold metal plate with one hot spot. Press play. Where does the heat go?" />
+
+<HeatGrid preset="spot" autoplay title="A hot spot on a cold plate" />
+
+The bright spot fades and spreads into a soft glow. Nobody tells the heat where to go. Every little piece of metal follows one tiny rule — and that rule is a famous equation.
+
+</Hook>
+
+<Play>
+
+Grab the brush. Paint hot (orange) and cold (blue) anywhere, then press play.
+
+<HeatGrid preset="two" title="Paint heat, watch it spread" />
+
+Here is the rule each cell follows: **look at your four neighbours and move a little toward their average.** A hot cell next to cold ones cools; a cold cell next to hot ones warms.
+
+<Dot pose="point" say="It's like a rumour spreading: everyone ends up halfway between what their friends believe." />
+
+Where the analogy breaks: real metal has no cells, and heat never "decides" anything. The grid is our approximation; shrink the cells and the rule becomes an equation about smooth curves.
+
+</Play>
+
+<See>
+
+Make it one-dimensional: a thin rod. The curve below is the temperature along the rod. Drag on the graph to draw your own temperature curve.
+
+<HeatGrid mode="rod" preset="sine" bc="dirichlet" title="Temperature along a rod" />
+
+Watch the **shape** of the curve. Hilltops (bending down) sink. Valleys (bending up) rise. Straight parts barely move. How much a curve bends is its **second derivative** <M t="u_{xx}" />.
+
+Compare a cell with its neighbours. Its gap from their average is a second difference:
+
+<FormulaMorph
+  title="From 'average of neighbours' to an equation"
+  frames={["u_i^{\\text{new}} - u_i | = | r\\,(u_{i+1} - 2u_i + u_{i-1})", "\\frac{u_i^{\\text{new}} - u_i}{\\Delta t} | = | \\kappa\\,\\frac{u_{i+1} - 2u_i + u_{i-1}}{\\Delta x^2}", "\\frac{\\partial u}{\\partial t} | = | \\kappa\\,\\frac{\\partial^2 u}{\\partial x^2}"]}
+  captions={["One step of the grid rule, with step size r = κΔt/Δx².", "Divide by the time step: a rate on the left, a second difference on the right.", "Shrink Δt and Δx to 0: the heat equation."]}
+/>
+
+<Depth level="student">
+
+**Boundaries matter.** Try the three edge buttons on the rod. *Edges held at 0* (a Dirichlet condition, <M t="u(0,t) = u(L,t) = 0" />): heat drains out and the rod goes to 0. *Insulated* (Neumann, <M t="u_x = 0" /> at the ends): no heat escapes, so the total heat <M t="\int_0^L u\,dx" /> stays fixed — watch the green Σu readout. Proof: <M t="\frac{d}{dt}\int_0^L u\,dx = \kappa\int_0^L u_{xx}\,dx = \kappa\,[u_x]_0^L = 0" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The heat equation.** A temperature <M t="u(x,t)" /> changes at a rate proportional to how much it bends (here with both ends held at 0):
+
+<LinkedFormula
+  tex="\begin{aligned} \frac{\partial [[hot: u]]}{\partial t} &= \kappa\,\frac{\partial^2 [[hot: u]]}{\partial x^2} \\ [[edge: u(0,t)]] &= [[edge: u(L,t)]] = 0 \end{aligned}"
+  links={{ hot: { c: 5, label: "u — temperature (orange hot, blue cold)" }, edge: { c: 3, label: "boundary condition at the ends" } }}
+/>
+
+<HeatGrid mode="rod" preset="spike" bc="dirichlet" title="Hover the formula: temperature and boundary light up" />
+
+In 2D or 3D the second derivative becomes the **Laplacian** <M t="\nabla^2 u = u_{xx} + u_{yy}" />, so <M t="u_t = \kappa\nabla^2 u" />. The constant <M t="\kappa" /> (diffusivity) is large for copper, small for wood.
+
+<Depth level="rigorous">
+
+**Well-posedness on the line.** For bounded continuous <M t="g" />, the solution of <M t="u_t = \kappa u_{xx}" />, <M t="u(x,0) = g(x)" /> is the convolution with the heat kernel
+
+<M display t="\begin{aligned} u(x,t) = \int_{-\infty}^{\infty} &\frac{1}{\sqrt{4\pi\kappa t}} \\ &\times e^{-(x-y)^2/(4\kappa t)}\, g(y)\,dy, \end{aligned}" />
+
+which is <M t="C^\infty" /> for every <M t="t > 0" /> (instant smoothing) and unique among solutions of moderate growth. On a bounded domain the **weak maximum principle** holds: <M t="\max u" /> over the space-time cylinder is attained at <M t="t = 0" /> or on the boundary, which gives uniqueness for the Dirichlet problem. **Numerics:** the explicit scheme above is stable iff <M t="r = \kappa\Delta t/\Delta x^2 \le \tfrac12" /> in 1D (<M t="\le\tfrac14" /> in 2D, used in the plate): substituting <M t="u_i = \xi^n e^{ijk\Delta x}" /> gives the amplification factor <M t="\xi = 1 - 4r\sin^2(k\Delta x/2)" />, and <M t="|\xi| \le 1" /> for all <M t="k" /> exactly when <M t="r \le \tfrac12" />.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="A rod has cells $u = (0, 0, 1, 0, 0)$. One explicit step with $r = 0.25$: what is the new middle value?" answer={0.5} tolerance={0.001} hint="New value = old + r·(left − 2·middle + right)." explain="$1 + 0.25\,(0 - 2 + 0) = 0.5$. Its neighbours each gain $0.25$, so the total stays 1." />
+
+<Exercise kind="choice" prompt="Both ends of a hot rod are perfectly insulated. After a very long time, the total heat in the rod is…" choices={["0: it all leaks away", "the same as at the start", "twice the start", "it depends on $\\kappa$"]} answer={1} hint="Can heat cross an insulated end?" explain="No heat crosses the ends, so $\int u\,dx$ is conserved. The temperature evens out to the average value." />
+
+<HeatGrid mode="rod" preset="step" bc="insulated" bcToggle={false} task={{ prompt: "Hot half meets cold half. Run (turn up the speed) until the spread **max − min** drops below 0.2.", on: "spread", atMost: 0.2 }} title="Even it out" />
+
+<Exercise kind="number" prompt="With $\kappa = 1$ and grid spacing $\Delta x = 0.1$, what is the largest time step $\Delta t$ the explicit 1D scheme can take and stay stable?" answer={0.005} tolerance={0.0001} hint="Stability needs $r = \kappa\Delta t/\Delta x^2 \le \tfrac12$." explain="$\Delta t \le \tfrac12\,\Delta x^2/\kappa = 0.5 \times 0.01 = 0.005$. Halve $\Delta x$ and you must quarter $\Delta t$." />
+
+<Exercise kind="choice" prompt="At a point where the temperature curve has a hilltop ($u_{xx} < 0$), the temperature is…" choices={["rising", "falling", "not changing", "jumping"]} answer={1} hint="$u_t = \kappa u_{xx}$ and $\kappa > 0$." explain="$u_{xx} < 0$ makes $u_t < 0$: hilltops cool down, valleys warm up." />
+
+</Try>

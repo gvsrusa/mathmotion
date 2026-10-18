@@ -1,0 +1,100 @@
+---
+id: separation-of-variables
+title: "Separation of Variables"
+level: L7
+topic: pdes
+summary: "Guess that the answer is a shape times a clock. That one guess splits a PDE into two easy ODEs — and every solution becomes a sum of standing waves."
+prerequisites: [wave-equation]
+next: [fourier-series]
+tags: [music, physics]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Separation of variables (https://en.wikipedia.org/wiki/Separation_of_variables)"
+  - "Walter A. Strauss, Partial Differential Equations: An Introduction, 2nd ed., ch. 4–5 (Wiley, 2008)"
+  - "Richard Haberman, Applied Partial Differential Equations, 5th ed., ch. 2 & 4 (Pearson, 2013)"
+  - "Joseph Fourier, Théorie analytique de la chaleur (1822) — the original separated-series solution"
+realWorld: "Separation of variables explains why a guitar, a drum and a flute sound different (which modes they allow and how fast each dies away), how long a pie takes to cool in the middle, and the energy levels of atoms — the 'orbitals' of chemistry are separated solutions of Schrödinger's equation."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Watch the thick orange curve. It looks complicated… but it's just two simple wiggles added together." />
+
+<ModeSum kind="wave" coeffs={[1, 0.6, 0]} kindToggle={false} title="Two standing waves make one wobbly string" />
+
+Press play. Each thin curve keeps its shape and only grows and shrinks. Add them up and you get the wobbly orange motion. That is the secret of this lesson.
+
+</Hook>
+
+<Play>
+
+Each slider sets the size of one **mode**: the shape <M t="\sin(nx)" />. Press play to start the clock.
+
+<ModeSum kind="heat" coeffs={[1, 0, 0.5, 0, 0.3]} title="Heat: mix modes, then let them cool" />
+
+In the heat world the wiggly modes die fast and the smooth one lingers. Switch to **Wave** and nothing dies: every mode swings forever, each at its own rate.
+
+<Dot pose="point" say="Think of an orchestra. Each mode is one instrument with a fixed tune. Only its volume changes in time." />
+
+Where the analogy breaks: real instruments influence each other; in a linear equation the modes never interact at all.
+
+</Play>
+
+<See>
+
+Here is the guess, made exact. Look for solutions of the heat equation (on <M t="0 \le x \le \pi" />, <M t="\kappa = 1" />, ends held at 0) of the form *shape × clock*:
+
+<FormulaMorph
+  title="Separating x from t"
+  frames={["u | = | X(x) | \\, | T(t)", "X(x) | \\, | T'(t) | = | X''(x) | \\, | T(t)", "\\frac{T'(t)}{T(t)} | = | \\frac{X''(x)}{X(x)} | = | -n^2", "u | = | \\sin(nx) | \\, | e^{-n^2 t}"]}
+  captions={["Guess: a shape X times a clock T.", "Put it into u_t = u_xx.", "Left side depends only on t, right only on x — so both equal one constant.", "X'' = −n²X with X(0) = X(π) = 0 gives sin(nx); T' = −n²T gives e^(−n²t)."]}
+/>
+
+One mode is too simple to match a real starting shape. But the equation is **linear**, so sums of solutions are solutions. Press **Fit a box** to load the right sizes for a flat-topped starting temperature:
+
+<ModeSum kind="heat" coeffs={[0, 0, 0, 0, 0, 0, 0, 0]} target="box" kindToggle={false} title="Fit a box with eight modes" />
+
+<Depth level="student">
+
+**The wave equation separates the same way.** With <M t="u = X(x)T(t)" /> in <M t="u_{tt} = u_{xx}" />: <M t="T''/T = X''/X = -n^2" />, so <M t="X = \sin(nx)" /> and <M t="T = \cos(nt)" /> (string released from rest). Mode <M t="n" /> vibrates at frequency <M t="n" /> times the fundamental: the harmonics of music.
+
+<VibratingString shape="m12" view="modes" title="Modes 1 and 2 on a real string" />
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Separation of variables.** For the heat equation on <M t="[0, \pi]" /> with zero ends:
+
+<LinkedFormula
+  tex="\begin{aligned} [[sum: u(x,t)]] &= \sum_{n=1}^{\infty} b_n\,[[modes: \sin(nx)]]\;[[clock: e^{-n^2 t}]] \\ b_n &= \frac{2}{\pi}\int_0^{\pi} [[target: f(x)]]\sin(nx)\,dx \end{aligned}"
+  links={{ sum: { c: 5, label: "u — the full solution" }, modes: { c: 1, label: "sin(nx) — the shapes (modes)" }, clock: { c: 2, label: "e^(−n²t) — each mode's clock" }, target: { c: 3, label: "f — the starting shape" } }}
+/>
+
+<ModeSum kind="heat" coeffs={[1.27, 0, 0.42, 0, 0.25]} target="box" title="Hover the formula: modes, clocks, sum" />
+
+Mode <M t="n" /> decays like <M t="e^{-n^2 t}" />: mode 3 dies nine times faster than mode 1. That is why heat smooths things out.
+
+<Depth level="rigorous">
+
+**Why it captures every solution.** <M t="-\frac{d^2}{dx^2}" /> with Dirichlet conditions on <M t="[0, \pi]" /> is a self-adjoint Sturm–Liouville operator with eigenpairs <M t="(n^2, \sin nx)" />; these eigenfunctions are orthogonal (<M t="\int_0^\pi \sin mx\,\sin nx\,dx = \tfrac{\pi}{2}\delta_{mn}" />) and complete in <M t="L^2(0, \pi)" />. Expanding <M t="f = \sum b_n\sin nx" /> (convergent in <M t="L^2" />), the series <M t="\sum b_n e^{-n^2t}\sin nx" /> converges uniformly with all derivatives for <M t="t > 0" /> (the factors <M t="e^{-n^2t}" /> beat any polynomial in <M t="n" />), so it is a classical solution; uniqueness follows from the energy estimate <M t="\frac{d}{dt}\int u^2 = -2\int u_x^2 \le 0" />.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Heat on $[0, \pi]$ with $\kappa = 1$: by what factor has mode 3 shrunk at $t = 0.1$? (2 decimals)" answer={0.41} tolerance={0.01} hint="The clock of mode $n$ is $e^{-n^2 t}$." explain="$e^{-9 \times 0.1} = e^{-0.9} \approx 0.41$. Mode 1 would still be at $e^{-0.1} \approx 0.90$." />
+
+<ModeSum kind="heat" coeffs={[0, 0, 0, 0, 0]} target="box" kindToggle={false} task={{ prompt: "Start rebuilding the box: set $b_1$ to its true value $4/\\pi$.", on: "b1", target: 1.27, tolerance: 0.015 }} title="Rebuild the box by hand" />
+
+<Exercise kind="number" prompt="In the heat equation, how many times faster does mode 2 decay than mode 1?" answer={4} tolerance={0} hint="Compare the exponents $n^2$." explain="Rates are $n^2$: $2^2/1^2 = 4$." />
+
+<ModeSum kind="wave" coeffs={[1, 0, 0]} kindToggle={false} task={{ prompt: "Wave mode 1 alone. Set the time so the middle of the string is at $-1$ (fully flipped).", on: "mid", target: -1, tolerance: 0.02 }} title="Flip the string" />
+
+<Exercise kind="choice" prompt="A string (wave equation, any mix of modes, $c = 1$, length $\pi$) is released from rest. At time $t = 2\pi$ the string is…" choices={["flat", "back in its starting shape", "upside down", "it depends on the mix"]} answer={1} hint="What is $\cos(n \cdot 2\pi)$ for whole numbers $n$?" explain="Every clock $\cos(nt)$ equals 1 at $t = 2\pi$, so every mode is back where it began." />
+
+</Try>
