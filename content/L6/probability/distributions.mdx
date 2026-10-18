@@ -1,0 +1,94 @@
+---
+id: distributions
+title: "Random Variables & Distributions"
+level: L6
+topic: probability
+summary: "Drop balls through a triangle of pegs. Each bounce is a coin flip, the pile is Pascal's triangle, and with enough rows it becomes the bell curve."
+prerequisites: [probability-basics, pascals-triangle]
+next: [clt, random-walks]
+tags: [simulation, history]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Binomial distribution (https://en.wikipedia.org/wiki/Binomial_distribution)"
+  - "Wikipedia: Galton board (https://en.wikipedia.org/wiki/Galton_board)"
+  - "Francis Galton, Natural Inheritance, ch. 5 (Macmillan, 1889)"
+  - "Wikipedia: De Moivre–Laplace theorem (https://en.wikipedia.org/wiki/De_Moivre%E2%80%93Laplace_theorem)"
+realWorld: "Factories use the binomial distribution to predict how many faulty parts a batch will have, pollsters to judge survey swings, and geneticists to predict how many children inherit a trait. The bell curve it turns into describes heights, measurement errors and exam scores."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Every ball bounces left or right at random. So why do they always pile up in the same shape?" />
+
+<GaltonBoard rows={12} seed={2} title="A board full of coin flips" />
+
+Press **+1000**. Nobody controls a single ball, yet the pile comes out as the same smooth hill every time.
+
+</Hook>
+
+<Play>
+
+A **random variable** is a number you get from a random experiment. Flip 10 coins and count heads: the count <M t="X" /> could be 0 to 10. Run it many times.
+
+<ProbabilitySim experiment="coins" k={10} seed={4} title="X = number of heads in 10 flips" />
+
+<Dot pose="point" say="Try 1 flip, then 30 flips. Slide P(heads) too. The dots are the exact chances." />
+
+</Play>
+
+<See>
+
+The list of chances for each value is the **distribution** of <M t="X" />. On the board, each peg is a flip: right = heads. A ball's bin is the number of rights.
+
+To land in bin <M t="k" /> of <M t="n" /> rows, a ball needs <M t="k" /> rights in some order. The number of such paths is <M t="\binom{n}{k}" />, the entry of **Pascal's triangle**. Each path has chance <M t="p^k(1-p)^{n-k}" />.
+
+<GaltonBoard rows={16} bias={0.5} seed={9} title="Many rows: binomial dots, normal curve" />
+
+Turn the bias. The hill slides and leans but keeps a bell shape when <M t="n" /> is big. Analogy: a crowd of coin flips voting where the ball goes. Where it breaks: a real ball has momentum; our model pretends every bounce is a fresh, independent flip.
+
+<Depth level="student">
+
+The **mean** (expected value) and **spread** of a binomial:
+
+<M display t="\begin{gathered} E[X] = np \\ \operatorname{Var}(X) = np(1-p) \\ \operatorname{sd}(X) = \sqrt{np(1-p)} \end{gathered}" />
+
+Reason: <M t="X" /> is a sum of <M t="n" /> independent 0/1 flips, each with mean <M t="p" /> and variance <M t="p(1-p)" />, and means and variances of independent pieces add.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Binomial distribution.** If <M t="X" /> counts successes in <M t="n" /> independent trials, each with success chance <M t="p" />, then
+
+<LinkedFormula
+  tex="[[pmf: P(X = k)]] = \binom{n}{k}\, [[p: p]]^{k} (1 - [[p: p]])^{n-k}"
+  links={{ pmf: { c: 1, label: "P(X = k) — the blue dots" }, p: { c: 4, label: "p — the bias" } }}
+/>
+
+<GaltonBoard rows={8} seed={13} title="Hover a symbol to see its part" />
+
+for <M t="k = 0, 1, \dots, n" />. The normal curve on top has the same mean <M t="np" /> and sd <M t="\sqrt{np(1-p)}" />.
+
+<Depth level="rigorous">
+
+A random variable is a measurable map <M t="X: \Omega \to \mathbb R" />; its distribution is the push-forward measure <M t="P \circ X^{-1}" />, described for discrete <M t="X" /> by the pmf and in general by the CDF <M t="F(x) = P(X \le x)" />. **De Moivre–Laplace:** for fixed <M t="0<p<1" />, <M t="\frac{X - np}{\sqrt{np(1-p)}}" /> converges in distribution to <M t="\mathcal N(0,1)" /> as <M t="n \to \infty" />; locally, <M t="\binom{n}{k}p^k q^{n-k} \sim \frac{1}{\sqrt{2\pi npq}} e^{-(k-np)^2/(2npq)}" /> uniformly for <M t="k = np + O(\sqrt n)" /> (Stirling). This is the first case of the central limit theorem.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="10 fair coin flips. What is $P(\text{exactly 5 heads})$? (decimal)" answer={0.2461} tolerance={0.002} hint="$\binom{10}{5} = 252$ paths, each with chance $(1/2)^{10}$." explain="$252/1024 \approx 0.2461$ — the most likely count, yet it happens less than a quarter of the time." />
+
+<Exercise kind="number" prompt="A Galton board has 10 rows and bias $p = 0.3$. Which bin is the average? ($E[X]$)" answer={3} tolerance={0.001} hint="$E[X] = np$." explain="$10 \times 0.3 = 3$." />
+
+<GaltonBoard rows={10} seed={21} task={{ on: "balls", prompt: "Drop at least 1000 balls and compare the pile with the blue dots.", atLeast: 1000 }} />
+
+<GaltonBoard rows={10} bias={0.5} curve={false} seed={22} task={{ on: "bias", prompt: "With 10 rows, set the bias so the hill centres on bin 7.", target: 0.7, tolerance: 0.01 }} />
+
+<Exercise kind="choice" prompt="For a fixed number of rows, which bias gives the widest pile?" choices={["$p = 0.1$", "$p = 0.3$", "$p = 0.5$", "$p = 0.9$"]} answer={2} hint="The spread is $\sqrt{np(1-p)}$. When is $p(1-p)$ largest?" explain="$p(1-p)$ peaks at $p = 0.5$ (value 0.25), so the fair board spreads widest." />
+
+</Try>

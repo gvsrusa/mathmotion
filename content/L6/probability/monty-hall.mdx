@@ -1,0 +1,92 @@
+---
+id: monty-hall
+title: "The Monty Hall Problem"
+level: L6
+topic: probability
+summary: "Three doors, one car. The host opens a goat door and offers a swap. Switching wins two times in three — play it, then simulate thousands of games."
+prerequisites: [conditional-bayes]
+next: [distributions, game-theory]
+tags: [puzzles, history, simulation]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Monty Hall problem (https://en.wikipedia.org/wiki/Monty_Hall_problem)"
+  - "Steve Selvin, A problem in probability (letter), The American Statistician 29(1), 1975"
+  - "Marilyn vos Savant, Ask Marilyn, Parade Magazine, 9 September 1990"
+  - "Jason Rosenhouse, The Monty Hall Problem (Oxford University Press, 2009)"
+realWorld: "The puzzle trains a real skill: asking how a piece of information was produced. Doctors choosing which tests to order, detectives weighing clues and A/B testers reading results all have to ask whether the evidence was filtered by someone who knew the answer."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Pick a door! Behind one is a car, behind the others are goats." />
+
+<MontyHall seed={4} title="Let's make a deal" />
+
+After you pick, the host — who **knows** where the car is — opens a goat door and asks: stick, or switch? Most people say "two doors left, so it's 50–50". It isn't.
+
+</Hook>
+
+<Play>
+
+Play a few rounds both ways. Then press **+1000** to let the computer play thousands of games with both strategies.
+
+<MontyHall seed={8} title="Stick vs switch, thousands of times" />
+
+<Dot pose="cheer" say="Switch wins about 67% of the time. Stick wins about 33%. Those numbers don't budge." />
+
+</Play>
+
+<See>
+
+Make it extreme. With 10 doors, you pick one and the host opens **eight** goat doors, leaving yours and one other.
+
+<MontyHall doors={10} doorSlider seed={6} title="Ten doors make it obvious" />
+
+Your first pick was a 1-in-10 guess, and the host can't change that. All the other 9/10 of the chance gets squeezed into the single door he skipped.
+
+Analogy: the host is a friend who peeks and crosses out losers for you. Where it breaks: if he opened doors at random and just *happened* to show goats, his crossing-out would carry no inside knowledge.
+
+<Depth level="student">
+
+Bayes with the host's rule. Say you pick door 1 and the host opens door 3. Let <M t="C_i" /> = car behind door <M t="i" />. The host opens door 3 with probability <M t="\tfrac12" /> if <M t="C_1" /> (he can pick 2 or 3), <M t="1" /> if <M t="C_2" />, and <M t="0" /> if <M t="C_3" />. So
+
+<M display t="\begin{aligned} &P(C_2 \mid \text{opens } 3) \\ &= \frac{1/3}{1/6 + 1/3} = \frac23 \end{aligned}" />
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Switching wins whenever your first pick was wrong.** With <M t="n" /> doors:
+
+<LinkedFormula
+  tex="P(\text{win} \mid [[switch: \text{switch}]]) = 1 - [[stick: \tfrac{1}{n}]]"
+  links={{ switch: { c: 5, label: "switch — orange bar" }, stick: { c: 1, label: "1/n — first pick right (stick, blue bar)" } }}
+/>
+
+<MontyHall seed={10} title="Hover a symbol to see its bar" />
+
+For three doors that is <M t="1 - \tfrac13 = \tfrac23" />.
+
+<Depth level="rigorous">
+
+The answer depends on the host's **protocol**, not just on what you see. Standard rules (host knows, always opens a goat, always offers the swap, picks uniformly when he has a choice) give <M t="\tfrac23" />. In "Monty Fall" the host opens a random other door and it happens to be a goat: then <M t="P(\text{goat shown} \mid C_1) = 1" />, <M t="P(\text{goat shown} \mid C_2) = \tfrac12" />, and the posterior is <M t="\tfrac12" />. A host who offers the swap only when you picked the car makes switching always lose. Conditioning must be on the event "the host acted this way", including his strategy.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="With 10 doors (host opens 8 goats), what is the chance switching wins? (decimal)" answer={0.9} tolerance={0.001} hint="Switching wins exactly when your first pick was wrong." explain="$P(\text{first pick wrong}) = 9/10 = 0.9$." />
+
+<MontyHall seed={12} task={{ on: "played", prompt: "Play at least 3 full games yourself (pick, then stick or switch).", atLeast: 3 }} />
+
+<Exercise kind="choice" prompt="After the host opens a goat door (3 doors), what is the chance the car is behind your door?" choices={["$\\tfrac13$", "$\\tfrac12$", "$\\tfrac23$", "$1$"]} answer={0} hint="Could the host's action ever reveal anything about your door?" explain="He can always open a goat door, whatever you picked, so your door keeps its $\tfrac13$." />
+
+<MontyHall seed={14} task={{ on: "sims", prompt: "Simulate at least 1000 games and compare the two bars with the dashed lines.", atLeast: 1000 }} />
+
+<Exercise kind="choice" prompt="'Monty Fall': the host trips, opens a random other door, and it happens to show a goat. Now switching wins with probability…" choices={["$\\tfrac13$", "$\\tfrac12$", "$\\tfrac23$"]} answer={1} hint="A random door shows a goat with probability 1 if you hold the car, ½ if you don't." explain="Bayes: $\frac{\frac23 \cdot \frac12}{\frac13 \cdot 1 + \frac23 \cdot \frac12} = \frac12$. Without the host's knowledge the advantage disappears." />
+
+</Try>

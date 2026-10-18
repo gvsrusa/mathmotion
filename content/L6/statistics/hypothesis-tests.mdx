@@ -1,0 +1,102 @@
+---
+id: hypothesis-tests
+title: "Hypothesis Tests"
+level: L6
+topic: statistics
+summary: "Is the coin fair? Pretend it is, then ask how surprising your data would be. That surprise, measured as a tail area, is the p-value."
+prerequisites: [sampling-ci]
+next: [regression]
+tags: [data, simulation]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Statistical hypothesis test (https://en.wikipedia.org/wiki/Statistical_hypothesis_test)"
+  - "Wikipedia: p-value (https://en.wikipedia.org/wiki/P-value)"
+  - "Wasserstein & Lazar, The ASA Statement on p-Values: Context, Process, and Purpose, The American Statistician 70(2), 2016"
+  - "OpenIntro Statistics, 4th ed., ch. 5 (https://www.openintro.org/book/os/)"
+realWorld: "Drug trials, website A/B tests, quality control on a production line and particle-physics discoveries (the famous '5 sigma') all ask the same question: could plain luck have produced data this extreme? Hypothesis tests put a number on that."
+---
+
+<Hook>
+
+<Dot pose="think" say="I flipped a coin 100 times and got 60 heads. Is the coin unfair — or was I just lucky?" />
+
+<TailArea z={2} title="How surprising is 60 heads?" />
+
+If the coin were fair, 60 heads sits **2 standard deviations** above the expected 50. The orange tails show how often a fair coin does something at least that extreme: under 5% of the time.
+
+</Hook>
+
+<Play>
+
+Drag the orange marker. Far from the middle, the tail area shrinks; near the middle, it is huge.
+
+<TailArea z={1} title="Drag the observed statistic" />
+
+<Dot pose="point" say="Once the marker passes the pink dashed line, the orange area is smaller than α. That's 'statistically significant'." />
+
+</Play>
+
+<See>
+
+The recipe:
+
+1. **Null hypothesis** <M t="H_0" />: nothing special (the coin is fair).
+2. Work out what the statistic would look like if <M t="H_0" /> were true — the curve.
+3. **p-value**: the chance, under <M t="H_0" />, of a result at least as extreme as yours.
+
+You can see the null curve for real by flipping fair coins:
+
+<ProbabilitySim experiment="coins" k={30} picker={false} seed={6} title="What a fair coin does in 30 flips" />
+
+Analogy: a courtroom. <M t="H_0" /> is "innocent"; we only convict if the evidence would be very unlikely for an innocent person. Where it breaks: a court weighs the whole story, but a p-value never says how likely <M t="H_0" /> itself is.
+
+<Depth level="student">
+
+For 100 flips under <M t="H_0: p = 0.5" />, heads has mean 50 and sd <M t="\sqrt{100 \cdot 0.5 \cdot 0.5} = 5" />. The **z statistic** is
+
+<M display t="z = \frac{60 - 50}{5} = 2" />
+
+<M display t="p = P(|Z| \ge 2) \approx 0.0455" />
+
+Two errors are possible. **Type I**: rejecting a true <M t="H_0" /> (chance α). **Type II**: missing a real effect (chance β); **power** = 1 − β grows with sample size.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**p-value** (two-sided):
+
+<LinkedFormula
+  tex="[[p: p]] = P\big(\,|Z| \ge |[[z: z_{\mathrm{obs}}]]| \;\big|\; [[null: H_0]]\,\big)"
+  links={{ p: { c: 5, label: "p — shaded tail area" }, z: { c: 1, label: "observed statistic" }, null: { c: 2, label: "H₀ — the null curve" }, alpha: { c: 4, label: "α — rejection region" } }}
+/>
+
+<TailArea z={-2.3} tail="left" title="Hover a symbol to see its part" />
+
+Reject <M t="H_0" /> when <M t="p \le \alpha" />. Common choices: α = 0.05 or 0.01, fixed **before** looking at the data.
+
+<Depth level="rigorous">
+
+A test of <M t="H_0: \theta \in \Theta_0" /> at level α is a rejection region <M t="R" /> with <M t="\sup_{\theta \in \Theta_0} P_\theta(X \in R) \le \alpha" />. For a continuous statistic <M t="T" /> with null CDF <M t="F" />, the right-tail p-value <M t="1 - F(T)" /> is **uniform on (0,1) under <M t="H_0" />**, which is why "reject when p ≤ α" has type-I error exactly α. The **Neyman–Pearson lemma** says the likelihood-ratio test is most powerful for simple vs simple hypotheses. With σ unknown, use <M t="t = (\bar x - \mu_0)/(s/\sqrt n)" /> against <M t="t_{n-1}" />; a two-sided test at level α rejects exactly when the level-(1−α) confidence interval misses <M t="\mu_0" />.
+
+<TailArea z={2.1} df={8} title="t null distribution, 8 degrees of freedom" />
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Observed $z = 2$. What is the two-sided p-value? (decimal)" answer={0.0455} tolerance={0.001} hint="Add both tails beyond ±2." explain="$2 \times (1 - \Phi(2)) = 2 \times 0.02275 \approx 0.0455$." />
+
+<TailArea z={1} tail="two" alpha={0.05} tailButtons={false} task={{ on: "z", prompt: "Drag to the smallest positive z that just rejects $H_0$ at α = 0.05 (two-sided).", target: 1.96, tolerance: 0.03 }} />
+
+<Exercise kind="choice" prompt="A study reports p = 0.03. Which statement is right?" choices={["There is a 3% chance $H_0$ is true", "If $H_0$ were true, data this extreme would happen about 3% of the time", "The effect is large", "There is a 97% chance the result will replicate"]} answer={1} hint="A p-value is computed assuming $H_0$." explain="It is a probability about the data given $H_0$, not about $H_0$ given the data — and it says nothing about effect size." />
+
+<TailArea z={0.5} tail="right" tailButtons={false} alpha={0.01} task={{ on: "p", prompt: "One-sided test: find a statistic whose right-tail p-value is below 0.01.", atMost: 0.01 }} />
+
+<Exercise kind="number" prompt="A one-sided (right) test gives $z = 1.645$. What is the p-value? (decimal)" answer={0.05} tolerance={0.001} hint="$1.645$ is the 95th percentile of $Z$." explain="$P(Z \ge 1.645) \approx 0.05$ — exactly the α = 0.05 cut-off for a one-sided test." />
+
+</Try>
