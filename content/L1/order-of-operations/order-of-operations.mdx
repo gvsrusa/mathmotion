@@ -1,0 +1,105 @@
+---
+id: order-of-operations
+title: "Order of Operations"
+level: L1
+topic: order-of-operations
+summary: "Is 2 + 3 × 4 equal to 20 or 14? Grow the expression into a tree and the answer falls out: the deepest branches are worked first."
+prerequisites: [multiplication, division]
+next: [variables, exponents-roots, equations]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Order of operations (https://en.wikipedia.org/wiki/Order_of_operations)"
+  - "Florian Cajori, A History of Mathematical Notations, Vol. I §§ 242–257 (Open Court, 1928)"
+  - "Aho, Lam, Sethi & Ullman, Compilers: Principles, Techniques, and Tools, 2nd ed., §2.2 (parse trees, precedence, associativity) (Pearson, 2006)"
+  - "OpenStax, Prealgebra 2e, §2.1 Use the Language of Algebra (Rice University, 2020)"
+realWorld: "Every calculator, spreadsheet and programming language follows these rules. Type =2+3*4 into a spreadsheet and you get 14. A shop that works out 'price + tax × quantity' in the wrong order overcharges or undercharges every customer."
+---
+
+<Hook>
+
+<Dot pose="think" say="Two friends work out 2 + 3 × 4. One gets 20, the other gets 14. Who is right?" />
+
+<ExpressionTree expr="2 + 3 × 4" compare title="2 + 3 × 4: who is right?" />
+
+Press **Step** and watch. The tree says: before you can add, you need to know what 3 × 4 is. So the multiplication happens first, and the answer is **14**.
+
+</Hook>
+
+<Play>
+
+Every expression is secretly a tree. Numbers are the leaves. Each operation is a branch that joins two smaller pieces. You can only work out a branch once both of its pieces are plain numbers.
+
+<ExpressionTree expr="2 + 3 × (4 − 1)^2" editable title="Grow your own tree" />
+
+Type your own expression in the box. Try moving the brackets around: <M t="(2 + 3) \times 4" /> grows a completely different tree.
+
+<Dot pose="point" say="The orange piece is always the next job. Which jobs could be done at the same time?" />
+
+</Play>
+
+<See>
+
+Mathematicians agreed on one order so that everyone gets the same answer:
+
+1. **Brackets** first (the inside of a bracket is its own little tree).
+2. **Powers** next (<M t="3^2" /> means <M t="3 \times 3" />).
+3. **Multiply and divide**, left to right.
+4. **Add and subtract**, left to right.
+
+**Kitchen analogy.** A recipe says "mix the batter, then bake it". You cannot bake before mixing: the batter is *inside* the baking step, just like 3 × 4 sits inside the + branch.
+
+<FormulaMorph
+  title="One step at a time"
+  frames={["6 | + | 18 | \\div | 3^2 | \\times | (5-1)", "6 | + | 18 | \\div | 3^2 | \\times | 4", "6 | + | 18 | \\div | 9 | \\times | 4", "6 | + | 2 | \\times | 4", "6 | + | 8", "14"]}
+  captions={["Brackets first…", "…then the power…", "…then ÷ and × from left to right…", "18 ÷ 9 = 2…", "…2 × 4 = 8…", "…and the addition last."]}
+/>
+
+**Where the analogy breaks:** in a kitchen you can sometimes swap steps and still get cake. In arithmetic, swapping changes the answer: <M t="10 - 4 - 3 = 3" />, but <M t="10 - (4 - 3) = 9" />.
+
+<Depth level="student">
+
+**Same rank, left to right.** × and ÷ have equal rank, so <M t="12 \div 3 \times 2 = 4 \times 2 = 8" />, not <M t="12 \div 6 = 2" />. The same holds for + and −.
+
+**Powers stack from the top down.** <M t="2^{3^2} = 2^9 = 512" />, not <M t="8^2 = 64" />.
+
+**A minus sign in front of a power.** <M t="-3^2 = -(3^2) = -9" />, but <M t="(-3)^2 = 9" />. The power grabs the 3 before the minus does.
+
+Memory aids like PEMDAS or BODMAS name the same order. They hide one trap: M and D share a rank, so "M before D" is wrong.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Order of operations.** Evaluate the innermost brackets first, then powers, then multiplication and division from left to right, then addition and subtraction from left to right:
+
+<LinkedFormula
+  tex="[[paren: (\;)]] \;\to\; [[pow: x^n]] \;\to\; [[muldiv: \times\ \div]] \;\to\; [[addsub: +\ -]]"
+  links={{ paren: { c: 1, label: "brackets — work inside first" }, pow: { c: 2, label: "powers" }, muldiv: { c: 3, label: "× and ÷, left to right" }, addsub: { c: 4, label: "+ and −, left to right" } }}
+/>
+
+<ExpressionTree expr="20 − 2 × (3 + 4)^2 ÷ 7" title="Hover a rule to light up its branches" />
+
+<Depth level="rigorous">
+
+**As a grammar.** The rules are a precedence-and-associativity convention for turning a string into an abstract syntax tree. A standard grammar is <M t="E \to E\,(+|-)\,T \mid T" />, <M t="T \to T\,(\times|\div)\,F \mid F" />, <M t="F \to P \mathbin{\hat{}} F \mid P" />, <M t="P \to n \mid (E)" />. Left recursion makes + − × ÷ left-associative; the right recursion in <M t="F" /> makes ^ right-associative. Evaluation is a post-order traversal of the tree: a node is computed after both children. Associativity matters exactly because − and ÷ are not associative operations, while + and × are, so for them any bracketing gives the same value.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="What is $2 + 3 \times 4$?" choices={["$20$", "$14$", "$24$", "$9$"]} answer={1} hint="Which branch has to be finished before the + can happen?" explain="Multiply first: $3 \times 4 = 12$, then $2 + 12 = 14$." />
+
+<Exercise kind="number" prompt="Work out $6 + 18 \div 3^2 \times (5 - 1)$." answer={14} hint="Bracket, then power, then ÷ and × from left to right." explain="$(5-1) = 4$, $3^2 = 9$, $18 \div 9 = 2$, $2 \times 4 = 8$, $6 + 8 = 14$." />
+
+<ExpressionTree expr="2 + 3 × 4" editable task={{ prompt: "Add one pair of brackets to $2 + 3 \\times 4$ so that it equals 20.", on: "result", target: 20 }} title="Brackets change the tree" />
+
+<Exercise kind="number" prompt="Work out $10 - 4 - 3$." answer={3} hint="Same rank: go left to right." explain="$10 - 4 = 6$, then $6 - 3 = 3$." />
+
+<Exercise kind="choice" prompt="What is $-3^2$?" choices={["$9$", "$-9$", "$-6$", "$6$"]} answer={1} hint="The power acts on the 3 before the minus sign does." explain="$-3^2 = -(3 \times 3) = -9$. To square $-3$ you must write $(-3)^2 = 9$." />
+
+</Try>

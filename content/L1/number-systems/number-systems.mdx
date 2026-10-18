@@ -1,0 +1,95 @@
+---
+id: number-systems
+title: "Integers, Rationals & Irrationals"
+level: L1
+topic: number-systems
+summary: "Swing the diagonal of a square down onto the number line. It lands on a real spot — yet no fraction, however fine, ever lands there."
+prerequisites: [negative-numbers, fractions, exponents-roots]
+next: [cardinality, pythagoras, set-theory, sequences-completeness]
+tags: [history]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Irrational number (https://en.wikipedia.org/wiki/Irrational_number)"
+  - "Wikipedia: Square root of 2 — Proofs of irrationality (https://en.wikipedia.org/wiki/Square_root_of_2)"
+  - "Euclid, Elements, Book X, Proposition 117 (incommensurability of side and diagonal, in some editions)"
+  - "G. H. Hardy & E. M. Wright, An Introduction to the Theory of Numbers, 6th ed., §4.5–4.6 (Oxford, 2008)"
+realWorld: "A sheet of A4 paper has sides in the ratio 1 : √2, so folding it in half gives the same shape (A5). Builders lay out diagonals of square floors with √2; computer graphics, music tuning (√2 sets the tritone) and every calculator's 1.41421356… depend on numbers that are not fractions."
+---
+
+<Hook>
+
+<Dot pose="think" say="A square with sides of 1. How long is its diagonal? Let's swing it onto the ruler and read it off." />
+
+<SqrtDiagonal a={1} b={1} noHunt title="Swing the diagonal" />
+
+It lands a bit past 1.4. The ancient Greeks were shocked to discover that this length can **never** be written as a fraction.
+
+</Hook>
+
+<Play>
+
+Now go hunting. The magnifier shows every fraction with denominator **q** near the landing point. Raise q: the closest fraction gets nearer and nearer…
+
+<SqrtDiagonal a={1} b={1} q={5} title="Can a fraction hit √2?" />
+
+…but it never hits. Change the legs too: legs 1 and 2 give <M t="\sqrt{5}" />, also never a fraction.
+
+<Dot pose="point" say="Try legs 3 and 3. Is √18 a fraction? Look at the badge above the picture." />
+
+</Play>
+
+<See>
+
+Numbers come in families, each one inside the next:
+
+- **Natural numbers** <M t="\mathbb{N}" />: 1, 2, 3, … (for counting).
+- **Integers** <M t="\mathbb{Z}" />: add 0 and the negatives, …, −2, −1, 0, 1, 2, ….
+- **Rationals** <M t="\mathbb{Q}" />: every fraction <M t="\frac{p}{q}" /> of integers with <M t="q \ne 0" />, like <M t="\frac{3}{4}" />, <M t="-5" />, <M t="0.333\ldots" />.
+- **Reals** <M t="\mathbb{R}" />: every point on the number line. The reals that are not fractions are **irrational**: <M t="\sqrt{2}" />, <M t="\pi" />, <M t="\sqrt{5}" />.
+
+<M display t="\mathbb{N} \subset \mathbb{Z} \subset \mathbb{Q} \subset \mathbb{R}" />
+
+**Ruler analogy.** Fractions are the tick marks you can draw on a ruler. Make the ticks finer and finer: they get as close as you like to every point. **Where it breaks:** "as close as you like" is not "on". Some points — like <M t="\sqrt{2}" /> — slip between every tick you can ever draw.
+
+<Depth level="student">
+
+**Decimals tell the families apart.** A fraction's decimal either stops (<M t="\frac{3}{8} = 0.375" />) or repeats forever (<M t="\frac{1}{3} = 0.333\ldots" />, <M t="\frac{1}{7} = 0.\overline{142857}" />). An irrational number's decimal goes on forever **without** a repeating block: <M t="\sqrt{2} = 1.41421356\ldots" />.
+
+**Why √2 is not a fraction (proof by contradiction).** Suppose <M t="\sqrt{2} = \frac{p}{q}" /> in lowest terms. Then <M t="p^2 = 2q^2" />, so <M t="p^2" /> is even, so <M t="p" /> is even: <M t="p = 2r" />. Then <M t="4r^2 = 2q^2" />, so <M t="q^2 = 2r^2" /> and <M t="q" /> is even too. Both even contradicts "lowest terms".
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Rational and irrational.** A real number is **rational** if it equals a ratio of integers; otherwise it is **irrational**. The diagonal of the unit square is irrational: no fraction equals it, though fractions get as close as you like.
+
+<LinkedFormula
+  tex="[[diag: \sqrt{2}]] \ne [[frac: \tfrac{p}{q}]] \quad (p, q \in \mathbb{Z},\ q \ne 0)"
+  links={{ diag: { c: 5, label: "the diagonal (an exact point on the line)" }, frac: { c: 4, label: "p/q — the best fraction with denominator q" } }}
+/>
+
+<SqrtDiagonal a={1} b={2} q={8} title="Hover the diagonal or the fraction" />
+
+<Depth level="rigorous">
+
+**Structure.** <M t="\mathbb{Q}" /> is a field and is **dense** in <M t="\mathbb{R}" /> (between any two reals lies a rational), yet it is not **complete**: the set <M t="\{x \in \mathbb{Q} : x^2 < 2\}" /> is bounded above but has no least upper bound in <M t="\mathbb{Q}" />. <M t="\mathbb{R}" /> is the complete ordered field (unique up to isomorphism), built e.g. from Dedekind cuts or Cauchy sequences of rationals. A real number is rational iff its decimal expansion is eventually periodic. More generally <M t="\sqrt{n}" /> is irrational unless <M t="n" /> is a perfect square (unique prime factorisation). Cantor showed <M t="\mathbb{Q}" /> is countable while <M t="\mathbb{R}" /> is not, so "almost every" real number is irrational.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Which number is irrational?" choices={["$0.75$", "$\\sqrt{9}$", "$\\sqrt{2}$", "$-4$"]} answer={2} hint="Which square root is not a whole number?" explain="$0.75 = \frac{3}{4}$, $\sqrt{9} = 3$ and $-4$ are rational. $\sqrt{2}$ is not a fraction." />
+
+<SqrtDiagonal a={1} b={1} q={2} task={{ prompt: "Find a denominator $q$ (up to 30) whose best fraction is within 0.001 of $\\sqrt{2}$.", on: "error", atMost: 0.001 }} title="Fraction hunt" />
+
+<Exercise kind="number" prompt="A right triangle has legs 1 and 3. Its diagonal is $\sqrt{n}$. What is $n$?" answer={10} hint="Square each leg and add." explain="$1^2 + 3^2 = 1 + 9 = 10$, so the diagonal is $\sqrt{10} \approx 3.16$." />
+
+<Exercise kind="choice" prompt="Is $0.333\ldots$ (3 repeating forever) rational?" choices={["Yes, it equals $\\frac{1}{3}$", "No, it never ends", "Only if you round it"]} answer={0} hint="Repeating decimals come from fractions." explain="A repeating decimal is always a fraction: $0.333\ldots = \frac{1}{3}$." />
+
+<Exercise kind="choice" prompt="Which family is the smallest one that contains $-7$?" choices={["Natural numbers", "Integers", "Irrationals", "Only the reals"]} answer={1} hint="Negative whole numbers." explain="$-7$ is a negative whole number: an integer (and so also rational and real), but not a natural number." />
+
+</Try>

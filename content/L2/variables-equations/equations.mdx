@@ -1,0 +1,102 @@
+---
+id: equations
+title: "Equations as Balance Scales"
+level: L2
+topic: variables-equations
+summary: "An equation is a scale in balance. Do the same thing to both pans and it stays level — keep going until the mystery box stands alone."
+prerequisites: [variables, negative-numbers]
+next: [linear-functions, systems-of-equations, inequalities, quadratics]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Equation solving (https://en.wikipedia.org/wiki/Equation_solving)"
+  - "Muḥammad ibn Mūsā al-Khwārizmī, The Compendious Book on Calculation by Completion and Balancing (al-jabr wa'l-muqābala), c. 820"
+  - "OpenStax, Elementary Algebra 2e, §2.1–2.3 Solve Equations Using the Properties of Equality (Rice University, 2020)"
+  - "Wikipedia: Algebra tiles (https://en.wikipedia.org/wiki/Algebra_tile)"
+realWorld: "How long until your savings reach a goal? What price makes a business break even? How much medicine for a given weight? Each is 'find the unknown that keeps both sides equal' — the oldest job in algebra, named after al-jabr, 'restoring balance'."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Three mystery boxes and 4 weights balance one box and 10 weights. How heavy is one box?" />
+
+<BalanceScale eq={[3, 4, 1, 10]} title="Weigh the mystery box" />
+
+Press **− 1** four times: you take one weight off **each** pan every time, so the scale stays level. Then **− x**. Then split into 2 groups. The box weighs **3**.
+
+</Hook>
+
+<Play>
+
+Now try to cheat. Switch on **left side only** and take something away from just one pan.
+
+<BalanceScale eq={[2, 5, 0, 11]} allowCheat title="Can you break the balance?" />
+
+The scale tips — and the equals sign turns into ≠. The equation is no longer true. Switch it off, press **Reset**, and solve it fairly.
+
+<Dot pose="oops" say="Whatever you do to one pan, do to the other. That's the only rule!" />
+
+</Play>
+
+<See>
+
+An **equation** says two expressions have the same value: <M t="3x + 4 = x + 10" />. **Solving** means finding the number that makes it true. The plan: undo everything around <M t="x" />, in reverse order, the same way on both sides.
+
+<FormulaMorph
+  title="Solving 3x + 4 = x + 10"
+  frames={["3x | + | 4 | = | x | + | 10", "3x | = | x | + | 6", "2x | = | 6", "x | = | 3"]}
+  captions={["Start.", "Take 4 from both sides.", "Take one x from both sides.", "Split both sides into 2 equal groups."]}
+/>
+
+**Check:** <M t="3 \cdot 3 + 4 = 13" /> and <M t="3 + 10 = 13" />. Balanced!
+
+**Red tiles are −1.** A red and a yellow tile together weigh nothing (a **zero pair**), so adding a red tile is the same as taking a yellow one away.
+
+**Where the analogy breaks:** real weights can't be negative, but numbers can. And dividing a pan "into 3 equal groups" only makes sense for real weights when things split evenly — numbers happily give <M t="x = \frac{7}{3}" />.
+
+<Depth level="student">
+
+**Inverse operations.** + undoes −, × undoes ÷. Peel off the last operation first: in <M t="2x + 5 = 11" />, the +5 happened last, so remove it first (<M t="2x = 6" />), then divide by 2.
+
+**Brackets.** <M t="3(x - 2) = 12" />: divide by 3 (<M t="x - 2 = 4" />), then add 2: <M t="x = 6" />.
+
+**No solution, or every number.** <M t="x + 1 = x + 2" /> has no solution (removing x leaves <M t="1 = 2" />). <M t="2x + 2 = 2(x + 1)" /> is true for every <M t="x" /> — an **identity**.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Properties of equality.** If two things are equal, they stay equal when you add, subtract, multiply or divide (by a non-zero number) on both sides:
+
+<LinkedFormula
+  tex="[[x: a]] [[eq: =]] [[const: b]] \;\Rightarrow\; [[x: a]] + c [[eq: =]] [[const: b]] + c,\;\; \frac{[[x: a]]}{c} [[eq: =]] \frac{[[const: b]]}{c}"
+  links={{ x: { c: 1, label: "left side (where x lives)" }, const: { c: 3, label: "right side (numbers)" }, eq: { c: 5, label: "= — the balance point" } }}
+/>
+
+(for any number <M t="c" />, and <M t="c \ne 0" /> when dividing).
+
+<BalanceScale eq={[2, 1, 0, 9]} title="Hover a symbol" />
+
+<Depth level="rigorous">
+
+**Why the moves are safe.** Each move applies an injective (one-to-one) function to both sides: <M t="t \mapsto t + c" /> and <M t="t \mapsto t/c" /> with <M t="c \ne 0" />. Because they are invertible, <M t="L = R \iff f(L) = f(R)" />, so the solution set never changes. Multiplying by 0 is not invertible and can create false solutions; squaring both sides is not injective on <M t="\mathbb{R}" /> and can add extraneous roots (check them!). For a linear equation <M t="ax + b = cx + d" />: if <M t="a \ne c" /> the unique solution is <M t="x = \frac{d - b}{a - c}" />; if <M t="a = c" /> there is no solution (<M t="b \ne d" />) or every real is one (<M t="b = d" />).
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Solve $3x + 4 = x + 10$." answer={3} hint="Take 4 from both sides, then one $x$ from both sides." explain="$2x = 6$, so $x = 3$. Check: $13 = 13$." />
+
+<BalanceScale eq={[2, 5, 0, 11]} task={{ prompt: "Solve $2x + 5 = 11$ on the scale: get $x$ alone.", on: "x", target: 3 }} title="Solve it on the scale" />
+
+<Exercise kind="number" prompt="Solve $x - 7 = 12$." answer={19} hint="Undo the subtraction: add 7 to both sides." explain="$x = 12 + 7 = 19$." />
+
+<BalanceScale eq={[4, -3, 1, 9]} task={{ prompt: "Solve $4x - 3 = x + 9$. (Red tiles are −1: add +1 to cancel them.)", on: "x", target: 4 }} title="With negative tiles" />
+
+<Exercise kind="choice" prompt="Which move solves $5x = 20$ and keeps the balance?" choices={["Subtract 5 from both sides", "Divide both sides by 5", "Divide only the left side by 5", "Add 5x to both sides"]} answer={1} hint="Undo 'times 5'." explain="Dividing both sides by 5 gives $x = 4$. Changing one side only breaks the equation." />
+
+</Try>

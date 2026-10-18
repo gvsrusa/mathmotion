@@ -1,0 +1,102 @@
+---
+id: scientific-notation
+title: "Scientific Notation"
+level: L1
+topic: powers
+summary: "Zoom from a proton to the edge of the universe in one slider. Each step is ×10, and two small numbers are enough to write any size."
+prerequisites: [exponents-roots, decimals-percent]
+next: [exponential-functions, logarithms, number-systems]
+tags: [nature]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Scientific notation (https://en.wikipedia.org/wiki/Scientific_notation)"
+  - "Charles & Ray Eames, Powers of Ten (film, 1977); Morrison & Morrison, Powers of Ten (Scientific American Library, 1982)"
+  - "NIST, The International System of Units (SI), SP 330 (2019), §3 SI prefixes"
+  - "IEEE Standard for Floating-Point Arithmetic, IEEE 754-2019"
+realWorld: "Light travels 300 000 000 metres every second; a virus is about 0.000 000 1 m wide. Scientists, engineers and every calculator write these as 3 × 10⁸ and 1 × 10⁻⁷. Phones store numbers the same way inside the chip (floating point)."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Press play. We're going from a person… all the way out to the whole universe. Count the steps!" />
+
+<PowersOfTenZoom exp={0} title="The universe in one slider" />
+
+Each tiny step of the slider makes the frame **10 times** bigger. Only 27 steps take you from a 1 m frame to the observable universe.
+
+</Hook>
+
+<Play>
+
+Drag the zoom left to go small. At <M t="10^{-10}" /> m you reach an atom. The orange square is always **1 × 10 to some power** metres wide; the grey squares inside are 10 times smaller each.
+
+<PowersOfTenZoom exp={-6} title="Into the small world" />
+
+<Dot pose="think" say="The exponent goes negative for small things. What does 10⁻³ m look like? (Hint: an ant is a few of them.)" />
+
+</Play>
+
+<See>
+
+Big and small numbers are mostly zeros. **Scientific notation** keeps the interesting digits and counts the zeros instead:
+
+<M display t="300\,000\,000 = 3 \times 10^{8}" />
+
+<M display t="0.000\,000\,1 = 1 \times 10^{-7}" />
+
+The first number (the **coefficient**) is at least 1 and less than 10. The **exponent** says how many places the decimal point moves: right for positive, left for negative.
+
+<FormulaMorph
+  title="Moving the point"
+  frames={["0.000\\,42", "4.2 | \\div | 10\\,000", "4.2 | \\times | 10^{-4}"]}
+  captions={["A tiny number…", "…it is 4.2 with the point moved 4 places left: divided by 10 four times…", "…and record that move as 10⁻⁴."]}
+/>
+
+**Address analogy.** "Floor 8 of the building" is easier than counting every step. The exponent is the floor number; the coefficient is the room. **Where it breaks:** floors are whole steps, but sizes in between are just as real: <M t="5 \times 10^{8}" /> sits halfway (in a ×10 sense) between floors 8 and 9.
+
+<Depth level="student">
+
+**Multiplying** — multiply the coefficients, add the exponents, then tidy up:
+
+<M display t="(3 \times 10^4)(2 \times 10^5) = 6 \times 10^9 \qquad (5 \times 10^3)(4 \times 10^2) = 20 \times 10^5 = 2 \times 10^6" />
+
+**Dividing** subtracts exponents: <M t="\frac{9 \times 10^{7}}{3 \times 10^{2}} = 3 \times 10^{5}" />.
+
+**Significant figures.** <M t="1.39 \times 10^9" /> m (the Sun's diameter) shows three trusted digits; writing 1 390 000 000 would pretend we know every zero.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Scientific notation.** Every non-zero number can be written in exactly one way as below, with <M t="1 \le |m| < 10" /> and a whole-number exponent <M t="e" />:
+
+<LinkedFormula
+  tex="x = [[mantissa: m]] \times 10^{[[power: e]]}"
+  links={{ mantissa: { c: 1, label: "m — coefficient (the digits)" }, power: { c: 2, label: "e — exponent (how far the point moved)" } }}
+/>
+
+<PowersOfTenZoom exp={7} title="Hover m or e" />
+
+<Depth level="rigorous">
+
+**Existence and uniqueness.** For <M t="x \ne 0" />, put <M t="e = \lfloor \log_{10}|x| \rfloor" /> and <M t="m = x / 10^{e}" />. Then <M t="e \le \log_{10}|x| < e + 1" /> gives <M t="1 \le |m| < 10" />, and any other choice of <M t="e" /> pushes <M t="|m|" /> out of that interval, so the pair is unique. Multiplication is <M t="(m_1 10^{e_1})(m_2 10^{e_2}) = (m_1 m_2)10^{e_1+e_2}" /> followed by renormalisation (<M t="1 \le |m_1 m_2| < 100" />, so at most one shift). Computers use the same idea in base 2 — IEEE 754 doubles store <M t="x = \pm 1.f \times 2^{e}" /> with a 52-bit fraction and an 11-bit exponent, giving about 16 significant decimal digits.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Light travels about $3 \times 10^{8}$ metres per second. How many zeros follow the 3 when you write it out?" answer={8} hint="$10^8$ is 1 followed by 8 zeros." explain="$3 \times 10^8 = 300\,000\,000$: eight zeros." />
+
+<PowersOfTenZoom exp={0} task={{ prompt: "Zoom out until the frame is about the size of the Earth.", on: "exp", target: 7 }} title="Find the Earth" />
+
+<Exercise kind="choice" prompt="Which is $0.00042$ in scientific notation?" choices={["$42 \\times 10^{-5}$", "$4.2 \\times 10^{-4}$", "$4.2 \\times 10^{4}$", "$0.42 \\times 10^{-3}$"]} answer={1} hint="The coefficient must be at least 1 and below 10." explain="Move the point 4 places right to get 4.2, so it is $4.2 \times 10^{-4}$. The others are equal in value but not in standard form, or wrong ($10^4$)." />
+
+<Exercise kind="number" prompt="$(3 \times 10^{4}) \times (2 \times 10^{5}) = 6 \times 10^{?}$" answer={9} hint="Multiply 3 × 2, add the exponents." explain="$3 \times 2 = 6$ and $4 + 5 = 9$: $6 \times 10^9$." />
+
+<Exercise kind="number" prompt="Write $6.02 \times 10^{2}$ as an ordinary number." answer={602} hint="Move the point 2 places to the right." explain="$6.02 \times 100 = 602$." />
+
+</Try>

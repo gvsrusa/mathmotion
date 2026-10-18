@@ -1,0 +1,100 @@
+---
+id: exponents-roots
+title: "Exponents & Roots"
+level: L1
+topic: powers
+summary: "Multiply a number by itself and it builds a square; do it again and it builds a cube. Roots run the film backwards: from the area, find the side."
+prerequisites: [multiplication]
+next: [scientific-notation, number-systems, pythagoras, polynomials, exponential-functions]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Exponentiation (https://en.wikipedia.org/wiki/Exponentiation)"
+  - "Wikipedia: Nth root (https://en.wikipedia.org/wiki/Nth_root)"
+  - "OpenStax, Prealgebra 2e, §10.2 Use Multiplication Properties of Exponents and §9.1 Simplify and Use Square Roots (Rice University, 2020)"
+  - "Walter Rudin, Principles of Mathematical Analysis, 3rd ed., Theorem 1.21 (existence of nth roots) (McGraw-Hill, 1976)"
+realWorld: "Floor tiles and screen pixels come in squares (a 4K screen is about 3840 × 2160 pixels), a box's volume is a cube, and computer memory doubles in powers of 2. Builders use square roots to find the side of a square room from its area."
+---
+
+<Hook>
+
+<Dot pose="wave" say="A square of side 3 needs 9 tiles. What about side 6? Guess before you slide!" />
+
+<PowerGrowth n={1} max={6} title="Grow the square" />
+
+Side 6 needs **36** tiles, not 18. Each time the side grows by 1, a whole new yellow border wraps around the square. That is why powers grow so fast.
+
+</Hook>
+
+<Play>
+
+Switch between **square** and **cube**. A cube of side 4 is 4 layers of 4 × 4, so it holds <M t="4 \times 4 \times 4 = 64" /> blocks.
+
+<PowerGrowth n={3} max={6} title="Squares and cubes" />
+
+<Dot pose="think" say="The table on the right: which column wins the race? How long until n³ passes 100?" />
+
+</Play>
+
+<See>
+
+An **exponent** counts how many times a number is multiplied by itself:
+
+<M display t="5^3 = \underbrace{5 \times 5 \times 5}_{3 \text{ fives}} = 125" />
+
+The big number is the **base**; the small raised number is the **exponent** (or power). We say "5 cubed" for <M t="5^3" /> and "5 squared" for <M t="5^2" /> because they are a cube and a square.
+
+A **root** undoes a power. The square root <M t="\sqrt{49}" /> asks: which side makes a square of area 49? Answer: 7, because <M t="7^2 = 49" />. The cube root <M t="\sqrt[3]{64} = 4" /> because <M t="4^3 = 64" />.
+
+<PowerGrowth n={5} max={7} step={0.1} target={30} title="Find the side of a square with area 30" />
+
+The dashed square has area 30. No whole number fits: the side is between 5 and 6, about 5.48.
+
+**Shopping analogy.** An exponent is like a shopping list that says "5 bags of 5 bags of 5 apples". **Where it breaks:** "5 to the power 0" means *no* fives multiplied — and that equals 1, not 0. (Multiplying by nothing leaves you where you started, and multiplication starts at 1.)
+
+<Depth level="student">
+
+**Exponent rules** (they come from counting factors):
+
+<M display t="a^m \cdot a^n = a^{m+n} \qquad \frac{a^m}{a^n} = a^{m-n} \qquad (a^m)^n = a^{mn}" />
+
+So <M t="2^3 \cdot 2^4 = 2^7 = 128" />. Dividing <M t="a^n" /> by itself gives <M t="a^0 = 1" />, and <M t="a^{-n} = \frac{1}{a^n}" />: <M t="2^{-3} = \frac{1}{8}" />.
+
+**Roots as fractional powers.** <M t="\sqrt{a} = a^{1/2}" /> because <M t="(a^{1/2})^2 = a^1" />. Every positive number has two square roots, <M t="\pm\sqrt{a}" />; the symbol <M t="\sqrt{a}" /> means the positive one.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Powers and roots.** For a whole number <M t="n" />, the power <M t="a^n" /> multiplies <M t="n" /> copies of <M t="a" />, and the <M t="n" />th root undoes it (for <M t="a, b > 0" />):
+
+<LinkedFormula
+  tex="[[base: a]]^{[[exp: n]]} = [[value: b]] \iff [[base: a]] = \sqrt[[[exp: n]]]{[[value: b]]}"
+  links={{ base: { c: 1, label: "a — the base (side length)" }, exp: { c: 2, label: "n — the exponent (2 = square, 3 = cube)" }, value: { c: 5, label: "b — the power (area or volume)" } }}
+/>
+
+<PowerGrowth n={4} max={6} power={3} title="Hover a symbol: base, exponent, value" />
+
+<Depth level="rigorous">
+
+**Definitions.** For real <M t="a" /> and natural <M t="n" />: <M t="a^0 = 1" /> (the empty product) and <M t="a^{n+1} = a^n \cdot a" />. The laws <M t="a^{m+n} = a^m a^n" /> and <M t="(a^m)^n = a^{mn}" /> follow by induction on <M t="n" />. **Roots:** for <M t="b > 0" /> and <M t="n \ge 1" /> there is exactly one <M t="a > 0" /> with <M t="a^n = b" />. Uniqueness holds because <M t="x \mapsto x^n" /> is strictly increasing on <M t="(0, \infty)" />; existence needs the completeness of <M t="\mathbb{R}" /> (take <M t="a = \sup\{x > 0 : x^n < b\}" />, or apply the intermediate value theorem). In <M t="\mathbb{Q}" /> roots can fail to exist: no fraction squares to 2. Rational powers <M t="a^{p/q} := (\sqrt[q]{a})^p" /> are well defined and obey the same laws.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Work out $2^5$." answer={32} hint="Multiply five 2s together." explain="$2 \times 2 \times 2 \times 2 \times 2 = 32$." />
+
+<PowerGrowth n={5} max={7} step={0.1} target={30} task={{ prompt: "Slide the side to the length (to one decimal place) whose square is closest to 30.", on: "n", target: 5.5, tolerance: 0.01 }} title="Square root by hunting" />
+
+<Exercise kind="number" prompt="What is $\sqrt[3]{64}$?" answer={4} hint="Which number, used three times as a factor, makes 64?" explain="$4 \times 4 \times 4 = 64$, so the cube root of 64 is 4." />
+
+<Exercise kind="choice" prompt="What is $7^0$?" choices={["$0$", "$1$", "$7$", "undefined"]} answer={1} hint="$\frac{7^3}{7^3} = 7^{3-3}$." explain="Dividing $7^3$ by itself gives 1, and the rule says it is $7^0$. So $7^0 = 1$." />
+
+<Exercise kind="number" prompt="$2^3 \times 2^4 = 2^{?}$" answer={7} hint="Count all the 2s being multiplied." explain="Three 2s times four 2s is seven 2s: $2^7 = 128$." />
+
+</Try>

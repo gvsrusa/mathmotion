@@ -1,0 +1,102 @@
+---
+id: inequalities
+title: "Inequalities"
+level: L2
+topic: inequalities
+summary: "An equation picks out a point; an inequality shades a whole region. Learn to read the shading — and why multiplying by a negative flips the sign."
+prerequisites: [linear-functions]
+next: [linear-programming, absolute-value, epsilon-delta, quadratics]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Inequality (mathematics) (https://en.wikipedia.org/wiki/Inequality_(mathematics))"
+  - "Wikipedia: Linear inequality (https://en.wikipedia.org/wiki/Linear_inequality)"
+  - "OpenStax, Elementary Algebra 2e, §2.7 Solve Linear Inequalities and §4.7 Graphs of Linear Inequalities (Rice University, 2020)"
+  - "Thomas Harriot, Artis Analyticae Praxis (1631) — first use of the symbols < and >"
+realWorld: "Speed limits (speed ≤ 50), height rules on rides (height ≥ 120 cm), budgets (spending ≤ income) and a factory's limits on time and material are inequalities. Airlines and delivery companies combine thousands of them to plan routes (linear programming)."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Which numbers are less than 3? Not just one — a whole crowd! Drag the pink pointer and test some." />
+
+<InequalityRegion mode="line" rel="<" c={3} title="All the numbers less than 3" />
+
+The blue ray holds every answer: 2, 0, −7, 2.99… The circle at 3 is **open** because 3 itself is not less than 3.
+
+</Hook>
+
+<Play>
+
+Switch between <M t="<" />, <M t="\le" />, <M t=">" /> and <M t="\ge" />. The circle fills in when the boundary counts, and the ray turns around.
+
+<InequalityRegion mode="line" rel="<" c={3} allowNegate title="Then multiply by −1" />
+
+Now press **× (−1) both sides**. Every number jumps to its mirror image: 2 goes to −2, 4 goes to −4. The order reverses, so <M t="<" /> must become <M t=">" />.
+
+<Dot pose="think" say="2 is less than 4. Is −2 less than −4? Look at the line: which one is further left?" />
+
+</Play>
+
+<See>
+
+You solve an inequality almost like an equation — do the same thing to both sides. Adding, subtracting, or multiplying and dividing by a **positive** number keep the sign. Multiplying or dividing by a **negative** number **flips** it.
+
+<FormulaMorph
+  title="Solving −2x + 1 < 7"
+  frames={["-2x | + | 1 | < | 7", "-2x | < | 6", "x | > | -3"]}
+  captions={["Start.", "Subtract 1 from both sides.", "Divide by −2: the sign flips!"]}
+/>
+
+With two variables, <M t="y < x + 1" /> is true for every point **below** the line <M t="y = x + 1" />: a shaded half-plane. A dashed line means the boundary is not included; a solid line means it is.
+
+<InequalityRegion mode="plane" rel="<" m={1} b={1} title="A half-plane" />
+
+**Fence analogy.** The boundary line is a fence; the inequality says which side you're allowed on. **Where it breaks:** a real fence has thickness and you can stand on it either way; here, whether the fence itself counts is decided exactly by the choice of <M t="<" /> or <M t="\le" />.
+
+<Depth level="student">
+
+**Why the flip?** <M t="2 < 4" />, but <M t="-2 > -4" />. Multiplying by −1 reflects the number line, so the left/right order is reversed.
+
+**Test a point.** To shade <M t="y \ge 2x - 3" />, test the origin: <M t="0 \ge -3" /> is true, so shade the side containing <M t="(0, 0)" />.
+
+**Systems.** For several inequalities the solution is where **all** the shadings overlap.
+
+<InequalityRegion mode="plane" rel=">" m={1} b={1} second={["<", -1, 3]} title="Overlap = solution of the system" />
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Order rules.** Adding <M t="c" /> to both sides keeps <M t="a + c < b + c" />. Multiplying needs care:
+
+<LinkedFormula
+  tex="[[boundary: a < b]] \Rightarrow \begin{cases} [[region: ac < bc]] & c > 0 \\ [[test: ac > bc]] & c < 0 \end{cases}"
+  links={{ boundary: { c: 5, label: "the starting inequality" }, region: { c: 1, label: "positive multiplier: sign stays" }, test: { c: 4, label: "negative multiplier: sign flips" } }}
+/>
+
+<InequalityRegion mode="line" rel=">=" c={-2} allowNegate title="Hover the rules" />
+
+<Depth level="rigorous">
+
+**Ordered fields.** <M t="\mathbb{R}" /> is an ordered field: a total order compatible with the operations, <M t="a < b \Rightarrow a + c < b + c" /> and <M t="0 < a, 0 < b \Rightarrow 0 < ab" />. The flip rule follows: if <M t="c < 0" /> and <M t="a < b" />, then <M t="(b - a)(-c) > 0" />, i.e. <M t="ac > bc" />. The solution set of a linear inequality <M t="a_1x + a_2y \le c" /> (not both <M t="a_i = 0" />) is a closed half-plane, which is convex; finite systems give convex polygons (possibly empty or unbounded), the feasible regions of linear programming. By contrast <M t="\mathbb{C}" /> admits no field order (since <M t="i^2 = -1 < 0" /> would contradict squares being non-negative).
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Which number satisfies $x \ge 4$?" choices={["$3$", "$3.9$", "$4$", "$-4$"]} answer={2} hint="$\ge$ means 'greater than or equal to'." explain="$4 \ge 4$ is true because the boundary is included. The others are less than 4." />
+
+<InequalityRegion mode="line" rel="<=" c={-2} task={{ prompt: "Drag the pink pointer to the largest whole number with $x \\le -2$.", on: "testX", target: -2 }} title="Find the biggest" />
+
+<Exercise kind="choice" prompt="Solve $-2x + 1 < 7$." choices={["$x < -3$", "$x > -3$", "$x < 3$", "$x > 3$"]} answer={1} hint="Subtract 1, then divide by −2 — and flip!" explain="$-2x < 6$; dividing by $-2$ flips the sign: $x > -3$." />
+
+<InequalityRegion mode="plane" rel=">" m={1} b={1} second={["<", -1, 3]} task={{ prompt: "Drag the pink point into the region where $y > x + 1$ and $y < -x + 3$ are both true.", on: "test", target: 1 }} title="Into the overlap" />
+
+<Exercise kind="number" prompt="What is the smallest number $x$ with $3x - 1 \ge 8$?" answer={3} hint="Add 1, then divide by 3." explain="$3x \ge 9$, so $x \ge 3$. The smallest is 3 (included because of $\ge$)." />
+
+</Try>
