@@ -1,0 +1,103 @@
+---
+id: godel-incompleteness
+title: "Gödel's Incompleteness (Intuitive)"
+level: L6
+topic: computation
+summary: "Turn sentences into numbers, let a sentence talk about itself, and you get a statement that is true but can never be proved. Play with Gödel's sentence machine, the liar, and the diagonal trick."
+prerequisites: [turing-machines, proofs]
+next: [model-proof-type-theory, zfc-ordinals, proof-assistants-ai, philosophy-of-math]
+tags: [history, puzzles, flagship]
+depth: [intuition, student, rigorous]
+sources:
+  - "Kurt Gödel, Über formal unentscheidbare Sätze der Principia Mathematica und verwandter Systeme I, Monatshefte für Mathematik und Physik 38 (1931)"
+  - "Ernest Nagel & James R. Newman, Gödel's Proof (NYU Press, 1958; rev. 2001)"
+  - "Peter Smith, An Introduction to Gödel's Theorems, 2nd ed. (Cambridge University Press, 2013)"
+  - "Stanford Encyclopedia of Philosophy: Gödel's Incompleteness Theorems (https://plato.stanford.edu/entries/goedel-incompleteness/)"
+  - "Wikipedia: Gödel's incompleteness theorems (https://en.wikipedia.org/wiki/G%C3%B6del%27s_incompleteness_theorems)"
+realWorld: "Gödel's idea that code can be data — a statement can be stored as a number and fed back to itself — is the same idea that makes compilers, computer viruses and self-updating software possible. His theorem also tells mathematicians and proof-checking software that no fixed set of axioms will ever settle every question."
+---
+
+<Hook>
+
+<Dot pose="think" say="Read this sentence: 'This sentence is false.' Is it true? Tap to find out." />
+
+<GodelSentence mode="liar" tabs={false} title="Sentences that talk about themselves" />
+
+The liar sentence breaks either way. In 1931 Kurt Gödel found a cousin that *doesn't* break — it says "I can't be proved". And it turns out to be **true**.
+
+</Hook>
+
+<Play>
+
+First, a trick: turn any statement into a single number. Every symbol has a code; the statement becomes <M t="2^{\text{code}_1} \cdot 3^{\text{code}_2} \cdot 5^{\text{code}_3} \cdots" />.
+
+<GodelSentence mode="encode" tabs={false} title="The sentence machine" />
+
+<Dot pose="point" say="Factor the number and the statement falls back out — primes keep the order." />
+
+So sentences about numbers can secretly be sentences about *sentences*.
+
+</Play>
+
+<See>
+
+Gödel then built a formula <M t="\mathrm{Prov}(n)" /> that says "<M t="n" /> is the number of a provable statement" — checking a proof is just mechanical arithmetic on codes. Finally, a self-reference trick, like the one below, produces a sentence <M t="G" /> that says "the statement with number <M t="g" /> has no proof", where <M t="g" /> is <M t="G" />'s own number.
+
+<GodelSentence mode="diagonal" tabs={false} title="The diagonal trick" />
+
+Program <M t="D" /> does the opposite of each program on its own number, so it can't be on any row. Gödel's <M t="G" /> is built the same way, with "provable" instead of "halts".
+
+Analogy: a library catalogue with a card reading "this card is not listed in the catalogue". Where it breaks: a librarian could just add the card. Add <M t="G" /> as a new axiom and the trick builds a **new** unprovable sentence for the bigger system — the gap never closes.
+
+<Depth level="student">
+
+Why is <M t="G" /> **true**? If <M t="F" /> proved <M t="G" />, then <M t="G" />'s claim "I have no proof" would be false, so <M t="F" /> would prove a false statement. If <M t="F" /> only proves true things, that can't happen — so <M t="G" /> has no proof, which is exactly what <M t="G" /> says. True, and unprovable in <M t="F" />.
+
+</Depth>
+
+<FormulaMorph
+  title="From self-reference to incompleteness"
+  frames={["G | \\leftrightarrow | \\text{“}G \\text{ is unprovable”}", "F \\vdash G | \\Rightarrow | F \\vdash \\text{a falsehood}", "F \\text{ sound} | \\Rightarrow | F \\nvdash G", "F \\nvdash G | \\Rightarrow | G \\text{ is true}"]}
+  captions={["G says of itself that it is unprovable.", "If F proved G, F would prove something false…", "…so a sound F never proves G…", "…and then G is true. True but unprovable."]}
+/>
+
+</See>
+
+<NameIt>
+
+**Gödel's first incompleteness theorem.** For any consistent formal system <M t="F" /> whose theorems can be listed by a program and which can do basic arithmetic, there is a sentence <M t="G_F" /> with
+
+<LinkedFormula
+  tex="[[number: G_F]] \;\leftrightarrow\; \neg\,\mathrm{Prov}_F([[code: \ulcorner G_F \urcorner]])"
+  links={{ number: { c: 5, label: "G_F — the sentence (its Gödel number, orange)" }, code: { c: 1, label: "⌜G_F⌝ — G_F's own code number" } }}
+/>
+
+<GodelSentence mode="encode" start="¬ ( 0 = S 0 )" tabs={false} title="Hover a symbol: codes and the final number" />
+
+and <M t="F" /> cannot prove <M t="G_F" />. The **second** theorem: such an <M t="F" /> cannot prove its own consistency.
+
+<Depth level="rigorous">
+
+Let <M t="F" /> be consistent, recursively axiomatised, and interpret Robinson arithmetic <M t="\mathsf{Q}" />. Every recursive relation is representable in <M t="F" />, so there is <M t="\mathrm{Prf}_F(x, y)" /> ("<M t="x" /> codes a proof of formula <M t="y" />") and <M t="\mathrm{Prov}_F(y) := \exists x\, \mathrm{Prf}_F(x, y)" />. The **diagonal lemma** gives, for every formula <M t="\varphi(y)" />, a sentence <M t="\psi" /> with <M t="F \vdash \psi \leftrightarrow \varphi(\ulcorner \psi \urcorner)" />; take <M t="\varphi = \neg\mathrm{Prov}_F" />. Then <M t="F \nvdash G_F" />; if <M t="F" /> is also <M t="\omega" />-consistent, <M t="F \nvdash \neg G_F" /> (Rosser's sentence removes this extra hypothesis). As <M t="G_F" /> is <M t="\Pi_1" />, it is true in <M t="\mathbb{N}" />.
+
+**Second theorem.** Formalising the argument inside <M t="F" /> (Hilbert–Bernays–Löb conditions) yields <M t="F \vdash \mathrm{Con}_F \to G_F" />, hence <M t="F \nvdash \mathrm{Con}_F" />. **Link to computation:** if <M t="F" /> were complete and sound for <M t="\Pi_1" /> sentences, then for any machine <M t="P" /> we could search proofs of "<M t="P" /> halts" and "<M t="P" /> never halts" in parallel and decide the halting problem — impossible. Incompleteness is not "math is broken": <M t="G_F" /> is provable in a stronger system, which then has its own <M t="G" />.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="With the codes S = 7 and 0 = 6, what is the Gödel number of the expression S0?" answer={93312} hint="Two symbols use the first two primes: $2^{\text{code of S}} \cdot 3^{\text{code of 0}}$." explain="$2^7 \cdot 3^6 = 128 \cdot 729 = 93{,}312$." />
+
+<GodelSentence mode="encode" start="" tabs={false} task={{ on: "number", target: 243000000, prompt: "Use the symbol keys to build the statement **0 = 0** and read off its Gödel number." }} />
+
+<Exercise kind="choice" prompt="Which expression has Gödel number $2^7 \cdot 3^7 \cdot 5^6$?" choices={["$SS0$", "$S0$", "$0=0$", "$S0=0$"]} answer={0} hint="Read the exponents in order: 7, 7, 6. Which symbols have those codes?" explain="Exponents 7, 7, 6 decode to S, S, 0: the numeral $SS0$, which means 2." />
+
+<GodelSentence mode="liar" tabs={false} task={{ on: "cases", atLeast: 4, prompt: "Explore all four cases (two for the liar, two for G). Which sentence survives?" }} />
+
+<GodelSentence mode="diagonal" tabs={false} task={{ on: "checked", atLeast: 5, prompt: "Check D against every row P1–P5. Then change some cells and check again: can you ever make D match a row?" }} />
+
+<Exercise kind="choice" prompt="Which statement matches Gödel's first incompleteness theorem?" choices={["Mathematics contains contradictions", "Every statement of arithmetic is unprovable", "Any consistent, program-listable system that does basic arithmetic has true statements it cannot prove", "Computers can never do mathematics"]} answer={2} hint="The theorem is about one fixed system of axioms at a time." explain="For each such system $F$ there is a true sentence $G_F$ that $F$ cannot prove. A stronger system can prove $G_F$, but has its own unprovable sentence." />
+
+</Try>

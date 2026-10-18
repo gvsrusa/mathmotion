@@ -1,0 +1,100 @@
+---
+id: turing-machines
+title: "Turing Machines & Computability"
+level: L6
+topic: computation
+summary: "A tape, a head and a small card of rules: that's all a computer is. Run Turing's machine on real programs, watch a busy beaver, and discover a question no program can ever answer."
+prerequisites: [automata]
+next: [godel-incompleteness, algorithms-complexity, proof-assistants-ai]
+tags: [history, flagship]
+depth: [intuition, student, rigorous]
+sources:
+  - "Alan Turing, On Computable Numbers, with an Application to the Entscheidungsproblem, Proc. London Math. Soc. 42 (1936)"
+  - "Wikipedia: Turing machine (https://en.wikipedia.org/wiki/Turing_machine)"
+  - "Wikipedia: Halting problem (https://en.wikipedia.org/wiki/Halting_problem)"
+  - "Wikipedia: Busy beaver (https://en.wikipedia.org/wiki/Busy_beaver)"
+  - "The bbchallenge Collaboration, Determination of the fifth Busy Beaver value (2024, https://bbchallenge.org)"
+  - "Michael Sipser, Introduction to the Theory of Computation, 3rd ed., ch. 3–5 (Cengage, 2012)"
+realWorld: "Turing's 1936 machine is the blueprint for every computer: memory (the tape), a processor (the head and rules) and a program. The halting theorem is why no antivirus can perfectly detect all malware, why compilers can't find every infinite loop, and why software testing will always be needed."
+---
+
+<Hook>
+
+<Dot pose="wave" say="This machine only reads, writes and moves one square at a time. Yet it can add 1 to any number!" />
+
+<TuringMachineSim preset="increment" presets={false} title="A machine that counts in binary" />
+
+Press **step** a few times. The head runs to the end of 1011 (eleven), then turns the trailing 1 into 0 and the 0 before it into 1: **1100**, twelve. In 1936 Alan Turing argued that *anything* a person can compute by following rules, a machine like this can compute too.
+
+</Hook>
+
+<Play>
+
+Change the tape and run again. Then try other machines: unary addition (3 + 2 written as 111+11), a palindrome checker, and two "busy beavers".
+
+<TuringMachineSim preset="unaryAdd" title="Pick a machine, edit its tape" />
+
+<Dot pose="point" say="In the table, the orange cell is the rule about to fire: write, move, next state." />
+
+</Play>
+
+<See>
+
+Unlike a finite automaton, a Turing machine can **write** and move **both ways**, so the tape is unlimited memory. The palindrome checker uses it: it erases the first letter, remembers it in its *state*, runs to the end, and checks the last letter matches.
+
+<TuringMachineSim preset="palindrome" input="abba" presets={false} title="Checking palindromes" />
+
+Analogy: a clerk with an endless roll of paper, a pencil, an eraser and a rule card. Where it breaks: a real clerk runs out of paper and patience. The machine has neither limit, which is exactly what lets it compute anything computable — and also lets it run forever.
+
+<Depth level="student">
+
+**Busy beavers.** Among all machines with <M t="n" /> states and symbols 0/1, started on a blank tape, which halting one writes the most 1s? For 2 states it is 4 ones (6 steps); for 3 states, 6 ones (14 steps, preset below). The values grow faster than any computable function: <M t="\Sigma(5) = 4098" />, and the maximum number of steps <M t="S(5) = 47{,}176{,}870" /> was only proved in 2024 by the bbchallenge collaboration, with a computer-checked proof.
+
+</Depth>
+
+<TuringMachineSim preset="forever" limit={100} title="Will it ever halt?" />
+
+This one never stops. At the step limit we give up — but from the outside, "not yet" looks exactly like "never". Can some clever program always tell the difference?
+
+</See>
+
+<NameIt>
+
+A **Turing machine** is a finite set of states <M t="Q" /> and a transition function that reads one tape symbol:
+
+<LinkedFormula
+  tex="[[rule: \delta]]([[state: q]],\ [[tape: a]]) = (b,\ [[head: d]],\ q'), \qquad d \in \{L, R\}"
+  links={{ rule: { c: 2, label: "δ — the rule table" }, state: { c: 1, label: "q — the current state" }, tape: { c: 3, label: "a — the symbol under the head" }, head: { c: 5, label: "d — move the head left or right" } }}
+/>
+
+<TuringMachineSim preset="bb2" presets={false} editableInput={false} title="Hover a symbol to see its part" />
+
+In state <M t="q" /> reading <M t="a" />: write <M t="b" />, move <M t="d" />, switch to <M t="q'" />.
+
+**The halting theorem (Turing, 1936).** No Turing machine can decide, for every machine <M t="P" /> and input <M t="x" />, whether <M t="P" /> halts on <M t="x" />.
+
+<Depth level="rigorous">
+
+**Proof (diagonalization).** Suppose <M t="H(\langle P\rangle, x)" /> always halts, answering 1 if <M t="P" /> halts on <M t="x" /> and 0 otherwise. Build <M t="D" />: on input <M t="\langle P\rangle" />, run <M t="H(\langle P\rangle, \langle P\rangle)" />; if it says 1, loop forever, else halt. Then <M t="D(\langle D\rangle)" /> halts <M t="\iff" /> <M t="H(\langle D\rangle, \langle D\rangle) = 0" /> <M t="\iff" /> <M t="D(\langle D\rangle)" /> does not halt. Contradiction, so no such <M t="H" /> exists. (The Gödel lesson plays this as a table: <M t="D" /> flips the diagonal.)
+
+The halting set <M t="K = \{\langle P\rangle : P(\langle P\rangle) \downarrow\}" /> is recursively enumerable (run and wait) but not decidable; its complement is not even r.e. By Rice's theorem every non-trivial property of the *function* a program computes is undecidable. The **Church–Turing thesis** — that Turing machines capture all effective computation — is not a theorem but is supported by the equivalence of every proposed model: λ-calculus, recursive functions, register machines, cellular automata. <M t="\Sigma(n)" /> eventually dominates every computable function, since a computable bound on <M t="\Sigma" /> would decide halting.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="The binary +1 machine starts on the tape 111. What does it leave?" choices={["$110$", "$111$", "$1000$", "$0111$"]} answer={2} hint="Every trailing 1 becomes 0 and is carried left; when the head runs off the left end it writes a 1 on the blank." explain="$111_2 = 7$, and $7 + 1 = 8 = 1000_2$. The machine turns 111 into 000 and writes 1 on the blank to the left." />
+
+<TuringMachineSim preset="bb3" presets={false} editableInput={false} task={{ on: "halted", target: 1, prompt: "Run the 3-state busy beaver until it halts. How many 1s does it leave?" }} />
+
+<Exercise kind="number" prompt="The unary adder starts on 111+11 with the head on the first 1. It moves right one cell per step over the six symbols, steps left from the blank, and erases one 1. How many steps in total?" answer={8} hint="Six moves across 111+11, one move back from the blank, one erase." explain="$6 + 1 + 1 = 8$ steps, leaving 11111 — five. Check it with the step counter." />
+
+<TuringMachineSim preset="palindrome" input="abab" presets={false} task={{ on: "accept", target: 1, prompt: "abab is rejected. Edit the tape into a palindrome of at least 4 letters and run until the machine **accepts**." }} />
+
+<Exercise kind="choice" prompt="What does the halting theorem say?" choices={["Every program eventually halts", "Some programs can't be run on a Turing machine", "No program can correctly decide, for every program and input, whether it halts", "Programs that loop forever are always buggy"]} answer={2} hint="It's about a *decider* that has to work for every case." explain="A decider $H$ would let us build $D$ that does the opposite of what $H$ predicts about $D$ itself — a contradiction." />
+
+<Exercise kind="number" prompt="How many 1s does the 2-state busy beaver leave on its tape when it halts?" answer={4} hint="Load busy beaver 2 in the Play machine and run it." explain="It halts after 6 steps with four 1s: $\Sigma(2) = 4$, the most any halting 2-state machine can write." />
+
+</Try>
