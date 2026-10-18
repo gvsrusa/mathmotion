@@ -1,0 +1,99 @@
+---
+id: induction
+title: "Induction"
+level: L6
+topic: logic-proof
+summary: "Knock over the first domino, make sure each one knocks over the next, and infinitely many fall. That's how to prove a statement for every whole number at once."
+prerequisites: [proofs, sequences]
+next: [sigma-notation, godel-incompleteness, zfc-ordinals]
+tags: [history]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Mathematical induction (https://en.wikipedia.org/wiki/Mathematical_induction)"
+  - "Blaise Pascal, Traité du triangle arithmétique (1665) — an early explicit use of induction"
+  - "Richard Dedekind, Was sind und was sollen die Zahlen? (1888)"
+  - "Daniel J. Velleman, How to Prove It, 3rd ed., ch. 6 (Cambridge University Press, 2019)"
+realWorld: "Programmers use induction to prove loops and recursive functions are correct for every input size — the loop invariant is the inductive step. It also justifies formulas used everywhere, like the total of a loan's monthly payments or the number of handshakes at a party."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Push the first domino. How many fall?" />
+
+<DominoInduction n={12} editable={false} title="A row that never ends" />
+
+The row could go on forever, and you'd still only need to check two things: the first one gets pushed, and each domino is close enough to hit the next.
+
+</Hook>
+
+<Play>
+
+Now you control the dominoes. Tap a domino to slide it away from its neighbour, or turn the base case off. Then push.
+
+<DominoInduction n={12} title="Break the chain" />
+
+<Dot pose="oops" say="One gap anywhere and the chain stops there. No push at the start and nothing moves at all!" />
+
+</Play>
+
+<See>
+
+Let <M t="P(n)" /> be a statement about the number <M t="n" />. Domino <M t="n" /> falling means "<M t="P(n)" /> is true".
+
+- **Base case:** show <M t="P(1)" /> — push the first domino.
+- **Inductive step:** show that *if* <M t="P(k)" /> is true *then* <M t="P(k+1)" /> is true — every domino hits the next.
+
+Together they knock down all of them. Here <M t="P(k)" /> says <M t="1 + 2 + \cdots + k = \tfrac{k(k+1)}{2}" />.
+
+<DominoInduction n={8} formula="sum" title="P(k): adding the first k numbers" />
+
+Two staircases fit together into a <M t="k \times (k+1)" /> rectangle, so one staircase is half of it. The orange column is the inductive step: adding <M t="k+1" /> to the previous total.
+
+Analogy: dominoes. Where it breaks: real dominoes are finitely many and fall over time; induction reaches every whole number instantly, with no physics involved.
+
+<Depth level="student">
+
+**The inductive step written out.** Assume <M t="P(k)" />: <M t="1 + \cdots + k = \tfrac{k(k+1)}{2}" />. Add <M t="k+1" /> to both sides:
+
+<M display t="\begin{aligned} 1 + \cdots + k + (k+1) &= \frac{k(k+1)}{2} + (k+1) \\ &= \frac{(k+1)(k+2)}{2}, \end{aligned}" />
+
+which is <M t="P(k+1)" />. With the base case <M t="1 = \tfrac{1 \cdot 2}{2}" />, the formula holds for all <M t="n \ge 1" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Principle of mathematical induction.**
+
+<LinkedFormula
+  tex="[[base: P(1)]] \;\land\; \forall k\,\big([[pk: P(k)]] \Rightarrow [[step: P(k+1)]]\big)"
+  links={{ base: { c: 1, label: "base case — first domino (blue)" }, step: { c: 2, label: "step — reaching the next domino (green)" }, pk: { c: 5, label: "P(k) — the statement (orange formula)" } }}
+/>
+
+<M display t="\Longrightarrow\quad P(n) \text{ for every } n \ge 1" />
+
+<DominoInduction n={10} broken={6} formula="odd" title="Hover a symbol to see its part" />
+
+<Depth level="rigorous">
+
+Induction is equivalent to the **well-ordering principle**: every non-empty set of natural numbers has a least element. Proof sketch: if <M t="P" /> failed somewhere, take the least <M t="m" /> with <M t="\neg P(m)" />; <M t="m \ne 1" /> by the base case, so <M t="P(m-1)" /> holds and the step gives <M t="P(m)" />, a contradiction. In Peano arithmetic (Dedekind 1888, Peano 1889) induction is an axiom (schema): it is what pins <M t="\mathbb{N}" /> down as the smallest set containing <M t="1" /> and closed under successor. **Strong induction** assumes <M t="P(1), \dots, P(k)" /> to prove <M t="P(k+1)" /> and is equivalent. Both parts are needed: <M t="P(n): n = n+1" /> has a valid step but no base case.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Use the formula: $1 + 2 + 3 + \cdots + 100 = ?$" answer={5050} hint="$\frac{n(n+1)}{2}$ with $n = 100$." explain="$\frac{100 \cdot 101}{2} = 5050$ — the sum young Gauss is said to have found in seconds." />
+
+<DominoInduction n={10} broken={4} task={{ on: "fallen", prompt: "Repair the chain so all 10 dominoes fall, then push.", atLeast: 10 }} title="Fix the gap" />
+
+<Exercise kind="choice" prompt="A 'proof' shows: if $P(k)$ then $P(k+1)$, but never checks $P(1)$. What does it prove?" choices={["$P(n)$ for all $n$", "$P(n)$ for all $n \\ge 2$", "nothing about any particular $n$", "only $P(1)$"]} answer={2} hint="Turn off the base case and push." explain="Without a base case no domino is ever pushed. Example: $n = n + 1$ has a valid step yet is never true." />
+
+<DominoInduction n={8} formula="odd" task={{ on: "k", prompt: "Set $k$ so the square of odd numbers has 49 cells.", target: 7 }} title="Odd numbers make squares" />
+
+<Exercise kind="number" prompt="By the pattern $1 + 3 + 5 + \cdots + (2n-1) = n^2$, what is $1 + 3 + \cdots + 19$?" answer={100} hint="$19 = 2n - 1$ gives $n = 10$." explain="$n = 10$, so the sum is $10^2 = 100$." />
+
+</Try>
