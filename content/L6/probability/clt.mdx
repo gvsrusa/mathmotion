@@ -1,0 +1,92 @@
+---
+id: clt
+title: "Central Limit Theorem"
+level: L6
+topic: probability
+summary: "Start from any lopsided, lumpy population. Average a few draws, again and again: the averages always pile into a bell curve, and it narrows like 1/√n."
+prerequisites: [distributions, mean-median-mode]
+next: [sampling-ci, random-walks]
+tags: [simulation, flagship]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Central limit theorem (https://en.wikipedia.org/wiki/Central_limit_theorem)"
+  - "Wikipedia: Standard error (https://en.wikipedia.org/wiki/Standard_error)"
+  - "Blitzstein & Hwang, Introduction to Probability, 2nd ed., §10.3 (CRC Press, 2019)"
+  - "William Feller, An Introduction to Probability Theory and Its Applications, Vol. II, ch. VIII (Wiley, 1971)"
+realWorld: "Polls of 1000 people, quality checks on a few bottles per batch, and the error bars in every scientific paper all rely on the central limit theorem: averages behave like a bell curve even when individual measurements do not."
+---
+
+<Hook>
+
+<Dot pose="think" say="Bus waiting times are lopsided: usually short, sometimes very long. What do averages of 5 waits look like?" />
+
+<CLTSim population="exponential" n={5} seed={3} title="Average 5 waiting times, many times" />
+
+Press **+1000**. The top shape is lopsided, but the green pile of averages below is nearly a symmetric bell.
+
+</Hook>
+
+<Play>
+
+Pick the weirdest population you can find. Start at sample size **n = 1** (each "average" is a single draw), then slide n up.
+
+<CLTSim population="skewed" n={1} seed={7} title="Try every population" />
+
+<Dot pose="point" say="At n = 1 the pile copies the population. By n = 10 or so, every population gives a bell." />
+
+</Play>
+
+<See>
+
+Two things happen as <M t="n" /> grows. The bell is centred on the population mean <M t="\mu" /> (dashed line). And it gets **narrower**: averages wobble less than single draws.
+
+<CLTSim population="bimodal" n={2} seed={11} title="Two humps → three → one bell" />
+
+The width of the bell is the **standard error** <M t="\sigma/\sqrt n" /> (yellow bracket). Four times the sample size, half the wobble.
+
+Analogy: averaging is like many people guessing a jar's sweets — their errors cancel. Where it breaks: if the errors share a bias (everyone guesses low), averaging cancels nothing.
+
+<Depth level="student">
+
+If <M t="X_1, \dots, X_n" /> are independent with mean <M t="\mu" /> and variance <M t="\sigma^2" />, then <M t="\bar X = \tfrac1n \sum X_i" /> has
+
+<M display t="\begin{gathered} E[\bar X] = \mu \\ \operatorname{Var}(\bar X) = \frac{n\sigma^2}{n^2} = \frac{\sigma^2}{n} \end{gathered}" />
+
+so <M t="\operatorname{sd}(\bar X) = \sigma/\sqrt n" />. That part is exact for every <M t="n" />; the CLT adds that the *shape* becomes normal.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Central limit theorem.** For independent draws from any population with mean <M t="\mu" /> and finite sd <M t="\sigma" />, for large <M t="n" />:
+
+<LinkedFormula
+  tex="[[means: \bar X_n]] \ [[normal: \approx \mathcal N]]\big(\mu,\ [[se: \sigma/\sqrt n]]^{2}\big)"
+  links={{ means: { c: 2, label: "x̄ — the green pile of means" }, normal: { c: 5, label: "the normal curve" }, se: { c: 3, label: "σ/√n — standard error" } }}
+/>
+
+<CLTSim population="die" n={4} seed={19} title="Hover a symbol to see its part" />
+
+<Depth level="rigorous">
+
+**Lindeberg–Lévy.** If <M t="X_i" /> are i.i.d. with <M t="E X_i = \mu" /> and <M t="0 < \operatorname{Var} X_i = \sigma^2 < \infty" />, then <M t="\sqrt n(\bar X_n - \mu)/\sigma \xrightarrow{d} \mathcal N(0,1)" />. Proof sketch: the characteristic function of the standardized sum is <M t="\varphi(t/\sqrt n)^n = (1 - t^2/2n + o(1/n))^n \to e^{-t^2/2}" />, then Lévy's continuity theorem. **Berry–Esseen** bounds the CDF error by <M t="C\rho/(\sigma^3\sqrt n)" /> with <M t="\rho = E|X-\mu|^3" />. Finite variance matters: means of Cauchy draws are again Cauchy and never settle.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="A population has sd $\sigma = 10$. What is the standard error of the mean of $n = 25$ draws?" answer={2} tolerance={0.001} hint="$\sigma/\sqrt n$." explain="$10/\sqrt{25} = 10/5 = 2$." />
+
+<Exercise kind="number" prompt="With $n = 9$ the standard error is 4. What $n$ makes it 2?" answer={36} tolerance={0.001} hint="Halving $\sigma/\sqrt n$ means doubling $\sqrt n$." explain="$\sqrt n$ must go from 3 to 6, so $n = 36$ — four times as many." />
+
+<CLTSim population="exponential" n={10} seed={23} task={{ on: "samples", prompt: "Draw at least 2000 sample means and compare the pile with the orange curve.", atLeast: 2000 }} />
+
+<CLTSim population="die" n={2} seed={29} task={{ on: "n", prompt: "One die has $\\sigma \\approx 1.71$. Choose the smallest n that makes $\\sigma/\\sqrt n$ less than 0.25.", target: 47, tolerance: 0 }} />
+
+<Exercise kind="choice" prompt="As the sample size n grows, what becomes approximately normal?" choices={["The population itself", "The values inside one sample", "The distribution of sample means", "Nothing — it stays the same"]} answer={2} hint="Look at which histogram changes shape in the simulator." explain="The population never changes. It is the pile of averages whose shape turns into a bell." />
+
+</Try>

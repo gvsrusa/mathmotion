@@ -1,0 +1,98 @@
+---
+id: probability-basics
+title: "Sample Spaces & Probability"
+level: L6
+topic: probability
+summary: "Roll two dice: 36 equally likely squares. A probability is just how much of the grid an event covers."
+prerequisites: [fractions, set-theory]
+next: [conditional-bayes, distributions]
+tags: [dice, simulation]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Probability axioms (https://en.wikipedia.org/wiki/Probability_axioms)"
+  - "Wikipedia: Sample space (https://en.wikipedia.org/wiki/Sample_space)"
+  - "Blitzstein & Hwang, Introduction to Probability, 2nd ed., ch. 1 (CRC Press, 2019)"
+  - "A. N. Kolmogorov, Foundations of the Theory of Probability (1933; Chelsea, 1956)"
+realWorld: "Board games, lotteries, insurance prices, weather forecasts and the odds a video game gives for a rare drop are all built the same way: list what can happen, then measure how much of that list your event covers."
+---
+
+<Hook>
+
+<Dot pose="think" say="Roll two dice and add them. Is 7 more likely than 12? Why should it be?" />
+
+<DiceGrid event="sum7" title="Every way two dice can land" />
+
+Each square is one way the two dice can land. The orange squares all add up to 7. Count them: six squares out of 36. A total of 12 has only one square.
+
+</Hook>
+
+<Play>
+
+Tap squares to build your own event, or use the buttons. Then roll the dice many times.
+
+<DiceGrid event="none" seed={12} title="Build an event, then roll" />
+
+<Dot pose="point" say="Press +1000. The 'freq' bar creeps up to the 'P' bar. Rolling more makes them match better." />
+
+</Play>
+
+<See>
+
+All 36 squares are **equally likely**, so an event's chance is its share of the grid — its **area**. Analogy: paint coverage on a wall. Where it breaks: with loaded dice some squares weigh more, so you weigh them instead of counting.
+
+Watching only the sum: eleven totals, not equally likely.
+
+<ProbabilitySim experiment="diceSum" k={2} picker={false} seed={3} title="Sum of two dice, rolled for real" />
+
+The dots are the exact areas (1/36, 2/36, …, 6/36, …, 1/36). The bars are what the rolls give. With more rolls the bars hug the dots: the **law of large numbers**.
+
+<Depth level="student">
+
+Events are sets, so set rules become probability rules. The **complement** "not A" covers the rest of the grid:
+
+<M display t="P(\text{not } A) = 1 - P(A)" />
+
+For "A or B", add the areas but do not count the overlap twice (**inclusion–exclusion**):
+
+<M display t="\begin{aligned} P(A \cup B) &= P(A) + P(B) \\ &\quad - P(A \cap B) \end{aligned}" />
+
+Example: a 6 on the first die (6 squares) or on the second (6 squares) overlap in one square, so <M t="P = \tfrac{6+6-1}{36} = \tfrac{11}{36}" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Classical probability.** When all outcomes in the sample space <M t="\Omega" /> are equally likely, the probability of an event <M t="A \subseteq \Omega" /> is
+
+<LinkedFormula
+  tex="P([[A: A]]) = \frac{|[[A: A]]|}{|[[omega: \Omega]]|} = \frac{\text{outcomes in } A}{\text{all outcomes}}"
+  links={{ A: { c: 5, label: "A — the shaded event" }, omega: { c: 1, label: "Ω — the whole sample space" } }}
+/>
+
+<DiceGrid event="doubles" title="Hover a symbol to see its part" />
+
+Doubles: 6 orange squares out of 36, so <M t="P(\text{doubles}) = \tfrac{6}{36} = \tfrac16" />.
+
+<Depth level="rigorous">
+
+**Kolmogorov's axioms.** A probability space is a triple <M t="(\Omega, \mathcal F, P)" />: a set <M t="\Omega" />, a σ-algebra <M t="\mathcal F" /> of events, and a measure <M t="P" /> with <M t="P(A) \ge 0" />, <M t="P(\Omega) = 1" />, and countable additivity <M t="P(\bigcup_i A_i) = \sum_i P(A_i)" /> for pairwise disjoint <M t="A_i" />. Complement and inclusion–exclusion follow from these. The counting formula is the special case of the uniform measure on a finite <M t="\Omega" />. The law of large numbers (relative frequency → <M t="P(A)" /> almost surely) is then a theorem, not a definition.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Two fair dice. What is $P(\text{sum} = 7)$? (decimal)" answer={0.1667} tolerance={0.002} hint="Count the squares on the diagonal that add to 7." explain="Six squares: (1,6), (2,5), (3,4), (4,3), (5,2), (6,1). So $6/36 = 1/6 \approx 0.1667$." />
+
+<Exercise kind="choice" prompt="Which total is least likely with two dice?" choices={["$2$", "$7$", "$8$", "$11$"]} answer={0} hint="Find the total with the fewest squares." explain="Only (1,1) adds to 2, so $P = 1/36$. (11 has two squares: (5,6) and (6,5).)" />
+
+<DiceGrid event="none" seed={5} task={{ on: "p", prompt: "Shade every outcome where at least one die shows a 6. (Its probability is $\\tfrac{11}{36}$.)", target: 0.30556, tolerance: 0.001 }} />
+
+<Exercise kind="number" prompt="Use the complement: what is $P(\text{sum} \ne 7)$? (decimal)" answer={0.8333} tolerance={0.002} hint="$P(\text{not } A) = 1 - P(A)$." explain="$1 - \tfrac{6}{36} = \tfrac{30}{36} \approx 0.8333$." />
+
+<ProbabilitySim experiment="diceSum" k={2} picker={false} seed={8} task={{ on: "trials", prompt: "Roll at least 1000 times and watch the bars settle onto the dots.", atLeast: 1000 }} />
+
+</Try>

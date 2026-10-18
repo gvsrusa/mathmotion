@@ -1,0 +1,100 @@
+---
+id: regression
+title: "Regression"
+level: L6
+topic: statistics
+summary: "Tie every data point to a line with a spring. Let go, and the line settles exactly on the least-squares fit."
+prerequisites: [hypothesis-tests, linear-functions]
+next: [loss-surfaces]
+tags: [data, physics]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Simple linear regression (https://en.wikipedia.org/wiki/Simple_linear_regression)"
+  - "Wikipedia: Least squares (https://en.wikipedia.org/wiki/Least_squares)"
+  - "Wikipedia: Pearson correlation coefficient (https://en.wikipedia.org/wiki/Pearson_correlation_coefficient)"
+  - "A.-M. Legendre, Nouvelles méthodes pour la détermination des orbites des comètes (1805), appendix on least squares"
+  - "OpenIntro Statistics, 4th ed., ch. 8 (https://www.openintro.org/book/os/)"
+realWorld: "Predicting house prices from size, a phone's battery life from screen time, or crop yield from rainfall all start with a regression line. It is also the very first model in machine learning: fitting a line by minimising squared error is how neural networks learn, just with far more knobs."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Every dot is tied to the line by a spring. Drag a dot and feel the line get pulled." />
+
+<RegressionSprings title="A line held by springs" />
+
+Press **Nudge the line**. It wobbles and settles back to the same place every time. That resting place is the **line of best fit**.
+
+</Hook>
+
+<Play>
+
+Drag points up and down. Try the **outlier** preset: one point far away pulls hard, because a spring stretched twice as far stores four times the energy.
+
+<RegressionSprings points={[[1, 5], [2, 7.5], [3, 3], [4, 6], [5, 4.5], [6, 7], [7, 3.5], [8, 5.5], [9, 4.8]]} title="Make a pattern, break a pattern" />
+
+<Dot pose="point" say="Watch r. Near +1: points hug a rising line. Near −1: a falling line. Near 0: no straight-line pattern." />
+
+</Play>
+
+<See>
+
+Each spring's length is a **residual** <M t="e_i = y_i - \hat y_i" />: how far the point sits above or below the line. Spring energy grows like length², so the line comes to rest where the **sum of squared residuals** is smallest.
+
+Turn on **Show squares**: each pink square has area <M t="e_i^2" />. The line minimises their total area.
+
+<RegressionSprings squares title="Least squares = smallest total square area" />
+
+Analogy: springs pulling a stick into balance. Where it breaks: our springs are vertical only — the line predicts <M t="y" /> from <M t="x" />, so only up-down misses count.
+
+<Depth level="student">
+
+Setting the derivatives of <M t="\sum (y_i - a - bx_i)^2" /> to zero gives the **normal equations**, solved by
+
+<M display t="\begin{gathered} b = \frac{\sum (x_i - \bar x)(y_i - \bar y)}{\sum (x_i - \bar x)^2} = r\,\frac{s_y}{s_x} \\ a = \bar y - b\,\bar x \end{gathered}" />
+
+So the line always passes through <M t="(\bar x, \bar y)" />, and the residuals add to zero. <M t="R^2 = r^2" /> is the share of the variation in <M t="y" /> the line explains.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Least-squares regression line.** Among all lines <M t="\hat y = a + bx" />, choose the one that minimises
+
+<LinkedFormula
+  tex="[[line: \hat y = a + b x]] \text{ minimises } \sum [[resid: e_i]]^2"
+  links={{ resid: { c: 3, label: "residuals — the springs" }, line: { c: 5, label: "the fitted line" } }}
+/>
+
+How tightly the points hug the line is the **correlation**:
+
+<LinkedFormula
+  tex="\small [[r: r]] = \frac{\sum (x_i-\bar x)(y_i-\bar y)}{\sqrt{\sum (x_i-\bar x)^2 \,\sum (y_i-\bar y)^2}}"
+  links={{ r: { c: 1, label: "r — correlation" } }}
+/>
+
+<RegressionSprings title="Hover a symbol to see its part" />
+
+<Depth level="rigorous">
+
+In matrix form <M t="\hat\beta = (X^\top X)^{-1}X^\top y" />: the fitted vector <M t="X\hat\beta" /> is the orthogonal projection of <M t="y" /> onto the column space of <M t="X" />, so residuals are orthogonal to every column (hence <M t="\sum e_i = 0" /> and <M t="\sum x_i e_i = 0" />). **Gauss–Markov:** if errors have mean 0, equal variance and are uncorrelated, OLS is the best linear unbiased estimator. With normal errors, <M t="t = \hat b / \mathrm{SE}(\hat b)" /> follows <M t="t_{n-2}" /> under <M t="H_0: b = 0" /> — a hypothesis test for "is there any linear relationship?". The springs model is exact: total energy <M t="\tfrac k2 \sum e_i^2" /> is a convex quadratic in <M t="(a, b)" /> whose unique minimum is <M t="\hat\beta" />.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Points (1,2), (2,4), (3,5), (4,4), (5,5). What is the least-squares slope $b$?" answer={0.6} tolerance={0.001} hint="$\bar x = 3$, $\bar y = 4$. Compute $\sum (x-\bar x)(y-\bar y)$ and $\sum (x-\bar x)^2$." explain="$\sum(x-\bar x)(y-\bar y) = 6$ and $\sum (x-\bar x)^2 = 10$, so $b = 0.6$ (and $a = 4 - 0.6 \cdot 3 = 2.2$)." />
+
+<RegressionSprings points={[[1, 2.2], [2, 2.6], [3, 4.1], [4, 3.9], [5, 5.6], [6, 5.4], [7, 7.2], [8, 6.9], [9, 1]]} task={{ on: "r", prompt: "One point is an outlier. Drag it back in line until $r \\ge 0.95$.", atLeast: 0.95 }} />
+
+<Exercise kind="number" prompt="The correlation is $r = 0.8$. What share of the variation does the line explain ($R^2$)?" answer={0.64} tolerance={0.001} hint="$R^2 = r^2$ for a straight-line fit." explain="$0.8^2 = 0.64$: the line explains 64% of the variation in $y$." />
+
+<RegressionSprings task={{ on: "r", prompt: "Drag points to make a falling pattern with $r \\le -0.5$.", atMost: -0.5 }} />
+
+<Exercise kind="choice" prompt="Why does one far-away point move the line so much?" choices={["Its spring is stretched far, and energy grows with the square of the stretch", "The line always passes through the highest point", "Outliers are counted twice", "It doesn't — regression ignores outliers"]} answer={0} hint="Compare a residual of 1 with a residual of 4." explain="Squared residuals: 1 vs 16. Least squares cares 16 times more about the far point, so it drags the line toward it." />
+
+</Try>

@@ -1,0 +1,96 @@
+---
+id: sampling-ci
+title: "Sampling & Confidence Intervals"
+level: L6
+topic: statistics
+summary: "You can't see the true average, so throw a net around your sample mean. Build nets the right way and 95% of them catch it."
+prerequisites: [clt]
+next: [hypothesis-tests]
+tags: [simulation, data]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Confidence interval (https://en.wikipedia.org/wiki/Confidence_interval)"
+  - "Jerzy Neyman, Outline of a theory of statistical estimation based on the classical theory of probability, Phil. Trans. R. Soc. A 236, 1937"
+  - "Wikipedia: Student's t-distribution (https://en.wikipedia.org/wiki/Student%27s_t-distribution)"
+  - "OpenIntro Statistics, 4th ed., ch. 5 (https://www.openintro.org/book/os/)"
+realWorld: "A poll that says '52% ± 3%' is a confidence interval. So are the error bars in medical trials, the battery-life range on a spec sheet and the uncertainty in a climate estimate: each one is a net built so that, done over and over, it catches the truth a known share of the time."
+---
+
+<Hook>
+
+<Dot pose="think" say="A hidden true average sits on the orange line. Each sample throws a net at it. How many nets miss?" />
+
+<ConfidenceNets seed={4} title="Throw nets at the true mean" />
+
+Press **+20** a few times. Most nets (blue) cover the orange line. A few (red) miss. Then press **+1000**: the coverage settles near **95%**.
+
+</Hook>
+
+<Play>
+
+Change the confidence level and the sample size. Watch the width of the nets and the coverage counter.
+
+<ConfidenceNets n={5} conf={0.8} seed={9} title="Wider or narrower nets?" />
+
+<Dot pose="point" say="99% nets are wide and almost never miss. 80% nets are narrow and miss about 1 time in 5. Bigger n shrinks them all." />
+
+</Play>
+
+<See>
+
+Why does it work? By the CLT, the sample mean <M t="\bar x" /> lands within <M t="1.96\,\sigma/\sqrt n" /> of the true <M t="\mu" /> 95% of the time. If <M t="\bar x" /> is that close to <M t="\mu" />, then <M t="\mu" /> is that close to <M t="\bar x" />, so the net catches it.
+
+Analogy: a ring toss where the ring is sized so 95% of throws land around the peg. Where it breaks: once a ring has landed, it either circles the peg or it doesn't — "95%" describes the throwing, not this one ring.
+
+<ConfidenceNets n={40} conf={0.95} seed={15} title="Bigger samples, tighter nets" />
+
+<Depth level="student">
+
+Usually <M t="\sigma" /> is unknown, so we use the sample sd <M t="s" /> instead. That adds uncertainty, so we stretch the net using the **t distribution** with <M t="n-1" /> degrees of freedom:
+
+<M display t="\bar x \pm t^*_{n-1}\,\frac{s}{\sqrt n}" />
+
+For example <M t="t^*_{9} = 2.262" /> at 95% (n = 10).
+
+For small samples <M t="t^*" /> is noticeably larger than 1.96; as <M t="n" /> grows it shrinks toward 1.96.
+
+<ConfidenceNets n={5} method="t" seed={33} title="t-nets: σ estimated from each sample" />
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Confidence interval for a mean** (σ known). A level-<M t="C" /> interval is
+
+<LinkedFormula
+  tex="[[xbar: \bar x]] \;\pm\; [[margin: z^{*}\,\frac{\sigma}{\sqrt n}]] \ni [[mu: \mu]]"
+  links={{ xbar: { c: 2, label: "x̄ — sample mean (green dot)" }, margin: { c: 3, label: "margin of error" }, mu: { c: 5, label: "μ — the true mean" } }}
+/>
+
+<ConfidenceNets seed={41} title="Hover a symbol to see its part" />
+
+catches <M t="\mu" /> in a share <M t="C" /> of all samples, with <M t="z^* = 1.645, 1.960, 2.576" /> for 90%, 95%, 99%.
+
+<Depth level="rigorous">
+
+A level-<M t="C" /> confidence procedure is a pair of statistics <M t="L(X), U(X)" /> with <M t="P_\theta(L \le \theta \le U) \ge C" /> for every parameter value <M t="\theta" />; the probability is over the sample, with <M t="\theta" /> fixed. For i.i.d. <M t="\mathcal N(\mu, \sigma^2)" /> data, <M t="(\bar X - \mu)/(S/\sqrt n) \sim t_{n-1}" /> exactly (Gosset, 1908), a **pivot**, so <M t="\bar X \pm t^*_{n-1} S/\sqrt n" /> has exact coverage. For non-normal data the CLT makes the coverage approximately <M t="C" /> for large <M t="n" />. Saying "<M t="\mu" /> lies in [48, 52] with probability 0.95" is a Bayesian credible-interval statement and needs a prior.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="$\sigma = 10$, $n = 25$, 95% confidence ($z^* = 1.96$). What is the margin of error?" answer={3.92} tolerance={0.01} hint="Margin $= z^* \sigma/\sqrt n$." explain="$1.96 \times 10/5 = 3.92$." />
+
+<Exercise kind="choice" prompt="A 95% interval for a mean is [48, 52]. What does the 95% mean?" choices={["There is a 95% chance μ is between 48 and 52", "95% of the data lies between 48 and 52", "The method catches μ in 95% of samples", "The sample mean is 95% accurate"]} answer={2} hint="Think about the coverage counter, not one net." explain="The 95% is a property of the procedure. This particular net either caught μ or not." />
+
+<ConfidenceNets conf={0.9} seed={51} task={{ on: "samples", prompt: "At 90% confidence, throw at least 1000 nets. Does coverage settle near 90%?", atLeast: 1000 }} />
+
+<ConfidenceNets n={10} seed={57} task={{ on: "width", prompt: "Make the 95% nets narrower than 5 (full width) by changing n, then take a sample.", atMost: 5 }} />
+
+<Exercise kind="number" prompt="With $n = 25$ the margin is 3.92. What $n$ halves it?" answer={100} tolerance={0.001} hint="The margin shrinks like $1/\sqrt n$." explain="Halving needs $\sqrt n$ to double: $\sqrt{25} = 5 \to 10$, so $n = 100$." />
+
+</Try>
