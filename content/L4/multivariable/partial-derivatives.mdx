@@ -1,0 +1,96 @@
+---
+id: partial-derivatives
+title: "Partial Derivatives"
+level: L4
+topic: multivariable
+summary: "A hill is steep one way and gentle another. Freeze every direction but one, slice the surface, and the slope of that slice is a partial derivative."
+prerequisites: [derivatives, vectors]
+next: [gradient, multiple-integrals]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Partial derivative (https://en.wikipedia.org/wiki/Partial_derivative)"
+  - "Stewart, Calculus: Early Transcendentals, §14.1–14.3 (Functions of several variables; partial derivatives)"
+  - "MIT OpenCourseWare 18.02SC Multivariable Calculus, Unit 2: Partial Derivatives (https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/)"
+  - "Apostol, Calculus Vol. II, §8.5–8.7 and §8.23 (Clairaut / equality of mixed partials)"
+realWorld: "Every neural network learns with partial derivatives: for each of its millions of knobs it asks 'if I nudge just this one, how much does the error change?' Economists ask the same thing (how does demand change with price, holding income fixed?), and weather models track how temperature changes east–west separately from north–south."
+---
+
+<Hook>
+
+<Dot pose="wave" say="This hill is a saddle. Walk east and you climb. Walk north and you slide down. Same spot, two slopes!" />
+
+<Surface3D expr="x^2 - y^2" point={[1, 0.5]} map={false} title="A saddle: z = x² − y²" />
+
+With one input, a curve has one slope at each point. A surface has two inputs, <M t="x" /> and <M t="y" />, so "the slope here" depends on which way you walk.
+
+</Hook>
+
+<Play>
+
+Pick a direction and **freeze the other one**. Press **Slice along x**: we hold <M t="y" /> fixed and cut the surface with a wall. The cut is an ordinary curve. Its slope (orange tangent) is the slope going east.
+
+<Surface3D expr="x^2 - y^2" slice="x" point={[1, 0.5]} title="Slice the saddle" />
+
+Move <M t="x_0" /> and <M t="y_0" />. Switch to **Slice along y**. The blue slope only cares about <M t="x_0" />; the green slope only cares about <M t="y_0" />.
+
+<Dot pose="point" say="Think of slicing a loaf of bread. Each slice is a flat picture you already know how to handle." />
+
+The analogy breaks a little: a bread slice is a whole area, but we only use its top edge, the curve. And two slices only tell you about two directions out of infinitely many.
+
+</Play>
+
+<See>
+
+To slice along <M t="x" />, treat <M t="y" /> as a **constant number** and take an ordinary derivative. For <M t="f(x,y) = x^2 y" />:
+
+<FormulaMorph
+  title="Freeze y, differentiate in x"
+  frames={["f | = | x^2 | y", "\\frac{\\partial f}{\\partial x} | = | 2x | y", "\\frac{\\partial f}{\\partial y} | = | x^2 | \\cdot 1"]}
+  captions={["y is just a number like 3, so x²y is like 3x².", "d/dx of 3x² is 6x, so d/dx of x²·y is 2x·y.", "Now freeze x instead: x² is the constant, and d/dy of y is 1."]}
+/>
+
+<Surface3D expr="x^2*y" slice="y" point={[1, 1]} title="z = x²y: the y-slice slope is x²" />
+
+Slide <M t="y_0" />: the green slope does not change, because <M t="\partial f/\partial y = x^2" /> has no <M t="y" /> in it. Slide <M t="x_0" /> and it does.
+
+<Depth level="student">
+
+**Notation.** <M t="\frac{\partial f}{\partial x}" />, <M t="f_x" /> and <M t="\partial_x f" /> all mean the same thing. The curly <M t="\partial" /> warns you that other variables are being held fixed. Differentiate again to get second partials: <M t="f_{xx}" />, <M t="f_{yy}" />, and the mixed ones <M t="f_{xy} = (f_x)_y" /> and <M t="f_{yx}" />. For <M t="x^2 y" />: <M t="f_{xy} = 2x = f_{yx}" />. That match is not a coincidence (see Rigorous).
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Partial derivative.** The partial derivative of <M t="f" /> with respect to <M t="x" /> at <M t="(x_0, y_0)" /> is the slope of the x-slice:
+
+<LinkedFormula
+  tex="\begin{gathered} [[fx: \frac{\partial f}{\partial x}]] = \lim_{h \to 0} \frac{f(x_0 + h,\, y_0) - f(x_0, y_0)}{h} \\[0.6em] [[fy: \frac{\partial f}{\partial y}]] = \lim_{h \to 0} \frac{f(x_0,\, y_0 + h) - f(x_0, y_0)}{h} \end{gathered}"
+  links={{ fx: { c: 1, label: "∂f/∂x — slope of the x-slice" }, fy: { c: 2, label: "∂f/∂y — slope of the y-slice" } }}
+/>
+
+<Surface3D expr="x^2 - y^2" slice="x" point={[-1, 1]} gradient title="Hover ∂f/∂x or ∂f/∂y to see them" />
+
+<Depth level="rigorous">
+
+**Partials are not the whole story.** Let <M t="f(x,y) = \frac{xy}{x^2+y^2}" /> with <M t="f(0,0)=0" />. Both partials exist at the origin (they are 0, since <M t="f" /> vanishes on both axes), yet <M t="f" /> is not even continuous there: on the line <M t="y = x" /> it equals <M t="\tfrac12" />. Differentiability needs a linear approximation good in every direction at once; a sufficient condition is that <M t="f_x, f_y" /> exist near the point and are continuous at it. **Clairaut–Schwarz theorem:** if <M t="f_{xy}" /> and <M t="f_{yx}" /> are continuous on an open set, they are equal there.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Let $f(x,y) = x^2 y + 3y$. What is $\frac{\partial f}{\partial x}$ at $(2, 1)$?" answer={4} tolerance={0.001} hint="Treat $y$ as a constant. The $3y$ term has no $x$, so it vanishes." explain="$f_x = 2xy$, so $f_x(2,1) = 2 \cdot 2 \cdot 1 = 4$." />
+
+<Exercise kind="number" prompt="Same $f(x,y) = x^2 y + 3y$. What is $\frac{\partial f}{\partial y}$ at $(2, 1)$?" answer={7} tolerance={0.001} hint="Now $x$ is the constant: $x^2 y$ is like $4y$." explain="$f_y = x^2 + 3$, so $f_y(2,1) = 4 + 3 = 7$." />
+
+<Surface3D expr="x^2 - y^2" slice="x" point={[1.5, 0.5]} map={true} task={{ prompt: "Move the point until the x-slice is flat at the point: $\\partial f/\\partial x = 0$.", on: "fx", target: 0, tolerance: 0.05 }} />
+
+<Exercise kind="choice" prompt="For $f(x,y) = y\sin x$, what is $\frac{\partial f}{\partial y}$?" choices={["$y\\cos x$", "$\\sin x$", "$\\cos x$", "$y$"]} answer={1} hint="Freeze $x$: then $\sin x$ is just a number multiplying $y$." explain="$\frac{\partial}{\partial y}(y \sin x) = \sin x$." />
+
+<Surface3D expr="x^2*y" slice="y" point={[0.5, 0]} task={{ prompt: "Find a point where the y-slice climbs with slope exactly 1: $\\partial f/\\partial y = 1$.", on: "fy", target: 1, tolerance: 0.05 }} />
+
+</Try>

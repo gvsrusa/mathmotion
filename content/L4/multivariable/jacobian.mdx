@@ -1,0 +1,98 @@
+---
+id: jacobian
+title: "The Jacobian"
+level: L4
+topic: multivariable
+summary: "Bend a sheet of graph paper and every tiny square stretches by its own amount. The Jacobian determinant is that stretch factor, and it is the price of changing coordinates in an integral."
+prerequisites: [multiple-integrals]
+next: [line-surface-integrals, determinant, holomorphic-maps]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Jacobian matrix and determinant (https://en.wikipedia.org/wiki/Jacobian_matrix_and_determinant)"
+  - "Wikipedia: Integration by substitution — substitution for multiple variables (https://en.wikipedia.org/wiki/Integration_by_substitution#Substitution_for_multiple_variables)"
+  - "Stewart, Calculus: Early Transcendentals, §15.3 and §15.9 (Polar coordinates; change of variables)"
+  - "Spivak, Calculus on Manifolds, Theorem 3-13 (change of variables)"
+realWorld: "Map projections of the Earth distort areas (Greenland looks huge), and the Jacobian measures exactly how much at each spot. Physicists switch to polar, cylindrical or spherical coordinates to integrate around atoms and planets, and image-warping software uses the Jacobian to keep brightness right when it stretches a photo."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Take a sheet of graph paper and roll it into a disk. Which squares get stretched, and which get squashed?" />
+
+<GridWarp preset="polar" morph={0.5} title="Graph paper rolled into a disk" />
+
+Slide **morph t** from 0 to 1. Rows of the grid become circles, columns become spokes. The pink square changes size depending on where it sits.
+
+</Hook>
+
+<Play>
+
+Start simple: a **linear** map. Every square becomes a parallelogram of the same size. Drag the pink square around.
+
+<GridWarp preset="linear" probe={[-0.5, -0.5]} title="A linear map stretches everything equally" />
+
+The ratio never changes: 1.5 everywhere. Now try the polar map and drag the square outward.
+
+<GridWarp preset="polar" probe={[0.3, 1]} size={0.3} title="Polar: squares grow as they move out" />
+
+<Dot pose="point" say="Near the centre the square is crushed to a sliver. Far out it fans wide. Its stretch factor is the radius r." />
+
+Like dough pressed through a shaped cutter. The analogy breaks: dough keeps its total amount, but a map can grow or shrink area.
+
+</Play>
+
+<See>
+
+Zoom in far enough and any smooth map looks linear. The tiny square's two edges become the arrows <M t="J\,(h,0)" /> and <M t="J\,(0,h)" /> (blue and green). Press **Shrink square**: the true patch and the dashed parallelogram agree, and the ratio becomes <M t="|\det J|" />.
+
+<GridWarp preset="swirl" probe={[0.3, 0.2]} size={0.5} title="Shrink the square: ratio → |det J|" />
+
+For polar coordinates <M t="x = r\cos\theta,\ y = r\sin\theta" />, the stretch factor is <M t="r" />, so <M t="dA = r\,dr\,d\theta" />. That turns a disk into a rectangle:
+
+<FormulaMorph
+  title="Area of a disk with the Jacobian"
+  frames={["\\iint_{\\text{disk}} | 1 | \\, dA", "\\int_0^{2\\pi} \\int_0^R | r | \\, dr \\, d\\theta", "\\int_0^{2\\pi} | \\tfrac{R^2}{2} | \\, d\\theta", "\\pi R^2"]}
+  captions={["Area = integral of 1.", "In (r, θ) the disk is a rectangle, but each patch is stretched by r.", "Inner integral.", "The familiar area of a circle."]}
+/>
+
+</See>
+
+<NameIt>
+
+**Jacobian matrix and change of variables.** For a map <M t="(u,v) \mapsto (x,y)" />:
+
+<LinkedFormula
+  tex="\begin{gathered} J = \begin{pmatrix} [[du: x_u]] & [[dv: x_v]] \\ [[du: y_u]] & [[dv: y_v]] \end{pmatrix} \\[0.6em] \iint_{R} f\,dx\,dy = \iint_{S} f\big(x(u,v), y(u,v)\big)\, [[J: \left|\det J\right|]]\, [[dA: du\,dv]] \end{gathered}"
+  links={{ du: { c: 1, label: "first column — where a step in u goes" }, dv: { c: 2, label: "second column — where a step in v goes" }, J: { c: 5, label: "|det J| — local area stretch" }, dA: { c: 4, label: "du dv — the tiny square" } }}
+/>
+
+<GridWarp preset="polar" probe={[1.2, 0.8]} size={0.15} title="Hover the formula's parts" />
+
+<Depth level="student">
+
+Why the absolute value? <M t="\det J" /> is a **signed** area: negative means the map flips the square over (like a mirror). Areas are positive, so integrals use <M t="|\det J|" />. When <M t="\det J = 0" /> the map squashes squares flat, and you cannot undo it there.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Change of variables theorem.** Let <M t="T: S \to R" /> be a <M t="C^1" /> bijection between open sets in <M t="\mathbb R^n" /> with <M t="\det DT \neq 0" />, and <M t="f" /> integrable on <M t="R" />. Then <M t="\int_R f = \int_S (f\circ T)\,|\det DT|" />. Proof idea: on a small cube <M t="T" /> is close to its linear part, which scales volume by <M t="|\det DT|" />; sum and take limits. Classic payoff: <M t="\left(\int_{\mathbb R} e^{-x^2}dx\right)^2 = \int_0^{2\pi}\!\int_0^\infty e^{-r^2} r\,dr\,d\theta = \pi" />.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="The map $(u,v)\mapsto(3u,\,2v)$ stretches every little square by what factor?" answer={6} tolerance={0.001} hint="$J = \begin{pmatrix}3&0\\0&2\end{pmatrix}$." explain="$\det J = 3 \cdot 2 = 6$: widths triple and heights double." />
+
+<GridWarp preset="polar" probe={[0.2, 0.5]} size={0.3} task={{ prompt: "Slide the square out until it is stretched by a factor of 1.5: $|\\det J| = 1.5$.", on: "det", target: 1.5, tolerance: 0.03 }} />
+
+<Exercise kind="number" prompt="Using $dA = r\,dr\,d\theta$, find the area of the quarter-ring $1 \le r \le 2$, $0 \le \theta \le \tfrac{\pi}{2}$. (decimal)" answer={2.3562} tolerance={0.01} hint="$\int_0^{\pi/2}\!\int_1^2 r\,dr\,d\theta$." explain="$\int_1^2 r\,dr = \tfrac{3}{2}$, times $\tfrac{\pi}{2}$ gives $\tfrac{3\pi}{4} \approx 2.356$." />
+
+<GridWarp preset="custom" x="u + k*v" y="k*u + v" u={[-1, 1]} v={[-1, 1]} params={[{ name: "k", min: -1.5, max: 1.5, value: 0.3, step: 0.05 }]} probe={[-0.2, -0.2]} task={{ prompt: "Find a $k$ that squashes the whole grid flat: $\\det J = 0$.", on: "det", target: 0, tolerance: 0.03 }} />
+
+<Exercise kind="choice" prompt="The map $(u,v)\mapsto(v,u)$ swaps the axes. What is $\det J$, and what does the sign mean?" choices={["$1$: nothing changes", "$-1$: same area, but flipped like a mirror", "$0$: squashed flat", "$2$: area doubles"]} answer={1} hint="$J = \begin{pmatrix}0&1\\1&0\end{pmatrix}$." explain="$\det J = 0\cdot 0 - 1 \cdot 1 = -1$. Area is kept ($|{-1}| = 1$) but orientation is reversed." />
+
+</Try>

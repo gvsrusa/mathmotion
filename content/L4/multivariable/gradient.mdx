@@ -1,0 +1,97 @@
+---
+id: gradient
+title: "The Gradient"
+level: L4
+topic: multivariable
+summary: "Stand anywhere on a hill and one arrow points straight uphill. Its length is how steep that is. That arrow is the gradient, and rolling against it is how machines learn."
+prerequisites: [partial-derivatives]
+next: [divergence-curl, gradient-descent, multiple-integrals]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Gradient (https://en.wikipedia.org/wiki/Gradient)"
+  - "Wikipedia: Directional derivative (https://en.wikipedia.org/wiki/Directional_derivative)"
+  - "Wikipedia: Gradient descent (https://en.wikipedia.org/wiki/Gradient_descent)"
+  - "Stewart, Calculus: Early Transcendentals, §14.6 (Directional derivatives and the gradient vector)"
+  - "Goodfellow, Bengio & Courville, Deep Learning, §4.3 (Gradient-based optimization) (https://www.deeplearningbook.org/)"
+realWorld: "Training an AI model is gradient descent: measure the error, compute the gradient with respect to every weight, and take a small step downhill. Hikers' maps use contour lines that the gradient crosses at right angles, and heat flows from hot to cold along minus the temperature gradient."
+---
+
+<Hook>
+
+<Dot pose="think" say="You're on a foggy hill and can only feel the ground under your feet. Which way is straight up?" />
+
+<Surface3D expr="exp(-((x-0.7)^2 + (y-0.4)^2)) + 0.7*exp(-1.5*((x+0.9)^2 + (y+0.8)^2))" zRange={[0, 1]} gradient contours={8} point={[0.2, -0.6]} title="Two hills and their uphill arrows" />
+
+The grey arrows on the floor all point uphill. Long arrows mean steep ground; short ones mean nearly flat. At each hilltop they shrink to nothing.
+
+</Hook>
+
+<Play>
+
+The orange arrow is the gradient at your point. The pink arrow is a direction you choose. Turn the angle <M t="\varphi" /> and watch the slope <M t="D_u f" /> in that direction.
+
+<Surface3D expr="x^2 + y^2" gradient contours={8} direction={0} point={[1, 0.5]} title="Turn the pink direction: when is it steepest?" />
+
+<Dot pose="point" say="The pink slope is biggest when pink lines up with orange, zero when it runs along a contour line, and most negative when it points the opposite way." />
+
+Like a compass needle that always points uphill. Where the analogy breaks: on a flat hilltop the needle has no direction at all (the gradient is zero).
+
+</Play>
+
+<See>
+
+The gradient bundles the two slice slopes into one arrow: <M t="\nabla f = (f_x, f_y)" />. The slope in any unit direction <M t="\mathbf u" /> is a dot product, which a cosine controls:
+
+<FormulaMorph
+  title="Why the gradient is the steepest way up"
+  frames={["D_{\\mathbf u} f | = | f_x u_1 + f_y u_2", "D_{\\mathbf u} f | = | \\nabla f \\cdot \\mathbf u", "D_{\\mathbf u} f | = | |\\nabla f|\\,\\cos\\alpha"]}
+  captions={["Mix the two slice slopes in the amounts u₁, u₂.", "That mix is a dot product with ∇f.", "cos α is largest (1) when u points along ∇f: the steepest slope is |∇f|."]}
+/>
+
+Now go **downhill** on purpose. Gradient descent repeats one step: <M t="\mathbf p \leftarrow \mathbf p - \eta\,\nabla f(\mathbf p)" />. The step size <M t="\eta" /> is the learning rate.
+
+<Surface3D expr="x^2 + 3*y^2" descent={{ lr: 0.1, maxSteps: 40 }} contours={8} point={[-1.8, 1.2]} title="Roll a ball downhill (gradient descent)" />
+
+Press **Step** a few times, then **Play**. Push the learning rate above 0.33 and the ball overshoots the valley and flies off.
+
+<Depth level="student">
+
+**Gradients are perpendicular to contour lines.** Walk along a contour: the height does not change, so <M t="D_{\mathbf u} f = \nabla f \cdot \mathbf u = 0" />. A zero dot product means a right angle. In 3D the same argument shows <M t="\nabla f" /> is normal to level surfaces <M t="f(x,y,z) = c" />, which is how tangent planes are computed.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Gradient and directional derivative.**
+
+<LinkedFormula
+  tex="\begin{gathered} [[grad: \nabla f]] = \left( [[fx: \frac{\partial f}{\partial x}]],\ [[fy: \frac{\partial f}{\partial y}]] \right) \\[0.6em] [[dir: D_{\mathbf u} f]] = \nabla f \cdot \mathbf u \end{gathered}"
+  links={{ grad: { c: 5, label: "∇f — the uphill arrow" }, fx: { c: 1, label: "∂f/∂x" }, fy: { c: 2, label: "∂f/∂y" }, dir: { c: 4, label: "D_u f — slope along the pink direction" } }}
+/>
+
+<Surface3D expr="x^2 + y^2" gradient contours={6} direction={120} point={[1, 0.5]} title="Hover the symbols" />
+
+<Depth level="rigorous">
+
+**Definition.** <M t="f:\mathbb R^n \to \mathbb R" /> is differentiable at <M t="\mathbf p" /> if <M t="f(\mathbf p + \mathbf h) = f(\mathbf p) + \nabla f(\mathbf p)\cdot\mathbf h + o(|\mathbf h|)" />. Then <M t="D_{\mathbf u} f(\mathbf p) = \nabla f(\mathbf p) \cdot \mathbf u" />, and by Cauchy–Schwarz <M t="|D_{\mathbf u} f| \le |\nabla f|" /> with equality iff <M t="\mathbf u \parallel \nabla f" />. For gradient descent on <M t="x^2 + 3y^2" />, each step multiplies <M t="x" /> by <M t="1 - 2\eta" /> and <M t="y" /> by <M t="1 - 6\eta" />, so it converges iff <M t="0 < \eta < \tfrac13" />: the learning rate is limited by the steepest curvature.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="For $f(x,y) = x^2 + y^2$, how long is $\nabla f$ at $(3, 4)$?" answer={10} tolerance={0.001} hint="$\nabla f = (2x, 2y)$." explain="$\nabla f(3,4) = (6, 8)$, and $\sqrt{36 + 64} = 10$." />
+
+<Exercise kind="choice" prompt="How does $\nabla f$ sit relative to the contour line through the same point?" choices={["Along it", "At 45° to it", "Perpendicular to it", "It depends on the function"]} answer={2} hint="Along a contour, the height does not change." explain="Moving along the contour gives $\nabla f \cdot \mathbf u = 0$, so $\nabla f$ is perpendicular to it." />
+
+<Surface3D expr="x^2 + y^2" gradient contours={6} direction={180} point={[1, 0.5]} task={{ prompt: "Turn the pink direction until the slope $D_u f$ is at least 2.2 (nearly the steepest possible).", on: "dir", atLeast: 2.2 }} />
+
+<Surface3D expr="x^2 + 3*y^2" descent={{ lr: 0.02, maxSteps: 30 }} contours={8} point={[-1.8, 1.2]} task={{ prompt: "Choose a learning rate so that after all 30 steps the ball's height is below 0.01. (Play to the end.)", on: "loss", atMost: 0.01 }} />
+
+<Exercise kind="number" prompt="For $f(x,y) = xy$ at $(1, 2)$, what is the slope in the direction $\mathbf u = (\tfrac35, \tfrac45)$?" answer={2} tolerance={0.001} hint="$\nabla f = (y, x)$. Dot it with $\mathbf u$." explain="$\nabla f(1,2) = (2, 1)$, and $(2,1)\cdot(0.6, 0.8) = 1.2 + 0.8 = 2$." />
+
+</Try>

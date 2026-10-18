@@ -1,0 +1,92 @@
+---
+id: line-surface-integrals
+title: "Line & Surface Integrals"
+level: L4
+topic: vector-calculus
+summary: "Row a boat along a river: the current helps on some stretches and fights you on others. A line integral adds up all that help and hindrance along the path."
+prerequisites: [multiple-integrals, divergence-curl]
+next: [green-stokes-gauss, cauchy-integral]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Line integral (https://en.wikipedia.org/wiki/Line_integral)"
+  - "Wikipedia: Surface integral (https://en.wikipedia.org/wiki/Surface_integral)"
+  - "Wikipedia: Conservative vector field (https://en.wikipedia.org/wiki/Conservative_vector_field)"
+  - "Stewart, Calculus: Early Transcendentals, §16.2–16.3 and §16.6–16.7 (Line integrals; fundamental theorem for line integrals; surface integrals)"
+realWorld: "Physicists compute the work a force does along a path (lifting a satellite, pushing a car uphill) with line integrals. Engineers measure how much air flows through a jet intake or how much heat leaks through a wall with flux integrals, and electrical voltage is a line integral of the electric field."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Same path, same length. Rowing with the current is easy; against it is hard. Can we put a number on 'how much the current helped'?" />
+
+<VectorField P="1" Q="0.3*x" path={{ kind: "line", a: [-2, -1], b: [2, 1] }} bead particles={80} title="A boat crossing a current" />
+
+The small arrows on the pink path show the part of the current **along** the path. Yellow helps you forward. Red pushes you back.
+
+</Hook>
+
+<Play>
+
+Drag the two ends of the path. The number <M t="\int \mathbf F\cdot d\mathbf r" /> adds up the yellow pushes and subtracts the red ones. Press play on the bead to see the total build up.
+
+<VectorField P="-y" Q="x" path={{ kind: "line", a: [-2, -1.5], b: [2, -1.5] }} bead particles={80} title="Work along a path in a whirlpool" />
+
+<Dot pose="point" say="Point the path with the swirl and the work is positive. Point it against the swirl and it turns negative." />
+
+Like counting tailwind along a bike ride. The analogy breaks: only the part of the wind **along** your direction counts. A crosswind adds nothing.
+
+</Play>
+
+<See>
+
+Some fields are special. If <M t="\mathbf F" /> is the gradient of a height <M t="f" />, the work only depends on where you start and stop, not the route. Drag the ends and compare with <M t="f(\text{end}) - f(\text{start})" /> for <M t="f = x^2 + y^2" />.
+
+<VectorField P="2*x" Q="2*y" path={{ kind: "line", a: [1, 0], b: [0, 2] }} particles={60} title="A gradient field: only the endpoints matter" />
+
+Instead of the push **along** the path, measure the flow **across** a closed curve. That is **flux**: water leaving the loop.
+
+<VectorField P="x" Q="y" path={{ kind: "circle", c: [0, 0], r: 1 }} flux particles={80} title="Flux: how much flows out through the loop" />
+
+<Depth level="student">
+
+**Computing one.** Describe the path as <M t="\mathbf r(t)" />, <M t="a \le t \le b" />. Then <M t="\int_C \mathbf F\cdot d\mathbf r = \int_a^b \mathbf F(\mathbf r(t))\cdot\mathbf r'(t)\,dt" />. For <M t="\mathbf F = (-y, x)" /> on the unit circle <M t="\mathbf r = (\cos t, \sin t)" />: <M t="\mathbf F\cdot\mathbf r' = \sin^2 t + \cos^2 t = 1" />, so the circulation is <M t="2\pi" />. In 3D, a **surface integral** measures flux through a surface <M t="\mathbf r(u,v)" />: <M t="\iint_S \mathbf F\cdot\mathbf n\,dS = \iint \mathbf F(\mathbf r)\cdot(\mathbf r_u \times \mathbf r_v)\,du\,dv" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Line integral (work, circulation) and flux** along a curve <M t="C" />:
+
+<LinkedFormula
+  tex="\begin{gathered} [[work: \int_C \mathbf F\cdot d\mathbf r]] = \int_a^b [[F: \mathbf F(\mathbf r(t))]]\cdot\mathbf r'(t)\,dt \\[0.6em] [[flux: \oint_C \mathbf F\cdot\mathbf n\,ds]] = \oint_C P\,dy - Q\,dx \end{gathered}"
+  links={{ work: { c: 3, label: "work — total push along the path" }, F: { c: 1, label: "F — the field's arrows" }, flux: { c: 2, label: "flux — total flow out across the loop" } }}
+/>
+
+<VectorField P="x - y" Q="x + y" path={{ kind: "circle", c: [0.5, 0], r: 1.2 }} flux bead particles={60} title="Hover the formula's parts" />
+
+**Fundamental theorem for line integrals:** if <M t="\mathbf F = \nabla f" />, then <M t="\int_C \mathbf F\cdot d\mathbf r = f(B) - f(A)" />.
+
+<Depth level="rigorous">
+
+For a piecewise <M t="C^1" /> curve and continuous <M t="\mathbf F" />, the line integral does not depend on the parametrisation, only on the orientation (reversing <M t="C" /> flips the sign). On a connected open set the following are equivalent: <M t="\mathbf F" /> is a gradient; <M t="\int_C \mathbf F\cdot d\mathbf r" /> is path-independent; <M t="\oint \mathbf F\cdot d\mathbf r = 0" /> on every closed curve. If the domain is simply connected, <M t="\operatorname{curl}\mathbf F = 0" /> is also equivalent; the field <M t="\frac{(-y,\,x)}{x^2+y^2}" /> on the punctured plane is curl-free yet circulates <M t="2\pi" />.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="$\mathbf F = (2x, 2y) = \nabla(x^2+y^2)$. How much work does it do from $(1, 0)$ to $(0, 2)$, along any path?" answer={3} tolerance={0.001} hint="Use $f(B) - f(A)$ with $f = x^2 + y^2$." explain="$f(0,2) - f(1,0) = 4 - 1 = 3$." />
+
+<VectorField P="2*x" Q="2*y" path={{ kind: "line", a: [1, 0], b: [0, 2] }} particles={0} task={{ prompt: "Drag an end of the path so the total work is $0$.", on: "work", target: 0, tolerance: 0.05 }} />
+
+<Exercise kind="number" prompt="Circulation of $\mathbf F = (-y, x)$ counter-clockwise around the circle of radius 2. (decimal)" answer={25.133} tolerance={0.05} hint="On a circle of radius $R$, $\mathbf F$ is tangent with length $R$." explain="$\oint \mathbf F\cdot d\mathbf r = R \cdot 2\pi R = 8\pi \approx 25.13$." />
+
+<VectorField P="x" Q="y" path={{ kind: "circle", c: [0, 0], r: 1 }} flux particles={60} task={{ prompt: "Resize the loop until the flux out of it is about $25.13$.", on: "flux", target: 25.133, tolerance: 0.1 }} />
+
+<Exercise kind="choice" prompt="A ball is carried once around a closed loop in a gradient field $\mathbf F = \nabla f$. What is the total work?" choices={["$0$", "The loop's length", "The loop's area", "It depends on the loop"]} answer={0} hint="Start and end are the same point." explain="Work $= f(\text{end}) - f(\text{start}) = 0$ because you finish where you started." />
+
+</Try>
