@@ -1,0 +1,94 @@
+---
+id: pigeonhole
+title: "The Pigeonhole Principle"
+level: L6
+topic: combinatorics
+summary: "Five pigeons, four boxes: some box gets two. It sounds too simple to matter, yet it proves surprising facts — like why 23 people probably share a birthday and 367 people certainly do."
+prerequisites: [permutations-combinations]
+next: [probability-basics, graphs, cardinality]
+tags: [puzzles]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Pigeonhole principle (https://en.wikipedia.org/wiki/Pigeonhole_principle)"
+  - "Wikipedia: Birthday problem (https://en.wikipedia.org/wiki/Birthday_problem)"
+  - "Peter Gustav Lejeune Dirichlet (1834), the 'Schubfachprinzip' (drawer principle)"
+  - "Martin Aigner, Günter M. Ziegler, Proofs from THE BOOK, 6th ed., ch. 28 'Pigeon-hole and double counting' (Springer, 2018)"
+realWorld: "Hash tables and checksums must have collisions because there are more possible files than short fingerprints — security engineers size them using the birthday bound. It also proves lossless compression can't shrink every file, and that in any crowd of 367 people two share a birthday."
+---
+
+<Hook>
+
+<Dot pose="wave" say="5 pigeons, 4 boxes. Can you put every pigeon in a box without any two sharing?" />
+
+<PigeonholeBoxes pigeons={5} boxes={4} sliders={false} title="Try to avoid sharing" />
+
+Tap boxes to drop pigeons in. However hard you try, the fifth pigeon lands with someone.
+
+</Hook>
+
+<Play>
+
+Change the numbers. When there are more pigeons than boxes, some box *must* be crowded. The dashed line is how crowded the fullest box is guaranteed to be.
+
+<PigeonholeBoxes pigeons={10} boxes={3} title="Pigeons and boxes" />
+
+<Dot pose="point" say="Spread them as evenly as you can — the fullest box still reaches the dashed line." />
+
+</Play>
+
+<See>
+
+**Why?** If every box had at most 1 pigeon, there'd be at most 4 pigeons in 4 boxes. With 5, that's impossible. More generally, if every box held fewer than <M t="n/m" /> pigeons, the total would be less than <M t="n" />.
+
+Birthdays are pigeons; the 366 possible days are boxes. With 367 people, two **must** share. But a shared birthday becomes *likely* much sooner — simulate some groups.
+
+<PigeonholeBoxes mode="birthday" people={23} title="Shared birthdays" />
+
+With just 23 people the chance passes 50%: there are <M t="\binom{23}{2} = 253" /> pairs, and each pair is a chance to match.
+
+Analogy: musical chairs — more players than chairs means somebody shares or stands. Where it breaks: the principle says *some* box is crowded, never *which* one.
+
+<Depth level="student">
+
+**Chance of no shared birthday** among <M t="k" /> people (365 equally likely days): the second person avoids 1 day, the third avoids 2, …
+
+<M display t="P(\text{all different}) = \frac{365}{365} \cdot \frac{364}{365} \cdots \frac{365-k+1}{365}" />
+
+For <M t="k = 23" /> this is about <M t="0.493" />, so <M t="P(\text{shared}) \approx 0.507" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Pigeonhole principle.** If <M t="n" /> objects go into <M t="m" /> boxes, some box contains at least <M t="\lceil n/m \rceil" /> objects:
+
+<LinkedFormula
+  tex="\text{fullest box} \;\ge\; [[crowd: \Big\lceil]]\, [[n: n]] \,/\, [[m: m]] \,[[crowd: \Big\rceil]]"
+  links={{ n: { c: 1, label: "n — pigeons (blue)" }, m: { c: 2, label: "m — boxes (green)" }, crowd: { c: 5, label: "the guaranteed crowd (orange line)" } }}
+/>
+
+<PigeonholeBoxes pigeons={7} boxes={3} title="Hover a symbol to see its part" />
+
+<Depth level="rigorous">
+
+Formally: a function <M t="f : A \to B" /> between finite sets with <M t="|A| > |B|" /> is not injective; more precisely some fibre has <M t="|f^{-1}(b)| \ge \lceil |A|/|B| \rceil" /> (else <M t="|A| = \sum_b |f^{-1}(b)| \le |B|(\lceil |A|/|B| \rceil - 1) < |A|" />). Classic applications: **Erdős–Szekeres** — every sequence of <M t="n^2 + 1" /> distinct reals has a monotone subsequence of length <M t="n + 1" />; **Dirichlet's approximation theorem** — for real <M t="\alpha" /> and integer <M t="N" /> there are <M t="1 \le q \le N" /> and <M t="p" /> with <M t="|q\alpha - p| < 1/N" />; and the **Ramsey** number <M t="R(3,3) = 6" />. The birthday bound generalises: with <M t="d" /> days a collision becomes likely around <M t="k \approx 1.18\sqrt{d}" />.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="A drawer has red, blue and green socks, all mixed up. In the dark, how many socks must you take to be sure of a matching pair?" answer={4} hint="3 colours are 3 boxes. How many socks guarantee a box gets 2?" explain="3 socks could all differ; the 4th must match one: $\lceil 4/3 \rceil = 2$." />
+
+<PigeonholeBoxes pigeons={13} boxes={4} task={{ on: "max", prompt: "Place all 13 pigeons so the fullest box has as **few** as possible.", target: 4 }} title="As even as possible" />
+
+<Exercise kind="number" prompt="A school has 1000 students. At least how many must share the same birthday (out of 366 possible days)?" answer={3} hint="$\lceil 1000/366 \rceil$." explain="$1000/366 \approx 2.73$, so some day has at least $3$ students." />
+
+<PigeonholeBoxes mode="birthday" people={10} task={{ on: "people", prompt: "Find the smallest group size where a shared birthday is more likely than not.", target: 23 }} title="Find the 50% point" />
+
+<Exercise kind="choice" prompt="Choose any 6 whole numbers. Two of them must leave the same remainder when divided by…" choices={["5", "6", "7", "10"]} answer={0} hint="Remainders are the boxes. How many remainders are there for each divisor?" explain="Dividing by 5 gives only 5 possible remainders (0–4); 6 numbers into 5 boxes forces a match. For 6, 7 or 10 there are enough boxes to avoid it." />
+
+</Try>

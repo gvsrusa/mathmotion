@@ -1,0 +1,92 @@
+---
+id: cardinality
+title: "Cardinality & Cantor's Diagonal"
+level: L6
+topic: sets
+summary: "A hotel with infinitely many rooms, all full, can still take new guests — even a busload of infinitely many. But some infinities are bigger: Cantor's diagonal builds a number no list can contain."
+prerequisites: [relations-functions, number-systems]
+next: [sequences-completeness, zfc-ordinals, godel-incompleteness]
+tags: [puzzles, history]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Cantor's diagonal argument (https://en.wikipedia.org/wiki/Cantor%27s_diagonal_argument)"
+  - "Wikipedia: Hilbert's paradox of the Grand Hotel (https://en.wikipedia.org/wiki/Hilbert%27s_paradox_of_the_Grand_Hotel)"
+  - "Georg Cantor, Über eine elementare Frage der Mannigfaltigkeitslehre, Jahresbericht der DMV 1 (1891)"
+  - "Paul R. Halmos, Naive Set Theory, §22–25 (Van Nostrand, 1960)"
+realWorld: "The same diagonal trick proves that some problems can never be solved by any computer program (Turing's halting problem), which is why no antivirus can perfectly predict what every program will do. Cardinality also explains why 'most' real numbers can't be written down by any finite description."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Every room is full. A new guest arrives. 'No problem,' says the manager." />
+
+<HilbertHotel offers={["one"]} title="A full hotel with infinitely many rooms" />
+
+Everyone moves one room up: room 1 → room 2, room 2 → room 3, and so on forever. Nobody is left without a room, and room 1 is now empty.
+
+</Hook>
+
+<Play>
+
+Try bigger crowds: a few guests at once, or an **infinite bus** with passengers 1, 2, 3, …
+
+<HilbertHotel title="Make room" />
+
+<Dot pose="cheer" say="The bus trick: everyone moves to double their room number. All the odd rooms free up — infinitely many!" />
+
+</Play>
+
+<See>
+
+Two sets have the **same size** (cardinality) when their elements can be paired off perfectly — a **bijection**. That's how we count without numbers: chairs and people match if nobody stands and no chair is empty.
+
+The hotel shows strange pairings: <M t="n \mapsto 2n" /> pairs <M t="\{1, 2, 3, \dots\}" /> with the even numbers, so there are "as many" evens as whole numbers. Any set you can list as 1st, 2nd, 3rd, … is **countable**.
+
+Can *every* infinite set be listed? Cantor's answer: no. Take any list of endless 0/1 sequences. Build a new one by flipping the orange **diagonal** digits.
+
+<CantorDiagonal rows={6} title="Build a sequence the list missed" />
+
+Your new sequence differs from row 1 in digit 1, from row 2 in digit 2, … so it is in no row. Adding it to the list doesn't help — the new diagonal makes a new missing sequence.
+
+Analogy: a guest list that always misses someone. Where it breaks: here the list is infinite and still provably incomplete — no amount of extra rooms or patience fixes it.
+
+<Depth level="student">
+
+Fractions are countable too: list them by <M t="p + q" /> (<M t="\tfrac11;\ \tfrac12, \tfrac21;\ \tfrac13, \tfrac31;\ \dots" />, skipping repeats). But the real numbers in <M t="[0,1)" /> are not: write them in binary and run the diagonal argument. So <M t="|\mathbb{N}| = |\mathbb{Z}| = |\mathbb{Q}|" /> while <M t="|\mathbb{R}|" /> is strictly bigger.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Equal cardinality** means a bijection exists. **Cantor's theorem:** no list <M t="s_1, s_2, s_3, \dots" /> of 0/1 sequences contains them all, because the flipped diagonal differs from every row <M t="s_i" />:
+
+<LinkedFormula
+  tex="[[new: d]]_i = 1 - [[diag: s_i(i)]] \;\Rightarrow\; [[new: d]] \ne s_i"
+  links={{ diag: { c: 5, label: "s_i(i) — the diagonal digit (orange)" }, new: { c: 2, label: "d — the new sequence (green)" } }}
+/>
+
+<CantorDiagonal rows={5} seed={3} solved title="Hover a symbol to see its part" />
+
+<Depth level="rigorous">
+
+Write <M t="|A| = |B|" /> if there is a bijection <M t="A \to B" />, and <M t="|A| \le |B|" /> if there is an injection. **Cantor's theorem** (1891): for every set <M t="A" />, <M t="|A| < |\mathcal{P}(A)|" />. Proof: given any <M t="f : A \to \mathcal{P}(A)" />, the set <M t="D = \{a \in A : a \notin f(a)\}" /> differs from each <M t="f(a)" /> at <M t="a" />, so <M t="f" /> is not onto. With <M t="A = \mathbb{N}" />, subsets are 0/1 sequences, and <M t="|\mathcal{P}(\mathbb{N})| = |\mathbb{R}| = 2^{\aleph_0}" />. The **Schröder–Bernstein theorem** (injections both ways give a bijection) makes <M t="\le" /> antisymmetric. Whether some cardinal lies strictly between <M t="\aleph_0" /> and <M t="2^{\aleph_0}" /> (the continuum hypothesis) is independent of ZFC (Gödel 1940, Cohen 1963).
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<HilbertHotel task={{ on: "bus", prompt: "Fit an infinite bus of new guests into the full hotel.", atLeast: 1 }} title="The infinite bus" />
+
+<Exercise kind="number" prompt="A full Hilbert Hotel uses the rule $n \mapsto n + 5$. How many rooms become free?" answer={5} hint="Which rooms does nobody move into?" explain="Rooms 1 to 5 are never of the form $n + 5$ with $n \ge 1$." />
+
+<CantorDiagonal rows={6} seed={21} task={{ on: "differs", prompt: "Tap the green digits to build a sequence that differs from **all 6** rows.", target: 6 }} title="Your turn" />
+
+<Exercise kind="choice" prompt="Which set is NOT countable?" choices={["the even numbers", "the integers", "the fractions $\\tfrac{p}{q}$", "all infinite 0/1 sequences"]} answer={3} hint="Which one can the diagonal trick beat?" explain="Evens, integers and fractions can all be listed. Infinite 0/1 sequences cannot — the diagonal always builds a missing one." />
+
+<Exercise kind="choice" prompt="The map $n \mapsto 2n$ from $\{1, 2, 3, \dots\}$ to the even numbers $\{2, 4, 6, \dots\}$ is…" choices={["injective but not surjective", "surjective but not injective", "a bijection", "not a function"]} answer={2} hint="Is every even number hit exactly once?" explain="Each even number $2n$ comes from exactly one $n$, so it is a bijection — the two sets have the same cardinality." />
+
+</Try>

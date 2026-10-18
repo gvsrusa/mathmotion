@@ -1,0 +1,94 @@
+---
+id: proofs
+title: "Proofs"
+level: L6
+topic: logic-proof
+summary: "A proof is a chain of small steps, each one a rule nobody can argue with. Build proof trees from premises, and catch the two most famous fake rules red-handed."
+prerequisites: [logic]
+next: [induction, godel-incompleteness, groups]
+tags: [history]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Mathematical proof (https://en.wikipedia.org/wiki/Mathematical_proof)"
+  - "Wikipedia: Natural deduction (https://en.wikipedia.org/wiki/Natural_deduction)"
+  - "Euclid, Elements IX.20 (infinitely many primes) — proof by contradiction"
+  - "Daniel J. Velleman, How to Prove It, 3rd ed., ch. 1–3 (Cambridge University Press, 2019)"
+  - "Gerhard Gentzen, Untersuchungen über das logische Schließen, Mathematische Zeitschrift 39 (1935)"
+realWorld: "Proof is how mathematicians know a result holds for every case, not just the ones they tested. Chip makers and aircraft companies now use computer-checked proofs to guarantee that processors and flight software can never reach a bad state; the same step-by-step checking runs inside every password-protocol security audit."
+---
+
+<Hook>
+
+<Dot pose="think" say="If it rains, the grass gets wet. The grass is wet. So it rained… right?" />
+
+Not necessarily — a sprinkler could have done it! Some arguments *feel* right and are wrong. A **proof** only uses steps that can never lead from true facts to a false one.
+
+<ProofTree premises={["p → q", "q"]} goal="p" rules={["MP", "AC"]} title="Is this argument valid?" task={{ on: "caught", prompt: "Select both lines and press **Affirming the consequent** to see why it fails.", atLeast: 1 }} />
+
+</Hook>
+
+<Play>
+
+Here, <M t="p" /> = "it rains", <M t="q" /> = "the grass is wet", <M t="r" /> = "the worms come up". Select lines (tap), then press a rule. Get to the orange goal.
+
+<ProofTree premises={["p → q", "q → r", "p"]} goal="r" title="Rain, wet grass, worms" />
+
+<Dot pose="point" say="Modus ponens is the workhorse: from p and 'if p then q', you get q." />
+
+</Play>
+
+<See>
+
+Every valid rule passes a test: in **every** row of the truth table where the premises are true, the conclusion is true too. Fake rules fail in at least one row — a **counterexample**. Try both fallacies below; each one is refuted with a specific row.
+
+<ProofTree premises={["p → q", "¬q", "p ∨ s", "s → t"]} goal="t" title="A longer chain: try modus tollens" />
+
+The proof grows as a **tree**: premises are the leaves, each bar is one rule, and the goal sits at the root.
+
+Analogy: a proof is a staircase where every step is a solid stair. Where it breaks: real staircases can be "mostly safe"; a proof with one bad step proves nothing at all.
+
+<Depth level="student">
+
+Common proof strategies:
+
+- **Direct:** assume <M t="P" />, chain rules until <M t="Q" />; this proves <M t="P \to Q" />.
+- **Contrapositive:** prove <M t="\neg Q \to \neg P" /> instead (equivalent).
+- **Contradiction:** assume <M t="\neg Q" /> and derive something false. Euclid: if there were finitely many primes <M t="p_1, \dots, p_n" />, then <M t="p_1 p_2 \cdots p_n + 1" /> has a prime factor not on the list.
+- **Cases:** from <M t="A \lor B" />, prove the goal from <M t="A" /> and from <M t="B" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Validity.** An argument from premises <M t="P_1, \dots, P_n" /> to conclusion <M t="C" /> is **valid** when <M t="C" /> is true whenever all premises are. **Modus ponens** is the basic valid rule:
+
+<LinkedFormula
+  tex="\frac{[[premise: A \quad A \to B]]}{[[goal: B]]}"
+  links={{ premise: { c: 1, label: "premises — the blue leaves" }, goal: { c: 5, label: "conclusion — the orange goal" } }}
+/>
+
+<ProofTree premises={["p ∧ q", "q → r"]} goal="p ∧ r" title="Hover a symbol to see its part" />
+
+<Depth level="rigorous">
+
+Write <M t="\Gamma \vDash C" /> (semantic consequence) when every valuation making all of <M t="\Gamma" /> true makes <M t="C" /> true, and <M t="\Gamma \vdash C" /> when there is a derivation in a proof system such as Gentzen's natural deduction. **Soundness** (<M t="\vdash \Rightarrow \vDash" />) holds because each rule preserves truth row by row — exactly the counterexample test above. **Completeness** (<M t="\vDash \Rightarrow \vdash" />; Gödel 1929 for first-order logic) says every valid argument has a proof. For propositional logic validity is decidable by truth tables (<M t="2^n" /> rows); the rules here (MP, MT, HS, DS, ∧I, ∧E) are all derivable in natural deduction.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="“If a shape is a square, it has 4 sides. This shape has 4 sides. So it is a square.” This argument is…" choices={["valid (modus ponens)", "valid (modus tollens)", "invalid (affirming the consequent)", "invalid (denying the antecedent)"]} answer={2} hint="A rectangle has 4 sides too." explain="It runs $A \to B$, $B$, therefore $A$ — affirming the consequent. A non-square rectangle is a counterexample." />
+
+<ProofTree premises={["p → q", "¬q"]} goal="¬p" task={{ on: "solved", prompt: "Prove $\\neg p$.", target: 1 }} title="Modus tollens" />
+
+<Exercise kind="choice" prompt="The counterexample row for denying the antecedent ($p \to q$, $\neg p$, therefore $\neg q$) is…" choices={["$p$ = T, $q$ = T", "$p$ = T, $q$ = F", "$p$ = F, $q$ = T", "$p$ = F, $q$ = F"]} answer={2} hint="Make both premises true but $\neg q$ false." explain="$p$ = F makes $p \to q$ and $\neg p$ true; $q$ = T makes $\neg q$ false." />
+
+<ProofTree premises={["p ∨ q", "¬p", "q → r", "r → s"]} goal="s" task={{ on: "solved", prompt: "Prove $s$ (you'll need disjunctive syllogism first).", target: 1 }} title="Chain it" />
+
+<Exercise kind="number" prompt="To check an argument with 3 letters by truth table, how many rows must you test?" answer={8} hint="Each letter doubles the rows." explain="$2^3 = 8$ rows." />
+
+</Try>

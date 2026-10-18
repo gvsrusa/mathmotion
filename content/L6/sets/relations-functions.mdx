@@ -1,0 +1,92 @@
+---
+id: relations-functions
+title: "Relations & Functions"
+level: L6
+topic: sets
+summary: "Draw arrows between two sets. A function is a rule where every input gets exactly one arrow — then ask: does anything get hit twice? Does anything get missed?"
+prerequisites: [set-theory, functions]
+next: [cardinality, categories, groups]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Bijection, injection and surjection (https://en.wikipedia.org/wiki/Bijection,_injection_and_surjection)"
+  - "Wikipedia: Equivalence relation (https://en.wikipedia.org/wiki/Equivalence_relation)"
+  - "Paul R. Halmos, Naive Set Theory, §6–10 (Van Nostrand, 1960)"
+  - "Kenneth H. Rosen, Discrete Mathematics and Its Applications, 8th ed., §2.3 and ch. 9 (McGraw-Hill, 2019)"
+realWorld: "A bijection is a perfect code: every message has one codeword and every codeword decodes to one message — that's what makes encryption reversible. Databases use functions (each student ID → one name), and equivalence relations sort data into groups, like 'same postcode' or 'same remainder when divided by 7'."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Three kids, three lockers. Can you give every kid exactly one locker, with no locker shared?" />
+
+<ArrowDiagram domain={["Ana", "Ben", "Cy"]} codomain={["L1", "L2", "L3"]} task={{ on: "bijective", prompt: "Draw arrows so every kid gets one locker and every locker gets one kid.", target: 1 }} title="Kids → lockers" />
+
+</Hook>
+
+<Play>
+
+Tap an element on the left, then one on the right, to draw (or erase) an arrow. The badges update as you go — a ✗ tells you who's causing the trouble.
+
+<ArrowDiagram domain={["1", "2", "3", "4"]} codomain={["a", "b", "c"]} arrows={[[0, 0], [1, 1]]} title="Is it a function?" />
+
+<Dot pose="think" say="With 4 inputs and only 3 outputs, can you avoid hitting some output twice?" />
+
+</Play>
+
+<See>
+
+A **relation** from <M t="X" /> to <M t="Y" /> is any set of arrows (pairs <M t="(x, y)" />). It is a **function** <M t="f : X \to Y" /> when every <M t="x" /> has **exactly one** arrow. Then:
+
+- **injective** (one-to-one): no <M t="y" /> is hit twice;
+- **surjective** (onto): every <M t="y" /> is hit;
+- **bijective**: both — a perfect pairing.
+
+A relation can also live inside one set. Then we ask other questions: does everything relate to itself (**reflexive**)? Does every arrow come back (**symmetric**)? Do two-step trips have a shortcut (**transitive**)?
+
+<ArrowDiagram mode="relation" domain={["1", "2", "3", "4", "5"]} arrows={[[0, 0], [1, 1], [2, 2], [3, 3], [4, 4], [0, 1], [1, 0]]} title="A relation on one set" />
+
+When all three hold, it's an **equivalence relation** and the set splits into coloured **classes** — like "same remainder mod 3".
+
+Analogy: a function is a vending machine — each button gives exactly one snack. Where it breaks: two buttons may give the same snack (not injective), and some snacks may have no button (not surjective) — machines usually avoid both.
+
+<Depth level="student">
+
+For finite sets, an injection <M t="X \to Y" /> needs <M t="|X| \le |Y|" />, a surjection needs <M t="|X| \ge |Y|" />, so a bijection forces <M t="|X| = |Y|" />. A function has an **inverse** <M t="f^{-1}" /> exactly when it is bijective: reverse every arrow. Example: <M t="f(x) = 2x + 1" /> on <M t="\mathbb{R}" /> is bijective with <M t="f^{-1}(y) = \tfrac{y-1}{2}" />; <M t="g(x) = x^2" /> on <M t="\mathbb{R}" /> is neither (<M t="g(-1) = g(1)" />, and <M t="-1" /> is never hit).
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Function.** A relation <M t="f \subseteq X \times Y" /> is a function when each input has exactly one output:
+
+<LinkedFormula
+  tex="\forall x \in [[domain: X]]\ \exists!\, y \in [[codomain: Y]] :\ [[arrow: (x, y) \in f]]"
+  links={{ domain: { c: 1, label: "X — domain (blue)" }, codomain: { c: 2, label: "Y — codomain (green)" }, arrow: { c: 5, label: "the arrows (orange)" } }}
+/>
+
+<ArrowDiagram arrows={[[0, 1], [1, 2], [2, 0]]} title="Hover a symbol to see its part" />
+
+<Depth level="rigorous">
+
+Formally a relation is a subset <M t="R \subseteq X \times Y" />; a function is a relation that is **total** and **single-valued**. <M t="f" /> is injective iff it has a left inverse, surjective iff it has a right inverse (for arbitrary sets this uses the axiom of choice), bijective iff it has a two-sided inverse. An equivalence relation <M t="\sim" /> on <M t="X" /> corresponds exactly to a **partition** of <M t="X" />: the classes <M t="[x] = \{y : y \sim x\}" /> are non-empty, cover <M t="X" />, and are pairwise disjoint (or equal); conversely every partition defines "same block". The quotient map <M t="X \to X/{\sim}" /> is surjective.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<ArrowDiagram domain={["1", "2", "3"]} codomain={["a", "b"]} task={{ on: "surjective", prompt: "Make a function from {1, 2, 3} onto {a, b} (surjective).", target: 1 }} title="Onto" />
+
+<Exercise kind="choice" prompt="$f(x) = x^2$ from the integers to the integers is…" choices={["injective only", "surjective only", "bijective", "neither injective nor surjective"]} answer={3} hint="Compare $f(2)$ and $f(-2)$. Is $3$ ever an output?" explain="$f(2) = f(-2) = 4$, so not injective; $3$ is never a square, so not surjective." />
+
+<ArrowDiagram mode="relation" domain={["1", "2", "3", "4"]} arrows={[[0, 0], [1, 1], [2, 2], [0, 1], [2, 3], [3, 2]]} task={{ on: "equivalence", prompt: "Add the missing arrows so this becomes an equivalence relation (reflexive, symmetric and transitive).", target: 1 }} title="Repair the relation" />
+
+<Exercise kind="number" prompt="How many different functions are there from a 3-element set to a 2-element set?" answer={8} hint="Each of the 3 inputs independently picks one of 2 outputs." explain="$2 \times 2 \times 2 = 2^3 = 8$." />
+
+<Exercise kind="number" prompt="How many bijections are there from $\{1, 2, 3\}$ to $\{a, b, c\}$?" answer={6} hint="1 has 3 choices, then 2 has 2, then 3 has 1." explain="$3 \times 2 \times 1 = 3! = 6$." />
+
+</Try>

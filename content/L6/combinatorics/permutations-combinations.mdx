@@ -1,0 +1,96 @@
+---
+id: permutations-combinations
+title: "Permutations & Combinations"
+level: L6
+topic: combinatorics
+summary: "Thread beads on a string: the first slot has n choices, the next n − 1, and so on. Then forget the order and every handful has been counted k! times."
+prerequisites: [multiplication, factors-primes]
+next: [pascals-triangle, pigeonhole, probability-basics]
+tags: [puzzles]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Combination (https://en.wikipedia.org/wiki/Combination)"
+  - "Wikipedia: Permutation (https://en.wikipedia.org/wiki/Permutation)"
+  - "Richard P. Stanley, Enumerative Combinatorics, Vol. 1, 2nd ed., §1.1–1.2 (Cambridge University Press, 2012)"
+  - "Kenneth H. Rosen, Discrete Mathematics and Its Applications, 8th ed., §6.1–6.3 (McGraw-Hill, 2019)"
+realWorld: "Lottery odds (1 in 13,983,816 for picking 6 of 49), poker hands, PIN and password strength, seating plans and tournament schedules all come from these two formulas. Geneticists use them to count possible gene combinations, and engineers to count how many test cases a system needs."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Four beads, a string with two spots. How many different strings can you make?" />
+
+<BeadArrangements n={4} k={2} controls={false} title="Make a bead string" />
+
+Tap beads to thread them. Each string you make gets a tick in the list below. Can you find them all — and guess how many there are before you finish?
+
+</Hook>
+
+<Play>
+
+Change the number of beads <M t="n" /> and slots <M t="k" />. The little number under each slot is how many beads were still free when you filled it.
+
+<BeadArrangements n={5} k={3} title="Beads and slots" />
+
+<Dot pose="point" say="First slot: 5 choices. Second: 4 left. Third: 3 left. Multiply!" />
+
+</Play>
+
+<See>
+
+**Order matters** (a string, a race podium, a PIN): multiply the shrinking choices. That's a **permutation**:
+
+<M display t="5 \times 4 \times 3 = 60 = \frac{5!}{2!}" />
+
+where <M t="n! = n \times (n-1) \times \cdots \times 1" /> ("n factorial").
+
+Now switch **order matters** to **no**. The strings ABC, ACB, BAC, BCA, CAB, CBA are one *handful* <M t="\{A, B, C\}" />. Each handful of 3 was counted <M t="3! = 6" /> times, so divide.
+
+<BeadArrangements n={5} k={3} order={false} title="Handfuls instead of strings" />
+
+Analogy: a podium vs a team photo — gold/silver/bronze order matters, a team is just who's in it. Where it breaks: a photo *does* have an order left to right; "combination" means we've agreed to ignore it.
+
+<Depth level="student">
+
+The number of combinations is written <M t="\binom{n}{k}" /> ("n choose k"):
+
+<M display t="\binom{n}{k} = \frac{n!}{k!\,(n-k)!}" />
+
+Useful facts: <M t="\binom{n}{k} = \binom{n}{n-k}" /> (choosing who's in = choosing who's out), and <M t="\binom{n}{0} = \binom{n}{n} = 1" /> with <M t="0! = 1" />. With repeats allowed and order mattering, there are <M t="n^k" /> strings.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Permutations and combinations** of <M t="k" /> things from <M t="n" />:
+
+<LinkedFormula
+  tex="\binom{[[n: n]]}{[[k: k]]} = \frac{n!/(n-k)!}{[[kfact: k!]]} = [[count: \frac{n!}{k!\,(n-k)!}]]"
+  links={{ n: { c: 1, label: "n — beads to choose from" }, k: { c: 2, label: "k — slots" }, kfact: { c: 3, label: "k! — orders of one handful" }, count: { c: 5, label: "the count" } }}
+/>
+
+<BeadArrangements n={4} k={3} order={false} title="Hover a symbol to see its part" />
+
+<Depth level="rigorous">
+
+By the **product rule**, injective maps from a <M t="k" />-set into an <M t="n" />-set number <M t="n^{\underline{k}} = n(n-1)\cdots(n-k+1)" /> (the falling factorial). The symmetric group <M t="S_k" /> acts freely on these by permuting the domain, and the orbits are exactly the <M t="k" />-subsets of the target; each orbit has size <M t="k!" />, so <M t="\binom{n}{k} = n^{\underline{k}}/k!" /> (orbit counting). This "count ordered, then divide by the symmetry" principle is the double-counting technique behind most of combinatorics. Multisets of size <M t="k" /> from <M t="n" /> types (repetition, no order) number <M t="\binom{n+k-1}{k}" /> (stars and bars).
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="8 runners race. How many ways can gold, silver and bronze be awarded?" answer={336} hint="Order matters: $8 \times 7 \times 6$." explain="$8 \times 7 \times 6 = 336$." />
+
+<BeadArrangements n={4} k={2} order={false} controls={false} task={{ on: "found", prompt: "Find all handfuls of 2 beads from 4 (order doesn't matter).", target: 6 }} title="Every handful" />
+
+<Exercise kind="number" prompt="A pizza place has 7 toppings. How many different pizzas with exactly 3 toppings?" answer={35} hint="Order doesn't matter: $\binom{7}{3}$." explain="$\frac{7 \cdot 6 \cdot 5}{3!} = \frac{210}{6} = 35$." />
+
+<BeadArrangements n={6} k={2} task={{ on: "count", prompt: "Set the sliders and the order switch so the count is exactly **20**.", target: 20 }} title="Hit 20" />
+
+<Exercise kind="number" prompt="In how many ways can the letters of the word MATH be arranged?" answer={24} hint="4 different letters, all used, order matters." explain="$4! = 24$." />
+
+</Try>

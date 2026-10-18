@@ -1,0 +1,94 @@
+---
+id: set-theory
+title: "Sets & Venn Diagrams"
+level: L6
+topic: sets
+summary: "A set is a bag of things. Union, intersection, difference and complement are AND/OR/NOT in disguise — shade them on Venn diagrams and count with inclusion–exclusion."
+prerequisites: [logic]
+next: [relations-functions, probability-basics, cardinality]
+tags: [history]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Set (mathematics) (https://en.wikipedia.org/wiki/Set_(mathematics))"
+  - "John Venn, On the Diagrammatic and Mechanical Representation of Propositions and Reasonings, Philosophical Magazine 10 (1880)"
+  - "Paul R. Halmos, Naive Set Theory, §1–5 (Van Nostrand, 1960)"
+  - "Kenneth H. Rosen, Discrete Mathematics and Its Applications, 8th ed., §2.1–2.2 (McGraw-Hill, 2019)"
+realWorld: "Every database query (SQL's JOIN, UNION, EXCEPT), every search filter (“size M AND colour blue AND NOT sold out”) and every survey count of “people who like both” is set algebra. Probability is built on it too: events are sets."
+---
+
+<Hook>
+
+<Dot pose="wave" say="20 kids like cats, 15 like dogs, 8 like both. How many like at least one?" />
+
+<VennDiagram names={["Cats", "Dogs"]} counts={[7, 12, 7, 8]} task={{ on: "size", prompt: "Shade every region of kids who like cats **or** dogs and read the total.", target: 27 }} title="Pet survey" />
+
+Not <M t="20 + 15 = 35" /> — the 8 who like both would be counted twice!
+
+</Hook>
+
+<Play>
+
+A **set** is a collection of things, its **elements**. Each circle is a set; the box <M t="U" /> is everything we're talking about. Tap regions to shade them; the name of what you shaded appears on top.
+
+<VennDiagram title="Shade anything" />
+
+<Dot pose="point" say="Shade the middle only — that's A ∩ B, the things in both." />
+
+</Play>
+
+<See>
+
+Now type a set expression and watch its region light up. <M t="\cup" /> is **union** (in A *or* B), <M t="\cap" /> is **intersection** (in A *and* B), <M t="A \setminus B" /> is **difference** (in A but *not* B), and <M t="A^c" /> is the **complement** (*not* in A).
+
+<VennDiagram sets={3} mode="build" expr="A ∩ (B ∪ C)" title="Type a set expression" />
+
+Each region is one row of a truth table: "in A? in B? in C?". With 3 sets there are <M t="2^3 = 8" /> regions — 7 inside the circles, 1 outside. So set laws are logic laws: <M t="(A \cup B)^c = A^c \cap B^c" /> is De Morgan again.
+
+Analogy: sets are bags, Venn circles are hoops on the floor. Where it breaks: a set has no order and no repeats, and an element is simply in or out — you can't hold "half" an element.
+
+<Depth level="student">
+
+**Inclusion–exclusion.** Adding <M t="|A|" /> and <M t="|B|" /> counts the overlap twice, so subtract it once:
+
+<M display t="|A \cup B| = |A| + |B| - |A \cap B|" />
+
+For three sets, add back the triple overlap:
+
+<M display t="\begin{aligned} |A \cup B \cup C| &= |A| + |B| + |C| \\ &\quad - |A \cap B| - |A \cap C| - |B \cap C| \\ &\quad + |A \cap B \cap C| \end{aligned}" />
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Set operations** are defined by membership, element by element:
+
+<LinkedFormula
+  tex="x \in [[A: A]] \cup [[B: B]] \iff x \in [[A: A]] \lor x \in [[B: B]], \qquad [[shade: |A \cup B|]] = |A| + |B| - |A \cap B|"
+  links={{ A: { c: 1, label: "A — blue circle" }, B: { c: 2, label: "B — green circle" }, shade: { c: 5, label: "the shaded union" } }}
+/>
+
+<VennDiagram mode="build" expr="A ∪ B" counts={[5, 12, 7, 8]} title="Hover a symbol to see its part" />
+
+<Depth level="rigorous">
+
+Sets are determined by their elements (**extensionality**: <M t="A = B \iff \forall x\,(x \in A \leftrightarrow x \in B)" />). Within a universe <M t="U" />, the subsets of <M t="U" /> under <M t="\cup, \cap, {}^c" /> form a **Boolean algebra** isomorphic to the truth functions on membership, which is why every identity can be checked region by region (or row by row). Unrestricted comprehension <M t="\{x : \varphi(x)\}" /> is inconsistent — **Russell's paradox** with <M t="R = \{x : x \notin x\}" /> gives <M t="R \in R \iff R \notin R" /> — so axiomatic set theory (ZF) only allows separation <M t="\{x \in A : \varphi(x)\}" /> from an existing set <M t="A" />. The power set <M t="\mathcal{P}(A)" /> of an <M t="n" />-element set has <M t="2^n" /> elements.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="In a class, 18 play football, 12 play chess and 5 do both. How many do at least one?" answer={25} hint="$|A \cup B| = |A| + |B| - |A \cap B|$." explain="$18 + 12 - 5 = 25$." />
+
+<VennDiagram goal="A \ B" task={{ on: "match", prompt: "Shade exactly the hatched region. What is its name?", target: 1 }} title="Match the hatching" />
+
+<VennDiagram sets={3} mode="build" expr="" goal="(A ∩ B) \ C" task={{ on: "match", prompt: "Write an expression for the hatched region.", target: 1 }} title="Name the region" />
+
+<Exercise kind="choice" prompt="Which set equals $(A \cup B)^c$?" choices={["$A^c \\cup B^c$", "$A^c \\cap B^c$", "$A \\cap B$", "$A \\setminus B$"]} answer={1} hint="Outside the union means outside both circles." explain="De Morgan: not (in A or in B) = not in A and not in B." />
+
+<Exercise kind="number" prompt="How many subsets does $\{a, b, c, d\}$ have (count $\emptyset$ and the whole set)?" answer={16} hint="Each element is either in or out." explain="$2^4 = 16$." />
+
+</Try>

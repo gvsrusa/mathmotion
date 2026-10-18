@@ -1,0 +1,99 @@
+---
+id: pascals-triangle
+title: "Pascal's Triangle"
+level: L6
+topic: combinatorics
+summary: "Each number is the sum of the two above it — and also the number of routes down to it. Those routes are combinations, the rows expand (a + b)ⁿ, and the odd numbers draw a fractal."
+prerequisites: [permutations-combinations]
+next: [distributions, probability-basics, sequences]
+tags: [nature, history]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Pascal's triangle (https://en.wikipedia.org/wiki/Pascal%27s_triangle)"
+  - "Blaise Pascal, Traité du triangle arithmétique (1665)"
+  - "Yang Hui, Xiangjie Jiuzhang Suanfa (1261) — the triangle in China, after Jia Xian (c. 1050)"
+  - "Wikipedia: Sierpiński triangle (https://en.wikipedia.org/wiki/Sierpi%C5%84ski_triangle)"
+  - "Ronald L. Graham, Donald E. Knuth, Oren Patashnik, Concrete Mathematics, 2nd ed., §5.1 (Addison-Wesley, 1994)"
+realWorld: "A Galton board, a coin flipped n times, or a city-grid taxi ride all follow Pascal's numbers — they give the binomial probabilities used in quality control, genetics (Mendel's ratios) and A/B testing. Its mod-2 pattern shows up in cellular automata and in how some error-correcting codes are built."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Start at the top. You may only step down-left or down-right. How many different routes reach each spot?" />
+
+<PascalPaths rows={6} title="Count the routes" />
+
+Press ↙ and ↘ to walk. The number in each circle is how many routes end there.
+
+</Hook>
+
+<Play>
+
+Tap any circle: every edge that some route to it can use lights up. Each route must arrive from one of the two circles just above.
+
+<PascalPaths rows={8} title="Every route to a spot" />
+
+<Dot pose="point" say="Routes to a spot = routes to the spot above-left + routes to the spot above-right. That's the whole rule!" />
+
+</Play>
+
+<See>
+
+A route to row <M t="n" />, position <M t="k" /> is <M t="n" /> steps, of which exactly <M t="k" /> go right. Choosing *which* <M t="k" /> steps go right is a combination, so the number there is <M t="\binom{n}{k}" />.
+
+Now multiply out <M t="(a + b)^n" />. Every term picks <M t="a" /> or <M t="b" /> from each bracket — exactly like picking left or right at each step. Row <M t="n" /> gives the coefficients.
+
+<PascalPaths mode="binomial" rows={8} title="Rows are (a + b)ⁿ" />
+
+Colour only the odd numbers and zoom out — a triangle full of triangle-shaped holes appears: **Sierpiński's triangle**.
+
+<PascalPaths mode="mod" rows={32} title="Odd numbers draw a fractal" />
+
+Analogy: a ball rolling down a peg board. Where it breaks: the triangle counts routes exactly; a real ball takes one random route, so the numbers only describe how often over many balls.
+
+<Depth level="student">
+
+**Pascal's rule** in symbols, proved by the "last step" argument above:
+
+<M display t="\binom{n}{k} = \binom{n-1}{k-1} + \binom{n-1}{k}" />
+
+Each row sums to <M t="2^n" /> (all routes of length <M t="n" />), and the **binomial theorem** reads
+
+<M display t="(a+b)^n = \sum_{k=0}^{n} \binom{n}{k} a^{n-k} b^{k}." />
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Pascal's triangle**: the entry in row <M t="n" />, position <M t="k" /> counts routes, combinations and coefficients at once:
+
+<LinkedFormula
+  tex="[[cell: \binom{n}{k}]] = \#\{\text{routes with } [[right: k]] \text{ right and } [[left: n-k]] \text{ left steps}\}"
+  links={{ cell: { c: 5, label: "the chosen number (orange)" }, right: { c: 2, label: "↘ right steps (green edges)" }, left: { c: 1, label: "↙ left steps (blue edges)" } }}
+/>
+
+<PascalPaths rows={7} title="Hover a symbol to see its part" />
+
+<Depth level="rigorous">
+
+Define <M t="\binom{n}{k}" /> as the number of <M t="k" />-subsets of an <M t="n" />-set. Pascal's rule follows by splitting on whether a fixed element is chosen; with <M t="\binom{n}{0} = \binom{n}{n} = 1" />, induction on <M t="n" /> gives <M t="\binom{n}{k} = \frac{n!}{k!(n-k)!}" /> and the binomial theorem in any commutative ring. **Lucas' theorem**: for a prime <M t="p" />, <M t="\binom{n}{k} \equiv \prod_i \binom{n_i}{k_i} \pmod p" /> where <M t="n_i, k_i" /> are base-<M t="p" /> digits. For <M t="p = 2" />, <M t="\binom{n}{k}" /> is odd iff the binary digits of <M t="k" /> are a subset of those of <M t="n" /> (<M t="k \mathbin{\&} n = k" />) — the self-similar Sierpiński pattern, whose rows <M t="0" /> to <M t="2^m - 1" /> contain <M t="3^m" /> odd entries.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="What number sits in row 6, position 2 (counting from 0)?" answer={15} hint="$\binom{6}{2} = \frac{6 \cdot 5}{2}$." explain="$\binom{6}{2} = 15$." />
+
+<PascalPaths rows={8} task={{ on: "value", prompt: "Walk (or tap) to a spot that 35 routes lead to.", target: 35 }} title="Find 35" />
+
+<Exercise kind="number" prompt="What is the sum of the numbers in row 10?" answer={1024} hint="Each route of 10 steps is a string of 10 L/R choices." explain="$2^{10} = 1024$." />
+
+<Exercise kind="choice" prompt="In $(a + b)^4$, what is the coefficient of $a^2 b^2$?" choices={["$4$", "$6$", "$8$", "$12$"]} answer={1} hint="Row 4 is 1, 4, 6, 4, 1." explain="$\binom{4}{2} = 6$." />
+
+<PascalPaths mode="mod" rows={16} task={{ on: "row", prompt: "Rows 1 and 3 are **all odd**. Tap a number in the next row that is all odd.", target: 7 }} title="All-odd rows" />
+
+</Try>
