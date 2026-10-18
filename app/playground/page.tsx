@@ -4,7 +4,7 @@ import { ComplexMapper, PlaygroundTools, Plotter } from "@/components/ui/LazyToo
 
 export const metadata: Metadata = { title: "Playground" };
 
-const SOON = ["Fractal explorer", "Graph / network builder"];
+const SOON = ["Fractal explorer"];
 
 export default function Playground() {
   return (

@@ -20,7 +20,7 @@ Total nodes: 215.
 | Pkg | Lessons | Status |
 |---|---|---|
 | p3-a | logic, proofs, induction, set-theory, relations-functions, cardinality, permutations-combinations, pascals-triangle, pigeonhole | ✅ merged |
-| p3-b | graphs, trees-coloring, shortest-paths, markov-chains, random-walks, modular-arithmetic, euclid-algorithm, prime-distribution, fermat-rsa (+ generic **GraphNetwork**) | ⏳ |
+| p3-b | graphs, trees-coloring, shortest-paths, markov-chains, random-walks, modular-arithmetic, euclid-algorithm, prime-distribution, fermat-rsa (+ generic **GraphNetwork**, now in Playground) | ✅ merged |
 | p3-c | algorithms-complexity, boolean-algebra, automata, turing-machines, godel-incompleteness | ✅ merged |
 | p3-d | slope-fields, growth-models, harmonic-oscillator, phase-portraits, stability, lotka-volterra, sir-model, numerical-methods, gradient-descent, linear-programming | ✅ merged |
 | p3-e | heat-equation, wave-equation, laplace-equation, separation-of-variables, fourier-series (**Epicycles**), fourier-transform, laplace-transform | ✅ merged |
