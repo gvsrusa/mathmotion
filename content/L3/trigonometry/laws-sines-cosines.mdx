@@ -1,0 +1,101 @@
+---
+id: laws-sines-cosines
+title: "Laws of Sines & Cosines"
+level: L3
+topic: trigonometry
+summary: "Pythagoras only works for right angles. Flex the triangle and watch it grow a correction term — and find the hidden circle every triangle sits in."
+prerequisites: [trig-identities, triangles]
+next: [vectors, dot-cross-product, polar-coordinates]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Law of cosines (https://en.wikipedia.org/wiki/Law_of_cosines)"
+  - "Wikipedia: Law of sines (https://en.wikipedia.org/wiki/Law_of_sines)"
+  - "Euclid, Elements II.12–13 (the law of cosines in geometric form)"
+  - "Stewart, Redlin & Watson, Precalculus: Mathematics for Calculus, §6.5–6.6"
+realWorld: "Before GPS, mapmakers measured whole countries by triangulation: measure one baseline carefully, then sight the angles to a distant hilltop and let the law of sines give the distances. Ships, phone towers and astronomers measuring the distance to nearby stars still use the same idea."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Drag the orange corner. Pythagoras says c² = a² + b²… does it?" />
+
+<TriangleSolver title="Is c² = a² + b²?" />
+
+Look at the last line under the triangle. Most of the time <M t="c^2" /> is **not** <M t="a^2 + b^2" />. There is an extra orange piece. When does it disappear?
+
+</Hook>
+
+<Play>
+
+Move corner C around. Try to make the orange "correction" exactly 0.
+
+<TriangleSolver C={[6, 7]} title="Flex the triangle" />
+
+<Dot pose="think" say="The correction vanished when C was exactly 90°. What sign does it have when C is wider than 90°?" />
+
+Narrow angle at C: <M t="c" /> is **shorter** than Pythagoras predicts. Wide angle: **longer**. Right angle: Pythagoras is exactly right.
+
+</Play>
+
+<See>
+
+The correction is <M t="2ab\cos C" />. Cosine is positive for narrow angles, zero at 90° and negative for wide ones — exactly the pattern you found. That is the **law of cosines**.
+
+Now press **Circumcircle**. Every triangle fits in exactly one circle through its three corners.
+
+<TriangleSolver circle C={[10, 9]} title="One circle through all three corners" />
+
+The three ratios <M t="a/\sin A" />, <M t="b/\sin B" />, <M t="c/\sin C" /> are always equal — each is the circle's **diameter**. That is the **law of sines**: big angles sit opposite long sides.
+
+Analogy: a door hinge. Open it wider (bigger C) and the gap c grows. Where it breaks: the gap grows unevenly — it follows cosine, not a straight line.
+
+<Depth level="student">
+
+**Proof of the law of cosines.** Put C at the origin with side <M t="b" /> along the x-axis, so <M t="A = (b, 0)" /> and <M t="B = (a\cos C, a\sin C)" />. Then <M t="c^2 = (a\cos C - b)^2 + a^2\sin^2 C = a^2(\cos^2 C + \sin^2 C) - 2ab\cos C + b^2" />, and <M t="\cos^2 + \sin^2 = 1" /> finishes it. **Law of sines:** the height from C is <M t="h = b\sin A = a\sin B" />, so <M t="a/\sin A = b/\sin B" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Law of cosines** and **law of sines.** In any triangle with sides <M t="a, b, c" /> opposite angles <M t="A, B, C" /> and circumradius <M t="R" />:
+
+<LinkedFormula
+  tex="[[c: c]]^2 = [[a: a]]^2 + [[b: b]]^2 - 2[[a: a]][[b: b]]\cos [[C: C]]"
+  links={{ a: { c: 1, label: "side a" }, b: { c: 2, label: "side b" }, c: { c: 3, label: "side c" }, C: { c: 5, label: "angle C" } }}
+/>
+
+<LinkedFormula
+  tex="\frac{[[a: a]]}{\sin A} = \frac{[[b: b]]}{\sin B} = \frac{[[c: c]]}{\sin [[C: C]]} = 2[[R: R]]"
+  links={{ a: { c: 1, label: "side a" }, b: { c: 2, label: "side b" }, c: { c: 3, label: "side c" }, C: { c: 5, label: "angle C" }, R: { c: 4, label: "R — circumradius" } }}
+/>
+
+<TriangleSolver circle title="Hover a symbol to find it" />
+
+**The ambiguous case.** Know an angle, the side next to it and the side opposite it (SSA)? Swing the opposite side like a compass — it can land on the base **twice**.
+
+<TriangleSolver mode="ssa" sideA={7} title="One angle, two sides… how many triangles?" />
+
+<Depth level="rigorous">
+
+The inscribed angle theorem gives <M t="a = 2R\sin A" />: the chord <M t="a" /> subtends a central angle <M t="2A" />, and a chord of a circle of radius <M t="R" /> subtending <M t="2A" /> has length <M t="2R\sin A" /> (for obtuse <M t="A" /> use <M t="\sin(\pi - A) = \sin A" />). In SSA, solving the law of cosines for <M t="c" /> gives <M t="c = b\cos A \pm \sqrt{a^2 - b^2\sin^2 A}" />: no triangle if <M t="a < b\sin A" />, one if <M t="a = b\sin A" /> or <M t="a \ge b" />, two if <M t="b\sin A < a < b" /> (with <M t="A" /> acute). The law of cosines is also <M t="|\mathbf{u}-\mathbf{v}|^2 = |\mathbf{u}|^2 + |\mathbf{v}|^2 - 2\,\mathbf{u}\cdot\mathbf{v}" /> — the dot product in disguise.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<TriangleSolver C={[6, 7]} task={{ prompt: "Drag C until the angle at C is a right angle ($90^\\circ$). The correction term vanishes.", on: "C", target: 90, tolerance: 1 }} />
+
+<Exercise kind="number" prompt="A triangle has $a = 7$, $b = 8$ and $C = 60^\circ$. Find $c$. (2 decimals)" answer={7.55} tolerance={0.01} hint="$c^2 = a^2 + b^2 - 2ab\cos C$ and $\cos 60^\circ = \frac12$." explain="$c^2 = 49 + 64 - 56 = 57$, so $c = \sqrt{57} \approx 7.55$." />
+
+<Exercise kind="number" prompt="In a triangle, $A = 30^\circ$, $B = 45^\circ$ and $a = 5$. Find $b$. (2 decimals)" answer={7.07} tolerance={0.01} hint="$\frac{a}{\sin A} = \frac{b}{\sin B}$." explain="$b = 5 \cdot \frac{\sin 45^\circ}{\sin 30^\circ} = 5\sqrt2 \approx 7.07$." />
+
+<TriangleSolver mode="ssa" sideA={4} task={{ prompt: "Change the sides until two different triangles fit.", on: "solutions", target: 2 }} />
+
+<Exercise kind="choice" prompt="$A = 30^\circ$, $b = 10$, $a = 5$. How many triangles are possible?" choices={["None", "Exactly one", "Two", "Infinitely many"]} answer={1} hint="Compare $a$ with the height $b\sin A$." explain="$b\sin A = 10 \cdot \frac12 = 5 = a$: side $a$ just touches the base, making exactly one (right) triangle." />
+
+</Try>

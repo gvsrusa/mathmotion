@@ -1,0 +1,100 @@
+---
+id: trig-identities
+title: "Identities as Geometry"
+level: L3
+topic: trigonometry
+summary: "The famous trig identities aren't rules to memorise — they are pictures. Two squares that always fill a third, and a rectangle that adds angles."
+prerequisites: [sine-cosine-waves, pythagoras]
+next: [laws-sines-cosines, dot-cross-product, euler-formula]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: List of trigonometric identities (https://en.wikipedia.org/wiki/List_of_trigonometric_identities)"
+  - "Wikipedia: Proofs of trigonometric identities — angle sum, geometric proof (https://en.wikipedia.org/wiki/Proofs_of_trigonometric_identities)"
+  - "Roger B. Nelsen, Proofs Without Words (MAA, 1993), 'Sine of the sum'"
+  - "Euclid, Elements I.47 (the Pythagorean theorem)"
+realWorld: "Computer graphics rotate every pixel of a game or a phone screen with the angle-sum formulas: turning by α and then by β must equal turning by α + β. Sound engineers use the same identities to understand why two notes played together beat, and GPS receivers use them to combine satellite signals."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Slide θ. The two coloured squares change size… but look at the bar on the right." />
+
+<IdentityTriangle theta={20} title="Two squares, always the same total" />
+
+However you tilt the triangle, the blue area plus the green area is **always exactly 1**. Not nearly 1. Exactly. Why?
+
+</Hook>
+
+<Play>
+
+The slanted side (orange) has length 1 — it is a radius of the unit circle. So the two shorter sides are <M t="\cos\theta" /> (across, blue) and <M t="\sin\theta" /> (up, green).
+
+<IdentityTriangle theta={55} title="Tilt the triangle" />
+
+<Dot pose="point" say="Make the green square as big as you can. What happens to the blue one?" />
+
+Pythagoras says the squares on the short sides add up to the square on the long side. The long side is 1, and <M t="1^2 = 1" />.
+
+</Play>
+
+<See>
+
+That is the first identity: <M t="\sin^2\theta + \cos^2\theta = 1" />. Now a harder question: what is <M t="\sin(\alpha + \beta)" />? Stack a β-triangle on top of an α-triangle and box them in.
+
+<IdentityTriangle mode="sum" alpha={30} beta={25} title="Adding two angles inside a rectangle" />
+
+The **right edge** has two pieces that add up to the left edge, <M t="\sin(\alpha+\beta)" />. On the **top edge**, <M t="\cos(\alpha+\beta)" /> plus a yellow piece equals the bottom, <M t="\cos\alpha\cos\beta" />.
+
+Analogy: two flights of stairs — total height is flight 1 plus flight 2. Where it breaks: flight 2 is tilted, so its height is <M t="\cos\alpha \sin\beta" />, not just <M t="\sin\beta" />.
+
+<Depth level="student">
+
+Each piece comes from one right triangle. The lower triangle has hypotenuse <M t="\cos\beta" /> at angle <M t="\alpha" />, so its legs are <M t="\cos\alpha\cos\beta" /> and <M t="\sin\alpha\cos\beta" />. The upper triangle has hypotenuse <M t="\sin\beta" />; its sides are perpendicular to the first, so the angle <M t="\alpha" /> reappears at its top corner, giving legs <M t="\cos\alpha\sin\beta" /> (up) and <M t="\sin\alpha\sin\beta" /> (across). Put <M t="\beta = \alpha" /> to get <M t="\sin 2\alpha = 2\sin\alpha\cos\alpha" /> and <M t="\cos 2\alpha = \cos^2\alpha - \sin^2\alpha" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The Pythagorean identity and the angle-sum formulas.**
+
+<LinkedFormula
+  tex="[[sin: \sin^2\theta]] + [[cos: \cos^2\theta]] = [[one: 1]]"
+  links={{ sin: { c: 2, label: "sin²θ — green square" }, cos: { c: 1, label: "cos²θ — blue square" }, one: { c: 5, label: "1 — square on the hypotenuse" } }}
+/>
+
+<LinkedFormula
+  tex="\begin{aligned}[[sum: \sin(\alpha+\beta)]] &= [[sacb: \sin\alpha\cos\beta]] \\ &\quad + [[casb: \cos\alpha\sin\beta]]\end{aligned}"
+  links={{ sum: { c: 5, label: "the angle α+β and its sides" }, sacb: { c: 1, label: "sin α cos β — lower right piece" }, casb: { c: 2, label: "cos α sin β — upper right piece" } }}
+/>
+
+<LinkedFormula
+  tex="\begin{aligned}[[sum: \cos(\alpha+\beta)]] &= [[cacb: \cos\alpha\cos\beta]] \\ &\quad - [[sasb: \sin\alpha\sin\beta]]\end{aligned}"
+  links={{ sum: { c: 5, label: "the angle α+β and its sides" }, cacb: { c: 4, label: "cos α cos β — bottom edge" }, sasb: { c: 3, label: "sin α sin β — top right piece" } }}
+/>
+
+<IdentityTriangle mode="sum" alpha={40} beta={20} title="Hover a piece of the formula" />
+
+<Depth level="rigorous">
+
+The picture proves the formulas for <M t="\alpha, \beta > 0" /> with <M t="\alpha + \beta < \frac{\pi}{2}" />. For all real angles, use rotation matrices: rotating by <M t="\beta" /> then by <M t="\alpha" /> is rotating by <M t="\alpha+\beta" />, so <M t="R_{\alpha}R_{\beta} = R_{\alpha+\beta}" /> with <M t="R_\theta = \begin{pmatrix}\cos\theta & -\sin\theta \\ \sin\theta & \cos\theta\end{pmatrix}" />. Multiplying out the left side and comparing entries gives both formulas. Equivalently, <M t="e^{i(\alpha+\beta)} = e^{i\alpha}e^{i\beta}" />; real and imaginary parts give cos and sin. The Pythagorean identity is <M t="\det R_\theta = 1" />, or <M t="|e^{i\theta}| = 1" />.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="An acute angle has $\sin\theta = 0.6$. What is $\cos\theta$?" answer={0.8} tolerance={0.001} hint="$\cos^2\theta = 1 - \sin^2\theta$." explain="$\cos^2\theta = 1 - 0.36 = 0.64$, and for an acute angle $\cos\theta = 0.8$." />
+
+<IdentityTriangle theta={60} task={{ prompt: "Tilt the triangle until the green square $\\sin^2\\theta$ is exactly $\\frac14$ of the total.", on: "sin2", target: 0.25, tolerance: 0.004 }} />
+
+<Exercise kind="number" prompt="Use $\sin(45^\circ + 30^\circ)$ to find $\sin 75^\circ$. (3 decimals)" answer={0.966} tolerance={0.002} hint="$\sin 45^\circ = \cos 45^\circ = \frac{\sqrt2}{2}$, $\sin 30^\circ = \frac12$, $\cos 30^\circ = \frac{\sqrt3}{2}$." explain="$\frac{\sqrt2}{2}\cdot\frac{\sqrt3}{2} + \frac{\sqrt2}{2}\cdot\frac12 = \frac{\sqrt6 + \sqrt2}{4} \approx 0.966$." />
+
+<IdentityTriangle mode="sum" alpha={20} beta={15} task={{ prompt: "Choose $\\alpha$ and $\\beta$ that add up to $60^\\circ$ — the left edge should read $\\sin 60^\\circ \\approx 0.866$.", on: "sinSum", target: 0.866, tolerance: 0.001 }} />
+
+<Exercise kind="choice" prompt="Put $\beta = \alpha$ in the cosine formula. What is $\cos 2\alpha$?" choices={["$\\cos^2\\alpha - \\sin^2\\alpha$", "$2\\cos\\alpha$", "$2\\sin\\alpha\\cos\\alpha$", "$1$"]} answer={0} hint="$\cos(\alpha+\beta) = \cos\alpha\cos\beta - \sin\alpha\sin\beta$." explain="With $\beta = \alpha$: $\cos 2\alpha = \cos^2\alpha - \sin^2\alpha$." />
+
+</Try>

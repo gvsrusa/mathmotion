@@ -1,0 +1,97 @@
+---
+id: dot-cross-product
+title: "Dot & Cross Products"
+level: L3
+topic: vectors-geom
+summary: "Two ways to multiply arrows. One measures a shadow and gives a number. The other measures an area and gives a brand-new arrow."
+prerequisites: [vectors, trig-identities]
+next: [inner-products, determinant, divergence-curl]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Dot product (https://en.wikipedia.org/wiki/Dot_product)"
+  - "Wikipedia: Cross product (https://en.wikipedia.org/wiki/Cross_product)"
+  - "Gilbert Strang, Introduction to Linear Algebra, 5th ed., §1.2 (Lengths and dot products)"
+  - "Stewart, Calculus: Early Transcendentals, §12.3–12.4"
+realWorld: "Physics measures work as force · distance: pushing a sled with a rope at an angle, only the shadow of the pull along the ground counts. Games light every surface with a dot product (how directly the light hits it), and the cross product gives each surface the arrow that points straight out of it. Torque on a spanner is a cross product too."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Shine a light straight down onto the blue arrow. The green arrow casts a yellow shadow. Can you make the shadow vanish?" />
+
+<DotCross title="An arrow's shadow on another arrow" />
+
+The yellow shadow grows, shrinks, and even flips **backwards**. Its length, times the blue arrow's length, is a single number called the **dot product**.
+
+</Hook>
+
+<Play>
+
+Drag both tips. Watch the sign in the readout.
+
+<DotCross u={[4, 0]} v={[3, 3]} title="Drag the tips" />
+
+<Dot pose="think" say="When is u·v positive? Zero? Negative? Look at the angle between them." />
+
+Narrow angle: the shadow points along <M t="\mathbf{u}" />, positive. Right angle: no shadow, zero. Wide angle: the shadow points backwards, negative.
+
+</Play>
+
+<See>
+
+Two recipes give the same number. **By parts:** <M t="\mathbf{u}\cdot\mathbf{v} = u_1v_1 + u_2v_2" />. **By picture:** the shadow has length <M t="|\mathbf{v}|\cos\theta" />, so <M t="\mathbf{u}\cdot\mathbf{v} = |\mathbf{u}||\mathbf{v}|\cos\theta" />.
+
+The **cross product** asks a different question: how much area do the two arrows span? The answer is an arrow standing straight up out of their parallelogram.
+
+<DotCross mode="cross" title="u × v stands up from the parallelogram (drag to orbit)" />
+
+Its length is the area, <M t="|\mathbf{u}||\mathbf{v}|\sin\theta" />. Swing <M t="\theta" /> past 180° and it flips to point down.
+
+Analogy: the dot product asks "how much do they agree?", the cross product "how much do they disagree?". Where it breaks: agreement is a plain number, but disagreement needs a direction — so the cross product only works in 3D.
+
+<Depth level="student">
+
+Why do the two dot-product recipes agree? Apply the law of cosines to the triangle with sides <M t="\mathbf{u}" />, <M t="\mathbf{v}" /> and <M t="\mathbf{u} - \mathbf{v}" />: <M t="|\mathbf{u}-\mathbf{v}|^2 = |\mathbf{u}|^2 + |\mathbf{v}|^2 - 2|\mathbf{u}||\mathbf{v}|\cos\theta" />. Expanding the left side in components gives <M t="|\mathbf{u}|^2 + |\mathbf{v}|^2 - 2(u_1v_1 + u_2v_2)" />. In components, <M t="\mathbf{u}\times\mathbf{v} = (u_2v_3 - u_3v_2,\ u_3v_1 - u_1v_3,\ u_1v_2 - u_2v_1)" />, and the right-hand rule fixes its direction.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Dot product** (a number) and **cross product** (a vector perpendicular to both):
+
+<LinkedFormula
+  tex="[[dot: \mathbf{u}\cdot\mathbf{v}]] = |[[u: \mathbf{u}]]|\,[[proj: |\mathbf{v}|\cos]] [[theta: \theta]] = u_1v_1 + u_2v_2"
+  links={{ dot: { c: 5, label: "u·v — the readout" }, u: { c: 1, label: "u — blue" }, proj: { c: 3, label: "the shadow of v on u" }, theta: { c: 4, label: "θ — the angle" } }}
+/>
+
+<DotCross u={[5, 2]} v={[-1, 4]} title="Hover a symbol to find it" />
+
+<LinkedFormula
+  tex="|[[cross: \mathbf{u}\times\mathbf{v}]]| = |[[u: \mathbf{u}]]|\,|[[v: \mathbf{v}]]|\sin[[theta: \theta]] = [[proj: \text{area}]]"
+  links={{ cross: { c: 5, label: "u × v — orange arrow" }, u: { c: 1, label: "u — blue" }, v: { c: 2, label: "v — green" }, theta: { c: 4, label: "θ — the angle" }, proj: { c: 3, label: "the parallelogram" } }}
+/>
+
+<Depth level="rigorous">
+
+The dot product is the standard inner product on <M t="\mathbb{R}^n" />: bilinear, symmetric and positive definite, with <M t="\mathbf{u}\cdot\mathbf{u} = |\mathbf{u}|^2" />. Cauchy–Schwarz, <M t="|\mathbf{u}\cdot\mathbf{v}| \le |\mathbf{u}||\mathbf{v}|" />, is what makes <M t="\cos\theta := \frac{\mathbf{u}\cdot\mathbf{v}}{|\mathbf{u}||\mathbf{v}|}" /> a valid definition of angle in any dimension. The cross product is defined only in <M t="\mathbb{R}^3" /> (and, in a weaker sense, <M t="\mathbb{R}^7" />): it is bilinear and antisymmetric, <M t="\mathbf{v}\times\mathbf{u} = -\mathbf{u}\times\mathbf{v}" />, and <M t="\mathbf{w}\cdot(\mathbf{u}\times\mathbf{v}) = \det[\mathbf{w}\ \mathbf{u}\ \mathbf{v}]" />. Lagrange's identity <M t="|\mathbf{u}\times\mathbf{v}|^2 + (\mathbf{u}\cdot\mathbf{v})^2 = |\mathbf{u}|^2|\mathbf{v}|^2" /> is <M t="\sin^2\theta + \cos^2\theta = 1" /> in disguise.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Compute $(1, 2)\cdot(3, 4)$." answer={11} tolerance={0.001} hint="Multiply matching parts, then add." explain="$1\cdot3 + 2\cdot4 = 3 + 8 = 11$." />
+
+<DotCross task={{ prompt: "Drag the tips so that $\\mathbf{u}\\cdot\\mathbf{v} = 0$ — the shadow disappears.", on: "dot", target: 0 }} />
+
+<Exercise kind="number" prompt="What is the angle (in degrees) between $(1, 0)$ and $(1, 1)$?" answer={45} tolerance={0.1} unit="°" hint="$\cos\theta = \frac{\mathbf{u}\cdot\mathbf{v}}{|\mathbf{u}||\mathbf{v}|}$." explain="$\cos\theta = \frac{1}{1\cdot\sqrt2}$, so $\theta = 45^\circ$." />
+
+<DotCross mode="cross" task={{ prompt: "Make the parallelogram's area exactly 6.", on: "area", target: 6, tolerance: 0.01 }} />
+
+<Exercise kind="choice" prompt="How does $\mathbf{v}\times\mathbf{u}$ compare with $\mathbf{u}\times\mathbf{v}$?" choices={["They are equal", "Same length, opposite direction", "It is twice as long", "It is always zero"]} answer={1} hint="Swap the order: the angle from v to u goes the other way round." explain="The area is the same but the right-hand rule flips: $\mathbf{v}\times\mathbf{u} = -\,\mathbf{u}\times\mathbf{v}$." />
+
+</Try>

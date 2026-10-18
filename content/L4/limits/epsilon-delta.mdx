@@ -1,0 +1,96 @@
+---
+id: epsilon-delta
+title: "The ε–δ Game"
+level: L4
+topic: limits
+summary: "A limit is a game you can always win. The challenger draws a thin band; the defender must trap the graph inside it. If the defender always has a move, the limit is real."
+prerequisites: [limits, absolute-value]
+next: [sequences-completeness, convergence-tests]
+tags: [puzzles]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: (ε, δ)-definition of limit (https://en.wikipedia.org/wiki/(%CE%B5,_%CE%B4)-definition_of_limit)"
+  - "Michael Spivak, Calculus, ch. 5 (Limits), 4th ed. (Publish or Perish, 2008)"
+  - "Stephen Abbott, Understanding Analysis, §4.2 (Functional limits), 2nd ed. (Springer, 2015)"
+  - "Judith Grabiner, Who Gave You the Epsilon? Cauchy and the Origins of Rigorous Calculus, American Mathematical Monthly 90 (1983)"
+realWorld: "Engineers play this game every day as 'tolerances'. A customer says the part must be within ±0.01 mm (that's ε). The engineer works out how precisely the machine's input must be set (that's δ) to guarantee it. If some δ always works, the process can be made as accurate as anyone asks."
+---
+
+<Hook>
+
+<Dot pose="wave" say="A game! I draw an orange band. You squeeze a blue window until the graph inside it turns all green." />
+
+<EpsilonDeltaGame title="Trap the graph" />
+
+Drag the blue **δ** handle, then press **Check δ**. Win, and the orange band gets thinner. Can you keep winning?
+
+</Hook>
+
+<Play>
+
+Play several rounds. Each time the challenger shrinks **ε**, you shrink **δ**.
+
+<EpsilonDeltaGame delta={0.4} title="Five rounds, thinner every time" />
+
+<Dot pose="point" say="Stuck? Press Hint to see the biggest δ that still wins." />
+
+Every round you can win: a small enough window always works. That is what "the limit is 1.5" really means.
+
+</Play>
+
+<See>
+
+Analogy: a factory tolerance. The customer (challenger) names how accurate the output must be; the machinist (defender) names how accurate the input must be. Where it breaks: a real machine has a smallest setting. Here δ can be **any** positive number, however tiny.
+
+Now the defender claims a **wrong** limit, 1.8. Win the easy rounds, then face ε = 0.25.
+
+<EpsilonDeltaGame L={1.8} title="A false claim: L = 1.8" />
+
+Near <M t="x = 1" /> the graph sits at 1.5, a gap of 0.3. Once ε is smaller than that, no δ can win. A false limit always loses some round.
+
+A **jump** loses too. The defender claims 2, right in the middle of the jump.
+
+<EpsilonDeltaGame expr="x < 1 ? x/2 + 1 : x/2 + 2" L={2} rounds={[1, 0.6, 0.4]} delta={0.3} title="A jump: L = 2?" />
+
+<Depth level="student">
+
+**Finding δ by algebra.** For <M t="f(x) = 2x + 1" />, <M t="a = 1" />, <M t="L = 3" />: <M t="|f(x) - 3| = 2|x - 1|" />, so <M t="|x - 1| < \frac{\varepsilon}{2}" /> wins. Choose <M t="\delta = \frac{\varepsilon}{2}" />. For <M t="x^2" /> at 2: <M t="|x^2 - 4| = |x-2|\,|x+2|" />. If <M t="\delta \le 1" /> then <M t="|x + 2| < 5" />, so <M t="\delta = \min\!\left(1, \frac{\varepsilon}{5}\right)" /> wins.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The ε–δ definition.** <M t="\lim_{x\to a} f(x) = L" /> means
+
+<LinkedFormula
+  tex="\begin{gathered}\forall\, [[eps: \varepsilon]] > 0\ \ \exists\, [[delta: \delta]] > 0: \\ 0 < |x - [[a: a]]| < [[delta: \delta]] \\ \implies |f(x) - [[L: L]]| < [[eps: \varepsilon]]\end{gathered}"
+  links={{ eps: { c: 5, label: "ε — the challenger's band" }, delta: { c: 1, label: "δ — the defender's window" }, a: { c: 4, label: "a — the dashed line" }, L: { c: 3, label: "L — the claimed limit" } }}
+/>
+
+<EpsilonDeltaGame delta={0.5} title="Hover a symbol to find it in the game" />
+
+"For every ε" is the challenger's move; "there exists δ" is the defender's reply. The order matters: δ may depend on ε.
+
+<Depth level="rigorous">
+
+**Negation.** <M t="\lim_{x\to a} f(x) \ne L" /> iff <M t="\exists\, \varepsilon > 0\ \forall\, \delta > 0\ \exists\, x" /> with <M t="0 < |x-a| < \delta" /> and <M t="|f(x) - L| \ge \varepsilon" />: one winning ε for the challenger. Quantifier order is essential — swapping to <M t="\exists\delta\,\forall\varepsilon" /> would force <M t="f \equiv L" /> near <M t="a" />. **Uniqueness:** if <M t="L \ne L'" /> were both limits, take <M t="\varepsilon = \frac{|L - L'|}{2}" />; a common window would put <M t="f(x)" /> within ε of both, contradicting the triangle inequality. The same game with "for every N there is n" defines limits of sequences.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="$f(x) = 2x + 1$, $a = 1$, $L = 3$. The challenger picks $\varepsilon = 0.1$. What is the largest δ that wins?" answer={0.05} tolerance={0.0005} hint="$|f(x) - 3| = 2|x - 1|$. When is that less than $0.1$?" explain="$2|x-1| < 0.1 \iff |x - 1| < 0.05$, so $\delta = 0.05$ (or anything smaller)." />
+
+<EpsilonDeltaGame delta={0.8} task={{ on: "wins", prompt: "Beat at least 3 different values of ε.", atLeast: 3 }} />
+
+<EpsilonDeltaGame expr="x < 1 ? x/2 + 1 : x/2 + 2" L={2} delta={0.3} task={{ on: "epsilon", prompt: "Be the challenger: set ε to $0.5$ or less, then Check — no δ can save the claim $L = 2$.", atMost: 0.5 }} />
+
+<Exercise kind="choice" prompt="To prove that a limit is not $L$, you must find…" choices={["one ε that beats every δ", "one δ that fails for every ε", "one x with $f(x) \\ne L$", "that $f(a) \\ne L$"]} answer={0} hint="The challenger only needs one winning move." explain="The negation is: there is an ε such that every δ lets some x escape the band." />
+
+<Exercise kind="number" prompt="$f(x) = x^2$, $a = 2$, $L = 4$, $\varepsilon = 0.5$. Find the largest winning δ (3 decimals)." answer={0.1213} tolerance={0.002} hint="Solve $x^2 < 4.5$ and $x^2 > 3.5$; which side is tighter?" explain="On the right $x < \sqrt{4.5} \approx 2.1213$ (δ ≈ 0.1213); on the left $x > \sqrt{3.5} \approx 1.8708$ (δ ≈ 0.1292). The tighter side wins: δ ≈ 0.1213." />
+
+</Try>

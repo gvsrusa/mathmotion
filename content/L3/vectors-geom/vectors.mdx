@@ -1,0 +1,98 @@
+---
+id: vectors
+title: "Vectors"
+level: L3
+topic: vectors-geom
+summary: "An arrow is a trip: how far, and which way. Add two trips by doing one after the other — tip to tail."
+prerequisites: [coordinate-plane, pythagoras]
+next: [dot-cross-product, span-basis, partial-derivatives]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Euclidean vector (https://en.wikipedia.org/wiki/Euclidean_vector)"
+  - "Gilbert Strang, Introduction to Linear Algebra, 5th ed., §1.1 (Vectors and linear combinations)"
+  - "Wikipedia: Parallelogram of force (https://en.wikipedia.org/wiki/Parallelogram_of_force)"
+realWorld: "A pilot flying into a crosswind adds two vectors — the plane's velocity and the wind's — to find where the plane actually goes. Game engines move every character with vectors, and engineers check that the force vectors on a bridge add up to zero so it stays still."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Walk along the blue arrow, then along the green one. Where do you end up?" />
+
+<VectorAdd title="Two trips make one" />
+
+You could walk blue-then-green, or green-then-blue. Two different paths… and they finish at **the same spot**, the tip of the orange arrow.
+
+</Hook>
+
+<Play>
+
+Drag the round tips. Each arrow is a **vector**: a length and a direction, nothing else. Where it starts doesn't matter, so we can slide it around.
+
+<VectorAdd u={[3, -2]} v={[2, 4]} components title="Drag the tips" />
+
+<Dot pose="point" say="Turn on Components. The orange arrow's steps across and up — where do they come from?" />
+
+The orange arrow's step across is blue's across plus green's across. Same for up. Adding vectors is adding their parts.
+
+</Play>
+
+<See>
+
+Write a vector as its two steps, <M t="\mathbf{u} = (u_1, u_2)" />. Then adding is just adding the matching parts:
+
+<M display t="(4, 1) + (1, 3) = (5, 4)" />
+
+The two dashed routes form a **parallelogram**, and the sum is its diagonal. Now stretch one arrow with a number <M t="k" />:
+
+<VectorAdd scalar u={[2, 1]} k={1.5} title="Multiply by a number" />
+
+<M t="k = 2" /> doubles the arrow. <M t="k = -1" /> flips it round. <M t="k = 0" /> shrinks it to a dot.
+
+Analogy: directions to a treasure — "3 steps east, 2 north". Where it breaks: a treasure map has a starting point, but a vector does not; the same arrow works from anywhere.
+
+<Depth level="student">
+
+The **length** of <M t="\mathbf{u} = (u_1, u_2)" /> comes from Pythagoras on its components: <M t="|\mathbf{u}| = \sqrt{u_1^2 + u_2^2}" />. Scaling multiplies the length: <M t="|k\mathbf{u}| = |k|\,|\mathbf{u}|" />. The parallelogram shows that <M t="\mathbf{u} + \mathbf{v} = \mathbf{v} + \mathbf{u}" />, and since a straight path is never longer than a bent one, <M t="|\mathbf{u} + \mathbf{v}| \le |\mathbf{u}| + |\mathbf{v}|" /> (the triangle inequality).
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Vector addition and scaling.** For <M t="\mathbf{u} = (u_1, u_2)" />, <M t="\mathbf{v} = (v_1, v_2)" /> and a number <M t="k" />:
+
+<LinkedFormula
+  tex="[[sum: \mathbf{u}+\mathbf{v}]] = ([[u: u_1]] + [[v: v_1]],\ [[u: u_2]] + [[v: v_2]])"
+  links={{ sum: { c: 5, label: "u + v — the diagonal" }, u: { c: 1, label: "u — blue" }, v: { c: 2, label: "v — green" } }}
+/>
+
+<LinkedFormula
+  tex="[[ku: k\mathbf{u}]] = (k u_1,\ k u_2)"
+  links={{ ku: { c: 3, label: "k·u — stretched u" } }}
+/>
+
+<VectorAdd u={[-3, 2]} v={[5, 2]} title="Hover a symbol to light it up" />
+
+<Depth level="rigorous">
+
+<M t="\mathbb{R}^2" /> with componentwise addition and scalar multiplication is a **vector space**: addition is associative and commutative with identity <M t="\mathbf{0}" /> and inverses <M t="-\mathbf{u}" />, and scaling distributes, <M t="k(\mathbf{u}+\mathbf{v}) = k\mathbf{u} + k\mathbf{v}" />, <M t="(k+l)\mathbf{u} = k\mathbf{u} + l\mathbf{u}" />. Geometrically a vector is an equivalence class of directed segments under translation; the parallelogram rule is well defined because translation preserves it. The Euclidean norm <M t="\|\mathbf{u}\| = \sqrt{u_1^2 + u_2^2}" /> satisfies the triangle inequality, with equality exactly when one vector is a non-negative multiple of the other.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<VectorAdd u={[1, 1]} v={[1, 0]} task={{ prompt: "Drag the tips so that $\\mathbf{u} + \\mathbf{v}$ is exactly 5 long (try a 3-4-5 triangle).", on: "sumLen", target: 5, tolerance: 0.001 }} />
+
+<Exercise kind="number" prompt="How long is the vector $(6, 8)$?" answer={10} tolerance={0.001} hint="$|\mathbf{u}| = \sqrt{u_1^2 + u_2^2}$." explain="$\sqrt{36 + 64} = \sqrt{100} = 10$." />
+
+<Exercise kind="number" prompt="What is the second component (the $y$ part) of $(2, 3) + (4, -1)$?" answer={2} tolerance={0.001} hint="Add the matching parts." explain="$(2+4,\ 3 + (-1)) = (6, 2)$." />
+
+<VectorAdd scalar u={[2, 1]} k={1} task={{ prompt: "Pick $k$ so that $k\\mathbf{u}$ points the opposite way and is twice as long.", on: "k", target: -2 }} />
+
+<Exercise kind="choice" prompt="Is $\mathbf{u} + \mathbf{v}$ always equal to $\mathbf{v} + \mathbf{u}$?" choices={["Yes, always", "Only if they point the same way", "Only if they are the same length", "Never"]} answer={0} hint="Look at the two dashed routes around the parallelogram." explain="Both routes end at the same corner of the parallelogram, so vector addition is commutative." />
+
+</Try>

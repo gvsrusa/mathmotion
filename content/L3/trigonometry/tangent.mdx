@@ -1,0 +1,93 @@
+---
+id: tangent
+title: "Tangent as Slope"
+level: L3
+topic: trigonometry
+summary: "Stretch the radius until it hits a wall. How high it lands is tan θ — and it's also how steep the radius is."
+prerequisites: [sine-cosine-waves, linear-functions]
+next: [trig-identities, polar-coordinates, derivatives]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Trigonometric functions — tangent (https://en.wikipedia.org/wiki/Trigonometric_functions)"
+  - "Stewart, Redlin & Watson, Precalculus: Mathematics for Calculus, §5.4 (More trigonometric graphs) and §6.2"
+  - "Gelfand & Saul, Trigonometry, ch. 3 (Birkhäuser, 2001)"
+realWorld: "Road signs that say '10% grade', wheelchair-ramp rules (at most 1 in 12), the pitch of a roof and the glide slope of a landing plane are all tangents: rise divided by run. Surveyors measure an angle and multiply by tan to find the height of a tree or a cliff without climbing it."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Push the orange point towards the very top. Watch the orange stick on the right… where does it go?" />
+
+<TangentCircle angle={1.1} graph={false} title="Stretch the radius to the wall" />
+
+Sine and cosine never get bigger than 1. But this third number, **tangent**, can be as big as you like — and at the very top of the circle it vanishes completely.
+
+</Hook>
+
+<Play>
+
+The dashed line is a **wall** standing at <M t="x = 1" />. Stretch the radius until it hits the wall. The height where it lands (orange) is <M t="\tan\theta" />.
+
+<TangentCircle angle={0.5} title="tan θ on the circle and as a graph" />
+
+<Dot pose="think" say="Drag to 45°. Why is tan exactly 1 there? Now get close to 90° — what happens to the graph?" />
+
+At 45° the radius climbs one unit for every unit it goes across, so it hits the wall at height 1.
+
+</Play>
+
+<See>
+
+There are **two triangles** with the same shape. The small one has sides <M t="\cos\theta" /> (across) and <M t="\sin\theta" /> (up). The big one has across = 1 and up = <M t="\tan\theta" />. Same shape means same ratio:
+
+<M display t="\frac{\tan\theta}{1} = \frac{\sin\theta}{\cos\theta}" />
+
+Up divided by across is exactly what a **slope** is. So <M t="\tan\theta" /> is the slope of the radius.
+
+<SlopeExplorer p={[0, 0]} q={[4, 3]} title="Slope = rise ÷ run = tan of the angle" />
+
+Analogy: a ramp. tan tells you how much the ramp rises for each step forward. Where it breaks: at 90° the "ramp" is a wall — it never moves forward at all, so "rise per step forward" has no answer. That is the asymptote on the graph.
+
+<Depth level="student">
+
+Because the radius line continues through the centre, the angles <M t="\theta" /> and <M t="\theta + \pi" /> give the **same line**, hence the same slope. So <M t="\tan" /> repeats every <M t="\pi" />, not every <M t="2\pi" />: <M t="\tan(\theta + \pi) = \tan\theta" />. It is undefined where <M t="\cos\theta = 0" />, i.e. at <M t="\theta = \frac{\pi}{2} + k\pi" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Tangent.** For any angle where <M t="\cos\theta \neq 0" />:
+
+<LinkedFormula
+  tex="[[tan: \tan\theta]] = \frac{[[sin: \sin\theta]]}{[[cos: \cos\theta]]} = \text{slope of the } [[radius: \text{radius}]]"
+  links={{ tan: { c: 5, label: "tan θ — height on the wall" }, sin: { c: 2, label: "sin θ — up" }, cos: { c: 1, label: "cos θ — across" }, radius: { c: 4, label: "the radius line" } }}
+/>
+
+<TangentCircle angle={2.4} title="Hover a symbol to light it up" />
+
+In a right triangle this is the familiar **opposite over adjacent**.
+
+<Depth level="rigorous">
+
+On <M t="\mathbb{R} \setminus \{\frac{\pi}{2} + k\pi\}" />, <M t="\tan = \sin/\cos" /> is smooth, odd and <M t="\pi" />-periodic, with vertical asymptotes at the excluded points. By the quotient rule <M t="\tan' = \frac{\cos^2 + \sin^2}{\cos^2} = \sec^2" />, which is positive, so <M t="\tan" /> is strictly increasing on each interval <M t="(-\frac{\pi}{2}, \frac{\pi}{2}) + k\pi" /> and maps it bijectively onto <M t="\mathbb{R}" />. Its inverse on the principal branch is <M t="\arctan: \mathbb{R} \to (-\frac{\pi}{2}, \frac{\pi}{2})" />, which turns a slope back into an angle.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="What is $\tan 45^\circ$?" answer={1} tolerance={0.001} hint="At 45° the up and across sides are equal." explain="$\sin 45^\circ = \cos 45^\circ$, so their ratio is $1$." />
+
+<TangentCircle angle={0.4} units="deg" graph={false} task={{ prompt: "Drag the point so that $\\tan\\theta = -1$.", on: "tan", target: -1, tolerance: 0.03 }} />
+
+<Exercise kind="choice" prompt="What is $\tan 90^\circ$?" choices={["$0$", "$1$", "Very large but finite", "Undefined"]} answer={3} hint="Can a vertical radius ever hit the wall $x = 1$?" explain="At 90° $\cos\theta = 0$: the radius is parallel to the wall and never meets it, so $\tan 90^\circ$ is undefined." />
+
+<Exercise kind="number" prompt="A ramp rises at $30^\circ$. Over $10$ m of ground, how many metres does it rise? (2 decimals)" answer={5.77} tolerance={0.01} unit="m" hint="Rise = run × tan(angle)." explain="$10 \tan 30^\circ = 10/\sqrt{3} \approx 5.77$ m." />
+
+<Exercise kind="choice" prompt="How often does the graph of $\tan\theta$ repeat?" choices={["Every $\\pi/2$", "Every $\\pi$", "Every $2\\pi$", "Never"]} answer={1} hint="Turning the radius half a turn gives the same line." explain="$\theta$ and $\theta + \pi$ point along the same line, which has the same slope: the period is $\pi$." />
+
+</Try>
