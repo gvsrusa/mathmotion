@@ -1,0 +1,114 @@
+---
+id: noether-theorem
+title: "Symmetry & Noether's Theorem"
+level: L9
+topic: gauge-symmetry
+summary: "If the laws look the same after a move, something is conserved. Shift in time gives energy, shift in space gives momentum, rotate gives angular momentum."
+prerequisites: [lagrangian-hamiltonian, lie-groups]
+next: [gauge-fiber-bundles]
+tags: [physics, history]
+depth: [intuition, student, rigorous]
+sources:
+  - "E. Noether, Invariante Variationsprobleme, Nachr. Ges. Wiss. Göttingen (1918) 235–257; English transl. M. A. Tavel, Transport Theory and Statistical Physics 1, 183 (1971)"
+  - "L. D. Landau & E. M. Lifshitz, Mechanics, 3rd ed. (Butterworth-Heinemann, 1976), §§6–9"
+  - "J. V. José & E. J. Saletan, Classical Dynamics: A Contemporary Approach (Cambridge, 1998), §3.2"
+  - "Wikipedia: Noether's theorem (https://en.wikipedia.org/wiki/Noether%27s_theorem)"
+  - "Wikipedia: Emmy Noether (https://en.wikipedia.org/wiki/Emmy_Noether)"
+realWorld: "Engineers trust energy conservation because physics does not change from one day to the next. Spacecraft navigation, figure-skater spins and gyroscopes rely on angular momentum, guaranteed by rotational symmetry. Electric charge conservation, which every circuit relies on, comes from a symmetry of the quantum phase."
+---
+
+<Hook>
+
+<Dot pose="wave" say="This ball rolls in a perfectly round bowl. Spin the bowl in your mind: does it look any different?" />
+
+<NoetherSymmetry worlds={false} world="central" symmetry="rotate" title="A ball in a round bowl" />
+
+The bowl looks the same after a rotation, and the pink graph — the ball's **angular momentum** — stays perfectly flat. That is not luck.
+
+</Hook>
+
+<Play>
+
+Pick a world, then pick a move. If the dashed (moved) contours sit exactly on the real ones, the world has that symmetry.
+
+<NoetherSymmetry world="ellipse" symmetry="rotate" />
+
+<Dot pose="point" say="Try the oval bowl: rotate it and the dashed lines miss. Now watch the pink graph wobble!" />
+
+Think of a perfectly level, endless ice rink: a puck slides on forever because no spot is special. The analogy breaks for energy, whose symmetry is a shift in **time**, not in place.
+
+</Play>
+
+<See>
+
+Every world has its own list of symmetries, and each symmetry protects one quantity:
+
+<NoetherSymmetry world="field" symmetry="shift" title="Gravity: sideways shift is a symmetry" />
+
+Uniform gravity pulls down, but every spot along the floor is the same. So sideways momentum <M t="p_x" /> is conserved, even though the ball speeds up and slows down vertically.
+
+Now try the **breathing bowl**: it is round, so <M t="L" /> stays flat, but its strength changes in time. Energy is no longer conserved — the bowl pumps it in and out.
+
+<NoetherSymmetry world="pulsing" symmetry="time" title="A bowl that changes in time" />
+
+<Depth level="student">
+
+Take a Lagrangian <M t="L(q, \dot q)" /> and a family of transformations <M t="q \to q + \epsilon\,\delta q" /> that leaves <M t="L" /> unchanged. Using the Euler–Lagrange equations <M t="\frac{d}{dt}\frac{\partial L}{\partial\dot q} = \frac{\partial L}{\partial q}" />:
+
+<M display t="0 = \delta L = \frac{\partial L}{\partial q}\delta q + \frac{\partial L}{\partial\dot q}\delta\dot q = \frac{d}{dt}\left(\frac{\partial L}{\partial\dot q}\,\delta q\right)." />
+
+For <M t="\delta q = (1, 0)" /> (shift in <M t="x" />) the charge is <M t="p_x" />. For a rotation <M t="\delta q = (-y, x)" /> it is <M t="L = x p_y - y p_x" />. For time translation, invariance of <M t="L" /> under <M t="t \to t + \epsilon" /> gives the conserved <M t="H = p\dot q - L" />, the energy.
+
+</Depth>
+
+<FormulaMorph
+  title="Three symmetries, three laws"
+  frames={["t \\to t + \\epsilon | \\Rightarrow | E", "x \\to x + \\epsilon | \\Rightarrow | p", "\\theta \\to \\theta + \\epsilon | \\Rightarrow | L", "\\psi \\to e^{i\\epsilon}\\psi | \\Rightarrow | Q"]}
+  captions={["Same laws tomorrow: energy is conserved.", "Same laws over there: momentum is conserved.", "Same laws in every direction: angular momentum is conserved.", "Same physics after a phase change: electric charge is conserved."]}
+/>
+
+<Depth level="rigorous">
+
+**Noether's first theorem (field version).** Let <M t="S = \int d^4x\,\mathcal L(\phi, \partial\phi)" /> and let a one-parameter group act by <M t="\phi \to \phi + \epsilon\,\delta\phi" />. Suppose that, off-shell, <M t="\delta\mathcal L = \partial_\mu K^\mu" />. Then
+
+<M display t="j^\mu = \frac{\partial\mathcal L}{\partial(\partial_\mu\phi)}\,\delta\phi - K^\mu" />
+
+satisfies <M t="\partial_\mu j^\mu = 0" /> on solutions, and <M t="Q = \int d^3x\,j^0" /> is conserved when fields fall off at infinity. Spacetime translations give the stress–energy tensor <M t="T^\mu{}_\nu" />; Lorentz transformations give angular momentum and boost charges; the global <M t="U(1)" /> of a complex field, <M t="\delta\phi = i\phi" />, gives <M t="j^\mu = i(\phi^*\partial^\mu\phi - \phi\,\partial^\mu\phi^*)" />. In Hamiltonian language a conserved <M t="Q" /> generates the symmetry via Poisson brackets, <M t="\{Q, H\} = 0" />. In quantum mechanics this becomes <M t="[\hat Q, \hat H] = 0" />, and <M t="e^{-i\epsilon\hat Q}" /> is the unitary symmetry: the Lie algebra of the symmetry group is the algebra of conserved charges. Noether's second theorem treats symmetries depending on arbitrary functions (gauge symmetries): they give identities, not new conservation laws.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Noether's theorem (1918).** Every continuous symmetry of the action gives a conserved quantity. For a symmetry <M t="q \to q + \epsilon\,\delta q" />:
+
+<LinkedFormula
+  tex="[[symmetry: \delta q]] \;\Longrightarrow\; Q = \frac{\partial L}{\partial \dot q}\,\delta q, \qquad \frac{dQ}{dt} = 0"
+  links={{ symmetry: { c: 5, label: "δq — the symmetry move" } }}
+/>
+
+<LinkedFormula
+  tex="\text{time} \to [[energy: E]], \quad \text{shift} \to [[momentum: p_x]], \quad \text{turn} \to [[angular: L]]"
+  links={{ energy: { c: 1, label: "E — energy" }, momentum: { c: 2, label: "pₓ — momentum" }, angular: { c: 4, label: "L — angular momentum" } }}
+/>
+
+<NoetherSymmetry world="free" symmetry="time" title="Hover a symbol to see its part" />
+
+Break the symmetry and the matching quantity is free to change. Emmy Noether proved this while helping Hilbert and Einstein understand energy in general relativity.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="A ball rolls in the oval bowl $V = \frac12(x^2 + 4y^2)$, which never changes in time. Which quantity is conserved?" choices={["Energy only", "Energy and angular momentum", "Momentum $p_x$ only", "Nothing"]} answer={0} hint="Is the oval round? Is it the same everywhere along $x$? Is it the same at every time?" explain="Only time-shift symmetry survives, so only energy is conserved." />
+
+<Exercise kind="number" prompt="A ball (mass 1) is at $(x, y) = (1.4, 0)$ with velocity $(v_x, v_y) = (0.2, 0.9)$. What is its angular momentum $L = x v_y - y v_x$?" answer={1.26} tolerance={0.01} hint="The $y v_x$ term is zero here." explain="$L = 1.4 \times 0.9 - 0 \times 0.2 = 1.26$." />
+
+<NoetherSymmetry world="free" task={{ on: "world", prompt: "Find the world where angular momentum is conserved but energy is **not**.", target: 4 }} />
+
+<NoetherSymmetry world="free" task={{ on: "symmetries", prompt: "Find a world with exactly **two** of the three symmetries.", target: 2 }} />
+
+<Exercise kind="choice" prompt="The phase symmetry $\psi \to e^{i\epsilon}\psi$ of quantum mechanics gives which conservation law?" choices={["Energy", "Electric charge (particle number)", "Angular momentum", "Mass"]} answer={1} hint="This symmetry rotates the phase of the wavefunction, not space or time." explain="Its Noether current is the probability / charge current, so charge is conserved." />
+
+</Try>

@@ -1,0 +1,109 @@
+---
+id: path-integrals-feynman
+title: "Path Integrals & Feynman Diagrams"
+level: L9
+topic: qft
+summary: "A quantum particle tries every path at once. Each path spins an arrow; add the arrows and almost all of them cancel, leaving the path of least action."
+prerequisites: [fields-fock-space, lagrangian-hamiltonian]
+next: [renormalization]
+tags: [physics, quantum]
+depth: [intuition, student, rigorous]
+sources:
+  - "R. P. Feynman & A. R. Hibbs, Quantum Mechanics and Path Integrals, emended ed. (Dover, 2010), ch. 2–4"
+  - "R. P. Feynman, QED: The Strange Theory of Light and Matter (Princeton, 1985), ch. 1–2 (arrows and stopwatches)"
+  - "A. Zee, Quantum Field Theory in a Nutshell, 2nd ed. (Princeton, 2010), ch. I.2–I.7"
+  - "Wikipedia: Path integral formulation (https://en.wikipedia.org/wiki/Path_integral_formulation)"
+  - "Wikipedia: Feynman diagram (https://en.wikipedia.org/wiki/Feynman_diagram)"
+realWorld: "Feynman diagrams are how particle physicists predict what comes out of collisions at the Large Hadron Collider. The same sum over paths explains why light reflects off a mirror at equal angles, and it powers lattice simulations that compute the mass of the proton."
+---
+
+<Hook>
+
+<Dot pose="think" say="To get from A to B, a ball takes one path. A quantum particle takes ALL of them. So why do we only ever see one?" />
+
+<PathSum hbarControl={false} hbar={0.15} title="Every path from A to B" />
+
+Each blue path on the left gets a little arrow on the right. Lay the arrows head to tail and the green total appears. Only the paths near the orange one really count.
+
+</Hook>
+
+<Play>
+
+Slide **ħ** up and down. Big ħ: every arrow points nearly the same way, so all paths matter. Small ħ: far paths spin wildly and cancel.
+
+<PathSum hbar={0.5} count={41} />
+
+<Dot pose="point" say="Press play to add the arrows one by one. Watch them curl into a spiral at both ends!" />
+
+Think of a crowd of people all shouting "here!" in rhythm: voices in step add up, voices out of step drown each other out. The analogy breaks because arrows can point any direction, not just "loud" or "quiet".
+
+</Play>
+
+<See>
+
+How fast does each arrow spin? By the path's **action** <M t="S" /> — kinetic minus potential energy, added up along the trip — divided by <M t="\hbar" />.
+
+<Depth level="student">
+
+For a particle of mass <M t="m" /> in a potential <M t="V" />, <M t="S[x] = \int_0^T \left(\tfrac12 m\dot x^2 - V(x)\right)dt" />. Our paths are <M t="x_\alpha(t) = x_{\text{cl}}(t) + \alpha\sin\frac{\pi t}{T}" />. For a free particle the cross term integrates to zero, so
+
+<M display t="S(\alpha) = S_{\text{cl}} + \frac{m\pi^2}{4T}\alpha^2." />
+
+Near <M t="\alpha = 0" /> the action barely changes (it is **stationary**), so those arrows agree. This is the Cornu spiral of Fresnel diffraction.
+
+</Depth>
+
+Switch to **thrown ball**. Now gravity is on, and the surviving path is a parabola: the path a ball really follows. Classical physics is what is left when the quantum arrows cancel.
+
+<PathSum scene="throw" hbar={0.08} count={61} title="A thrown ball, quantum style" />
+
+In field theory the "paths" are whole histories of the field. Expanding the sum in powers of the coupling turns it into pictures: **Feynman diagrams**. Lines are particles travelling; each vertex where lines meet costs one power of the coupling.
+
+<FormulaMorph
+  title="Diagrams as terms in a sum"
+  frames={["\\text{amplitude} | = | \\sum_{\\text{paths}} e^{iS/\\hbar}", "= | \\text{tree} | + | \\text{one loop} | + | \\cdots", "= | g^2 | (\\dots) | + | g^4 | (\\dots) | + | \\cdots"]}
+  captions={["Sum over all histories.", "Group them by diagram shape: no loops, one loop, …", "Each vertex brings a coupling g; small g means the first diagrams win."]}
+/>
+
+<Depth level="rigorous">
+
+**Time slicing.** With <M t="\epsilon = T/N" />, inserting <M t="N-1" /> resolutions of the identity gives
+
+<M display t="\langle x_b|e^{-iHT/\hbar}|x_a\rangle = \lim_{N\to\infty}\left(\frac{m}{2\pi i\hbar\epsilon}\right)^{N/2}\int\prod_{j=1}^{N-1}dx_j\; e^{iS_N/\hbar}," />
+
+<M display t="S_N = \sum_{j=0}^{N-1}\left[\frac{m(x_{j+1}-x_j)^2}{2\epsilon} - \epsilon V(x_j)\right]." />
+
+As <M t="\hbar\to0" /> stationary phase localises the integral on <M t="\delta S = 0" />, the Euler–Lagrange equations. In field theory <M t="Z[J] = \int\mathcal D\phi\,e^{i\int(\mathcal L + J\phi)}" />. Expanding <M t="e^{-i\int\frac{\lambda}{4!}\phi^4}" /> and applying Wick's theorem writes every correlation function as a sum of Feynman diagrams: propagators <M t="\frac{i}{p^2 - m^2 + i\epsilon}" /> on lines, <M t="-i\lambda" /> at vertices, an integral over each loop momentum. A Wick rotation <M t="t\to-i\tau" /> turns <M t="e^{iS/\hbar}" /> into the Boltzmann weight <M t="e^{-S_E/\hbar}" />, which links QFT to statistical mechanics (next lesson).
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The path integral.** The amplitude to go from <M t="A" /> to <M t="B" /> is a sum over every path, each weighted by a unit arrow turned by its action:
+
+<LinkedFormula
+  tex="[[sum: \langle B|A\rangle]] = \sum_{[[path: \text{paths}]]} e^{\,iS/[[hbar: \hbar]]}"
+  links={{ sum: { c: 2, label: "⟨B|A⟩ — the total arrow (amplitude)" }, path: { c: 1, label: "every path from A to B" }, hbar: { c: 3, label: "ħ — sets how fast arrows spin" } }}
+/>
+
+<PathSum hbar={0.2} count={41} hbarControl={false} title="Hover a symbol to see its part" />
+
+The probability is <M t="|\langle B|A\rangle|^2" />. When <M t="S \gg \hbar" />, only paths with <M t="\delta S = 0" /> survive: the **principle of least action**.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="A free particle ($m = 1$) goes straight from $x = 0$ to $x = 2$ in time $T = 1$. Its action is $S = \frac{m(\Delta x)^2}{2T}$. What is $S$?" answer={2} tolerance={0.01} hint="$\Delta x = 2$." explain="$S = \frac{1 \cdot 2^2}{2 \cdot 1} = 2$." />
+
+<Exercise kind="choice" prompt="As $\hbar \to 0$, which paths dominate the sum?" choices={["The longest paths", "All paths equally", "Paths near the one where the action is stationary", "Only paths that go backwards in time"]} answer={2} hint="Where do neighbouring arrows point the same way?" explain="Near a stationary point of $S$, nearby paths have nearly equal phases and add up; elsewhere the phases spin fast and cancel." />
+
+<PathSum hbar={1} count={41} task={{ on: "hbar", prompt: "Make the world classical: shrink $\\hbar$ below 0.05 and watch the total arrow shrink as the arrows spiral.", atMost: 0.05 }} />
+
+<PathSum hbar={0.3} count={41} hbarControl={false} task={{ on: "pick", prompt: "Highlight a path whose action is at least 1.5 more than the classical path's.", atLeast: 1.5 }} />
+
+<Exercise kind="choice" prompt="In QED each vertex brings a factor $\sqrt{\alpha}$ with $\alpha \approx 1/137$. Roughly how much smaller is a diagram with two extra vertices?" choices={["About 2 times", "About 137 times", "About 1000 times", "It is the same size"]} answer={1} hint="Two vertices give $(\sqrt\alpha)^2$." explain="Two extra vertices multiply the amplitude by $\alpha \approx 1/137$, which is why a few diagrams already give very precise predictions." />
+
+</Try>
