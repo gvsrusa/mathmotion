@@ -40,7 +40,7 @@ partial — either finish it or re-run the package (prompts below).
 | Pkg | Lessons | Status |
 |---|---|---|
 | p4-a | lagrangian-hamiltonian, symplectic-geometry, special-relativity, general-relativity | ✅ merged |
-| p4-b | complex-vector-spaces, wavefunctions-superposition, operators-observables, uncertainty, schrodinger-equation (+ **WavePacket**) | ⏳ |
+| p4-b | complex-vector-spaces, wavefunctions-superposition, operators-observables, uncertainty, schrodinger-equation (+ **WavePacket**) | ✅ merged |
 | p4-c | spin-bloch (**BlochSphere**), entanglement, density-matrices | ✅ merged |
 | p4-d | qubits-gates, deutsch-jozsa, grover, shor-qft, quantum-error-correction (+ **QuantumCircuit** → Playground) | ✅ merged |
 | p4-e | fields-fock-space, path-integrals-feynman, renormalization, noether-theorem, gauge-fiber-bundles | ⏳ |
