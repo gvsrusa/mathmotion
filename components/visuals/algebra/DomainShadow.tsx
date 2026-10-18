@@ -6,7 +6,7 @@ import { Line, MovablePoint, Plot, Point } from "mafs";
 import { Frame, Slider, fmt } from "../shared";
 import { Plane, type View } from "../Plane";
 import { useExprFn } from "@/lib/math/useExpr";
-import { sampleShadow } from "@/lib/math/algebra";
+import { sampleShadow, tailShadow } from "@/lib/math/algebra";
 import { TaskBanner, useTask, type TaskSpec } from "@/components/lesson/Task";
 import { useLink } from "@/components/lesson/LessonContext";
 import { useAnnounce } from "@/components/ui/Providers";
@@ -26,6 +26,7 @@ export type DomainShadowProps = {
 };
 
 const EPS = 1e-6;
+type Iv = { lo: number; hi: number; loOpen: boolean; hiOpen: boolean };
 
 /**
  * Domain & range as shadows: shine a light from above and the graph casts a shadow on the x-axis
@@ -48,8 +49,24 @@ export function DomainShadow({ expr = "x^2-2", a: a0, b: b0, view = { x: [-6, 6]
   const lf = useLink("f");
   const lp = useLink("probe");
   const has = !!sh && sh.pieces.length > 0;
-  const ymin = has ? sh.min : NaN;
-  const ymax = has ? sh.max : NaN;
+  // Range = what the graph reaches. Without sliders the graph runs on past the view, so add the
+  // outputs of the two off-screen tails too (1/x creeps toward 0 there but never gets it: open end).
+  const ranges = useMemo<Iv[]>(() => {
+    if (!sh || !sh.pieces.length || !f) return [];
+    const ivs: Iv[] = sh.range.map(([p, q]) => ({ lo: p, hi: q, loOpen: false, hiOpen: false }));
+    if (!restrict) for (const t of [tailShadow(f, view.x[1], 1), tailShadow(f, view.x[0], -1)]) if (t) ivs.push(t);
+    ivs.sort((p, q) => p.lo - q.lo || Number(p.loOpen) - Number(q.loOpen));
+    const out: Iv[] = [];
+    for (const iv of ivs) {
+      const last = out[out.length - 1];
+      const touches = last && (iv.lo < last.hi - 1e-12 || (Math.abs(iv.lo - last.hi) <= 1e-9 && !(iv.loOpen && last.hiOpen)));
+      if (!touches) out.push({ ...iv });
+      else if (iv.hi > last.hi || (iv.hi === last.hi && !iv.hiOpen)) [last.hi, last.hiOpen] = [iv.hi, iv.hiOpen];
+    }
+    return out;
+  }, [sh, f, restrict, view.x]);
+  const ymin = ranges.length ? ranges[0].lo : NaN;
+  const ymax = ranges.length ? ranges[ranges.length - 1].hi : NaN;
   const value = task ? { a: lo, b: hi, min: ymin, max: ymax, width: hi - lo }[task.on] : 0;
   const done = useTask(task, value);
   const name = label ?? expr;
@@ -73,7 +90,11 @@ export function DomainShadow({ expr = "x^2-2", a: a0, b: b0, view = { x: [-6, 6]
     if (w === "∞") return `${v} ${gt === "≤" ? "≥" : ">"} ${u}`;
     return u === w ? `${v} = ${u}` : `${u} ${gt} ${v} ${lt} ${w}`;
   };
-  const rangeText = has ? sh.range.map(([p, q]) => interval(p, q, yEnd, "y", () => true)).join(" or ") : "empty";
+  const rangeText = ranges.length ? ranges.map((iv) => interval(iv.lo, iv.hi, yEnd, "y", (t) => (t === iv.lo ? !iv.loOpen : !iv.hiOpen))).join(" or ") : "empty";
+  const holes = ranges.flatMap((iv) => [...(iv.loOpen ? [iv.lo] : []), ...(iv.hiOpen ? [iv.hi] : [])]).filter((v) => v > view.y[0] && v < view.y[1]);
+  const xHoles = has
+    ? [...new Set(sh.pieces.flat().filter((v) => v > lo + EPS && v < hi - EPS && !inX(v)).map((v) => Math.round(v * 100) / 100))]
+    : [];
   const domText = has ? sh.pieces.map(([p, q]) => interval(p, q, xEnd, "x", inX)).join(" or ") : "empty";
 
   const setEnds = (nl: number, nh: number) => {
@@ -116,10 +137,17 @@ export function DomainShadow({ expr = "x^2-2", a: a0, b: b0, view = { x: [-6, 6]
               {sh.pieces.map(([p, q]) => (
                 <Line.Segment key={`${p}-${q}`} point1={[p, 0]} point2={[q, 0]} color="var(--link-1)" weight={ld.on ? 12 : 8} opacity={0.75} />
               ))}
+              {xHoles.map((v) => (
+                <Point key={`xhole${v}`} x={v} y={0} color="var(--surface)" opacity={1} svgCircleProps={{ stroke: "var(--link-1)", strokeWidth: 2.5 }} />
+              ))}
             </g>
             <g {...lr.props}>
-              {sh.range.map(([p, q]) => (
+              {ranges.map(({ lo: p, hi: q }) => (
                 <Line.Segment key={`${p}-${q}`} point1={[0, Math.max(p, view.y[0])]} point2={[0, Math.min(q, view.y[1])]} color="var(--link-2)" weight={lr.on ? 12 : 8} opacity={0.75} />
+              ))}
+              {/* an output the graph only creeps toward (never reaches): a hollow hole in the shadow */}
+              {holes.map((v) => (
+                <Point key={`hole${v}`} x={0} y={v} color="var(--surface)" opacity={1} svgCircleProps={{ stroke: "var(--link-2)", strokeWidth: 2.5 }} />
               ))}
               {offHigh && <Point x={0} y={view.y[1] - 0.15} color="var(--link-2)" />}
               {offLow && <Point x={0} y={view.y[0] + 0.15} color="var(--link-2)" />}

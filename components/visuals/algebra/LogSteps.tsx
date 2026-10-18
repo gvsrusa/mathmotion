@@ -23,6 +23,14 @@ export type LogStepsProps = {
   task?: TaskSpec & { on: "steps" | "n" | "base" };
 };
 
+/** Ruler label for bᵏ: the plain number while it is short, else "bᵏ" so big powers don't collide. */
+const tick = (b: number, k: number) =>
+  b ** k < 10000 ? fmt(b ** k, 0) : (
+    <>
+      {b}
+      <tspan dy="-0.45em" fontSize="0.7em">{k}</tspan>
+    </>
+  );
 const nice = (v: number) => (v >= 1000 ? fmt(v, 0) : v >= 10 ? fmt(v, 1) : fmt(v, 3));
 
 /**
@@ -95,7 +103,7 @@ export function LogSteps({ base = 2, steps: s0 = 3, maxSteps = 5, editableBase =
               <g key={k}>
                 <line x1={linx(b ** k)} x2={linx(b ** k)} y1={52} y2={68} stroke="var(--link-5)" strokeWidth={1.5} />
                 {(k === 0 || linx(b ** k) - linx(b ** (k - 1)) > 30) && (
-                  <text x={linx(b ** k)} y={88} textAnchor="middle" fontSize={15} fill="var(--muted)" className="font-mono">{fmt(b ** k, 0)}</text>
+                  <text x={linx(b ** k)} y={88} textAnchor="middle" fontSize={15} fill="var(--muted)" className="font-mono">{tick(b, k)}</text>
                 )}
               </g>
             ))}
@@ -116,7 +124,7 @@ export function LogSteps({ base = 2, steps: s0 = 3, maxSteps = 5, editableBase =
         {Array.from({ length: maxSteps + 1 }, (_, k) => (
           <g key={k}>
             <line x1={lx(k)} x2={lx(k)} y1={Y - 8} y2={Y + 8} stroke="var(--ink)" strokeWidth={1.5} />
-            <text x={lx(k)} y={Y + 28} textAnchor="middle" fontSize={17} fill="var(--ink)" className="font-mono">{fmt(b ** k, 0)}</text>
+            <text x={lx(k)} y={Y + 28} textAnchor="middle" fontSize={17} fill="var(--ink)" className="font-mono">{tick(b, k)}</text>
             <text x={lx(k)} y={Y + 46} textAnchor="middle" fontSize={12} fill="var(--muted)" className="font-mono">{k}</text>
           </g>
         ))}

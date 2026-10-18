@@ -140,6 +140,8 @@ export function CompleteSquare({ a: a0 = 1, h: h0 = -1, k: k0 = -2, square = tru
             <MovablePoint
               point={V}
               color="var(--link-5)"
+              // snapping in constrain (not only onMove) lets the arrow keys step to the next half
+              constrain={([x, y]) => [Math.max(-5, Math.min(5, snap(x))), Math.max(-5.5, Math.min(5.5, snap(y)))]}
               onMove={([x, y]) => {
                 const nv: [number, number] = [Math.max(-5, Math.min(5, snap(x))), Math.max(-5.5, Math.min(5.5, snap(y)))];
                 if (nv[0] !== h || nv[1] !== k) {
