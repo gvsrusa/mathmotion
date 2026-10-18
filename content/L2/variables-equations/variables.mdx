@@ -1,0 +1,102 @@
+---
+id: variables
+title: "Variables as Boxes"
+level: L2
+topic: variables-equations
+summary: "A letter in maths is a box with a number hidden inside. Every box with the same label holds the same number — change one, change them all."
+prerequisites: [order-of-operations]
+next: [equations, polynomials, functions, logic]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Variable (mathematics) (https://en.wikipedia.org/wiki/Variable_(mathematics))"
+  - "Wikipedia: Expression (mathematics) (https://en.wikipedia.org/wiki/Expression_(mathematics))"
+  - "François Viète, In artem analyticem isagoge (1591) — letters for unknowns and givens"
+  - "OpenStax, Elementary Algebra 2e, §1.1 Use the Language of Algebra (Rice University, 2020)"
+realWorld: "A spreadsheet cell like B2 is a variable: change it and every formula using it updates. Phone plans (cost = 10 + 2 × gigabytes), recipes for n people and every computer program store numbers in named boxes."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Three boxes, all labelled x, plus 2 loose counters. How many counters altogether? It depends on what's inside…" />
+
+<VariableBoxes a={3} b={2} x={4} title="What's in the boxes?" />
+
+Slide **x**. Every box changes at once, because they all carry the same label. That is the whole idea of a **variable**: a name for a number that can change.
+
+</Hook>
+
+<Play>
+
+Now the lids are shut. You know the total is **17**. Can you work out how many counters each box holds?
+
+<VariableBoxes a={3} b={2} x={1} mystery={5} title="Mystery boxes" />
+
+Try a guess, check the total, then guess again. Too small? Go up. Too big? Go down.
+
+<Dot pose="think" say="Is there a quicker way than guessing? Take away the 2 loose counters first… then share the rest between 3 boxes." />
+
+</Play>
+
+<See>
+
+In algebra we write the picture as letters and numbers:
+
+- 3 boxes labelled x is <M t="3x" /> (which means <M t="3 \times x" />, or <M t="x + x + x" />).
+- 2 loose counters is <M t="+\,2" />.
+- The whole picture is the **expression** <M t="3x + 2" />.
+
+To **evaluate** it, put a number in the box and follow the order of operations: when <M t="x = 4" />, <M t="3x + 2 = 3 \cdot 4 + 2 = 14" />.
+
+**Where the box analogy breaks:** a real box can hold anything — a sock, a cat. A variable holds a number. And a box can hold only one thing at a time, but some sentences, like <M t="x + x = 2x" />, are true for *every* number you could put in.
+
+<FormulaMorph
+  title="Substitution"
+  frames={["3 | x | + | 2", "3 | \\cdot | (4) | + | 2", "12 | + | 2", "14"]}
+  captions={["The expression…", "…put 4 in the box…", "…multiply first…", "…then add."]}
+/>
+
+<Depth level="student">
+
+**Like terms.** Boxes with the same label can be counted together: <M t="2x + 5x = 7x" />. Different labels cannot: <M t="2x + 3y" /> stays as it is.
+
+**Brackets.** <M t="2(x + 1)" /> means two copies of "a box plus a counter": <M t="2x + 2" />. At <M t="x = 3" /> both give 8.
+
+**Coefficient and constant.** In <M t="3x + 2" />, 3 is the **coefficient** (how many boxes) and 2 is the **constant** (loose counters).
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Expression.** A variable stands for a number; an expression combines variables and numbers with operations:
+
+<LinkedFormula
+  tex="[[a: 3]][[x: x]] + [[b: 2]] \;\xrightarrow{\;[[x: x]] = 4\;}\; [[a: 3]] \cdot 4 + [[b: 2]] = [[value: 14]]"
+  links={{ x: { c: 1, label: "x — the box (variable)" }, a: { c: 2, label: "coefficient — how many boxes" }, b: { c: 3, label: "constant — loose counters" }, value: { c: 5, label: "the value of the expression" } }}
+/>
+
+<VariableBoxes a={3} b={2} x={4} title="Hover a symbol" />
+
+<Depth level="rigorous">
+
+**Variables formally.** An expression is a term built from constants, variables and operation symbols. An *assignment* maps each variable to a number, and evaluation extends it to every term by recursion on the expression tree (the order of operations fixes that tree). Two expressions are *equal as polynomials* when they agree under every assignment: <M t="2(x+1)" /> and <M t="2x+2" /> are the same polynomial by the distributive law. A variable occurring inside <M t="\sum_{i=1}^n" /> or <M t="\forall x" /> is *bound* (renaming it changes nothing); otherwise it is *free*, and the expression's value depends on it.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="If $x = 4$, what is $3x + 2$?" answer={14} hint="Put 4 in each box: $3 \cdot 4 + 2$." explain="$3 \times 4 = 12$, then $12 + 2 = 14$." />
+
+<VariableBoxes a={4} b={1} x={1} mystery={6} task={{ prompt: "Four boxes plus 1 counter make 25. Find what each box holds.", on: "x", target: 6 }} title="Crack the boxes" />
+
+<Exercise kind="choice" prompt="Which is the same as $x + x + x$?" choices={["$x^3$", "$3x$", "$x + 3$", "$3 + 3 + 3$"]} answer={1} hint="Three boxes with the same label." explain="Adding three copies of $x$ gives $3x$. ($x^3$ would be $x \cdot x \cdot x$.)" />
+
+<Exercise kind="number" prompt="Evaluate $2a + 5$ when $a = 7$." answer={19} hint="Multiply before adding." explain="$2 \times 7 = 14$ and $14 + 5 = 19$." />
+
+<Exercise kind="number" prompt="Evaluate $2(x + 1)$ when $x = 3$." answer={8} hint="Brackets first." explain="$3 + 1 = 4$, then $2 \times 4 = 8$." />
+
+</Try>

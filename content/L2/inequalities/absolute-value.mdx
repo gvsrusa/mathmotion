@@ -1,0 +1,96 @@
+---
+id: absolute-value
+title: "Absolute Value"
+level: L2
+topic: inequalities
+summary: "Absolute value forgets direction and keeps distance. Fold the number line at zero and −3 lands right on top of 3."
+prerequisites: [negative-numbers, coordinate-plane]
+next: [epsilon-delta, inequalities, functions, complex-rotation]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Absolute value (https://en.wikipedia.org/wiki/Absolute_value)"
+  - "Karl Weierstrass introduced the notation |x| (1841)"
+  - "OpenStax, Intermediate Algebra 2e, §2.7 Solve Absolute Value Inequalities (Rice University, 2020)"
+  - "Walter Rudin, Principles of Mathematical Analysis, 3rd ed., Theorem 1.33 (triangle inequality) (McGraw-Hill, 1976)"
+realWorld: "A thermostat set to 21 °C switches on when |temperature − 21| > 1. Factories accept a part if |size − target| ≤ tolerance. Error bars, GPS accuracy ('within 5 m') and the distance between two floors in a lift are all absolute values."
+---
+
+<Hook>
+
+<Dot pose="wave" say="−3 and 3 are on opposite sides of zero. But how far is each one from zero? Fold the line and see!" />
+
+<AbsoluteFold x={-3} title="Fold the number line at 0" />
+
+Press **Fold at a**. The left half swings over like a page in a book, and every negative number lands on its positive twin. −3 sits right on top of 3: both are **3 steps** from zero.
+
+</Hook>
+
+<Play>
+
+Drag the orange point anywhere (or use the arrow keys). The green arc shows its distance from the fold. Move the fold itself with the slider.
+
+<AbsoluteFold x={-2} center={1} movableCenter title="Distance from any point" />
+
+<Dot pose="think" say="With the fold at 1, which two numbers are exactly 3 away? Fold the line — where do they end up?" />
+
+</Play>
+
+<See>
+
+The **absolute value** <M t="|x|" /> is the distance from <M t="x" /> to 0. Distances are never negative:
+
+<M display t="\lvert -3 \rvert = 3, \quad \lvert 3 \rvert = 3, \quad \lvert 0 \rvert = 0" />
+
+More generally <M t="|x - a|" /> is the distance between <M t="x" /> and <M t="a" />. So <M t="|x - 1| = 3" /> asks for numbers 3 steps from 1: there are two, <M t="-2" /> and <M t="4" />.
+
+<AbsoluteFold x={-2} radius={3} graph title="Two solutions, one fold" />
+
+Folding turns the graph of <M t="y = x" /> into a **V**: <M t="y = |x|" />.
+
+**Lift analogy.** A lift goes from floor −2 (car park) to floor 3: it travels 5 floors, whichever way you go. **Where it breaks:** a lift trip has a direction; absolute value deliberately throws that away. You cannot tell from <M t="|x| = 3" /> whether <M t="x" /> was 3 or −3.
+
+<Depth level="student">
+
+**Piecewise rule.** <M t="|x| = x" /> if <M t="x \ge 0" />, and <M t="|x| = -x" /> if <M t="x < 0" /> (e.g. <M t="\lvert -5 \rvert = -(-5) = 5" />).
+
+**Equations.** <M t="|x - 2| = 5" /> means <M t="x - 2 = 5" /> or <M t="x - 2 = -5" />, so <M t="x = 7" /> or <M t="x = -3" />. <M t="|x| = -1" /> has no solution.
+
+**Inequalities.** <M t="|x| < 3" /> means <M t="-3 < x < 3" /> (within 3 of zero); <M t="|x| > 3" /> means <M t="x < -3" /> or <M t="x > 3" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Absolute value as distance.** For a distance <M t="d \ge 0" />:
+
+<LinkedFormula
+  tex="|[[x: x]] - [[a: a]]| = [[dist: d]] \iff [[x: x]] = [[a: a]] \pm [[dist: d]]"
+  links={{ x: { c: 5, label: "x — the point" }, a: { c: 1, label: "a — the fold (centre)" }, dist: { c: 2, label: "d — the distance" } }}
+/>
+
+<AbsoluteFold x={5} center={-1} movableCenter title="Hover x, a or d" />
+
+<Depth level="rigorous">
+
+**Definition and properties.** On <M t="\mathbb{R}" />, <M t="|x| = \max(x, -x) = \sqrt{x^2}" />. It satisfies <M t="|x| \ge 0" /> with equality iff <M t="x = 0" />, <M t="|xy| = |x||y|" />, and the **triangle inequality** <M t="|x + y| \le |x| + |y|" /> (add <M t="-|x| \le x \le |x|" /> and the same for <M t="y" />). Hence <M t="d(x, y) = |x - y|" /> is a metric, and <M t="|x - a| < \varepsilon" /> — "x is within ε of a" — is the language of limits and continuity. The fold is the map <M t="x \mapsto |x - a|" />: it identifies <M t="a - d" /> with <M t="a + d" />, so it is 2-to-1 away from <M t="a" />. On <M t="\mathbb{C}" />, <M t="|z| = \sqrt{z\bar{z}}" /> is again distance to 0.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="What is $\lvert -7 \rvert$?" answer={7} hint="How far is −7 from 0?" explain="−7 is 7 steps from 0, so $\lvert -7 \rvert = 7$." />
+
+<AbsoluteFold x={0} center={1} task={{ prompt: "Drag x so that it is exactly 4 away from 1 (that is, $|x - 1| = 4$).", on: "dist", target: 4 }} title="Four away from 1" />
+
+<Exercise kind="choice" prompt="Solve $|x - 2| = 5$." choices={["$x = 7$ only", "$x = -3$ or $x = 7$", "$x = 3$ or $x = -7$", "No solution"]} answer={1} hint="Go 5 steps left and 5 steps right from 2." explain="$2 - 5 = -3$ and $2 + 5 = 7$." />
+
+<AbsoluteFold x={2} radius={3} task={{ prompt: "Set r so that $|x| = r$ has no solution at all.", on: "solutions", target: 0 }} title="When are there no solutions?" />
+
+<Exercise kind="number" prompt="How far apart are $-3$ and $4$ on the number line?" answer={7} hint="Distance $= \lvert -3 - 4 \rvert$." explain="$\lvert -3 - 4 \rvert = \lvert -7 \rvert = 7$." />
+
+</Try>

@@ -1,0 +1,102 @@
+---
+id: systems-of-equations
+title: "Systems of Equations"
+level: L2
+topic: linear
+summary: "Two clues, two lines. The answer that fits both clues is the one point where the lines cross — unless they never meet at all."
+prerequisites: [linear-functions]
+next: [linear-programming, span-basis, matrix-transformations, determinant]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: System of linear equations (https://en.wikipedia.org/wiki/System_of_linear_equations)"
+  - "The Nine Chapters on the Mathematical Art, ch. 8 Fangcheng (c. 200 BCE – 100 CE) — elimination on counting boards"
+  - "Gilbert Strang, Introduction to Linear Algebra, 5th ed., §1.3 and §2.1 (Wellesley-Cambridge, 2016)"
+  - "OpenStax, Elementary Algebra 2e, §5.1–5.3 Solving Systems of Equations (Rice University, 2020)"
+realWorld: "Two phone plans — when do they cost the same? A shop sells adult and child tickets — how many of each, given the count and the takings? Mixing two juices to hit a sugar level, balancing chemical reactions and GPS position fixes all solve several equations at once."
+---
+
+<Hook>
+
+<Dot pose="think" say="I'm thinking of two numbers. They add to 6, and the second is 2 more than the first. Can a picture find them?" />
+
+<LineIntersection lines={[[-1, 6], [1, 2]]} editable={false} probe={[0, 0]} title="Two clues, two lines" />
+
+Every point on the blue line fits clue 1 (<M t="x + y = 6" />). Every point on the green line fits clue 2 (<M t="y = x + 2" />). Only the orange crossing point fits **both**: <M t="(2, 4)" />.
+
+</Hook>
+
+<Play>
+
+Slide the slopes <M t="m" /> and intercepts <M t="b" />. The crossing point slides too. Drag the pink test point onto a line and read which clues it satisfies.
+
+<LineIntersection lines={[[1, 1], [-1, 5]]} title="Move the lines" />
+
+<Dot pose="point" say="Make the two slopes equal. What happens to the crossing point? Now make the intercepts equal too!" />
+
+</Play>
+
+<See>
+
+A **system** is a set of equations that must all be true at once. Its **solution** is every pair <M t="(x, y)" /> that works in all of them — every point on all the lines.
+
+Two straight lines can meet in three ways:
+
+- **Once** — different slopes: exactly one solution.
+- **Never** — same slope, different intercepts (parallel): no solution.
+- **Everywhere** — the same line written twice: infinitely many solutions.
+
+**Detective analogy.** One clue ("taller than 1.6 m") leaves many suspects; a second clue ("wears red") narrows it to the person who fits both. **Where it breaks:** two clues that say the same thing in different words don't narrow anything — that is the "same line" case.
+
+<FormulaMorph
+  title="Solving by substitution"
+  frames={["x + y = 6 | ,\\; | y = x + 2", "x + (x + 2) = 6", "2x + 2 = 6", "x = 2 | ,\\; | y = 4"]}
+  captions={["Two equations.", "Replace y in the first by what clue 2 says it is.", "Now there's only one unknown.", "Solve, then put x back: y = 2 + 2."]}
+/>
+
+<Depth level="student">
+
+**Elimination.** Add or subtract whole equations to remove a variable:
+
+<M display t="\begin{aligned} x + y &= 10 \\ x - y &= 2 \end{aligned} \;\xrightarrow{\text{add}}\; 2x = 12 \;\Rightarrow\; x = 6,\; y = 4" />
+
+**Check** in both original equations: <M t="6 + 4 = 10" /> and <M t="6 - 4 = 2" />.
+
+**Spotting the case from slopes.** Rewrite each equation as <M t="y = mx + b" />. Different <M t="m" />: one solution. Same <M t="m" />, different <M t="b" />: none. Same both: infinitely many.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**A 2 × 2 linear system** and its solution — the intersection of two lines. When the slopes differ (<M t="m_1 \ne m_2" />):
+
+<LinkedFormula
+  tex="\begin{cases} [[line1: y = m_1 x + b_1]] \\ [[line2: y = m_2 x + b_2]] \end{cases} \Rightarrow [[sol: x = \tfrac{b_2 - b_1}{m_1 - m_2}]]"
+  links={{ line1: { c: 1, label: "first equation (blue line)" }, line2: { c: 2, label: "second equation (green line)" }, sol: { c: 5, label: "the crossing point's x" } }}
+/>
+
+<LineIntersection lines={[[2, -1], [-0.5, 4]]} editable={false} title="Hover an equation or the solution" />
+
+<Depth level="rigorous">
+
+**Matrix form.** The system <M t="a_1x + b_1y = c_1,\; a_2x + b_2y = c_2" /> is <M t="A\mathbf{v} = \mathbf{c}" /> with <M t="A = \begin{pmatrix} a_1 & b_1 \\ a_2 & b_2 \end{pmatrix}" />. It has a unique solution iff <M t="\det A = a_1b_2 - a_2b_1 \ne 0" />, given by Cramer's rule <M t="x = \frac{c_1 b_2 - c_2 b_1}{\det A}" />, <M t="y = \frac{a_1 c_2 - a_2 c_1}{\det A}" />. If <M t="\det A = 0" /> the rows are proportional (parallel lines) and the solution set is empty or a whole line, depending on whether <M t="\mathbf{c}" /> lies in the column space of <M t="A" />. In <M t="n" /> unknowns, Gaussian elimination (already in the Chinese *Nine Chapters*) reduces the system to echelon form; the solution set is empty or an affine subspace of dimension <M t="n - \operatorname{rank} A" />.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Solve $x + y = 10$ and $x - y = 2$. What is $x$?" answer={6} hint="Add the two equations: the $y$'s cancel." explain="$2x = 12$, so $x = 6$ (and $y = 4$)." />
+
+<LineIntersection lines={[[2, -1], [-1, 5]]} editable={false} hideAnswer probe={[-3, -3]} task={{ prompt: "Drag the pink point onto the solution of $y = 2x - 1$ and $y = -x + 5$.", on: "onBoth", target: 1 }} title="Find the crossing yourself" />
+
+<Exercise kind="choice" prompt="How many solutions does the system $y = 2x + 1$, $y = 2x + 3$ have?" choices={["None", "Exactly one", "Infinitely many"]} answer={0} hint="Compare the slopes and intercepts." explain="Same slope 2 but different intercepts: the lines are parallel and never meet." />
+
+<LineIntersection lines={[[1, 2], [-1, -1]]} task={{ prompt: "Change the green line so the system has infinitely many solutions.", on: "kind", target: 2 }} title="Make every point a solution" />
+
+<Exercise kind="number" prompt="Solve $y = 3x$ and $x + y = 8$. What is $x$?" answer={2} hint="Substitute $3x$ for $y$ in the second equation." explain="$x + 3x = 8$, so $4x = 8$ and $x = 2$ (then $y = 6$)." />
+
+</Try>

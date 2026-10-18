@@ -1,0 +1,91 @@
+---
+id: coordinate-plane
+title: "The Coordinate Plane"
+level: L2
+topic: linear
+summary: "Cross two number lines at zero and you get a map where every point has an address: across first, then up."
+prerequisites: [negative-numbers]
+next: [linear-functions, absolute-value, coordinate-geometry, vectors, geometric-transformations]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Cartesian coordinate system (https://en.wikipedia.org/wiki/Cartesian_coordinate_system)"
+  - "René Descartes, La Géométrie (appendix to Discours de la méthode, 1637)"
+  - "OpenStax, Elementary Algebra 2e, §3.1 Use the Rectangular Coordinate System (Rice University, 2020)"
+realWorld: "Maps and GPS (longitude across, latitude up), chess squares like e4, spreadsheet cells, game levels and every pixel on your screen are found by two numbers. Screens even count y downwards — the same idea with one axis flipped."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Three targets are hiding on this map. Can you reach A, B and C in order?" />
+
+<CoordinateGame point={[0, 0]} targets={[[3, 2], [-4, 1], [2, -3]]} title="Treasure map" />
+
+Each target has an address of two numbers. The first says how far **across**; the second says how far **up** (or down, if it is negative).
+
+</Hook>
+
+<Play>
+
+Drag the orange point, or click it and use the arrow keys. Watch the walk from the centre: blue goes across, green goes up or down.
+
+<CoordinateGame point={[3, 2]} quadrants title="Four quadrants" />
+
+<Dot pose="think" say="In which quadrant are both numbers negative? Where is a point whose y is 0?" />
+
+</Play>
+
+<See>
+
+Two number lines cross at their zeros. The across line is the **x-axis**; the up line is the **y-axis**; the crossing point <M t="(0, 0)" /> is the **origin**.
+
+A point's address is an **ordered pair** <M t="(x, y)" />: first walk <M t="x" /> along the x-axis, then <M t="y" /> parallel to the y-axis. Order matters: <M t="(3, 2)" /> and <M t="(2, 3)" /> are different places.
+
+The axes cut the plane into four **quadrants**, numbered I to IV counter-clockwise, starting top right.
+
+**Cinema analogy.** A seat ticket says "row 5, seat 12". **Where it breaks:** cinemas have no seat −3 and no row 2.5, but the plane has a point for every pair of real numbers — and it never ends.
+
+<Depth level="student">
+
+**Sign patterns.** Quadrant I is <M t="(+,+)" />, II is <M t="(-,+)" />, III is <M t="(-,-)" />, IV is <M t="(+,-)" />. Points with a 0 sit on an axis and belong to no quadrant.
+
+**Moving points.** Moving 5 left subtracts 5 from <M t="x" />: <M t="(3, -2) \to (-2, -2)" />. Moving up adds to <M t="y" />.
+
+**Distance along a line.** Points <M t="(1, 4)" /> and <M t="(6, 4)" /> share <M t="y" />, so they are <M t="6 - 1 = 5" /> apart.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Cartesian coordinates.** Every point of the plane corresponds to exactly one ordered pair of real numbers:
+
+<LinkedFormula
+  tex="P = ([[x: x]],\, [[y: y]]) \qquad [[origin: O = (0, 0)]]"
+  links={{ x: { c: 1, label: "x — how far across (from the origin)" }, y: { c: 2, label: "y — how far up or down" }, origin: { c: 5, label: "the origin, where the axes cross" } }}
+/>
+
+<CoordinateGame point={[-3, 4]} title="Hover x, y or the origin" />
+
+<Depth level="rigorous">
+
+**The plane as a product.** The coordinate plane is <M t="\mathbb{R}^2 = \mathbb{R} \times \mathbb{R}" />, the set of ordered pairs, where <M t="(a, b) = (c, d) \iff a = c \text{ and } b = d" />. Choosing an origin and two perpendicular, equally scaled axes gives a bijection between points of the Euclidean plane and <M t="\mathbb{R}^2" />. This dictionary turns geometry into algebra (Descartes, Fermat): lines become linear equations, circles become <M t="(x-a)^2 + (y-b)^2 = r^2" />, and distance becomes <M t="\sqrt{(x_2-x_1)^2 + (y_2-y_1)^2}" /> by Pythagoras. Other choices (oblique axes, polar coordinates) describe the same plane with different addresses.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<CoordinateGame point={[0, 0]} targets={[[-4, 1], [2, -3], [0, 5]]} hideTargetLabels task={{ prompt: "Visit $(-4, 1)$, then $(2, -3)$, then $(0, 5)$.", on: "hits", target: 3 }} title="Visit all three" />
+
+<Exercise kind="choice" prompt="In which quadrant is $(-3, -5)$?" choices={["I", "II", "III", "IV"]} answer={2} hint="Both numbers negative: left and down." explain="Left and down is the bottom-left quadrant, III." />
+
+<CoordinateGame point={[2, 2]} quadrants task={{ prompt: "Move the point into Quadrant IV.", on: "quadrant", target: 4 }} title="Quadrant IV" />
+
+<Exercise kind="number" prompt="The point $(3, -2)$ moves 5 units left. What is its new $x$-coordinate?" answer={-2} hint="Left means subtract from $x$." explain="$3 - 5 = -2$, so the point is now $(-2, -2)$." />
+
+<Exercise kind="choice" prompt="Where is the point $(4, 0)$?" choices={["On the x-axis", "On the y-axis", "In Quadrant I", "At the origin"]} answer={0} hint="Its y is 0: no height." explain="With $y = 0$ it sits on the x-axis, 4 units right of the origin." />
+
+</Try>

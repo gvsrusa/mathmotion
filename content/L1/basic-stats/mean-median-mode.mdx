@@ -1,0 +1,98 @@
+---
+id: mean-median-mode
+title: "Mean, Median & Mode"
+level: L1
+topic: basic-stats
+summary: "Put your data on a seesaw. The mean is the one spot where it balances; the median is the middle block; the mode is the tallest stack."
+prerequisites: [division]
+next: [charts, clt, probability-basics, regression]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Arithmetic mean (https://en.wikipedia.org/wiki/Arithmetic_mean)"
+  - "Wikipedia: Median (https://en.wikipedia.org/wiki/Median)"
+  - "Wikipedia: Mode (statistics) (https://en.wikipedia.org/wiki/Mode_(statistics))"
+  - "Freedman, Pisani & Purves, Statistics, 4th ed., ch. 4 The Average and the Standard Deviation (Norton, 2007)"
+realWorld: "News reports quote the median house price (not the mean) because a few mansions would drag the mean up. Your school grade is a mean; shoe shops stock most of the mode size; weather forecasters average many model runs."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Five blocks on a seesaw. Where should the triangle go so it balances? Drag it and see!" />
+
+<BalanceBlocks data={[1, 2, 6, 7, 9]} findBalance title="Find the balance point" />
+
+It balances at **5**. Now add up the blocks and divide by how many there are: <M t="(1 + 2 + 6 + 7 + 9) \div 5 = 25 \div 5 = 5" />. Same spot!
+
+</Hook>
+
+<Play>
+
+Drag blocks along the beam (or focus one and use the arrow keys). The triangle always moves to the **mean**, so the beam stays level.
+
+<BalanceBlocks data={[2, 3, 3, 5, 7]} show={["median", "mode"]} title="Move the data" />
+
+Drag one block far to the right. The mean chases it. The **median** (blue) barely moves. The **mode** (green) is the tallest stack.
+
+<Dot pose="think" say="Can you make the mean and the median land on the same number? Can you make two tallest stacks?" />
+
+</Play>
+
+<See>
+
+Three ways to say "typical":
+
+- **Mean**: add everything up, divide by how many. It is the balance point.
+- **Median**: sort the data; take the middle value (for an even count, halfway between the two middle values).
+- **Mode**: the value that appears most often. There can be several, or none.
+
+**Why the seesaw works.** Each block pulls on the beam by how far it is from the pivot. Blocks left of the mean pull one way, blocks right of it pull the other, and the pulls cancel exactly: <M t="\sum (x_i - \bar{x}) = 0" />.
+
+**Where the analogy breaks:** a real seesaw cares about *weights*; here every block weighs the same. And the median ignores distances altogether — move the biggest block to 1000 and the median does not budge.
+
+<Depth level="student">
+
+**Outliers.** For 1, 2, 2, 3, 100 the mean is <M t="108 \div 5 = 21.6" />, but four of the five values are 3 or less. The median (2) describes the typical value better. A value far from the rest is an **outlier**; the mean is sensitive to it, the median is **robust**.
+
+**Range** = largest − smallest measures spread: for 2, 3, 3, 5, 7 it is <M t="7 - 2 = 5" />.
+
+**Missing value.** If 4 tests average 80, their total is <M t="4 \times 80 = 320" />. To average 82 over 5 tests you need a total of 410, so the fifth score must be 90.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Mean.** For data <M t="x_1, \dots, x_n" />:
+
+<LinkedFormula
+  tex="[[mean: \bar{x}]] = \frac{[[sum: x_1 + x_2 + \cdots + x_n]]}{[[n: n]]}"
+  links={{ mean: { c: 5, label: "x̄ — the mean (balance point)" }, sum: { c: 3, label: "the total of all values" }, n: { c: 4, label: "n — how many values" } }}
+/>
+
+It is the balance point: <M t="\sum (x_i - \bar{x}) = 0" />. The **median** is the middle value of the sorted list; the **mode** is the most frequent value.
+
+<BalanceBlocks data={[1, 4, 4, 6, 10]} show={["median", "mode"]} title="Hover a symbol: mean, total, count" />
+
+<Depth level="rigorous">
+
+**Each average is a best guess for a different error.** For data <M t="x_1,\dots,x_n" /> and a guess <M t="c" />: the mean uniquely minimises <M t="\sum (x_i - c)^2" /> (set the derivative <M t="-2\sum(x_i - c)" /> to 0); any median minimises <M t="\sum |x_i - c|" /> (the slope <M t="\#\{x_i < c\} - \#\{x_i > c\}" /> changes sign there); a mode maximises the count of exact hits <M t="\#\{i : x_i = c\}" />. Robustness is measured by the **breakdown point**: moving a single value can send the mean anywhere (breakdown 0), while the median survives until half the data are corrupted (breakdown 1/2). For a random variable, the mean generalises to the expectation <M t="\mathbb{E}[X]" />, the centre of mass of its distribution.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Find the mean of 2, 4, 4, 5, 10." answer={5} hint="Add them, then divide by how many there are." explain="$2 + 4 + 4 + 5 + 10 = 25$ and $25 \div 5 = 5$." />
+
+<BalanceBlocks data={[1, 2, 2, 8, 9, 2]} findBalance task={{ prompt: "Slide the pivot until the beam is level.", on: "tilt", target: 0 }} title="Balance it" />
+
+<Exercise kind="number" prompt="Find the median of 3, 9, 1, 7, 4." answer={4} hint="Sort first: 1, 3, …" explain="Sorted: 1, 3, 4, 7, 9. The middle value is 4." />
+
+<BalanceBlocks data={[2, 3, 3, 5, 7]} task={{ prompt: "Move the blocks (don't add or remove any) so that the mean is exactly 6.", on: "mean", target: 6 }} title="Push the mean to 6" />
+
+<Exercise kind="choice" prompt="Five friends' pocket money: 1, 2, 2, 3 and 100 coins. Which average best describes a typical friend?" choices={["Mean (21.6)", "Median (2)", "Range (99)"]} answer={1} hint="Which number is close to what most of them have?" explain="The mean is dragged up by the 100. The median, 2, is what a typical friend has. The range measures spread, not a typical value." />
+
+</Try>

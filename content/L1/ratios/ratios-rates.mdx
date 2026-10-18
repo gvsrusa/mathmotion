@@ -1,0 +1,102 @@
+---
+id: ratios-rates
+title: "Ratios, Rates & Proportions"
+level: L1
+topic: ratios
+summary: "Double a recipe and the pancakes taste the same. A ratio is a shape that keeps its look when you scale it, and its corners all sit on one straight line."
+prerequisites: [fractions]
+next: [linear-functions, triangles, pi-circumference]
+tags: [finance]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Ratio (https://en.wikipedia.org/wiki/Ratio)"
+  - "Wikipedia: Proportionality (mathematics) (https://en.wikipedia.org/wiki/Proportionality_(mathematics))"
+  - "Euclid, Elements, Book V (Eudoxus' theory of proportion), Definition 5"
+  - "OpenStax, Prealgebra 2e, §8.6 Solve Proportion and Similar Figure Applications (Rice University, 2020)"
+realWorld: "Recipes, map scales, paint mixing, medicine doses by body weight, exchange rates, speed (km per hour) and unit prices on supermarket shelves are all ratios. Comparing '6 for $3' with '10 for $4.50' is a ratio problem worth real money."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Pancakes: 2 cups of flour for every 3 cups of milk. Feeding a crowd? Make it bigger — but keep the taste!" />
+
+<RatioScaler a={2} b={3} k={1} names={["cups flour", "cups milk"]} title="Scale the recipe" />
+
+Slide the scale. The orange rectangle grows, but it keeps exactly the same shape: tall and a bit thin. Every corner lands on the same dashed line.
+
+</Hook>
+
+<Play>
+
+A **ratio** compares two amounts: 2 cups of flour **to** 3 cups of milk, written <M t="2 : 3" />. Scaling means multiplying **both** amounts by the same number.
+
+<RatioScaler a={2} b={3} k={2} maxK={4} step={0.5} names={["cups flour", "cups milk"]} editable title="Try halves, and change the recipe" />
+
+Press **Show "add instead"**. Adding the same amount to both sides makes the wrong shape: the pancakes would be runny.
+
+<Dot pose="point" say="Read the double number line: flour on top, milk underneath. Each orange line pairs two amounts that go together." />
+
+</Play>
+
+<See>
+
+Two ratios are **equivalent** when one is a scaled copy of the other. <M t="2 : 3" />, <M t="4 : 6" /> and <M t="6 : 9" /> all describe the same pancake.
+
+A **rate** is a ratio of two different kinds of thing, often scaled so the second amount is 1: 150 km in 3 hours is <M t="150 \div 3 = 50" /> km **per** hour. That "per one" value is the **unit rate**.
+
+**Shadow analogy.** At the same moment, a 2 m pole casts a 3 m shadow and a 4 m tree casts a 6 m shadow. Every object and its shadow share one ratio: scaled copies of the same triangle.
+
+<FormulaMorph
+  title="Solving a proportion"
+  frames={["\\frac{2}{3} | = | \\frac{8}{?}", "\\frac{2 \\times 4}{3 \\times 4} | = | \\frac{8}{?}", "\\frac{8}{12} | = | \\frac{8}{?}", "? | = | 12"]}
+  captions={["2 cups flour : 3 cups milk = 8 cups flour : ? cups milk", "8 is 2 times 4, so scale by 4…", "…both parts!", "12 cups of milk."]}
+/>
+
+**Where the analogy breaks:** shadows change during the day, but a ratio never does. And some things do not scale at all: two people do not paint a fence in exactly half the time if they keep bumping into each other.
+
+<Depth level="student">
+
+**Cross-multiplying.** <M t="\frac{a}{b} = \frac{c}{d}" /> exactly when <M t="a \cdot d = b \cdot c" /> (with <M t="b, d \ne 0" />). For <M t="\frac{3}{5} = \frac{12}{x}" />: <M t="3x = 60" />, so <M t="x = 20" />.
+
+**Simplest form.** Divide both parts by their greatest common factor: <M t="12 : 18 = 2 : 3" /> (divide by 6).
+
+**Best buy.** Compare unit prices: 6 for \$3 is \$0.50 each; 10 for \$4.50 is \$0.45 each.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Proportion.** Quantities are in the ratio <M t="a : b" /> when scaling by any factor <M t="k" /> keeps them together:
+
+<LinkedFormula
+  tex="[[a: a]] : [[b: b]] \;=\; [[k: k]]\,[[a: a]] : [[k: k]]\,[[b: b]]"
+  links={{ a: { c: 1, label: "a — first amount (width)" }, b: { c: 2, label: "b — second amount (height)" }, k: { c: 5, label: "k — scale factor" } }}
+/>
+
+The quotient <M t="\frac{b}{a}" /> — the slope of the dashed line — is the same for every <M t="k" />.
+
+<RatioScaler a={3} b={2} k={2} names={["km", "minutes"]} title="Hover a symbol: a, b, k" />
+
+<Depth level="rigorous">
+
+**Ratios as equivalence classes.** On pairs <M t="(a, b)" /> of positive reals define <M t="(a,b) \sim (c,d) \iff ad = bc" />. This is an equivalence relation, and each class is a ray from the origin: <M t="\{(ka, kb) : k > 0\}" />. So a ratio is a direction, and the ratio's value <M t="b/a" /> is the slope of that ray: proportional quantities satisfy <M t="y = mx" />, a linear function through the origin. Eudoxus (Euclid V, Def. 5) defined equality of ratios without fractions — via comparisons of all multiples — which also works for incommensurable magnitudes such as the side and diagonal of a square, anticipating Dedekind cuts.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="The recipe is 2 cups of flour to 3 cups of milk. How much milk goes with 8 cups of flour?" answer={12} unit="cups" hint="8 is 2 times what?" explain="Scale by 4: $2 \times 4 = 8$ and $3 \times 4 = 12$." />
+
+<RatioScaler a={2} b={3} k={1} maxK={6} names={["cups flour", "cups milk"]} task={{ prompt: "Scale the recipe so it uses exactly 15 cups of milk.", on: "B", target: 15 }} title="Feed the whole school" />
+
+<Exercise kind="number" prompt="A train goes 150 km in 3 hours at a steady speed. What is its unit rate, in km per hour?" answer={50} unit="km/h" hint="How far in one hour?" explain="$150 \div 3 = 50$ km per hour." />
+
+<Exercise kind="choice" prompt="Which is the better buy?" choices={["6 apples for 3 dollars", "10 apples for 4.50 dollars", "They cost the same per apple"]} answer={1} hint="Find the price of one apple in each deal." explain="$3 \div 6 = 0.50$ but $4.50 \div 10 = 0.45$, so the 10-pack is cheaper per apple." />
+
+<Exercise kind="number" prompt="Solve the proportion $\frac{3}{5} = \frac{12}{x}$." answer={20} hint="Cross-multiply: $3x = 5 \times 12$." explain="$3x = 60$, so $x = 20$ (scale factor 4)." />
+
+</Try>
