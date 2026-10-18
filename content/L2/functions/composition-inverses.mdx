@@ -1,0 +1,95 @@
+---
+id: composition-inverses
+title: "Composition & Inverses"
+level: L2
+topic: functions
+summary: "Chain two machines and you get a new one. Find the machine that undoes another, and its graph is a mirror image across the line y = x."
+prerequisites: [functions]
+next: [logarithms, exponential-functions, derivative-rules, geometric-transformations]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Function composition (https://en.wikipedia.org/wiki/Function_composition)"
+  - "Wikipedia: Inverse function (https://en.wikipedia.org/wiki/Inverse_function)"
+  - "OpenStax, College Algebra 2e, §3.4 Composition of Functions and §3.7 Inverse Functions (Rice University, 2021)"
+realWorld: "Converting °C → °F → kelvin is a chain of machines. Encryption is a function whose inverse only the key-holder can run; a ZIP file is compressed by one function and restored by its inverse. Your phone's camera pipeline is dozens of functions composed in a row."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Two machines. Same input. Swap their order… do you get the same answer?" />
+
+<FunctionMachine machines={[{ rule: "x+3", name: "f", label: "x + 3" }, { rule: "2*x", name: "g", label: "2x" }]} x={2} swappable title="Chain two machines" />
+
+Feed in 2: first **add 3**, then **double** → 10. Now press **Swap order** and feed 2 again: double first, then add 3 → 7. Order matters!
+
+</Hook>
+
+<Play>
+
+A chain of machines is a brand-new machine called a **composition**. Some machines do the opposite of each other. Try this pair: the first doubles and adds 1, the second subtracts 1 and halves.
+
+<FunctionMachine machines={[{ rule: "2*x+1", name: "f", label: "2x + 1" }, { rule: "(x-1)/2", name: "f⁻¹", label: "(x − 1)/2" }]} x={4} title="Do, then undo" />
+
+<Dot pose="point" say="Whatever you feed in comes straight back out. The second machine is the undo button!" />
+
+</Play>
+
+<See>
+
+The undo machine is the **inverse**, written <M t="f^{-1}" />. It swaps the roles of input and output: if <M t="f(3) = 7" /> then <M t="f^{-1}(7) = 3" />. On a graph, swapping x and y means **reflecting in the line y = x**.
+
+<InverseMirror expr="2*x+1" a={-3} b={2.5} label="2x + 1" invLabel="(x − 1)/2" title="Fold the graph across y = x" />
+
+Drag the yellow point P. Its twin P′ has the same two numbers, swapped. Press **Fold** and watch every point slide straight across the mirror.
+
+**Analogy:** putting on socks then shoes; the inverse is shoes off, then socks off — undo in reverse order. **Where it breaks:** some actions can't be undone. Squaring sends 2 and −2 both to 4, so "un-square 4" has two answers:
+
+<InverseMirror expr="x^2" a={-2} b={2} x={1.5} label="x²" title="x² fails the mirror test" />
+
+Fix it by keeping only <M t="x \ge 0" />. Then the inverse is <M t="\sqrt{x}" />.
+
+<Depth level="student">
+
+**Composition:** <M t="(g \circ f)(x) = g(f(x))" />, read right to left — <M t="f" /> acts first. With <M t="f(x) = x + 3" /> and <M t="g(x) = 2x" />: <M t="g(f(x)) = 2x + 6" /> but <M t="f(g(x)) = 2x + 3" />.
+
+**Finding an inverse:** write <M t="y = 2x + 1" />, swap x and y, solve: <M t="x = 2y + 1 \Rightarrow y = \tfrac{x-1}{2}" />. Check: <M t="f^{-1}(f(x)) = x" />.
+
+**Horizontal-line test:** <M t="f" /> has an inverse exactly when every horizontal line hits its graph at most once (its mirror image then passes the vertical-line test).
+
+</Depth>
+
+<Depth level="rigorous">
+
+Composition is associative, <M t="h\circ(g\circ f) = (h \circ g)\circ f" />, but not commutative. <M t="f: A \to B" /> has a two-sided inverse <M t="f^{-1}: B \to A" /> with <M t="f^{-1}\circ f = \mathrm{id}_A" /> and <M t="f \circ f^{-1} = \mathrm{id}_B" /> iff <M t="f" /> is a bijection; the inverse is then unique. Its graph is the image of <M t="\Gamma_f" /> under the reflection <M t="(x,y) \mapsto (y,x)" />. Also <M t="(g\circ f)^{-1} = f^{-1}\circ g^{-1}" /> (socks and shoes). A continuous strictly monotone function on an interval is a bijection onto its image, and its inverse is continuous.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Composition and inverse.**
+
+<LinkedFormula
+  tex="\begin{gathered}(g \circ f)(x) = g(f(x)) \\ [[inv: f^{-1}]]([[f: f(x)]]) = x \\ \text{mirror: } [[mirror: y = x]]\end{gathered}"
+  links={{ f: { c: 1, label: "f — the original graph" }, inv: { c: 2, label: "f⁻¹ — its mirror image" }, mirror: { c: 5, label: "the mirror line y = x" } }}
+/>
+
+<InverseMirror expr="0.5*x^3" a={-2.2} b={2.2} x={1.5} label="x³/2" title="Hover a symbol: f, its inverse, the mirror" />
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="$f(x) = x + 3$ and $g(x) = 2x$. What is $f(g(2))$?" answer={7} hint="Do the inside first: $g(2) = 4$." explain="$g(2) = 4$, then $f(4) = 7$." />
+
+<Exercise kind="number" prompt="Same machines. What is $g(f(2))$?" answer={10} hint="Now $f$ goes first: $f(2) = 5$." explain="$f(2) = 5$, then $g(5) = 10$. Not the same as $f(g(2))$!" />
+
+<FunctionMachine machines={[{ rule: "2*x+1", name: "f", label: "2x + 1" }]} x={0} task={{ prompt: "Find the input that makes $f$ output 11 — that input is $f^{-1}(11)$.", on: "output", target: 11 }} />
+
+<Exercise kind="number" prompt="If $f(x) = 2x + 1$, what is $f^{-1}(7)$?" answer={3} hint="Which input gives 7? Or: subtract 1, then halve." explain="$(7 - 1)/2 = 3$, and indeed $f(3) = 7$." />
+
+<Exercise kind="choice" prompt="Why does $f(x) = x^2$ (on all real numbers) have no inverse?" choices={["It grows too fast", "Two inputs share the same output", "It has no graph", "Its range is empty"]} answer={1} hint="Try $f(2)$ and $f(-2)$." explain="$f(2) = f(-2) = 4$, so 'undo 4' can't decide between 2 and −2. Restricting to $x \ge 0$ fixes it." />
+
+</Try>

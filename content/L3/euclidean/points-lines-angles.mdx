@@ -1,0 +1,102 @@
+---
+id: points-lines-angles
+title: "Points, Lines & Angles"
+level: L3
+topic: euclidean
+summary: "An angle is an amount of turning. Spin a ray, cross two lines, slice through parallel tracks — and watch the same few angles repeat everywhere."
+prerequisites: [shapes]
+next: [triangles, compass-straightedge, radians-unit-circle]
+tags: [history]
+depth: [intuition, student, rigorous]
+sources:
+  - "Euclid, Elements, Book I: Definitions, Postulates; Propositions I.13, I.15, I.29 (c. 300 BCE), trans. T. L. Heath (1908)"
+  - "Wikipedia: Angle (https://en.wikipedia.org/wiki/Angle)"
+  - "Wikipedia: Transversal (geometry) (https://en.wikipedia.org/wiki/Transversal_(geometry))"
+  - "Wikipedia: Parallel postulate (https://en.wikipedia.org/wiki/Parallel_postulate)"
+realWorld: "Carpenters check right angles with a square, pilots and sailors steer by compass angles (bearings), and road engineers design the angles at which streets cross. Railway tracks are parallel lines; every crossing road is a transversal — and the equal angles it makes are why the rails can be laid by measuring just one."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Grab the orange dot and spin the ray all the way round. How many degrees in one full turn?" />
+
+<AngleRays mode="angle" angle={40} title="Turn the ray" />
+
+An **angle** measures how far a ray has turned from its partner. A full turn is **360°**. Halfway round, the two rays make a straight line: **180°**.
+
+</Hook>
+
+<Play>
+
+Watch the name change as you turn: **acute** (less than 90°), **right** (exactly 90°, a square corner), **obtuse** (between 90° and 180°), **straight** (180°) and **reflex** (more than 180°).
+
+<AngleRays mode="angle" angle={120} title="Name that angle" />
+
+<Dot pose="point" say="Focus the dot and press the arrow keys for one degree at a time. Shift + arrow jumps 15°." />
+
+</Play>
+
+<See>
+
+Euclid (around 300 BCE) built geometry from a few ideas: a **point** has no size, a **line** goes on forever both ways, a **ray** starts at a point and goes on forever one way. Two lines that cross make four angles.
+
+<AngleRays mode="cross" angle={60} title="Two crossing lines" />
+
+**Opposite (vertical) angles are equal** (blue = blue), and neighbours add to 180°, because together they make a straight line.
+
+Now two **parallel** lines — they never meet — cut by a third line, the **transversal**.
+
+<AngleRays mode="transversal" angle={65} title="Parallel lines & a transversal" />
+
+All eight angles are just **θ** or **180° − θ**. Press the buttons to see the famous pairs.
+
+**Analogy:** the two crossings are copies made by sliding one up the transversal — railway tracks look the same at every sleeper. **Where it breaks:** this only works because the lines are exactly parallel; tilt one and the copies stop matching.
+
+<Depth level="student">
+
+**Complementary** angles add to 90°; **supplementary** angles add to 180°. At a parallel crossing:
+
+- **corresponding** angles (same position at each crossing) are equal,
+- **alternate** angles (opposite sides of the transversal, between the parallels — a Z shape) are equal,
+- **co-interior** angles (same side, between the parallels — a C shape) add to 180°.
+
+Any of these can be used backwards to **prove** two lines are parallel.
+
+</Depth>
+
+<Depth level="rigorous">
+
+Euclid I.13: a ray standing on a line makes angles summing to two right angles; I.15 (vertical angles) follows, since each is supplementary to the same angle. I.29 — a transversal of parallels makes equal alternate angles — is the first proposition that needs **Postulate 5**, the parallel postulate (equivalently Playfair's axiom: through a point not on a line there is exactly one parallel). Dropping it yields consistent non-Euclidean geometries (Lobachevsky, Bolyai, Riemann) where I.29 and the 180° triangle sum fail. In coordinates, the angle between directions <M t="u, v" /> is <M t="\arccos\frac{u\cdot v}{|u||v|}" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Angles at a crossing.** With two lines crossing at angle <M t="\theta" />:
+
+<LinkedFormula
+  tex="\begin{gathered}[[theta: \theta]] + [[supp: (180^\circ - \theta)]] = 180^\circ \\ \text{opposite angles: } [[theta: \theta]] = [[theta: \theta]]\end{gathered}"
+  links={{ theta: { c: 1, label: "θ — the angle you turned" }, supp: { c: 2, label: "180° − θ — its supplement" } }}
+/>
+
+<AngleRays mode="transversal" angle={50} title="Hover a symbol to light up its angles" />
+
+On a transversal of two parallel lines, every angle is <M t="\theta" /> or <M t="180^\circ - \theta" />.
+
+</NameIt>
+
+<Try>
+
+<AngleRays mode="angle" angle={20} task={{ prompt: "Make a right angle: turn the ray to exactly 90°.", target: 90 }} />
+
+<Exercise kind="number" prompt="Two angles make a straight line. One is 65°. What is the other?" answer={115} unit="°" hint="Supplementary angles add to 180°." explain="$180 - 65 = 115$°." />
+
+<Exercise kind="choice" prompt="An angle measures 200°. What kind is it?" choices={["acute", "obtuse", "straight", "reflex"]} answer={3} hint="It's more than a straight line." explain="Angles between 180° and 360° are reflex." />
+
+<AngleRays mode="transversal" angle={90} task={{ prompt: "Turn the transversal so that its co-interior angles are 70° and 110°, with θ = 70°.", target: 70 }} />
+
+<Exercise kind="number" prompt="A transversal crosses two parallel lines. One angle is 70°. What is its co-interior partner?" answer={110} unit="°" hint="Co-interior angles (the C shape) add to 180°." explain="$180 - 70 = 110$°." />
+
+</Try>

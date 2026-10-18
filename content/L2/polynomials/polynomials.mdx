@@ -1,0 +1,100 @@
+---
+id: polynomials
+title: "Polynomials & Factoring"
+level: L2
+topic: polynomials
+summary: "Build rectangles out of square and strip tiles. Multiplying is reading off the area; factoring is building the rectangle backwards."
+prerequisites: [variables, exponents-roots]
+next: [quadratics, functions, complex-rotation]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Polynomial (https://en.wikipedia.org/wiki/Polynomial)"
+  - "Wikipedia: Algebra tile (https://en.wikipedia.org/wiki/Algebra_tile)"
+  - "OpenStax, Intermediate Algebra 2e, §5.4 Multiply Polynomials and §6.2 Factor Trinomials (Rice University, 2020)"
+  - "Euclid, Elements II.4 (the square on a sum of two lines)"
+realWorld: "Engineers model a bridge's sag, a ball's flight and a company's profit with polynomials, and factoring tells them where the curve hits zero — when the ball lands or where profit breaks even. Computer graphics draws smooth curves (fonts, car bodies) from polynomial pieces."
+---
+
+<Hook>
+
+<Dot pose="wave" say="One big square, some long strips, a pile of little squares. Can you snap them into one perfect rectangle?" />
+
+<AlgebraTiles p={1} q={1} b={5} c={6} title="Make the rectangle x² + 5x + 6" />
+
+You have **1** big blue square, **5** green strips and **6** small yellow squares. Slide the two sides until every tile fits into one rectangle — no gaps, no leftovers.
+
+</Hook>
+
+<Play>
+
+The blue square is **x by x** — we don't know how long x is, so it's drawn a strange length on purpose. A green strip is **x by 1**. A yellow square is **1 by 1**.
+
+<AlgebraTiles p={3} q={2} title="Sides x + p and x + q" />
+
+<Dot pose="point" say="Make both sides x + 3. How many green strips? How many yellow squares?" />
+
+Every rectangle you build has exactly one x², and the strips and small squares show up on their own.
+
+</Play>
+
+<See>
+
+Read the rectangle two ways. **Side times side**: <M t="(x+3)(x+2)" />. **Count the tiles**: one <M t="x^2" />, five <M t="x" /> strips, six ones. Same area, so they are equal:
+
+<FormulaMorph
+  title="Multiply = count the tiles"
+  frames={["(x+3) | (x+2)", "x \\cdot x | + | 3x | + | 2x | + | 3 \\cdot 2", "x^2 | + | 3x | + | 2x | + | 6", "x^2 | + | 5x | + | 6"]}
+  captions={["Two sides of the rectangle.", "Each piece of the top times each piece of the side.", "One square, two batches of strips, six ones.", "Collect the strips: 3 + 2 = 5."]}
+/>
+
+**Factoring runs it backwards.** Given the tiles for <M t="x^2 + 7x + 12" />, you need two numbers that **add to 7** (the strips split between the two sides) and **multiply to 12** (they fill the corner). That's 3 and 4.
+
+**Analogy:** a polynomial is a recipe — "one square, seven strips, twelve ones". Factoring finds the rectangle the recipe bakes into. **Where it breaks:** tiles can't show negative numbers or a minus sign well, and many recipes (like <M t="x^2 + x + 1" />) make no whole-number rectangle at all.
+
+<Depth level="student">
+
+A **polynomial** is a sum of terms <M t="a_k x^k" /> with whole-number powers. The biggest power is its **degree**: <M t="3x^4 - 2x + 7" /> has degree 4. Degree 1 is a line, degree 2 a **quadratic**.
+
+Negative numbers work the same way in the formula, even if tiles struggle: <M t="x^2 - x - 6 = (x-3)(x+2)" /> because <M t="-3 + 2 = -1" /> and <M t="-3 \cdot 2 = -6" />.
+
+Special shapes worth knowing: <M t="(x+a)^2 = x^2 + 2ax + a^2" /> (a square of tiles) and <M t="x^2 - a^2 = (x-a)(x+a)" /> (difference of squares).
+
+</Depth>
+
+<Depth level="rigorous">
+
+Polynomials with real coefficients form a ring <M t="\mathbb{R}[x]" />; multiplication is the distributive law, so <M t="(x+p)(x+q) = x^2 + (p+q)x + pq" /> (Vieta). Factoring a monic quadratic over <M t="\mathbb{Z}" /> means solving <M t="p+q=b,\ pq=c" />; such integers exist iff <M t="b^2-4c" /> is a perfect square. By the **factor theorem**, <M t="(x-r)" /> divides <M t="P(x)" /> iff <M t="P(r)=0" />, so factoring a polynomial is the same problem as finding its roots. Over <M t="\mathbb{C}" /> every polynomial of degree <M t="n" /> splits into <M t="n" /> linear factors (fundamental theorem of algebra).
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Multiplying two binomials.** The rectangle with sides <M t="x+p" /> and <M t="x+q" /> is made of:
+
+<LinkedFormula
+  tex="(x + [[p: p]])(x + [[q: q]]) = [[x2: x^2]] + [[x: (p+q)\,x]] + [[unit: pq]]"
+  links={{ p: { c: 5, label: "p — extra length on top" }, q: { c: 5, label: "q — extra length on the side" }, x2: { c: 1, label: "x² — the big square" }, x: { c: 2, label: "(p+q)x — the strips" }, unit: { c: 3, label: "pq — the little squares" } }}
+/>
+
+<AlgebraTiles p={4} q={2} title="Hover a symbol to light up its tiles" />
+
+To **factor** <M t="x^2 + bx + c" />: find <M t="p, q" /> with <M t="p + q = b" /> and <M t="pq = c" />.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Expand $(x+3)(x+4)$. What is the coefficient of $x$?" answer={7} hint="Count the green strips: 3 on top plus 4 on the side." explain="$(x+3)(x+4) = x^2 + 7x + 12$." />
+
+<AlgebraTiles p={1} q={1} b={6} c={8} task={{ prompt: "Factor $x^2 + 6x + 8$: build the rectangle that uses exactly its tiles.", on: "fit", target: 1 }} />
+
+<Exercise kind="choice" prompt="Which is $x^2 + 7x + 10$ factored?" choices={["$(x+1)(x+10)$", "$(x+2)(x+5)$", "$(x+3)(x+4)$", "$(x+7)(x+10)$"]} answer={1} hint="You need two numbers that add to 7 and multiply to 10." explain="$2 + 5 = 7$ and $2 \cdot 5 = 10$." />
+
+<Exercise kind="number" prompt="What is the degree of $3x^4 - 2x + 7$?" answer={4} hint="The degree is the biggest power of $x$." explain="The highest power is $x^4$, so the degree is 4." />
+
+<Exercise kind="number" prompt="$x^2 - x - 6 = (x-3)(x+q)$. What is $q$?" answer={2} hint="The two numbers must multiply to $-6$ and add to $-1$." explain="$-3 \cdot 2 = -6$ and $-3 + 2 = -1$, so $q = 2$." />
+
+</Try>

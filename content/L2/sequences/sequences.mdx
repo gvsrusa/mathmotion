@@ -1,0 +1,95 @@
+---
+id: sequences
+title: "Arithmetic & Geometric Sequences"
+level: L2
+topic: sequences
+summary: "Two kinds of staircase: one where every step is the same height (add d), one where every step is the same multiple (times r). One climbs steadily, the other takes off."
+prerequisites: [linear-functions, exponents-roots]
+next: [sigma-notation, exponential-functions, limits]
+tags: [nature]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Arithmetic progression (https://en.wikipedia.org/wiki/Arithmetic_progression)"
+  - "Wikipedia: Geometric progression (https://en.wikipedia.org/wiki/Geometric_progression)"
+  - "OpenStax, College Algebra 2e, §9.2 Arithmetic Sequences and §9.3 Geometric Sequences (Rice University, 2021)"
+realWorld: "Seats in a theatre row that grow by 2 each row, a taxi meter ticking up, or saving the same amount each week are arithmetic. A bouncing ball losing a third of its height each bounce, cells dividing, and musical notes (each semitone is ×2^(1/12) in frequency) are geometric."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Two staircases. Both start at 2. One adds 2 per step, one doubles. Who's taller at step 8?" />
+
+<SequenceStairs kind="arith" a={2} k={2} n={4} maxN={8} switchable title="Add 2 each step… or double?" />
+
+Slide **n** to 8 on the adding staircase (you get to 16), then press the switch button to try doubling. The doubling staircase reaches **256** at step 8.
+
+</Hook>
+
+<Play>
+
+Build your own staircase. **a** is the first step; **d** is how much each step climbs.
+
+<SequenceStairs kind="arith" a={3} k={4} n={5} editable title="Arithmetic: + d each step" />
+
+<Dot pose="point" say="Make d negative. What happens to the stairs? And with d = 0?" />
+
+A negative d walks downhill; d = 0 gives a flat floor. Every orange riser is the same height.
+
+</Play>
+
+<See>
+
+An **arithmetic sequence** adds the same <M t="d" /> each time: <M t="3, 7, 11, 15, \dots" />. To reach term <M t="n" /> you take <M t="n - 1" /> steps from the first one, so <M t="a_n = a + (n-1)d" />. It's a line, sampled at whole numbers.
+
+A **geometric sequence** multiplies by the same <M t="r" /> each time: <M t="2, 6, 18, 54, \dots" />. The <M t="n" />-th term is <M t="a \cdot r^{\,n-1}" /> — an exponential, sampled at whole numbers.
+
+<SequenceStairs kind="geom" a={1} k={2} n={6} editable title="Geometric: × r each step" />
+
+Set <M t="r" /> below 1: the steps shrink toward zero, like a ball bouncing lower and lower.
+
+**Analogy:** arithmetic = an allowance of the same amount each week; geometric = a rumour where everyone tells two friends. **Where it breaks:** real stairs can't have fractional or negative steps, but a sequence can — and a geometric "staircase" with negative <M t="r" /> flips up and down.
+
+<Depth level="student">
+
+**Spotting the type:** subtract neighbours — all equal means arithmetic. Divide neighbours — all equal means geometric. <M t="1, 4, 9, 16" /> is neither (differences 3, 5, 7 grow; ratios shrink).
+
+**Middle terms:** in an arithmetic sequence each term is the **average** of its neighbours; in a geometric one it's their **geometric mean**: <M t="6 = \sqrt{2 \cdot 18}" />.
+
+The famous **Fibonacci** sequence <M t="1, 1, 2, 3, 5, 8, \dots" /> (adding the two previous terms) is neither, but its ratios approach the golden ratio <M t="\varphi \approx 1.618" /> — so in the long run it behaves geometrically. It shows up in sunflower spirals and pinecones.
+
+</Depth>
+
+<Depth level="rigorous">
+
+A sequence is a function <M t="a: \mathbb{N}_{\ge 1} \to \mathbb{R}" />. Arithmetic sequences are exactly those with constant first difference <M t="\Delta a_n = a_{n+1} - a_n = d" />; geometric ones (with nonzero terms) those with constant ratio. Both are solutions of first-order linear recurrences, <M t="a_{n+1} = a_n + d" /> and <M t="a_{n+1} = r a_n" />, determined by <M t="a_1" />. A geometric sequence converges iff <M t="-1 < r \le 1" /> (or <M t="a = 0" />): to 0 for <M t="|r|<1" />, since <M t="|r|^n = e^{n \ln|r|} \to 0" />. Arithmetic sequences with <M t="d \ne 0" /> diverge to <M t="\pm\infty" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The n-th term.**
+
+<LinkedFormula
+  tex="\begin{gathered}\text{arithmetic: } [[n: a_n]] = [[a: a]] + (n-1)[[d: d]] \\ \text{geometric: } [[n: a_n]] = [[a: a]] \cdot [[d: r]]^{\,n-1}\end{gathered}"
+  links={{ n: { c: 3, label: "aₙ — the n-th step" }, a: { c: 4, label: "a — the first step" }, d: { c: 5, label: "d or r — the same rise (or ratio) every time" } }}
+/>
+
+<SequenceStairs kind="arith" a={2} k={3} n={7} switchable title="Hover a symbol to light up its part" />
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="What is the 10th term of $3, 7, 11, 15, \dots$?" answer={39} hint="$a = 3$, $d = 4$, take 9 steps." explain="$a_{10} = 3 + 9 \cdot 4 = 39$." />
+
+<Exercise kind="number" prompt="What is the 5th term of $2, 6, 18, \dots$?" answer={162} hint="Each term is 3 times the last." explain="$2 \cdot 3^4 = 162$." />
+
+<SequenceStairs kind="geom" a={1} k={1.5} n={3} maxN={8} editable task={{ prompt: "Make the n-th step exactly 64 tall — for example, the 6th step.", on: "term", target: 64 }} />
+
+<Exercise kind="choice" prompt="What kind of sequence is $1, 4, 9, 16, 25$?" choices={["arithmetic", "geometric", "neither"]} answer={2} hint="Check the differences, then the ratios." explain="Differences 3, 5, 7, 9 aren't constant; ratios 4, 2.25, 1.78… aren't either. They are the square numbers." />
+
+<Exercise kind="number" prompt="A ball dropped from 81 cm bounces back to $\frac{2}{3}$ of its height each time. How high (cm) is the 4th bounce?" answer={16} unit="cm" hint="Multiply by 2/3 four times." explain="$81 \cdot (2/3)^4 = 81 \cdot 16/81 = 16$ cm." />
+
+</Try>

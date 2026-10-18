@@ -1,0 +1,100 @@
+---
+id: exponential-functions
+title: "Exponential Growth & Decay"
+level: L2
+topic: exp-log
+summary: "One bacterium becomes two, two become four… Multiplying by the same number every step starts slow and then explodes — or, run backwards, melts away by halves."
+prerequisites: [functions, exponents-roots]
+next: [logarithms, euler-formula, derivatives, sequences]
+tags: [nature, finance]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Exponential growth (https://en.wikipedia.org/wiki/Exponential_growth)"
+  - "Wikipedia: Half-life (https://en.wikipedia.org/wiki/Half-life)"
+  - "OpenStax, College Algebra 2e, §6.1 Exponential Functions (Rice University, 2021)"
+  - "Albert A. Bartlett, 'Arithmetic, Population and Energy' (lecture, University of Colorado, 1969–2013)"
+realWorld: "E. coli in a warm lab dish can double roughly every 20 minutes. Savings with compound interest, a viral video's views and an epidemic's early cases all grow exponentially; carbon-14 dating, medicine leaving your bloodstream and a cooling cup of tea all decay exponentially."
+---
+
+<Hook>
+
+<Dot pose="wave" say="One cell. It splits in two every hour. How many after 8 hours — a dozen? A hundred?" />
+
+<GrowthCompare mode="bacteria" a={1} r={2} T={8} t={0} unit="hour" title="Doubling bacteria" />
+
+Press play. For a while almost nothing happens… then the dish fills up. After 8 hours there are **256** cells.
+
+</Hook>
+
+<Play>
+
+Here is a race. The **blue** runner adds 10 every step. The **orange** runner starts at 1 and **doubles** every step.
+
+<GrowthCompare mode="race" a={1} r={2} a0={0} d={10} T={9} t={2} title="Adding vs multiplying" />
+
+<Dot pose="think" say="Blue is way ahead at first. Slide time forward. When does orange pass it — and does blue ever catch up again?" />
+
+Doubling overtakes at step 6 (64 beats 60) and never looks back.
+
+</Play>
+
+<See>
+
+Growth by a **fixed factor** each step is **exponential**. Start with <M t="a" />, multiply by <M t="r" /> each step; after <M t="t" /> steps you have <M t="a \cdot r^t" />. The time <M t="t" /> sits in the exponent — that's the whole trick.
+
+<FormulaMorph
+  title="Why it's called exponential"
+  frames={["1 | \\to | 2 | \\to | 4 | \\to | 8", "1 | \\cdot 2 | \\cdot 2 | \\cdot 2", "2^3", "a \\cdot r^t"]}
+  captions={["Double, double, double.", "Three multiplications by 2…", "…is 2 to the power 3.", "Start a, factor r, after t steps."]}
+/>
+
+Run it backwards with a factor less than 1 and you get **decay**. Radioactive atoms: each step, half of them decay. That step is the **half-life**.
+
+<GrowthCompare mode="decay" a={64} r={0.5} T={6} t={0} unit="half-life" editable title="Half-life: 64 atoms" />
+
+**Analogy:** compound interest — interest earns interest. **Where it breaks:** real bacteria run out of food and space, so the curve bends over (logistic growth). No exponential lasts forever in nature.
+
+<Depth level="student">
+
+**Doubling time.** If <M t="r > 1" />, the amount doubles every <M t="\ln 2 / \ln r" /> steps — the same however big it is. At 7% interest (<M t="r = 1.07" />) money doubles in about 10.24 years (the "rule of 72": <M t="72/7 \approx 10.3" />).
+
+**Half-life** works the same way for <M t="r < 1" />: <M t="N(t) = N_0 \left(\tfrac12\right)^{t/T_{1/2}}" />.
+
+Unlike a line, equal steps in <M t="t" /> give equal **ratios**, not equal differences: <M t="f(t+1)/f(t) = r" /> always.
+
+</Depth>
+
+<Depth level="rigorous">
+
+For <M t="r > 0" />, <M t="r^t" /> is first defined for integers, then rationals (roots), then extended to all real <M t="t" /> by continuity; equivalently <M t="r^t := e^{t \ln r}" /> with <M t="e^x = \sum x^n/n!" />. The exponential functions are exactly the continuous solutions of <M t="f(s+t) = f(s)f(t)" />, and <M t="ae^{kt}" /> is the unique solution of <M t="y' = ky,\ y(0) = a" />: growth rate proportional to size. Exponentials beat every polynomial: <M t="t^n / r^t \to 0" /> as <M t="t\to\infty" /> for any <M t="r>1" /> and any <M t="n" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Exponential function.**
+
+<LinkedFormula
+  tex="[[exp: f(t)]] = [[a: a]] \cdot [[r: r]]^{[[t: t]]}"
+  links={{ exp: { c: 5, label: "f(t) — the amount now" }, a: { c: 4, label: "a — starting amount" }, r: { c: 5, label: "r — factor per step (r > 1 grows, r < 1 decays)" }, t: { c: 3, label: "t — number of steps" } }}
+/>
+
+<GrowthCompare mode="bacteria" a={2} r={1.5} T={10} t={4} editable unit="hour" title="Hover a symbol, change the factor" />
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="One bacterium doubles every hour. How many are there after 10 hours?" answer={1024} hint="$2^{10}$." explain="$1 \cdot 2^{10} = 1024$." />
+
+<GrowthCompare mode="decay" a={64} r={0.5} T={6} t={0} unit="half-life" task={{ prompt: "Slide time until exactly 16 of the 64 atoms are left.", on: "value", target: 16, tolerance: 0.4 }} />
+
+<Exercise kind="number" prompt="80 g of a substance has a half-life of 5 years. How many grams are left after 15 years?" answer={10} unit="g" hint="15 years is 3 half-lives." explain="$80 \to 40 \to 20 \to 10$ g." />
+
+<Exercise kind="number" prompt="Money grows 7% per year ($r = 1.07$). About how many years does it take to double? (2 decimals)" answer={10.24} tolerance={0.05} hint="Doubling time $= \ln 2 / \ln 1.07$." explain="$\ln 2 / \ln 1.07 \approx 0.6931 / 0.06766 \approx 10.24$ years." />
+
+<Exercise kind="choice" prompt="Plan A: get 1000 coins a day. Plan B: get 1 coin on day 1, then double every day. Which pays more on day 30?" choices={["Plan A", "Plan B", "They are equal"]} answer={1} hint="$2^{29}$ is over half a billion." explain="On day 30, A pays 1000 but B pays $2^{29} = 536{,}870{,}912$ coins." />
+
+</Try>

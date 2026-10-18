@@ -1,0 +1,100 @@
+---
+id: sigma-notation
+title: "Sigma Notation & Series"
+level: L2
+topic: sequences
+summary: "Stack the terms of a sequence into a tower. Σ is shorthand for 'add them all up' — and some towers stop growing even with infinitely many blocks."
+prerequisites: [sequences]
+next: [integrals, taylor-series, convergence-tests]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Summation (https://en.wikipedia.org/wiki/Summation)"
+  - "Wikipedia: Geometric series (https://en.wikipedia.org/wiki/Geometric_series)"
+  - "OpenStax, College Algebra 2e, §9.4 Series and Their Notations (Rice University, 2021)"
+  - "Brian Hayes, 'Gauss's Day of Reckoning', American Scientist 94(3), 2006"
+realWorld: "Your bank balance after years of monthly deposits, the total distance a bouncing ball travels, and the area under a curve (computed by adding thin strips) are all sums of sequences. Every spreadsheet SUM() is a Σ, and computer graphics adds up millions of light rays per pixel."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Add 1 + 2 + 3 + … + 100. Ten-year-old Gauss did it in seconds. Can you guess how?" />
+
+<SequenceStairs kind="arith" a={1} k={1} n={10} maxN={12} stack title="Stack the steps into a tower" />
+
+The bars on the left are the terms 1, 2, 3, … The tower on the right stacks them up. Press **Gauss's trick**: a flipped copy turns the staircase into a rectangle!
+
+</Hook>
+
+<Play>
+
+Stack the odd numbers: 1, 3, 5, 7, …
+
+<SequenceStairs kind="arith" a={1} k={2} n={3} maxN={10} stack editable title="Stacking odd numbers" />
+
+<Dot pose="think" say="Watch the tower's height as you slide n: 1, 4, 9, 16… do those numbers look familiar?" />
+
+The first n odd numbers always add to <M t="n^2" /> — a perfect square.
+
+</Play>
+
+<See>
+
+Writing <M t="1 + 3 + 5 + 7 + 9" /> gets long. The Greek capital **sigma**, Σ (an S for "sum"), packs it up: a rule, a counter, where it starts and where it stops.
+
+<FormulaMorph
+  title="Reading Σ"
+  frames={["1 + 3 + 5 + 7 + 9", "\\sum_{i=1}^{5} | (2i - 1)", "= | 25"]}
+  captions={["Five odd numbers, written out.", "'Add up 2i − 1, for i from 1 to 5.'", "The tower is 25 tall."]}
+/>
+
+**Gauss's trick** for <M t="1 + 2 + \dots + n" />: pair the first and last, the second and second-last… each pair makes <M t="n + 1" />, and there are <M t="n/2" /> pairs: <M t="\tfrac{n(n+1)}{2}" />. For 100 that's 5050.
+
+Some towers never stop growing. Others **settle**: stack <M t="1 + \tfrac12 + \tfrac14 + \dots" />
+
+<SequenceStairs kind="geom" a={1} k={0.5} n={4} maxN={12} stack title="Halves: the tower never passes 2" />
+
+**Analogy:** walking halfway to a wall, then half the rest, forever — you never pass the wall. **Where it breaks:** a real walker takes time per step and stops; the infinite sum is a **limit**, not a final step.
+
+<Depth level="student">
+
+**Formulas.** Arithmetic series: <M t="S_n = \tfrac{n}{2}(a_1 + a_n)" /> (Gauss). Geometric series, <M t="r \neq 1" />: <M t="S_n = a\,\tfrac{1 - r^n}{1 - r}" />. If <M t="|r| < 1" />, <M t="r^n \to 0" /> and the infinite sum is <M t="\tfrac{a}{1-r}" />.
+
+**Rules of Σ:** <M t="\sum (x_i + y_i) = \sum x_i + \sum y_i" />, <M t="\sum c\,x_i = c \sum x_i" />, and <M t="\sum_{i=1}^{n} c = nc" />. Also <M t="\sum_{k=1}^{n} k^2 = \tfrac{n(n+1)(2n+1)}{6}" />.
+
+</Depth>
+
+<Depth level="rigorous">
+
+<M t="\sum_{i=m}^{n} a_i" /> is defined recursively: empty (0) if <M t="n < m" />, else <M t="\sum_{i=m}^{n-1} a_i + a_n" />. An infinite series <M t="\sum_{i=1}^{\infty} a_i" /> means <M t="\lim_{n\to\infty} S_n" /> of the partial sums, when that limit exists. For the geometric series, <M t="S_n - rS_n = a - ar^n" /> gives the closed form, and <M t="|r|<1" /> is necessary and sufficient for convergence (if <M t="|r| \ge 1" /> the terms don't tend to 0). The harmonic series <M t="\sum 1/n" /> has terms tending to 0 but diverges: grouping gives blocks each <M t="\ge \tfrac12" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Sigma notation.**
+
+<LinkedFormula
+  tex="[[sum: S_n]] = \sum_{i=1}^{[[n: n]]} [[terms: a_i]] = a_1 + a_2 + \dots + a_n"
+  links={{ sum: { c: 2, label: "Sₙ — the height of the tower" }, n: { c: 3, label: "n — the last term you add" }, terms: { c: 1, label: "aᵢ — the terms (the bars)" } }}
+/>
+
+<SequenceStairs kind="arith" a={2} k={3} n={6} maxN={10} stack title="Hover a symbol to see its part" />
+
+</NameIt>
+
+<Try>
+
+<SequenceStairs kind="arith" a={1} k={2} n={1} maxN={10} stack task={{ prompt: "Stack odd numbers until the tower is exactly 25 tall: $\\sum_{i=1}^{n} (2i-1) = 25$.", on: "sum", target: 25 }} />
+
+<Exercise kind="number" prompt="Use Gauss's trick: $1 + 2 + 3 + \dots + 100 = $ ?" answer={5050} hint="50 pairs, each adding to 101." explain="$\tfrac{100 \cdot 101}{2} = 5050$." />
+
+<Exercise kind="number" prompt="Compute $\sum_{k=1}^{4} k^2$." answer={30} hint="$1 + 4 + 9 + 16$." explain="$1 + 4 + 9 + 16 = 30$." />
+
+<SequenceStairs kind="geom" a={1} k={0.5} n={1} maxN={12} stack task={{ prompt: "Add halves until the tower is within 0.01 of 2.", on: "sum", atLeast: 1.99 }} />
+
+<Exercise kind="number" prompt="What does $\sum_{i=1}^{\infty} 3 \cdot \left(\tfrac{1}{4}\right)^{i-1}$ add up to?" answer={4} hint="Infinite geometric series: $\frac{a}{1 - r}$ with $a = 3$, $r = 1/4$." explain="$\frac{3}{1 - 1/4} = \frac{3}{3/4} = 4$." />
+
+</Try>
