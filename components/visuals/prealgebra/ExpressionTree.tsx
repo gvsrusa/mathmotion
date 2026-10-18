@@ -19,7 +19,13 @@ export type ExpressionTreeProps = {
   title?: string;
   /** on "steps": number of evaluation steps taken; "result": value of the (typed) expression. */
   task?: TaskSpec & { on: "steps" | "result" };
+  /** With an editable "result" task: the typed expression only counts if it keeps the starting
+   *  numbers and operations in the same order (only brackets may be added or removed). */
+  bracketsOnly?: boolean;
 };
+
+/** Numbers and operators of an expression, brackets and spaces removed (for `bracketsOnly`). */
+const skeleton = (s: string) => s.replace(/×|·|\*/g, "×").replace(/÷|\//g, "÷").replace(/−|-/g, "−").replace(/[\s()]/g, "");
 
 type Lay = { path: string; node: ExprNode; x: number; y: number; parent?: string };
 
@@ -55,7 +61,7 @@ function layout(root: ExprNode) {
  * left-to-right answer), task { on: "steps" | "result" }.
  * Links: "paren" (1, blue), "pow" (2, green), "muldiv" (3, yellow), "addsub" (4, pink), "result" (5, accent).
  */
-export function ExpressionTree({ expr = "2 + 3 × (4 − 1)^2", editable = false, compare = false, title = "Expression tree", task }: ExpressionTreeProps) {
+export function ExpressionTree({ expr = "2 + 3 × (4 − 1)^2", editable = false, compare = false, title = "Expression tree", task, bracketsOnly = false }: ExpressionTreeProps) {
   const [src, setSrc] = useState(expr);
   const [k, setK] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -78,7 +84,8 @@ export function ExpressionTree({ expr = "2 + 3 × (4 − 1)^2", editable = false
   const cur = steps[step];
   const next = cur ? nextStep(cur) : null;
   const value = tree ? evalExpr(tree) : NaN;
-  const done = useTask(task, task?.on === "steps" ? step : value);
+  const sameSkeleton = !bracketsOnly || skeleton(src) === skeleton(expr);
+  const done = useTask(task, task?.on === "steps" ? step : sameSkeleton ? value : NaN);
   const L = { paren: useLink("paren"), pow: useLink("pow"), muldiv: useLink("muldiv"), addsub: useLink("addsub"), result: useLink("result") };
 
   const go = (n: number) => {
@@ -141,6 +148,9 @@ export function ExpressionTree({ expr = "2 + 3 × (4 − 1)^2", editable = false
       }
     >
       <TaskBanner task={task} done={done} />
+      {!sameSkeleton && (
+        <p className="mb-1 text-center text-sm text-bad">Only add brackets: keep the numbers and signs of {expr} in the same order.</p>
+      )}
       <p className="mb-2 min-h-8 text-center font-mono text-lg sm:text-2xl" aria-live="off">
         <Rendered n={cur} path="" hi={next} />
         {step === total && (

@@ -26,6 +26,8 @@ export type LineIntersectionProps = {
   task?: TaskSpec & { on: "x" | "y" | "kind" | "onBoth" };
 };
 
+/** Snap to halves (as `constrain`, so Mafs's arrow keys step half a unit at a time). */
+const half = (v: [number, number]): P => [Math.round(v[0] * 2) / 2, Math.round(v[1] * 2) / 2];
 const onLine = (m: number, b: number, p: P) => Math.abs(m * p[0] + b - p[1]) < 1e-9;
 
 /**
@@ -84,7 +86,7 @@ export function LineIntersection({ lines = [[1, 1], [-1, 5]], editable = true, h
         </span>
       </div>
       <p className="mb-1 text-center font-mono text-sm" style={{ color: "var(--link-4)" }} {...lp.props}>
-        test point ({fmt(pt[0])}, {fmt(pt[1])}): line 1 {on1 ? "✓" : "✗"} · line 2 {on2 ? "✓" : "✗"}
+        test point ({fmt(pt[0])}, {fmt(pt[1])}): <span className="whitespace-nowrap">line 1 {on1 ? "✓" : "✗"}</span> · <span className="whitespace-nowrap">line 2 {on2 ? "✓" : "✗"}</span>
         {on1 && on2 && <b className="ml-2 text-ok">on both — a solution!</b>}
       </p>
       <Plane view={{ x: [-7, 7], y: [-6, 8] }} height={380}>
@@ -101,8 +103,9 @@ export function LineIntersection({ lines = [[1, 1], [-1, 5]], editable = true, h
         <MovablePoint
           point={pt}
           color="var(--link-4)"
+          constrain={half}
           onMove={(v) => {
-            const s: P = [Math.round(v[0] * 2) / 2, Math.round(v[1] * 2) / 2];
+            const s = half(v);
             setPt(s);
             const a = onLine(m1, b1, s);
             const c = onLine(m2, b2, s);

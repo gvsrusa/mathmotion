@@ -26,9 +26,16 @@ export function SlopeExplorer({ p: p0 = [-2, -1], q: q0 = [2, 1], title = "Slope
   const bL = useLink("b");
   const mL = useLink("m");
 
+  const same = p[0] === q[0] && p[1] === q[1];
   const moved = (np: P, nq: P) => {
     const l = lineThrough(np, nq);
-    announce(l ? `Slope ${fmt(l.m)}, crosses the y-axis at ${fmt(l.b)}.` : "Vertical line: the slope is undefined.");
+    announce(
+      l
+        ? `Slope ${fmt(l.m)}, crosses the y-axis at ${fmt(l.b)}.`
+        : np[1] === nq[1]
+          ? "Both points are on the same spot: pull them apart to make a line."
+          : "Vertical line: the slope is undefined.",
+    );
   };
   // staircase of unit "run" steps from p to q
   const steps: P[] = [];
@@ -47,26 +54,28 @@ export function SlopeExplorer({ p: p0 = [-2, -1], q: q0 = [2, 1], title = "Slope
   return (
     <Frame
       title={title}
-      desc={line ? `Line through (${p}) and (${q}): y = ${fmt(line.m)}x + ${fmt(line.b)}.` : "Vertical line."}
+      desc={line ? `Line through (${p}) and (${q}): y = ${fmt(line.m)}x + ${fmt(line.b)}.` : same ? "Both points on the same spot." : "Vertical line."}
       controls={
         <p className="font-mono text-base tabular-nums">
           {line ? (
             <>
-              y ={" "}
-              <span style={{ color: "var(--link-5)" }} className={mL.on ? "underline" : ""}>
-                {fmt(line.m)}
-              </span>
-              x +{" "}
-              <span style={{ color: "var(--link-4)" }} className={bL.on ? "underline" : ""}>
-                {fmt(line.b)}
-              </span>
-              <span className="text-muted">
-                {"   "}slope = <span style={{ color: "var(--link-2)" }}>rise {fmt(q[1] - p[1])}</span> /{" "}
+              <span className="whitespace-nowrap">
+                y ={" "}
+                <span style={{ color: "var(--link-5)" }} className={mL.on ? "underline" : ""}>
+                  {fmt(line.m)}
+                </span>
+                x {line.b < 0 ? "−" : "+"}{" "}
+                <span style={{ color: "var(--link-4)" }} className={bL.on ? "underline" : ""}>
+                  {fmt(Math.abs(line.b))}
+                </span>
+              </span>{" "}
+              <span className="whitespace-nowrap text-muted">
+                slope = <span style={{ color: "var(--link-2)" }}>rise {fmt(q[1] - p[1])}</span> /{" "}
                 <span style={{ color: "var(--link-1)" }}>run {fmt(q[0] - p[0])}</span>
               </span>
             </>
           ) : (
-            <span className="text-bad">Vertical line — slope undefined (run = 0)</span>
+            <span className="text-bad">{same ? "Both points are on the same spot — drag one away" : "Vertical line — slope undefined (run = 0)"}</span>
           )}
         </p>
       }
@@ -90,8 +99,9 @@ export function SlopeExplorer({ p: p0 = [-2, -1], q: q0 = [2, 1], title = "Slope
             </g>
           </>
         )}
-        <MovablePoint point={p} onMove={(v) => { const s = snap(v); setP(s); moved(s, q); }} color="var(--accent)" />
-        <MovablePoint point={q} onMove={(v) => { const s = snap(v); setQ(s); moved(p, s); }} color="var(--accent)" />
+        {/* snapping through `constrain` lets Mafs's arrow keys step to the next whole number */}
+        <MovablePoint point={p} constrain={snap} onMove={(v) => { const s = snap(v); setP(s); moved(s, q); }} color="var(--accent)" />
+        <MovablePoint point={q} constrain={snap} onMove={(v) => { const s = snap(v); setQ(s); moved(p, s); }} color="var(--accent)" />
       </Plane>
     </Frame>
   );

@@ -79,6 +79,8 @@ export function ChartMorph({
     return values.map((v, i) => interpolate(barPath(i, values.length, v, vmax), slicePath(ang[i].start, ang[i].end), { maxSegmentLength: 8 }));
   }, [values, vmax]);
   const slot = 540 / k;
+  // whole-number gridlines, at most 5 of them
+  const tickStep = Math.max(1, Math.ceil(vmax / 5));
   const topOf = (i: number) => [60 + i * slot + slot / 2, BASE - (values[i] / vmax) * (BASE - TOP)] as const;
 
   const go = (to: "bar" | "pie" | "line") => {
@@ -119,12 +121,14 @@ export function ChartMorph({
         <span className="mx-3 text-muted">·</span>
         <span className="text-muted">mean {fmt(mean(values))}</span>
         <span className="mx-3 text-muted">·</span>
-        <span style={{ color: "var(--link-1)" }} {...lp.props} className={lp.on ? "underline" : ""}>
-          {labels[0]} {values[0]}
-        </span>{" "}
-        ÷ {total} ={" "}
-        <span style={{ color: "var(--link-2)" }} {...ls.props} className={ls.on ? "underline" : ""}>
-          {total ? fmt((100 * values[0]) / total, 1) : 0}%
+        <span className="whitespace-nowrap">
+          <span style={{ color: "var(--link-1)" }} {...lp.props} className={lp.on ? "underline" : ""}>
+            {labels[0]} {values[0]}
+          </span>{" "}
+          ÷ {total} ={" "}
+          <span style={{ color: "var(--link-2)" }} {...ls.props} className={ls.on ? "underline" : ""}>
+            {total ? fmt((100 * values[0]) / total, 1) : 0}%
+          </span>
         </span>
       </p>
       <svg viewBox="0 0 640 345" className="w-full touch-none select-none" role="group" aria-label={`${mode} chart`}>
@@ -132,7 +136,7 @@ export function ChartMorph({
         <g opacity={1 - t}>
           <line x1={50} x2={610} y1={BASE} y2={BASE} stroke="var(--muted)" />
           <line x1={56} x2={56} y1={TOP - 10} y2={BASE} stroke="var(--muted)" />
-          {Array.from({ length: 5 }, (_, j) => Math.round(((j + 1) * vmax) / 5)).map((g) => (
+          {Array.from({ length: Math.floor(vmax / tickStep) }, (_, j) => (j + 1) * tickStep).map((g) => (
             <g key={g}>
               <line x1={50} x2={610} y1={BASE - (g / vmax) * (BASE - TOP)} y2={BASE - (g / vmax) * (BASE - TOP)} stroke="var(--line)" strokeDasharray="2 4" />
               <text x={48} y={BASE - (g / vmax) * (BASE - TOP) + 4} textAnchor="end" fontSize={22} fill="var(--muted)" className="font-mono">
@@ -230,11 +234,11 @@ export function ChartMorph({
           <span key={l} className="inline-flex items-center gap-1 rounded-lg border border-line px-1.5 py-0.5">
             <span className="inline-block h-3 w-3 rounded-sm" style={{ background: `var(--link-${(i % 5) + 1})` }} />
             {l}
-            <button type="button" aria-label={`decrease ${l}`} className="rounded px-1.5 hover:text-accent" onClick={() => setV(i, values[i] - 1)}>
+            <button type="button" aria-label={`decrease ${l}`} className="min-h-8 min-w-8 rounded hover:text-accent" onClick={() => setV(i, values[i] - 1)}>
               −
             </button>
             <span className="w-5 text-center font-mono">{values[i]}</span>
-            <button type="button" aria-label={`increase ${l}`} className="rounded px-1.5 hover:text-accent" onClick={() => setV(i, values[i] + 1)}>
+            <button type="button" aria-label={`increase ${l}`} className="min-h-8 min-w-8 rounded hover:text-accent" onClick={() => setV(i, values[i] + 1)}>
               +
             </button>
           </span>

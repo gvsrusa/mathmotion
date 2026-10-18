@@ -81,7 +81,7 @@ Two straight lines can meet in three ways:
 
 <Depth level="rigorous">
 
-**Matrix form.** The system <M t="a_1x + b_1y = c_1,\; a_2x + b_2y = c_2" /> is <M t="A\mathbf{v} = \mathbf{c}" /> with <M t="A = \begin{pmatrix} a_1 & b_1 \\ a_2 & b_2 \end{pmatrix}" />. It has a unique solution iff <M t="\det A = a_1b_2 - a_2b_1 \ne 0" />, given by Cramer's rule <M t="x = \frac{c_1 b_2 - c_2 b_1}{\det A}" />, <M t="y = \frac{a_1 c_2 - a_2 c_1}{\det A}" />. If <M t="\det A = 0" /> the rows are proportional (parallel lines) and the solution set is empty or a whole line, depending on whether <M t="\mathbf{c}" /> lies in the column space of <M t="A" />. In <M t="n" /> unknowns, Gaussian elimination (already in the Chinese *Nine Chapters*) reduces the system to echelon form; the solution set is empty or an affine subspace of dimension <M t="n - \operatorname{rank} A" />.
+**Matrix form.** The system <M t="a_1x + b_1y = c_1,\; a_2x + b_2y = c_2" /> is <M t="A\mathbf{v} = \mathbf{c}" /> with <M t="A = \begin{pmatrix} a_1 & b_1 \\ a_2 & b_2 \end{pmatrix}" />. It has a unique solution iff <M t="\det A = a_1b_2 - a_2b_1 \ne 0" />, given by Cramer's rule <M t="x = \frac{c_1 b_2 - c_2 b_1}{\det A}" />, <M t="y = \frac{a_1 c_2 - a_2 c_1}{\det A}" />. If <M t="\det A = 0" /> the rows are proportional (parallel or identical lines) and, provided neither row is zero, the solution set is empty or a whole line, depending on whether <M t="\mathbf{c}" /> lies in the column space of <M t="A" />. In <M t="n" /> unknowns, Gaussian elimination (already in the Chinese *Nine Chapters*) reduces the system to echelon form; the solution set is empty or an affine subspace of dimension <M t="n - \operatorname{rank} A" />.
 
 </Depth>
 

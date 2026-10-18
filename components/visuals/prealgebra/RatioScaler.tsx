@@ -62,9 +62,9 @@ export function RatioScaler({
   const [sa, sb] = simplestRatio(a, b);
 
   // left: rectangle with bottom-left corner at (ox, oy); right: a vertical double number line
-  const ox = 50;
+  const ox = 64;
   const oy = 300;
-  const u = Math.min(300 / (maxK * a), 270 / (maxK * b));
+  const u = Math.min(286 / (maxK * a), 270 / (maxK * b));
   const spring = reduced ? { duration: 0 } : { type: "spring" as const, stiffness: 300, damping: 30 };
   const wrongH = Math.min(oy - 4, (b + (A - a)) * u); // added the same amount to b as was added to a
   const ghosts = Array.from({ length: Math.floor(maxK) }, (_, i) => i + 1).filter((g) => g !== k);
@@ -130,7 +130,7 @@ export function RatioScaler({
         <text x={ox + (A * u) / 2} y={oy + 34} textAnchor="middle" fontSize={26} fill="var(--link-1)" className="font-mono font-bold">
           {fmt(A)}
         </text>
-        <text x={ox - 16} y={oy - (B * u) / 2 + 7} textAnchor="end" fontSize={26} fill="var(--link-2)" className="font-mono font-bold">
+        <text x={ox - 16} y={oy - (B * u) / 2 + 7} textAnchor="end" fontSize={fmt(B).length > 3 ? 20 : 26} fill="var(--link-2)" className="font-mono font-bold">
           {fmt(B)}
         </text>
         {/* vertical double number line */}

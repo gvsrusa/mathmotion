@@ -160,7 +160,7 @@ export function PowersOfTenZoom({ exp = 0, min = -15, max = 27, title = "Powers 
         {Array.from({ length: Math.floor((max - min) / 3) + 1 }, (_, i) => min + i * 3).map((v) => (
           <g key={v}>
             <line x1={RX(v)} x2={RX(v)} y1={404} y2={416} stroke="var(--muted)" />
-            <text x={RX(v)} y={440} fontSize={20} textAnchor="middle" fill="var(--muted)" className="font-mono">
+            <text x={RX(v)} y={442} fontSize={22} textAnchor="middle" fill="var(--muted)" className="font-mono">
               {String(v).replace("-", "−")}
             </text>
           </g>

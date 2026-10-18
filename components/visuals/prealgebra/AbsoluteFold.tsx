@@ -166,7 +166,7 @@ export function AbsoluteFold({ x: x0 = -3, center = 0, movableCenter = false, ra
         })}
         <g {...la.props}>
           <path d={`M${X(a)},${LY + 34} l-9,14 h18 Z`} fill="var(--link-1)" />
-          <text x={X(a)} y={LY + 68} textAnchor="middle" fontSize={21} fill="var(--link-1)">
+          <text x={X(a)} y={LY + 70} textAnchor="middle" fontSize={24} fill="var(--link-1)">
             fold here (a = {fmt(a)})
           </text>
         </g>
