@@ -5,6 +5,9 @@ Interactive visual math, from counting to quantum — in the style of Alan Becke
 guide. Every lesson is built around a live visual you can drag, and follows the same six steps:
 **Hook → Play → See → Name it → Try → Connect**.
 
+> **Status & how to continue:** see [`docs/ROADMAP.md`](docs/ROADMAP.md) — phase status, what is
+> pending, the full remaining plan and exact resume steps. Phases 1–2 are done; Phase 3 is in progress.
+
 ## Run it
 
 ```bash
@@ -68,20 +71,17 @@ Motion durations collapse to 0 under `prefers-reduced-motion` or the header's mo
 
 ## Defaults & deliberate deviations from the brief
 
-- **Phase 1 scope.** 12 complete lessons (counting, fractions, negative numbers, linear functions,
-  Pythagoras, radians & unit circle, sine/cosine waves, derivatives, integrals, Taylor series,
-  Euler's formula ★, complex numbers as rotations). All other §4 topics are on the map as stub
-  pages with their planned visual and prerequisites.
+- **Phased build.** Lessons are added phase by phase (see ROADMAP); topics without MDX yet are
+  on the map as stub pages with their planned visual and prerequisites.
 - **Map source.** `curriculum.json` holds every node; lesson frontmatter must equal it for built
   lessons (enforced by `npm run check:content`) instead of ~200 empty MDX files.
 - **Knowledge map** uses d3-force (layout computed at build time) + SVG; Sigma.js only pays off
-  past ~1000 nodes. **JSXGraph** is deferred to the constructions lesson (Phase 2) — Mafs covers
-  every Phase-1 plot.
+  past ~1000 nodes. **JSXGraph** powers `GeometryBoard` (compass & straightedge).
 - **FormulaMorph** morphs KaTeX tokens (shared tokens glide via Motion layout animations);
   **flubber** path interpolation is used for shape morphs (pizza ↔ bar model). True glyph-outline
   morphing would need font outlines.
-- **PWA**: hand-written service worker (`scripts/build-sw.mjs`) precaching the app shell, main
-  routes and built lessons (~10 MB); stub pages cache on first visit. Registered after load.
+- **PWA**: hand-written service worker (`scripts/build-sw.mjs`) precaching the app shell (~12 MB);
+  lessons cache on first visit, or all at once via the footer's "Save all lessons for offline".
 - **i18n**: one locale file + a tiny `t()`; lesson prose is English MDX.
 - **Body font** is the system UI stack (a web font cost ~0.7 s LCP on mobile); glyphs use
   JetBrains Mono.
