@@ -24,7 +24,7 @@ Total nodes: 215.
 | p3-c | algorithms-complexity, boolean-algebra, automata, turing-machines, godel-incompleteness | ✅ merged |
 | p3-d | slope-fields, growth-models, harmonic-oscillator, phase-portraits, stability, lotka-volterra, sir-model, numerical-methods, gradient-descent, linear-programming | ✅ merged |
 | p3-e | heat-equation, wave-equation, laplace-equation, separation-of-variables, fourier-series (**Epicycles**), fourier-transform, laplace-transform | ✅ merged |
-| p3-f | logistic-map, lorenz-attractor, mandelbrot-julia (**FractalExplorer**), game-theory, information-theory, loss-surfaces, backpropagation, convolution | ⏳ |
+| p3-f | logistic-map, lorenz-attractor, mandelbrot-julia (**FractalExplorer**, now in Playground), game-theory, information-theory, loss-surfaces, backpropagation, convolution | ✅ merged |
 | p3-g | sequences-completeness, compactness, uniform-convergence, measure-lebesgue, holomorphic-maps, cauchy-integral, residues, riemann-zeta | ✅ merged |
 | p3-h | groups, rings-fields, finite-fields, galois-theory, open-sets-continuity, homeomorphism, mobius-klein, fundamental-group, knot-theory | ⏳ |
 | p3-i | curves-surfaces, theorema-egregium, manifolds, geodesics-connections, representation-theory, lie-groups, banach-hilbert, operators-spectra (+ generic **ParametricSurface3D**) | ⏳ |

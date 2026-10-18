@@ -4,7 +4,6 @@ import { ComplexMapper, PlaygroundTools, Plotter } from "@/components/ui/LazyToo
 
 export const metadata: Metadata = { title: "Playground" };
 
-const SOON = ["Fractal explorer"];
 
 export default function Playground() {
   return (
@@ -17,14 +16,6 @@ export default function Playground() {
       <Plotter />
       <ComplexMapper />
       <PlaygroundTools />
-      <section aria-labelledby="soon-h">
-        <h2 id="soon-h" className="text-xl font-semibold">Coming in Phase 3</h2>
-        <ul className="mt-2 grid gap-2 sm:grid-cols-2">
-          {SOON.map((s) => (
-            <li key={s} className="rounded-lg border border-dashed border-line px-3 py-2 text-muted">{s}</li>
-          ))}
-        </ul>
-      </section>
     </div>
   );
 }

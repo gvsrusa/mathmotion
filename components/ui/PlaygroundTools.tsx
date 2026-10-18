@@ -1,6 +1,6 @@
 "use client";
 import { useDeferredValue, useState } from "react";
-import { GeometryBoard, GraphNetwork, MatrixTransform, ProbabilitySim, Surface3D, VectorField } from "@/components/visuals";
+import { FractalExplorer, GeometryBoard, GraphNetwork, MatrixTransform, ProbabilitySim, Surface3D, VectorField } from "@/components/visuals";
 import { LessonProvider } from "@/components/lesson/LessonContext";
 
 function Field({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
@@ -60,6 +60,11 @@ export function PlaygroundTools() {
           <h2 id="geo-h" className="text-xl font-semibold">Geometry constructor</h2>
           <p className="mt-1 text-sm text-muted">Compass and straightedge: pick a tool, then click the board.</p>
           <GeometryBoard title="Free construction" />
+        </section>
+        <section aria-labelledby="frac-h">
+          <h2 id="frac-h" className="text-xl font-semibold">Fractal explorer</h2>
+          <p className="mt-1 text-sm text-muted">Pick c in the Mandelbrot set to see its Julia set; zoom with clicks or + / −.</p>
+          <FractalExplorer title="Mandelbrot & Julia" />
         </section>
         <section aria-labelledby="graph-h">
           <h2 id="graph-h" className="text-xl font-semibold">Graph / network builder</h2>
