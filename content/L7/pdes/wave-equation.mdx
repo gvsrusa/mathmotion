@@ -1,0 +1,104 @@
+---
+id: wave-equation
+title: "The Wave Equation"
+level: L7
+topic: pdes
+summary: "Pluck a string and it sings. The same 'neighbours' rule as heat, with one change — acceleration instead of speed — turns fading blur into waves that bounce forever."
+prerequisites: [heat-equation, sine-cosine-waves]
+next: [separation-of-variables, schrodinger-equation]
+tags: [music, physics]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Wave equation (https://en.wikipedia.org/wiki/Wave_equation)"
+  - "Walter A. Strauss, Partial Differential Equations: An Introduction, 2nd ed., ch. 2 & 4 (Wiley, 2008)"
+  - "Jean le Rond d'Alembert, Recherches sur la courbe que forme une corde tenduë mise en vibration (1747)"
+  - "Feynman, Leighton & Sands, The Feynman Lectures on Physics, Vol. I, ch. 47–49 (sound, waves, modes) (https://www.feynmanlectures.caltech.edu/I_47.html)"
+realWorld: "Guitar and piano makers tune strings with the wave equation: the note is the string's lowest mode, f = c/(2L). The same equation (in 3D) carries sound, light and radio, and seismologists use it to locate earthquakes from the time waves take to reach different stations."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Drag the string down, let go… and listen with your eyes." />
+
+<VibratingString autoplay pluck={[0.25, 0.6]} viewToggle={false} title="A plucked string" />
+
+Unlike the hot spot, this bump does not fade. It splits, runs to the ends, flips over, and comes back — again and again. Why so different from heat?
+
+</Hook>
+
+<Play>
+
+Drag anywhere on the string to pluck it, then let go. Try plucking near an end, then in the middle.
+
+<VibratingString pluck={[0.3, 0.5]} view="sum" title="Pluck it yourself" />
+
+Picture beads joined by springs. Each bead is pulled toward the average of its neighbours — the same rule as heat. But a bead has **mass**, so the pull changes its *speed*, not its position. It overshoots, then swings back.
+
+<Dot pose="think" say="Heat says: 'move toward the average.' Waves say: 'accelerate toward the average.' One word, totally different world." />
+
+Where the analogy breaks: real strings lose energy to air and wood, so the note dies away. Our ideal string never stops.
+
+</Play>
+
+<See>
+
+Switch to **Two travelling waves**. Your pluck splits into two half-height copies: one slides right (green), one slides left (pink). The string is their sum.
+
+<VibratingString pluck={[0.3, 0.6]} view="travel" speed={0.3} title="d'Alembert: two waves passing through each other" />
+
+At the fixed ends each copy flips upside down and comes back. That is the whole story of a string: shapes sliding at speed <M t="c" />, never changing.
+
+<FormulaMorph
+  title="Heat versus waves"
+  frames={["\\frac{\\partial u}{\\partial t} | = | c^2 | \\frac{\\partial^2 u}{\\partial x^2}", "\\frac{\\partial^2 u}{\\partial t^2} | = | c^2 | \\frac{\\partial^2 u}{\\partial x^2}", "u | = | \\tfrac12 F(x - ct) | + | \\tfrac12 F(x + ct)"]}
+  captions={["Heat: the rate of change follows the bending.", "Waves: the acceleration follows the bending.", "Every solution on a long string: one shape moving right plus one moving left."]}
+/>
+
+<Depth level="student">
+
+**Check it.** Let <M t="u = F(x - ct)" />. By the chain rule <M t="u_t = -cF'" />, <M t="u_{tt} = c^2F''" />, and <M t="u_{xx} = F''" />. So <M t="u_{tt} = c^2u_{xx}" /> for **any** twice-differentiable shape <M t="F" />. The same works for <M t="F(x + ct)" />, and sums of solutions are solutions. For fixed ends, extend the starting shape to be odd and periodic: that makes each copy flip when it hits an end.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The wave equation.** A string's displacement <M t="u(x,t)" /> accelerates in proportion to how much it bends; <M t="c" /> is the wave speed:
+
+<M display t="\frac{\partial^2 u}{\partial t^2} = c^2\,\frac{\partial^2 u}{\partial x^2}, \qquad c = \sqrt{T/\rho}" />
+
+and (d'Alembert) every solution splits into two travelling halves:
+
+<LinkedFormula
+  tex="[[string: u(x,t)]] = [[right: \tfrac12 F(x - ct)]] + [[left: \tfrac12 F(x + ct)]]"
+  links={{ string: { c: 5, label: "u — the string" }, right: { c: 2, label: "right-moving half" }, left: { c: 4, label: "left-moving half" } }}
+/>
+
+<VibratingString pluck={[0.35, 0.5]} view="travel" title="Hover a symbol to see its part" />
+
+<Depth level="rigorous">
+
+**Derivation and well-posedness.** A string under tension <M t="T" /> with linear density <M t="\rho" />: for small slopes the net vertical force on <M t="[x, x + \Delta x]" /> is <M t="T(u_x(x + \Delta x) - u_x(x)) \approx T u_{xx}\Delta x" />, and Newton gives <M t="\rho\Delta x\, u_{tt} = T u_{xx}\Delta x" />. On <M t="\mathbb{R}" /> with <M t="u(x,0) = f" />, <M t="u_t(x,0) = g" />, d'Alembert's formula
+
+<M display t="\begin{aligned} u(x,t) &= \frac{f(x - ct) + f(x + ct)}{2} \\ &\quad + \frac{1}{2c}\int_{x - ct}^{x + ct} g(s)\,ds \end{aligned}" />
+
+is the unique <M t="C^2" /> solution (for <M t="f \in C^2" />, <M t="g \in C^1" />). Information travels at exactly speed <M t="c" /> (finite domain of dependence), and the energy <M t="E = \tfrac12\int (u_t^2 + c^2u_x^2)\,dx" /> is conserved — unlike heat, nothing smooths out.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="A guitar string is $0.65$ m long and waves travel along it at $286$ m/s. Its lowest note has frequency $f = c/(2L)$. What is $f$ in hertz?" answer={220} tolerance={1} unit="Hz" hint="Divide $c$ by twice the length." explain="$286 / (2 \times 0.65) = 286/1.3 = 220$ Hz: the note A₃." />
+
+<VibratingString pluck={[0.3, 0.5]} viewToggle={false} task={{ prompt: "Pluck so that **mode 2** vanishes ($|b_2| < 0.005$). Where must you pluck?", on: "b2", atMost: 0.005 }} title="Silence the second mode" />
+
+<Exercise kind="choice" prompt="Pluck a string exactly in the middle. Which modes are missing from the sound?" choices={["the odd modes 1, 3, 5, …", "the even modes 2, 4, 6, …", "none", "all except mode 1"]} answer={1} hint="Mode 2 has a still point (a node) in the middle. Can you excite a mode by pushing at its node?" explain="Mode $n$ has size $b_n \propto \sin(n\pi/2)/n^2$, which is 0 for even $n$: every even mode has a node at the centre." />
+
+<Exercise kind="number" prompt="A rope has tension $T = 100$ N and mass per length $\rho = 0.01$ kg/m. What is the wave speed $c = \sqrt{T/\rho}$ in m/s?" answer={100} tolerance={0.5} unit="m/s" hint="$T/\rho = 10\,000$." explain="$\sqrt{100/0.01} = \sqrt{10\,000} = 100$ m/s." />
+
+<Exercise kind="number" prompt="Mode 3 of a string swings back and forth how many times as fast as mode 1?" answer={3} tolerance={0} hint="Mode $n$ wiggles as $\cos(n\pi c t/L)$." explain="Its time factor is $\cos(3\pi ct/L)$, three times the frequency of mode 1: the third harmonic." />
+
+</Try>

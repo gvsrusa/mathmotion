@@ -1,0 +1,100 @@
+---
+id: fourier-series
+title: "Fourier Series & Epicycles"
+level: L7
+topic: fourier
+summary: "Stack spinning circles, each turning a whole number of times, and the tip of the last one can draw anything — a heart, a star, the letter π, or your own doodle."
+prerequisites: [euler-formula, integrals]
+next: [fourier-transform, wavefunctions-superposition]
+tags: [flagship, music, art]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Fourier series (https://en.wikipedia.org/wiki/Fourier_series)"
+  - "Wikipedia: Gibbs phenomenon (https://en.wikipedia.org/wiki/Gibbs_phenomenon)"
+  - "Elias M. Stein & Rami Shakarchi, Fourier Analysis: An Introduction, ch. 2–3 (Princeton, 2003)"
+  - "T. W. Körner, Fourier Analysis, ch. 1–17 (Cambridge, 1988)"
+  - "Grant Sanderson (3Blue1Brown), 'But what is a Fourier series? From heat flow to drawing with circles' (2019) (https://www.3blue1brown.com/lessons/fourier-series)"
+  - "Cooley & Tukey, 'An algorithm for the machine calculation of complex Fourier series', Math. Comp. 19 (1965) — the FFT used to compute the circles"
+realWorld: "MP3 and AAC audio, JPEG images and every phone call store sound and pictures as lists of Fourier coefficients and throw away the tiny ones. Synthesizers build sounds from harmonics, and astronomers once modelled planets with epicycles — which turn out to be Fourier series."
+---
+
+<Hook>
+
+<Dot pose="wave" say="No pencil. Just circles spinning on circles. Watch what the tip draws." />
+
+<Epicycles preset="heart" n={24} presets={[]} title="Circles drawing a heart" />
+
+Every circle turns at a steady speed: once, twice, three times per lap… And yet together they trace a heart. With enough circles they can trace **any** closed loop.
+
+</Hook>
+
+<Play>
+
+Pick a shape, then slide **Circles N**. Few circles give a wobbly blob; more circles sharpen the corners. Then press **✎ Draw** and sketch your own loop.
+
+<Epicycles preset="star" n={8} title="Circles that draw anything" />
+
+The bars under the picture show every circle's size. Most of the drawing comes from a few big circles; the many tiny ones add the fine detail.
+
+<Dot pose="point" say="It's like a clock with hundreds of hands, each spinning at a different whole-number speed. The tip of the last hand is the pen." />
+
+Where the analogy breaks: clock hands spin one way, but these circles spin both ways (negative speeds), and sharp corners need infinitely many hands.
+
+</Play>
+
+<See>
+
+Start simpler: one up-and-down signal, the **square wave**. Its circles are <M t="\sin x" />, <M t="\sin 3x" />, <M t="\sin 5x" />, … with sizes <M t="\tfrac{4}{\pi}, \tfrac{4}{3\pi}, \tfrac{4}{5\pi}, \dots" />. The tip's height draws the orange graph.
+
+<Epicycles preset="square-wave" n={3} presets={["square-wave", "sawtooth", "triangle"]} title="A square wave from circles" />
+
+<FormulaMorph
+  title="Building the square wave"
+  frames={["\\frac{4}{\\pi}\\sin x", "\\frac{4}{\\pi}\\sin x | + | \\frac{4}{3\\pi}\\sin 3x", "\\frac{4}{\\pi}\\sin x | + | \\frac{4}{3\\pi}\\sin 3x | + | \\frac{4}{5\\pi}\\sin 5x", "\\frac{4}{\\pi}\\sin x | + | \\frac{4}{3\\pi}\\sin 3x | + | \\frac{4}{5\\pi}\\sin 5x | + | \\cdots"]}
+  captions={["One circle: a smooth wave.", "Add the third harmonic: the top flattens.", "Add the fifth: steeper sides.", "Forever: the square wave (except right at the jumps)."]}
+/>
+
+Look at the jumps: the curve overshoots by about **9 %** of the jump, however many circles you add. That stubborn ear is the **Gibbs phenomenon** — the readout tracks it.
+
+<Depth level="student">
+
+**Where do the sizes come from?** Sines and cosines are *orthogonal*: <M t="\int_{-\pi}^{\pi}\sin mx\,\sin nx\,dx = 0" /> unless <M t="m = n" /> (then it is <M t="\pi" />). Multiply <M t="f = \sum b_n\sin nx" /> by <M t="\sin mx" /> and integrate: every term dies except one, so <M t="b_m = \tfrac{1}{\pi}\int_{-\pi}^{\pi} f(x)\sin mx\,dx" />. For the square wave this gives <M t="\tfrac{4}{m\pi}" /> for odd <M t="m" /> and 0 for even <M t="m" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Fourier series.** Using Euler's formula, each circle is <M t="c_k e^{ikt}" />: an arrow of length <M t="|c_k|" /> spinning <M t="k" /> times per lap. A path <M t="f(t)" /> (a complex number for each time) is their sum:
+
+<LinkedFormula
+  tex="\begin{aligned} [[sum: f(t)]] &= \sum_{k=-\infty}^{\infty} [[coef: c_k]]\,[[circles: e^{ikt}]] \\ [[coef: c_k]] &= \frac{1}{2\pi}\int_0^{2\pi} [[target: f(t)]]\,e^{-ikt}\,dt \end{aligned}"
+  links={{ sum: { c: 5, label: "the traced curve" }, coef: { c: 3, label: "c_k — size and starting angle of circle k" }, circles: { c: 1, label: "e^(ikt) — circle spinning k times" }, target: { c: 2, label: "f — the shape being drawn" } }}
+/>
+
+<Epicycles preset="pi" n={30} presets={["pi", "heart", "draw"]} title="Hover the formula: circles, coefficients, curve" />
+
+To find <M t="c_k" />, the computer samples your drawing at 256 points and runs a **fast Fourier transform** (FFT).
+
+<Depth level="rigorous">
+
+**Convergence.** For <M t="f \in L^2(\mathbb{T})" /> the partial sums <M t="S_N f = \sum_{|k|\le N} c_k e^{ikt}" /> converge to <M t="f" /> in <M t="L^2" />, and Parseval holds: <M t="\frac{1}{2\pi}\int|f|^2 = \sum|c_k|^2" />. If <M t="f" /> is piecewise <M t="C^1" />, <M t="S_N f(t) \to \tfrac12(f(t^-) + f(t^+))" /> pointwise — the midpoint of a jump. Near a jump the convergence is not uniform: <M t="\max S_N" /> for the <M t="\pm1" /> square wave tends to <M t="\tfrac{2}{\pi}\operatorname{Si}(\pi) \approx 1.17898" />, an overshoot of about 8.95 % of the jump (Gibbs). **Discrete version:** sampling <M t="f" /> at <M t="t_n = 2\pi n/N" /> gives <M t="c_k \approx \frac1N\sum_n f(t_n)e^{-2\pi ikn/N}" />, the DFT, computed in <M t="O(N\log N)" /> by the FFT; with <M t="N" /> circles the epicycles pass exactly through all <M t="N" /> samples.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="The square wave's coefficients are $b_n = \frac{4}{n\pi}$ for odd $n$. What is $b_3$? (2 decimals)" answer={0.42} tolerance={0.01} hint="$4/(3\pi)$." explain="$4/(3\pi) \approx 0.4244$: the third circle is one third the size of the first." />
+
+<Epicycles preset="square-wave" n={5} presets={["square-wave"]} task={{ prompt: "Add circles until $N \\ge 30$. Watch the Gibbs readout: does the overshoot go away?", on: "n", atLeast: 30 }} title="Chase the Gibbs overshoot" />
+
+<Exercise kind="choice" prompt="As you add more and more circles, the square wave's overshoot near the jump…" choices={["shrinks to 0", "stays near 9 % of the jump, but gets narrower", "grows without limit", "flips sign"]} answer={1} hint="Look at the readout at N = 10 and at N = 40." explain="The peak stays at about $1.179$ (≈ 9 % of the jump 2); it just squeezes closer to the jump. That is the Gibbs phenomenon." />
+
+<Exercise kind="choice" prompt="At the jump $x = 0$ (where the square wave leaps from $-1$ to $1$), every partial sum equals…" choices={["$-1$", "$0$", "$1$", "$\\frac{4}{\\pi}$"]} answer={1} hint="Each term is a multiple of $\sin(nx)$." explain="$\sin(n \cdot 0) = 0$ for every $n$, so the series gives $0$, the midpoint of the jump." />
+
+<Epicycles preset="draw" presets={["draw", "heart"]} task={{ prompt: "Draw your own closed loop and let the circles copy it.", on: "drawn", target: 1 }} title="Your drawing, in circles" />
+
+</Try>

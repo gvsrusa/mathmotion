@@ -1,0 +1,102 @@
+---
+id: laplace-transform
+title: "Laplace Transform"
+level: L7
+topic: fourier
+summary: "Let the winding speed be a complex number. Then e^(st) doesn't just spin — it spirals in or out, and a few points in the 's-plane' tell you whether a system rings, fades or explodes."
+prerequisites: [fourier-transform, slope-fields]
+next: [stability, residues]
+tags: [physics]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Laplace transform (https://en.wikipedia.org/wiki/Laplace_transform)"
+  - "Boyce & DiPrima, Elementary Differential Equations and Boundary Value Problems, 10th ed., ch. 6 (Wiley, 2012)"
+  - "Alan V. Oppenheim & Alan S. Willsky, Signals and Systems, 2nd ed., ch. 9 (Prentice Hall, 1997) — poles, region of convergence, stability"
+  - "Karl Johan Åström & Richard M. Murray, Feedback Systems, 2nd ed., ch. 9 (Princeton, 2021) (https://fbswiki.org)"
+realWorld: "Control engineers design cruise control, drones, elevators and audio filters by placing poles in the s-plane: poles on the left mean the system settles, on the right mean it runs away. Circuit designers solve RLC circuits with Laplace transforms instead of differential equations."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Last time the winding speed was an ordinary number. What if it's a complex number?" />
+
+<LaplaceSpirals s={[-0.3, 3]} title="e^(st) for a complex s" />
+
+The orange point spins **and** shrinks: a spiral. Its shadow on the real axis (green, below) is a wave that dies away — exactly how a plucked string, a bell, or a car's suspension settles down.
+
+</Hook>
+
+<Play>
+
+Drag the pink ✕ around the **s-plane** (or use the σ and ω sliders). Its twin below the axis follows by itself.
+
+<LaplaceSpirals s={[0, 2]} title="Drag the pole" />
+
+Left half (green): spirals shrink, the wave fades. Right half (red): spirals grow, the wave explodes. On the dividing line the spiral is a circle and the wave rings forever.
+
+<Dot pose="point" say="Think of s as two dials: left–right is a volume fade, up–down is the pitch." />
+
+Where the analogy breaks: a real signal needs **two** mirror-image poles, <M t="\sigma \pm i\omega" />, so that the imaginary parts cancel.
+
+</Play>
+
+<See>
+
+Writing <M t="s = \sigma + i\omega" /> splits <M t="e^{st}" /> into a fade and a spin:
+
+<M display t="\begin{aligned} e^{st} &= e^{\sigma t}\,e^{i\omega t} \\ &= e^{\sigma t}(\cos\omega t + i\sin\omega t) \end{aligned}" />
+
+The **Laplace transform** measures how much of each spiral a signal contains. It is the winding machine again, but each moment is also damped by <M t="e^{-\sigma t}" />:
+
+<FormulaMorph
+  title="From Fourier to Laplace"
+  frames={["\\hat g(\\omega) | = | \\int_{-\\infty}^{\\infty} | g(t) | e^{-i\\omega t} | \\,dt", "F(s) | = | \\int_{0}^{\\infty} | f(t) | e^{-\\sigma t} e^{-i\\omega t} | \\,dt", "F(s) | = | \\int_{0}^{\\infty} | f(t) | e^{-st} | \\,dt"]}
+  captions={["Fourier: wind at speed ω (written in radians per second).", "Start at t = 0 and add a fade e^(−σt), so growing signals can be measured too.", "Combine them with s = σ + iω."]}
+/>
+
+<Depth level="student">
+
+**Why engineers love it: derivatives become multiplication.** Integrating by parts, <M t="\mathcal{L}\{f'\} = sF(s) - f(0)" />. So <M t="y' + 2y = 0" />, <M t="y(0) = 3" /> becomes <M t="sY - 3 + 2Y = 0" />, i.e. <M t="Y = \frac{3}{s + 2}" />. From the table <M t="\mathcal{L}\{e^{at}\} = \frac{1}{s - a}" /> we read off <M t="y = 3e^{-2t}" />. The denominator vanishes at <M t="s = -2" />: that **pole** is the decay rate.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The Laplace transform** of a signal <M t="f(t)" />, <M t="t \ge 0" />, is
+
+<M display t="F(s) = \int_0^{\infty} f(t)\,e^{-st}\,dt." />
+
+The damped oscillation below has its two poles at <M t="s = \sigma \pm i\omega" />:
+
+<LinkedFormula
+  tex="\begin{aligned} e^{[[pole: s]]t} &= [[sigma: e^{\sigma t}]]\; e^{i[[omega: \omega t]]} \\ \mathcal{L}\{e^{\sigma t}\cos\omega t\} &= \frac{s - \sigma}{(s - \sigma)^2 + \omega^2} \end{aligned}"
+  links={{ pole: { c: 4, label: "s — the pole in the s-plane" }, sigma: { c: 1, label: "e^(σt) — growth or decay" }, omega: { c: 2, label: "ωt — the turning (pitch)" } }}
+/>
+
+<LaplaceSpirals s={[-0.5, 4]} title="Hover the formula: pole, fade, spin" />
+
+**Rule of thumb:** a system is stable exactly when all its poles have <M t="\sigma < 0" />.
+
+<Depth level="rigorous">
+
+**Convergence and inversion.** If <M t="|f(t)| \le Me^{at}" />, the integral converges absolutely for <M t="\operatorname{Re}s > a" /> (the region of convergence), where <M t="F" /> is holomorphic. The transform is injective on continuous functions (Lerch), and inversion is the Bromwich integral <M t="f(t) = \frac{1}{2\pi i}\int_{c - i\infty}^{c + i\infty}F(s)e^{st}\,ds" /> for <M t="c > a" />; for rational <M t="F" /> the residue theorem turns it into a sum over poles, <M t="f(t) = \sum_p \operatorname{Res}_{s=p} F(s)e^{st}" />, so each pole <M t="p" /> contributes a term <M t="\sim e^{pt}" /> (times a polynomial in <M t="t" /> if it is repeated). Hence a linear time-invariant system with rational transfer function is BIBO-stable iff every pole has negative real part. On the imaginary axis (<M t="\sigma = 0" />, when it lies in the region of convergence) <M t="F(i\omega)" /> is the Fourier transform of <M t="f\cdot\mathbf 1_{t\ge0}" /> in angular frequency.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Using $\mathcal{L}\{e^{at}\} = \frac{1}{s - a}$, what is the Laplace transform of $e^{-t}$ at $s = 1$?" answer={0.5} tolerance={0.001} hint="Here $a = -1$." explain="$\frac{1}{1 - (-1)} = \frac12$. (Check: $\int_0^\infty e^{-t}e^{-t}dt = \int_0^\infty e^{-2t}dt = \tfrac12$.)" />
+
+<LaplaceSpirals s={[-0.2, 3]} task={{ prompt: "Drag the pole so the spiral **halves every second** (half-life 1 s).", on: "halfLife", target: 1, tolerance: 0.05 }} title="Tune the fade" />
+
+<Exercise kind="choice" prompt="A system has poles at $s = 0.5 \pm 2i$. Left alone, its response…" choices={["dies away", "rings at a steady size forever", "grows without bound while oscillating", "stays at 0"]} answer={2} hint="Look at the sign of the real part σ." explain="$\sigma = 0.5 > 0$, so the response is $e^{0.5t}\cos 2t$: an oscillation whose size keeps growing. Unstable." />
+
+<Exercise kind="number" prompt="Solve $y' + 3y = 0$, $y(0) = 2$ with Laplace: $Y(s) = \frac{2}{s + 3}$. What is $y(1)$? (2 decimals)" answer={0.1} tolerance={0.005} hint="$\frac{2}{s + 3}$ is the transform of $2e^{-3t}$." explain="$y(t) = 2e^{-3t}$, so $y(1) = 2e^{-3} \approx 0.0996$." />
+
+<LaplaceSpirals s={[-0.3, 2]} task={{ prompt: "Make the spiral turn exactly **once per second**: set $\\omega$ to $2\\pi$.", on: "omega", target: 6.28, tolerance: 0.06 }} title="Set the pitch" />
+
+</Try>
