@@ -3,6 +3,7 @@ import { JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/ui/Providers";
 import { Header } from "@/components/ui/Header";
+import { SaveOffline } from "@/components/ui/SaveOffline";
 import { t } from "@/lib/i18n";
 
 // Body text uses the system UI font (no web-font swap → faster LCP); mono is for math-ish labels.
@@ -38,7 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {children}
           </main>
           <footer className="border-t border-line px-4 py-6 text-center text-xs text-muted">
-            {t("site.name")} · {t("site.tagline")}
+            {t("site.name")} · {t("site.tagline")} · <SaveOffline />
           </footer>
         </Providers>
       </body>

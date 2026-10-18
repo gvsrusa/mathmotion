@@ -9,7 +9,7 @@ import { MathText, tex } from "./MathText";
  */
 function M({ t, display = false }: { t: string; display?: boolean }) {
   const Tag = display ? "div" : "span";
-  return <Tag className={display ? "my-3 overflow-x-auto text-xl" : ""} dangerouslySetInnerHTML={{ __html: tex(t, display) }} />;
+  return <Tag className={display ? "my-3 overflow-x-auto text-xl" : ""} tabIndex={display ? 0 : undefined} dangerouslySetInnerHTML={{ __html: tex(t, display) }} />;
 }
 
 export const mdxComponents = {

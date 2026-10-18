@@ -263,7 +263,7 @@ export function GridWarp({
           <figcaption className="mt-1 text-center font-mono text-xs text-muted">({un}, {vn}) plane</figcaption>
         </figure>
         <figure className="m-0">
-          <svg viewBox={`0 0 ${PW} ${PW}`} className="w-full rounded-xl border border-line" role="img" aria-label="The warped grid in the (x, y) plane">
+          <svg viewBox={`0 0 ${PW} ${PW}`} className="w-full rounded-xl border border-line" role="group" aria-label="The warped grid in the (x, y) plane">
             {xyBox.y[0] < 0 && xyBox.y[1] > 0 && <line x1={0} x2={PW} y1={SX.Y(0)} y2={SX.Y(0)} stroke="var(--line)" />}
             {xyBox.x[0] < 0 && xyBox.x[1] > 0 && <line y1={0} y2={PW} x1={SX.X(0)} x2={SX.X(0)} stroke="var(--line)" />}
             {curves.cu.map((d, i) => <polyline key={`u${i}`} points={d} fill="none" stroke="var(--link-1)" strokeOpacity={lU.on ? 0.9 : 0.45} strokeWidth={lU.on ? 2 : 1} />)}

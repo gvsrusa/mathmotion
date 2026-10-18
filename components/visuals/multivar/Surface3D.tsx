@@ -844,7 +844,7 @@ function SlicePlot({ f, domain, zr, pt, axis, on }: { f: Fn2; domain: Dom; zr: R
   const d = (tr[1] - tr[0]) * 0.22;
   const run = (tr[1] - tr[0]) * 0.15;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-xl border border-line" role="img" aria-label={`Cross-section z = f(${axis === "x" ? `x, ${fmt(y0)}` : `${fmt(x0)}, y`}); slope ${fmt(slope)} at ${axis} = ${fmt(t0)}`}>
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-xl border border-line" role="group" aria-label={`Cross-section z = f(${axis === "x" ? `x, ${fmt(y0)}` : `${fmt(x0)}, y`}); slope ${fmt(slope)} at ${axis} = ${fmt(t0)}`}>
       <defs>
         <clipPath id={clip}>
           <rect x={0} y={0} width={W} height={H} />

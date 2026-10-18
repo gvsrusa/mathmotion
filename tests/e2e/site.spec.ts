@@ -1,7 +1,11 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-const ROUTES = ["/", "/map/", "/paths/", "/playground/", "/symbols/", "/history/", "/components/", "/learn/L4/euler/euler-formula/", "/learn/L0/number-sense/counting/", "/learn/L9/quantum-computing/grover/"];
+const ROUTES = ["/", "/map/", "/paths/", "/playground/", "/symbols/", "/history/", "/components/", "/learn/L4/euler/euler-formula/", "/learn/L0/number-sense/counting/", "/learn/L9/quantum-computing/grover/",
+  // one lesson per Phase-2 package
+  "/learn/L0/place-value/place-value/", "/learn/L1/order-of-operations/order-of-operations/", "/learn/L2/polynomials/quadratics/",
+  "/learn/L3/constructions/compass-straightedge/", "/learn/L3/vectors-geom/dot-cross-product/", "/learn/L4/integrals/ftc/",
+  "/learn/L4/multivariable/gradient/", "/learn/L5/matrices/determinant/", "/learn/L6/probability/monty-hall/"];
 
 for (const r of ROUTES) {
   test(`axe: ${r}`, async ({ page }) => {
@@ -27,8 +31,9 @@ test("search: ∇ finds gradient, divergence, curl", async ({ page }) => {
   await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: /Search/ }).click();
   await page.getByRole("searchbox", { name: "Search" }).fill("∇");
-  await expect(page.getByRole("link", { name: /The Gradient/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Divergence & Curl/ })).toBeVisible();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("link", { name: /The Gradient/ })).toBeVisible();
+  await expect(dialog.getByRole("link", { name: /Divergence & Curl/ })).toBeVisible();
 });
 
 test("map: path to Euler lists steps; list view works", async ({ page }) => {
@@ -55,7 +60,12 @@ test("works offline after first load", async ({ page, context }) => {
   await page.goto("/");
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.waitForFunction(async () => (await caches.keys()).length > 0 && (await caches.open((await caches.keys())[0]).then((c) => c.keys())).length > 150, null, { timeout: 30000 });
+  // a lesson visited once is available offline too
+  await page.goto("/learn/L4/euler/euler-formula/");
+  await page.waitForTimeout(1000);
   await context.setOffline(true);
+  await page.goto("/map/");
+  await expect(page.locator("h1")).toContainText("Knowledge Map");
   await page.goto("/learn/L4/euler/euler-formula/");
   await expect(page.locator("h1")).toContainText("Euler");
   await context.setOffline(false);

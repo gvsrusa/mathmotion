@@ -49,7 +49,7 @@ export function Stage({
       viewBox={`${-SIZE / 2} ${-SIZE / 2} ${SIZE} ${SIZE}`}
       className={`mx-auto block w-full touch-none select-none ${className}`}
       style={{ maxWidth }}
-      role="img"
+      role="group"
       aria-label={label}
       onPointerDown={onPointerDown && ((e) => onPointerDown(toWorld(e), e))}
       onPointerMove={onPointerMove && ((e) => onPointerMove(toWorld(e), e))}

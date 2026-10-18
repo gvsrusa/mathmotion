@@ -100,7 +100,7 @@ export function CompleteSquare({ a: a0 = 1, h: h0 = -1, k: k0 = -2, square = tru
       <TaskBanner task={task} done={done} />
       <div className={square ? "grid items-center gap-3 sm:grid-cols-[2fr_3fr]" : ""}>
         {square && (
-          <svg viewBox={`0 0 ${box} ${box}`} className="mx-auto w-full max-w-[260px]" role="img" aria-label={`x squared plus ${fmt(B)} x, drawn as a square with two strips of ${fmt(half)}`}>
+          <svg viewBox={`0 0 ${box} ${box}`} className="mx-auto w-full max-w-[260px]" role="group" aria-label={`x squared plus ${fmt(B)} x, drawn as a square with two strips of ${fmt(half)}`}>
             <g className="font-mono" fontSize={13}>
               <rect x={pad} y={pad} width={S} height={S} fill="var(--link-1)" fillOpacity={0.6} stroke="var(--link-1)" rx={3} />
               <text x={pad + S / 2} y={pad + S / 2 + 6} textAnchor="middle" fontSize={20} fill="var(--surface)" fontWeight={700}>x²</text>

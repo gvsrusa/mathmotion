@@ -114,7 +114,7 @@ export function ProbabilitySim({ experiment = "coins", k: k0 = 10, p: p0 = 0.5, 
   return (
     <Frame
       title={title}
-      desc={`${m.label}. ${N} trials, average ${fmt(mean, 3)} (expected ${fmt(ev, 3)}).`}
+      desc={`${m.label}. ${N} trials, average ${N ? fmt(mean, 3) : "none yet"} (expected ${fmt(ev, 3)}).`}
       controls={
         <>
           {picker && (
@@ -134,7 +134,7 @@ export function ProbabilitySim({ experiment = "coins", k: k0 = 10, p: p0 = 0.5, 
             <Slider label={exp === "coins" ? "P(heads)" : "P(step +1)"} value={p} min={0.05} max={0.95} step={0.05} format={(v) => fmt(v, 2)} onChange={(v) => { setP(v); change(exp, k, v); }} />
           )}
           <p className="w-full font-mono text-sm tabular-nums">
-            <span style={{ color: "var(--link-1)" }}>average {fmt(mean, 3)}</span> <span className="text-muted">· expected value {fmt(ev, 3)}</span>
+            <span style={{ color: "var(--link-1)" }}>average {N ? fmt(mean, 3) : "—"}</span> <span className="text-muted">· expected value {fmt(ev, 3)}</span>
           </p>
         </>
       }

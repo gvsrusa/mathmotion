@@ -36,4 +36,5 @@ it("speakable strips TeX for accessible names", () => {
   expect(speakable("$-1$")).toBe("-1");
   expect(speakable("$2\\pi$")).toBe("2π");
   expect(speakable("$\\frac{1}{2}$ of it")).toBe("1 over 2 of it");
+  expect(speakable("$\\tfrac13$")).toBe("1 over 3");
 });

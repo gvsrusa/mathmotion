@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 import { nodes, lessonHref } from "../../lib/curriculum";
 
 // ONLY=id1,id2 limits the run to some lessons (handy in a worktree).
@@ -24,6 +25,11 @@ for (const n of built) {
     await expect(page.locator(".katex-error")).toHaveCount(0);
     await expect(page.getByText("Could not read")).toHaveCount(0);
     expect(errors).toEqual([]);
+    // every lesson passes axe (with lazy visuals mounted)
+    for (let y = 0; y < 30000; y += 700) await page.evaluate((v) => window.scrollTo(0, v), y);
+    await page.waitForTimeout(800);
+    const res = await new AxeBuilder({ page }).analyze();
+    expect(res.violations.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
   });
 }
 

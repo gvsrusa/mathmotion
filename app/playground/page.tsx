@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { LazyExplain as ExplainThis } from "@/components/ui/LazyExplain";
-import { ComplexMapper, Plotter } from "@/components/ui/LazyTools";
+import { ComplexMapper, PlaygroundTools, Plotter } from "@/components/ui/LazyTools";
 
 export const metadata: Metadata = { title: "Playground" };
 
-const SOON = ["3D surface plotter", "Geometry constructor (compass & straightedge)", "Vector / matrix transformer", "Fractal explorer", "Probability simulator", "Graph / network builder"];
+const SOON = ["Fractal explorer", "Graph / network builder"];
 
 export default function Playground() {
   return (
@@ -16,8 +16,9 @@ export default function Playground() {
       <ExplainThis initial="\sin(x) \cdot x" />
       <Plotter />
       <ComplexMapper />
+      <PlaygroundTools />
       <section aria-labelledby="soon-h">
-        <h2 id="soon-h" className="text-xl font-semibold">Coming in Phase 2</h2>
+        <h2 id="soon-h" className="text-xl font-semibold">Coming in Phase 3</h2>
         <ul className="mt-2 grid gap-2 sm:grid-cols-2">
           {SOON.map((s) => (
             <li key={s} className="rounded-lg border border-dashed border-line px-3 py-2 text-muted">{s}</li>

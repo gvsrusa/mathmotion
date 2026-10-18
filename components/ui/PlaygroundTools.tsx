@@ -1,0 +1,71 @@
+"use client";
+import { useDeferredValue, useState } from "react";
+import { GeometryBoard, MatrixTransform, ProbabilitySim, Surface3D, VectorField } from "@/components/visuals";
+import { LessonProvider } from "@/components/lesson/LessonContext";
+
+function Field({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <label className="flex flex-1 basis-52 items-center gap-2 font-mono text-sm">
+      <span className="shrink-0">{label}</span>
+      <input value={value} onChange={(e) => onChange(e.target.value)} className="min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 py-2" />
+    </label>
+  );
+}
+
+export function SurfaceTool() {
+  const [expr, setExpr] = useState("sin(x)*cos(y)");
+  const e = useDeferredValue(expr);
+  return (
+    <section aria-labelledby="surf-h">
+      <h2 id="surf-h" className="text-xl font-semibold">3D surface plotter</h2>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <Field label="z =" value={expr} onChange={setExpr} />
+      </div>
+      <Surface3D key={e} expr={e} domain={{ x: [-3, 3], y: [-3, 3] }} gradient contours={10} title={`z = ${e}`} />
+    </section>
+  );
+}
+
+export function FieldTool() {
+  const [P, setP] = useState("-y");
+  const [Q, setQ] = useState("x - 0.2*y");
+  const p = useDeferredValue(P);
+  const q = useDeferredValue(Q);
+  return (
+    <section aria-labelledby="vf-h">
+      <h2 id="vf-h" className="text-xl font-semibold">Vector field & phase portrait</h2>
+      <p className="mt-1 text-sm text-muted">Click the plane to drop trajectories. The probe shows divergence and curl.</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <Field label="P(x,y) =" value={P} onChange={setP} />
+        <Field label="Q(x,y) =" value={Q} onChange={setQ} />
+      </div>
+      <VectorField key={p + "|" + q} P={p} Q={q} probe={[1, 0.5]} seedOnClick title={`F = (${p}, ${q})`} />
+    </section>
+  );
+}
+
+/** Playground sandboxes; wrapped in a LessonProvider so linked highlights/tasks work. */
+export function PlaygroundTools() {
+  return (
+    <LessonProvider>
+      <div className="space-y-12">
+        <SurfaceTool />
+        <FieldTool />
+        <section aria-labelledby="mat-h">
+          <h2 id="mat-h" className="text-xl font-semibold">Vector / matrix transformer</h2>
+          <p className="mt-1 text-sm text-muted">Drag î and ĵ or pick a preset; the unit square&apos;s area is the determinant.</p>
+          <MatrixTransform showEigen title="Transform the plane" />
+        </section>
+        <section aria-labelledby="geo-h">
+          <h2 id="geo-h" className="text-xl font-semibold">Geometry constructor</h2>
+          <p className="mt-1 text-sm text-muted">Compass and straightedge: pick a tool, then click the board.</p>
+          <GeometryBoard title="Free construction" />
+        </section>
+        <section aria-labelledby="prob-h">
+          <h2 id="prob-h" className="text-xl font-semibold">Probability simulator</h2>
+          <ProbabilitySim experiment="diceSum" k={2} picker title="Run an experiment" />
+        </section>
+      </div>
+    </LessonProvider>
+  );
+}

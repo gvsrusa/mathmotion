@@ -168,7 +168,7 @@ export function EpsilonDeltaGame({
         ref={svg}
         viewBox={`0 0 ${W} ${H}`}
         className="w-full touch-none select-none rounded-xl border border-line"
-        role="img"
+        role="group"
         aria-label={`ε band of half-height ${fmt(eps, 3)} around L = ${fmt(L)} and δ window of half-width ${fmt(delta, 3)} around a = ${fmt(a)}`}
         onPointerDown={(e) => {
           (e.target as Element).setPointerCapture?.(e.pointerId);

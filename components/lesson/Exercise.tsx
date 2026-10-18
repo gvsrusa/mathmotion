@@ -19,7 +19,8 @@ const GREEK: Record<string, string> = { pi: "π", theta: "θ", alpha: "α", beta
 /** Rough plain-text reading of "$…$" strings for accessible names (KaTeX's MathML isn't used for button names). */
 export function speakable(s: string) {
   return s
-    .replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, "$1 over $2")
+    .replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, "$1 over $2")
+    .replace(/\\[dt]?frac(\d)(\d)/g, "$1 over $2")
     .replace(/\\(\w+)/g, (_, w: string) => GREEK[w] ?? ` ${w} `)
     .replace(/[${}]/g, "")
     .replace(/\s+/g, " ")
@@ -73,7 +74,7 @@ export function Exercise(props: Props) {
         >
           <input
             inputMode="decimal"
-            aria-labelledby={`${id}-q`}
+            aria-label={speakable(props.prompt)}
             value={value}
             onChange={(e) => {
               setValue(e.target.value);
@@ -91,7 +92,6 @@ export function Exercise(props: Props) {
               key={i}
               type="button"
               aria-pressed={picked === i}
-              aria-label={speakable(c)}
               onClick={() => {
                 setPicked(i);
                 check(i);
@@ -100,7 +100,11 @@ export function Exercise(props: Props) {
                 picked === i ? (state === "ok" ? "border-ok" : "border-bad") : "border-line"
               }`}
             >
-              <MathText>{c}</MathText>
+              {/* KaTeX's MathML doesn't feed button names, so give screen readers a plain reading */}
+              <span aria-hidden>
+                <MathText>{c}</MathText>
+              </span>
+              <span className="sr-only">{speakable(c)}</span>
             </button>
           ))}
         </div>

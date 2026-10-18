@@ -190,6 +190,9 @@ export function GeometryBoard({
           resize: { enabled: false },
         });
         const b = board;
+        // JSXGraph marks its box as a "region" landmark; it's an interactive widget, not page structure.
+        el.setAttribute("role", "application");
+        el.setAttribute("aria-label", "Construction board: points can be focused and moved with arrow keys");
         let pal = palette();
         let objs: Obj[] = [];
         const history: El[][] = [];

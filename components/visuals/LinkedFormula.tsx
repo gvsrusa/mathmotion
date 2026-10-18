@@ -57,6 +57,7 @@ export function LinkedFormula({ tex, links = {}, display = true, caption }: Link
       <div
         ref={ref}
         className="mm-formula overflow-x-auto py-2 text-xl"
+        tabIndex={0} // wide formulas scroll sideways on phones; keyboard users need to reach them
         onPointerOver={(e) => setActive(fromEvent(e))}
         onPointerLeave={() => setActive(null)}
         dangerouslySetInnerHTML={{ __html: html }}

@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.0 — Phase 2: L0–L5 + probability & statistics — 2026-10-18
+
+- 89 new lessons (101 total): all of L0 Foundations, L1 Pre-algebra, L2 Algebra, L3 Geometry &
+  Trigonometry, L4 Calculus, L5 Linear Algebra, plus L6 probability & statistics.
+- 78 new auto-registered visuals, including the reusable MatrixTransform (2D + 3D), Surface3D
+  (slices, gradients, descent, double-integral columns), VectorField (div/curl probe, flow,
+  phase portraits, line integrals, Green), GridWarp (Jacobian), GeometryBoard (JSXGraph compass &
+  straightedge), ProbabilitySim / GaltonBoard / CLTSim / MontyHall, ConeSlice3D, Polyhedron3D…
+- Playground: 3D surface plotter, vector field & phase portrait, matrix transformer, geometry
+  constructor, probability simulator.
+- Infrastructure: visuals self-register (`scripts/gen.mjs`), built lessons derived from MDX,
+  parallel-safe tooling (PORT/ONLY, `scripts/shot.mjs`), app-shell offline precache with
+  "save all lessons for offline".
+- Tests: 201 unit tests; 265 Playwright tests, now including an axe scan of every lesson at
+  375 px and desktop.
+
 ## 0.1.0 — Phase 1 (MVP) — 2026-10-18
 
 - Next.js 16 static export (App Router, TypeScript, Tailwind v4), dark-first design system with
