@@ -1,0 +1,109 @@
+---
+id: boolean-algebra
+title: "Boolean Algebra"
+level: L6
+topic: computation
+summary: "True and false become 1 and 0, AND/OR/NOT become little gates, and wiring a handful of them together makes a machine that adds. Build it, then prove De Morgan's laws with a truth table."
+prerequisites: [logic]
+next: [automata, qubits-gates, finite-fields]
+tags: [flagship]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Boolean algebra (https://en.wikipedia.org/wiki/Boolean_algebra)"
+  - "Wikipedia: Adder (electronics) (https://en.wikipedia.org/wiki/Adder_(electronics))"
+  - "George Boole, An Investigation of the Laws of Thought (1854)"
+  - "Claude Shannon, A Symbolic Analysis of Relay and Switching Circuits, Trans. AIEE 57 (1938)"
+  - "Charles Petzold, Code: The Hidden Language of Computer Hardware and Software, 2nd ed., ch. 6–14 (2022)"
+realWorld: "Every chip in your phone is billions of tiny switches wired as AND, OR and NOT (mostly NAND) gates. The adder you build here, repeated 64 times, is the heart of the processor's arithmetic unit; the same algebra simplifies search queries, database filters and the logic in spreadsheets."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Tap A and B to switch them on. This tiny circuit can do 1 + 1!" />
+
+<LogicGates preset="halfAdder" editable={false} title="A circuit that adds two bits" />
+
+With both inputs on, **S** (sum) goes 0 and **C** (carry) goes 1. That's "10" — two, in binary. Two little gates just did arithmetic, using nothing but *on* and *off*.
+
+</Hook>
+
+<Play>
+
+Here is the workbench. Add gates from the palette, then wire them: tap a right-hand dot (a source), then a left-hand dot or an output.
+
+<LogicGates preset="blank" title="Build your own circuit" />
+
+<Dot pose="point" say="Try one AND gate: wire A and B into it and its output to Q. When is Q on?" />
+
+The truth table below the board lists every input combination. It fills itself in as you wire.
+
+</Play>
+
+<See>
+
+Each gate is a tiny rule about 0s and 1s. **AND** outputs 1 only if both inputs are 1. **OR** outputs 1 if at least one is. **NOT** flips. **XOR** ("either, but not both") outputs 1 when the inputs differ.
+
+That is why the half adder works: the sum bit of <M t="A + B" /> is <M t="A \oplus B" /> (XOR), and you carry 1 exactly when <M t="A \land B" /> (AND).
+
+<LogicGates preset="fullAdder" editable={false} title="A full adder: A + B + carry-in" />
+
+Chain one full adder per bit, passing each carry to the next, and you can add numbers of any length. That chain is a *ripple-carry adder*.
+
+Analogy: gates are like light switches wired in series (AND) or in parallel (OR). Where it breaks: a real switch can't produce NOT — turning on when it is pushed *off* needs a relay or a transistor, which is exactly what made electronic logic possible.
+
+<Depth level="student">
+
+Write <M t="\land" /> (AND) as multiplication and <M t="\lor" /> (OR) almost like addition, with <M t="1 \lor 1 = 1" />. Most school-algebra rules survive — commutative, associative, distributive — plus a few new ones: <M t="A \land A = A" />, <M t="A \lor \neg A = 1" />, absorption <M t="A \lor (A \land B) = A" />, and distributivity *both* ways: <M t="A \lor (B \land C) = (A \lor B) \land (A \lor C)" />.
+
+</Depth>
+
+Now the most useful law. Is "not (A and B)" the same as "not A, or not B"? Build both and compare every row.
+
+<LogicGates preset="deMorgan" title="De Morgan check: L vs R" />
+
+<FormulaMorph
+  title="De Morgan's law, in words and symbols"
+  frames={["\\text{not} | (A \\text{ and } B)", "\\neg | (A \\land B)", "\\neg A | \\lor | \\neg B", "\\neg(A \\land B) | = | \\neg A \\lor \\neg B"]}
+  captions={["'It is not the case that both are on'…", "…in symbols…", "…means at least one is off.", "De Morgan's law. Swap AND/OR and it still holds."]}
+/>
+
+</See>
+
+<NameIt>
+
+**De Morgan's laws.** For all Boolean values <M t="A, B" />:
+
+<LinkedFormula
+  tex="[[out1: \neg(A \land B)]] \;=\; [[out2: \neg A \lor \neg B]] \qquad \neg(A \lor B) = \neg A \land \neg B"
+  links={{ out1: { c: 5, label: "L — the NAND gate's output" }, out2: { c: 4, label: "R — NOT, NOT, then OR" } }}
+/>
+
+<LogicGates preset="deMorgan" editable={false} title="Hover a symbol to see its output" />
+
+Two formulas are **equal** in Boolean algebra exactly when their truth tables agree on every row — and there are only finitely many rows, so checking is always possible.
+
+<Depth level="rigorous">
+
+A **Boolean algebra** is a set <M t="B" /> with operations <M t="\land, \lor, \neg" /> and constants <M t="0, 1" /> such that <M t="\land, \lor" /> are commutative, associative and distribute over each other, <M t="0, 1" /> are identities (<M t="A \lor 0 = A" />, <M t="A \land 1 = A" />) and complements satisfy <M t="A \lor \neg A = 1" />, <M t="A \land \neg A = 0" />. De Morgan's laws, idempotence and absorption follow from these axioms; equivalently, a Boolean algebra is a complemented distributive lattice. Stone's representation theorem says every Boolean algebra is isomorphic to an algebra of sets.
+
+**Functional completeness.** Each <M t="f : \{0,1\}^n \to \{0,1\}" /> equals the OR, over the rows where <M t="f = 1" />, of the AND of literals fixing that row (disjunctive normal form) — so <M t="\{\land, \lor, \neg\}" /> is complete. NAND alone is complete: <M t="\neg A = A \uparrow A" />, <M t="A \land B = \neg(A \uparrow B)" />, <M t="A \lor B = (\neg A) \uparrow (\neg B)" />. There are <M t="2^{2^n}" /> functions of <M t="n" /> inputs, and Shannon (1949) showed almost all of them need on the order of <M t="2^n/n" /> gates.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<LogicGates preset="blank" palette={["AND", "OR", "NOT"]} presets={false} goal="0110" task={{ on: "goal", target: 1, prompt: "Build **XOR** (goal column 0 1 1 0) using only AND, OR and NOT. Hint: 'A or B, but not both'." }} />
+
+<Exercise kind="number" prompt="A circuit has 4 inputs. How many rows does its truth table have?" answer={16} hint="Each input can be 0 or 1, independently." explain="$2 \times 2 \times 2 \times 2 = 2^4 = 16$ rows." />
+
+<Exercise kind="choice" prompt="By De Morgan, $\neg(A \lor B)$ equals…" choices={["$\\neg A \\lor \\neg B$", "$\\neg A \\land \\neg B$", "$A \\land B$", "$\\neg A \\lor B$"]} answer={1} hint="'Neither A nor B' means A is off **and** B is off." explain="Swap OR for AND and negate each part: $\neg(A \lor B) = \neg A \land \neg B$." />
+
+<LogicGates preset="fullAdder" editable={false} task={{ on: "row", target: 7, prompt: "Set A, B and Cin so that **both** S and Cout are 1." }} />
+
+<Exercise kind="number" prompt="How many different Boolean functions of 2 inputs are there (different truth tables)?" answer={16} hint="The table has 4 rows, and each row's output can be 0 or 1." explain="$2^{4} = 16$ — that is $2^{2^n}$ with $n = 2$. AND, OR, XOR, NAND, NOR, XNOR are six of them." />
+
+<Exercise kind="choice" prompt="Simplify $A \lor (A \land B)$." choices={["$A \\land B$", "$B$", "$A$", "$A \\lor B$"]} answer={2} hint="If A is 1 the whole thing is 1; if A is 0, $A \land B$ is 0 too." explain="Absorption law: the expression is 1 exactly when $A$ is 1, so it equals $A$." />
+
+</Try>

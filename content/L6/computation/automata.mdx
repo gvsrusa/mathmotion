@@ -1,0 +1,96 @@
+---
+id: automata
+title: "Automata"
+level: L6
+topic: computation
+summary: "A handful of circles and arrows, read one symbol at a time, can tell whether a binary number is divisible by 3. Run finite automata, rewire them, and meet what they can never do."
+prerequisites: [boolean-algebra, graphs]
+next: [turing-machines, markov-chains]
+tags: [flagship]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Deterministic finite automaton (https://en.wikipedia.org/wiki/Deterministic_finite_automaton)"
+  - "Wikipedia: Pumping lemma for regular languages (https://en.wikipedia.org/wiki/Pumping_lemma_for_regular_languages)"
+  - "Michael Sipser, Introduction to the Theory of Computation, 3rd ed., ch. 1 (Cengage, 2012)"
+  - "Rabin & Scott, Finite Automata and Their Decision Problems, IBM J. Res. Dev. 3(2), 1959"
+realWorld: "Vending machines, traffic lights, elevator controllers and the 'is this a valid email?' check on a web form are finite automata. Every regular expression you type into a search box is compiled into one, and network routers use them to scan packets at line speed."
+---
+
+<Hook>
+
+<Dot pose="think" say="Type any binary number. Can three circles really know if it's divisible by 3?" />
+
+<StateMachine preset="div3" input="1001" presets={false} editable={false} title="A divisibility detector" />
+
+Press **step** and watch the orange circle hop as each digit is read. 1001 is nine, and the machine ends in the double circle: **accept**. It never stores the number — only one of three circles.
+
+</Hook>
+
+<Play>
+
+This machine checks whether a string has an **even number of 1s**. Feed it strings, then change it: the table below rewires every arrow, and the ticks choose which circles accept.
+
+<StateMachine preset="even1s" input="10110" title="Run it, then rewire it" />
+
+<Dot pose="point" say="Untick 'even', tick 'odd'. Now what does the machine accept?" />
+
+</Play>
+
+<See>
+
+Why does the divisibility detector work? Its circles are the three possible **remainders** mod 3. Reading a new bit <M t="b" /> after a number <M t="x" /> makes the number <M t="2x + b" />, so the remainder goes from <M t="r" /> to <M t="(2r + b) \bmod 3" />. The machine only ever needs the remainder.
+
+Analogy: a turnstile. It doesn't remember how many people came through; it only knows "locked" or "unlocked". Where it breaks: a turnstile reacts to the real world at any moment, while an automaton reads a fixed string, one symbol at a time, and answers once at the end.
+
+<StateMachine preset="endsAb" input="babab" presets={false} title="Does the string end in ab?" />
+
+Here the circles mean "nothing useful yet", "just saw a", and "just saw ab".
+
+<Depth level="student">
+
+**Nondeterminism.** An NFA may have several arrows for the same symbol and follows *all* of them at once; it accepts if *any* branch ends in an accepting state. The NFA below guesses where the final "ab" starts. Every NFA can be converted to a DFA whose states are *sets* of NFA states (the subset construction), so guessing adds convenience, not power.
+
+</Depth>
+
+<StateMachine preset="endsAbNfa" input="abab" presets={false} title="An NFA is in several states at once" />
+
+</See>
+
+<NameIt>
+
+A **deterministic finite automaton** is a five-part recipe:
+
+<LinkedFormula
+  tex="M = (Q,\ \Sigma,\ [[delta: \delta]],\ [[start: q_0]],\ [[accept: F]])"
+  links={{ delta: { c: 2, label: "δ — the arrows: δ(state, symbol) = next state" }, start: { c: 1, label: "q₀ — the start state" }, accept: { c: 5, label: "F — the accepting (double) circles" } }}
+/>
+
+<StateMachine preset="div3" input="110" presets={false} editable={false} title="Hover a symbol to see its part" />
+
+<M t="Q" /> is the finite set of states and <M t="\Sigma" /> the alphabet. <M t="M" /> accepts a string <M t="w" /> when following the arrows for <M t="w" /> from <M t="q_0" /> ends in <M t="F" />. The set of all accepted strings is the **language** of <M t="M" />; languages accepted by some DFA are called **regular**.
+
+<Depth level="rigorous">
+
+Extend <M t="\delta" /> to strings: <M t="\hat\delta(q, \varepsilon) = q" />, <M t="\hat\delta(q, wa) = \delta(\hat\delta(q, w), a)" />, and set <M t="L(M) = \{ w \in \Sigma^* : \hat\delta(q_0, w) \in F \}" />. For an NFA with <M t="\delta : Q \times \Sigma \to \mathcal{P}(Q)" />, the subset construction yields a DFA on <M t="\mathcal{P}(Q)" /> recognising the same language — at most <M t="2^{|Q|}" /> states, and that blow-up is sometimes necessary.
+
+**Limits (pumping lemma).** If <M t="L" /> is regular there is <M t="p" /> such that every <M t="w \in L" /> with <M t="|w| \ge p" /> splits as <M t="xyz" /> with <M t="|xy| \le p" />, <M t="|y| \ge 1" />, and <M t="xy^iz \in L" /> for all <M t="i \ge 0" /> (pigeonhole: some state repeats within the first <M t="p" /> symbols). For <M t="L = \{0^n1^n\}" /> pick <M t="w = 0^p1^p" />: <M t="y" /> is all 0s, so <M t="xy^2z" /> has too many 0s — <M t="L" /> is not regular. Myhill–Nerode: <M t="L" /> is regular iff the relation "<M t="u \sim v" /> iff <M t="uz \in L \Leftrightarrow vz \in L" /> for all <M t="z" />" has finitely many classes, and that number is the size of the minimal DFA.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<StateMachine preset="even1s" input="111" presets={false} tests={{ accept: ["1", "111", "010", "1011"], reject: ["", "11", "0110"] }} task={{ on: "tests", atLeast: 7, prompt: "Change the machine so it accepts strings with an **odd** number of 1s. Pass all 7 tests." }} />
+
+<Exercise kind="choice" prompt="The divisibility-by-3 machine reads 1011 (eleven). Which state does it end in?" choices={["$r_0$", "$r_1$", "$r_2$"]} answer={2} hint="The state is the remainder of the number read so far when divided by 3." explain="$11 = 3 \cdot 3 + 2$, so it ends in $r_2$ and rejects. Step through: $r_0 \to r_1 \to r_2 \to r_2 \to r_2$." />
+
+<StateMachine preset="endsAb" input="b" presets={false} editable={false} task={{ on: "accepted", target: 1, prompt: "Type a string the 'ends with ab' machine **accepts**, then run it to the end." }} />
+
+<Exercise kind="number" prompt="An NFA has 3 states. The subset construction turns it into a DFA with at most how many states?" answer={8} hint="Each DFA state is a set of NFA states." explain="A set of 3 states has $2^3 = 8$ subsets (including the empty set), so at most 8 DFA states." />
+
+<Exercise kind="choice" prompt="Which language can **no** finite automaton recognise?" choices={["Strings with an even number of 1s", "Binary numbers divisible by 7", "Strings of the form $0^n1^n$ (equal blocks)", "Strings that end in ab"]} answer={2} hint="Which one needs to remember a number that can grow without limit?" explain="To check $0^n1^n$ the machine must remember $n$, but it has only finitely many states. The pumping lemma makes this rigorous." />
+
+<Exercise kind="number" prompt="How many states does the smallest DFA need to test whether a binary number is divisible by 5?" answer={5} hint="Generalise the mod-3 machine: what does each state remember?" explain="One state per remainder $0, 1, 2, 3, 4$, with $r \to (2r + b) \bmod 5$. All five remainders behave differently on some future input, so none can be merged (Myhill–Nerode)." />
+
+</Try>

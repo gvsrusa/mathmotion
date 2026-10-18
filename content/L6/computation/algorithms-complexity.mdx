@@ -1,0 +1,112 @@
+---
+id: algorithms-complexity
+title: "Algorithms & Complexity"
+level: L6
+topic: computation
+summary: "Four sorting recipes race on the same shuffled bars. Count their comparisons and you discover why n² loses to n·log n — and why Big-O is the language of speed."
+prerequisites: [logic, logarithms]
+next: [boolean-algebra, shortest-paths, euclid-algorithm, turing-machines]
+tags: [flagship]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Sorting algorithm (https://en.wikipedia.org/wiki/Sorting_algorithm)"
+  - "Wikipedia: Big O notation (https://en.wikipedia.org/wiki/Big_O_notation)"
+  - "Cormen, Leiserson, Rivest & Stein, Introduction to Algorithms, 4th ed., ch. 2, 3, 7, 8 (MIT Press, 2022)"
+  - "Donald Knuth, The Art of Computer Programming, Vol. 3: Sorting and Searching, §5.3.1 (Addison-Wesley, 1998)"
+realWorld: "Every search engine, spreadsheet and phone contact list sorts things millions of times a day. Picking an n·log n method instead of an n² one is the difference between a click that answers in a blink and one that spins for an hour — the same reason engineers ask 'what's the Big-O?' before they ask 'which language?'."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Same 16 bars, four different recipes. Press play — who sorts first?" />
+
+<SortRace n={16} chart={false} editable={false} title="Four ways to sort the same bars" />
+
+Every lane does **one comparison per tick** — "is this bar shorter than that one?". So the winner isn't the fastest computer. It's the cleverest *recipe*. A recipe like this is called an **algorithm**.
+
+</Hook>
+
+<Play>
+
+Now you drive. Make the array bigger, or start it already sorted, or backwards. Watch the counters.
+
+<SortRace n={24} seed={5} title="Change n and the starting order" />
+
+<Dot pose="think" say="Try 'sorted': bubble and insertion win instantly — but quick sort is suddenly slow! Why?" />
+
+The chart under the race plots comparisons for every size from 4 to 64. Two lanes bend up steeply. Two stay low.
+
+</Play>
+
+<See>
+
+**Bubble sort** walks along swapping neighbours that are out of order, over and over. For a backwards list of <M t="n" /> bars it compares every pair once:
+
+<M display t="(n-1) + (n-2) + \cdots + 1 = \frac{n(n-1)}{2}" />
+
+That is about <M t="n^2/2" />: double the bars, four times the work.
+
+**Merge sort** splits the list in half, sorts each half, then zips the halves together. Halving <M t="n" /> takes <M t="\log_2 n" /> levels, and each level does about <M t="n" /> comparisons — so roughly <M t="n \log_2 n" />.
+
+<FormulaMorph
+  title="Why merge sort costs n·log n"
+  frames={["n", "n | = | 2 \\cdot \\tfrac{n}{2}", "n | = | 2^{k}", "k | = | \\log_2 n \\text{ levels}", "\\log_2 n \\text{ levels} | \\times | n \\text{ per level}", "\\approx n\\log_2 n"]}
+  captions={["Start with n items.", "Each level splits every piece in half…", "…until pieces have size 1, after k halvings.", "So there are log₂ n levels.", "Merging one level touches every item once.", "Total work: about n·log₂ n comparisons."]}
+/>
+
+Analogy: sorting a deck of cards. Bubble sort is fixing one neighbouring pair at a time; merge sort is splitting the deck among friends and merging their sorted piles. Where it breaks: friends work *at the same time*; here we count every comparison, so splitting only helps because merging sorted piles is cheap.
+
+<Depth level="student">
+
+**Quick sort** picks a pivot (here: the last bar), moves smaller bars left and bigger bars right, then sorts each side. On random input the pivot usually lands near the middle, giving about <M t="2n\ln n \approx 1.39\,n\log_2 n" /> comparisons on average. On an already-sorted list the last bar is always the biggest, every split is lopsided, and it falls to <M t="n(n-1)/2" /> — the worst case you saw in Play.
+
+Insertion sort makes about <M t="n^2/4" /> comparisons on random input and only <M t="n-1" /> on sorted input, which is why real libraries (Timsort, introsort) use it on short or nearly-sorted runs.
+
+</Depth>
+
+<BigOChart n={20} nMax={40} title="Growth rates side by side" />
+
+On the linear axis <M t="2^n" /> leaves the chart almost at once. Press **log axis**: now every grid line is ten times the last, and <M t="2^n" /> becomes a straight line that still beats every power of <M t="n" />.
+
+</See>
+
+<NameIt>
+
+**Big-O notation** describes how work grows with input size <M t="n" />, ignoring constant factors. The racing sorts split into two families:
+
+<LinkedFormula
+  tex="\underbrace{\text{bubble, insertion}}_{[[n2: O(n^2)]]} \qquad \underbrace{\text{merge, quick (average)}}_{[[nlogn: O(n\log n)]]}"
+  links={{ n2: { c: 2, label: "O(n²) — green dashed guide n²/2" }, nlogn: { c: 5, label: "O(n log n) — orange dashed guide" } }}
+/>
+
+<SortRace n={48} chart editable={false} title="Hover a symbol to see its guide curve" />
+
+At <M t="n = 48" />, <M t="n^2/2 = 1152" /> while <M t="n\log_2 n \approx 268" />. At a million items the gap is about twenty-five thousand to one.
+
+<Depth level="rigorous">
+
+**Definition.** For <M t="f, g : \mathbb{N} \to \mathbb{R}_{\ge 0}" />, <M t="f \in O(g)" /> iff there are <M t="c > 0" /> and <M t="n_0" /> with <M t="f(n) \le c\,g(n)" /> for all <M t="n \ge n_0" />. Likewise <M t="f \in \Omega(g)" /> reverses the inequality and <M t="\Theta(g) = O(g) \cap \Omega(g)" />. So <M t="\tfrac{n(n-1)}{2} \in \Theta(n^2)" /> (take <M t="c = \tfrac12" /> above, <M t="c = \tfrac14" /> below for <M t="n \ge 2" />).
+
+**Lower bound for comparison sorting.** Any comparison sort is a binary decision tree whose leaves must distinguish all <M t="n!" /> orderings, so its height — the worst-case number of comparisons — is at least <M t="\lceil \log_2 n! \rceil" />. By Stirling, <M t="\log_2 n! = n\log_2 n - n\log_2 e + O(\log n)" />, hence every comparison sort is <M t="\Omega(n \log n)" /> in the worst case and merge sort is optimal up to a constant. Non-comparison sorts (counting, radix) escape the bound by reading digits instead of comparing.
+
+**Classes.** P is the set of decision problems solvable in time <M t="O(n^k)" /> for some fixed <M t="k" />; NP is the set whose "yes" answers have certificates checkable in polynomial time. Whether <M t="\mathrm{P} = \mathrm{NP}" /> is open (a Clay Millennium Problem).
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Bubble sort meets 10 bars in exactly backwards order. How many comparisons does it make?" answer={45} hint="It compares 9 pairs, then 8, then 7, … down to 1." explain="$9 + 8 + \dots + 1 = \frac{10 \cdot 9}{2} = 45$. Check it in the race with n = 10, reversed." />
+
+<Exercise kind="choice" prompt="An $O(n^2)$ algorithm takes 1 second for 1000 items. About how long for 2000 items?" choices={["1 second", "2 seconds", "4 seconds", "1000 seconds"]} answer={2} hint="Replace n by 2n in $n^2$." explain="$(2n)^2 = 4n^2$: doubling the input multiplies the work by 4." />
+
+<BigOChart n={10} nMax={40} show={["n2", "n3", "2n"]} task={{ on: "n", target: 30, prompt: "Slide n to the first size where $2^n$ passes one billion (one second of work at $10^9$ steps per second)." }} />
+
+<Exercise kind="number" prompt="Binary search halves a sorted list each step. At most how many comparisons does it need to find a name among 1,000,000 sorted names?" answer={20} hint="How many halvings bring 1,000,000 down to 1? Compare with $2^{20}$." explain="$2^{19} = 524{,}288 < 10^6 \le 2^{20} = 1{,}048{,}576$, so 20 comparisons always suffice: $\lceil \log_2 (10^6 + 1) \rceil = 20$." />
+
+<SortRace n={20} kind="sorted" chart={false} task={{ on: "finished", atLeast: 4, prompt: "Start from **sorted** bars and run the race to the end. Which lane comes last — and why?" }} />
+
+<Exercise kind="choice" prompt="Which of these sorts is $O(n \log n)$ even in its **worst** case?" choices={["Bubble sort", "Insertion sort", "Merge sort", "Quick sort (last-element pivot)"]} answer={2} hint="One of the fast racers fell apart on sorted input." explain="Merge sort always splits exactly in half, so it never exceeds about $n\log_2 n$ comparisons. Quick sort's worst case is $n(n-1)/2$." />
+
+</Try>
