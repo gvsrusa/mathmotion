@@ -1,0 +1,95 @@
+---
+id: zfc-ordinals
+title: "ZFC, Ordinals & Cardinals"
+level: L8
+topic: foundations
+summary: "Build every number out of the empty set, then keep counting after infinity: ω, ω + 1, ω + 2, …, ω·2, …, ω². Some infinities are longer without being bigger."
+prerequisites: [cardinality, proofs]
+next: [axiom-of-choice, model-proof-type-theory]
+tags: [infinity, history]
+depth: [intuition, student, rigorous]
+sources:
+  - "T. Jech, Set Theory, 3rd millennium ed. (Springer, 2003), ch. 1 (axioms), ch. 2 (ordinals), ch. 3 (cardinals)"
+  - "K. Kunen, Set Theory (College Publications, 2011), ch. I"
+  - "J. von Neumann, Zur Einführung der transfiniten Zahlen, Acta Sci. Math. (Szeged) 1 (1923) 199–208"
+  - "Wikipedia: Ordinal number (https://en.wikipedia.org/wiki/Ordinal_number)"
+  - "Wikipedia: Zermelo–Fraenkel set theory (https://en.wikipedia.org/wiki/Zermelo%E2%80%93Fraenkel_set_theory)"
+realWorld: "Ordinals measure how long a process can run: they prove that programs terminate (each step lowers an ordinal), that games like Hydra or Goodstein sequences always end, and Gentzen used the ordinal ε₀ to show arithmetic is consistent. ZFC is the rulebook proof assistants like Lean and Mizar can encode all of mathematics in."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Count with me: 0, 1, 2, 3, … all of them … and then ONE MORE. Its name is ω." />
+
+<OrdinalStaircase a={0} b={1} c={3} title="Counting past infinity" />
+
+Each matchstick is a number. Infinitely many sticks shrink into the orange line **ω**, the first infinite ordinal. After it, counting simply continues: <M t="\omega + 1, \omega + 2, \dots" />
+
+</Hook>
+
+<Play>
+
+Build your own ordinal <M t="\omega^2 \cdot a + \omega \cdot b + c" /> with the steppers. Every orange stick is a **limit**: it has no stick right before it.
+
+<OrdinalStaircase a={0} b={2} c={1} />
+
+<Dot pose="think" say="Try ω² (a = 1, b = 0, c = 0): infinitely many ω-blocks, each one squeezed smaller." />
+
+**Analogy:** ordinals are positions in a queue that never has to end — first, second, …, then the first person after the infinite line. *Where it breaks:* in a real queue, letting one person in at the front makes the line longer. Here <M t="1 + \omega = \omega" />: the newcomer just becomes number 0 and everyone shifts up.
+
+</Play>
+
+<See>
+
+**Where do numbers come from?** In set theory, everything is a set. Start with nothing, <M t="0 = \varnothing" />. Then each number is the set of all smaller ones.
+
+<OrdinalStaircase mode="nest" n={3} title="Numbers built from nothing" />
+
+**Long is not big.** <M t="\omega + 1" /> has a last stick and <M t="\omega" /> doesn't, so as *orders* they differ. But pair the extra stick with 0 and each <M t="n" /> with <M t="n + 1" />: nothing is left over, so as *sizes* they are equal.
+
+<OrdinalStaircase mode="count" title="Ordinal vs cardinal" />
+
+<Depth level="student">
+
+Ordinal addition is "put one queue after another", so it is not commutative: <M t="1 + \omega = \omega" /> but <M t="\omega + 1 > \omega" />. Multiplication <M t="\alpha \cdot \beta" /> is "<M t="\beta" /> copies of <M t="\alpha" />": <M t="\omega \cdot 2 = \omega + \omega" />, while <M t="2 \cdot \omega = \omega" /> (ω pairs is still ω). The **cardinal** of an ordinal forgets the order and keeps the size: <M t="|\omega| = |\omega + 1| = |\omega^2| = \aleph_0" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Von Neumann ordinals.** Every ordinal is the set of all smaller ordinals:
+
+<LinkedFormula
+  tex="\begin{aligned} 0 &= \varnothing \\ [[succ: \alpha + 1]] &= \alpha \cup \{\alpha\} \\ [[limit: \lambda]] &= \textstyle\bigcup_{\beta < \lambda} \beta \quad (\omega = \{0, 1, 2, \dots\}) \end{aligned}"
+  links={{ succ: { c: 1, label: "successor sticks (blue)" }, limit: { c: 5, label: "limit sticks (orange)" } }}
+/>
+
+<OrdinalStaircase a={1} b={1} c={2} title="Hover a symbol" />
+
+A **cardinal** is an ordinal not the same size as any smaller ordinal: <M t="0, 1, 2, \dots, \aleph_0 = \omega, \aleph_1, \dots" />
+
+<Depth level="rigorous">
+
+**ZFC** (Jech, ch. 1): Extensionality, Foundation (every nonempty set has an <M t="\in" />-minimal element), Pairing, Union, Power Set, Infinity (some set contains <M t="\varnothing" /> and is closed under <M t="x \mapsto x \cup \{x\}" />), the schemas of Separation and Replacement, and Choice. An **ordinal** is a transitive set well-ordered by <M t="\in" />. Facts: the ordinals are well-ordered by <M t="\in" /> (and <M t="\alpha < \beta \iff \alpha \in \beta \iff \alpha \subsetneq \beta" />); every well-ordered set is isomorphic to exactly one ordinal (this needs Replacement); transfinite induction and recursion work along any ordinal; there is no set of all ordinals (Burali-Forti). Every ordinal <M t="\alpha > 0" /> has a unique Cantor normal form <M t="\omega^{\beta_1} c_1 + \cdots + \omega^{\beta_k} c_k" /> with <M t="\beta_1 > \cdots > \beta_k" /> and <M t="0 < c_i < \omega" /> (and <M t="\beta_1 < \alpha" /> when <M t="\alpha < \varepsilon_0" />); the picture draws <M t="\alpha < \omega^3" /> this way. **Cardinals**: <M t="|X|" /> is the least ordinal equinumerous with <M t="X" /> (this uses Choice to well-order <M t="X" />). Cantor: <M t="|\mathcal{P}(X)| > |X|" />; the Continuum Hypothesis <M t="2^{\aleph_0} = \aleph_1" /> is independent of ZFC (Gödel 1940, Cohen 1963).
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="What is $1 + \omega$?" choices={["$\\omega + 1$", "$\\omega$", "$2\\omega$", "It is undefined"]} answer={1} hint="Put one stick in front of an infinite queue and renumber." explain="The new stick becomes $0$ and every $n$ moves to $n + 1$; the order type is still $\omega$." />
+
+<OrdinalStaircase a={0} b={1} c={3} task={{ on: "code", prompt: "Build the ordinal $\\omega \\cdot 2 + 3$.", target: 23 }} />
+
+<Exercise kind="choice" prompt="Are $\omega$ and $\omega + 1$ the same?" choices={["Yes, in every sense", "Same order type, different size", "Same size, different order type", "Different in every sense"]} answer={2} hint="One has a last element. Can you still pair them up?" explain="$\omega + 1$ has a largest element and $\omega$ doesn't, so they are different ordinals; but the bijection $\omega \mapsto 0$, $n \mapsto n+1$ shows $|\omega + 1| = |\omega| = \aleph_0$." />
+
+<OrdinalStaircase mode="count" task={{ on: "paired", prompt: "Pair up the sticks of $\\omega + 1$ with those of $\\omega$ (press play or **Pair them**).", target: 1 }} />
+
+<Exercise kind="number" prompt="Write $4$ as a von Neumann set using only $\varnothing$, braces and commas. How many $\varnothing$ symbols do you need?" answer={8} hint="$4 = \{0, 1, 2, 3\}$ and the symbol counts for $0, 1, 2, 3$ are $1, 1, 2, 4$." explain="$1 + 1 + 2 + 4 = 8$. In general $n \ge 1$ needs $2^{n-1}$ empty sets." />
+
+<Exercise kind="number" prompt="How many non-zero limit ordinals are smaller than $\omega \cdot 2 + 1$?" answer={2} hint="Look for orange sticks." explain="$\omega$ and $\omega \cdot 2$. Every other ordinal below $\omega \cdot 2 + 1$ is $0$ or a successor." />
+
+</Try>

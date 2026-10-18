@@ -1,0 +1,91 @@
+---
+id: analytic-number-theory
+title: "Analytic Number Theory"
+level: L8
+topic: algebraic-geometry
+summary: "Count the primes and you get a jagged staircase. Smooth calculus predicts its height — and the zeros of the zeta function are the hidden waves that carve every single step."
+prerequisites: [riemann-zeta]
+next: [langlands]
+tags: [number-theory, history]
+depth: [intuition, student, rigorous]
+sources:
+  - "T. M. Apostol, Introduction to Analytic Number Theory (Springer UTM, 1976), ch. 4 (elementary theorems on primes), ch. 11–13 (Dirichlet series, the zeta function, the prime number theorem)"
+  - "H. M. Edwards, Riemann's Zeta Function (Dover, 2001), ch. 1 (Riemann's explicit formula for π(x))"
+  - "H. Davenport, Multiplicative Number Theory, 3rd ed. (Springer GTM 74), ch. 17–18"
+  - "A. M. Odlyzko, Tables of zeros of the Riemann zeta function (https://www-users.cse.umn.edu/~odlyzko/zeta_tables/) — the 50 heights used here"
+  - "Wikipedia: Prime-counting function (https://en.wikipedia.org/wiki/Prime-counting_function)"
+realWorld: "Cryptography needs huge random primes: the prime number theorem says a random 1000-digit number is prime with chance about 1 in 2300, so key generators know how long to search. Variants of these explicit formulas are one of the tools used to compute π(x) exactly for astronomically large x."
+---
+
+<Hook>
+
+<Dot pose="think" say="Primes look random: 2, 3, 5, 7, 11, 13, 17… Count them, and look what the count does." />
+
+<PrimeStaircase xmax={100} curves={[]} title="The prime staircase" />
+
+The staircase climbs one step at every prime. The steps look irregular — yet from far away the staircase is astonishingly smooth.
+
+</Hook>
+
+<Play>
+
+Zoom out to 1,000 and 10,000. Turn on the smooth guesses: Gauss's <M t="\operatorname{Li}(x)" /> (blue) and <M t="x/\ln x" /> (green). Move the probe and compare.
+
+<PrimeStaircase xmax={1000} curves={["li", "xlog"]} />
+
+<Dot pose="point" say="Li hugs the staircase much more tightly than x / ln x — but both have the right growth." />
+
+**Analogy:** raindrops land at random, yet the bucket fills at a steady rate. *Where it breaks:* primes are not random at all — each is fixed forever — and the "steady rate" itself changes: near <M t="x" /> about one number in <M t="\ln x" /> is prime.
+
+</Play>
+
+<See>
+
+Riemann found an exact recipe. Start with a smooth curve, then add one **wave** for each zero <M t="\tfrac12 + i\gamma" /> of the zeta function. Each wave wiggles like <M t="\cos(\gamma \ln x)" />. Add more zeros and watch the smooth curve snap into steps.
+
+<PrimeStaircase xmax={100} explicit zeros={0} curves={[]} title="Zeta zeros carve the steps" />
+
+With 50 zeros the yellow curve already jumps near every prime up to 100. With infinitely many it *is* the staircase (taking the midpoint at each jump).
+
+<Depth level="student">
+
+**Why zeta knows about primes.** Euler's product <M t="\zeta(s) = \sum_{n \ge 1} n^{-s} = \prod_{p} (1 - p^{-s})^{-1}" /> (for <M t="\operatorname{Re} s > 1" />) is unique factorisation in disguise. Taking logarithms turns the product into a sum over prime powers, and contour integration then turns the poles and zeros of <M t="\zeta" /> into terms of a formula for counting primes.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Prime number theorem** (Hadamard, de la Vallée Poussin, 1896) and Riemann's explicit formula:
+
+<LinkedFormula
+  tex="\begin{aligned} [[pi: \pi(x)]] &\sim [[li: \operatorname{Li}(x)]] \sim [[xlog: \frac{x}{\ln x}]] \\ \pi(x) &= \sum_{n \ge 1} \frac{\mu(n)}{n} J\big(x^{1/n}\big) \\ J(x) &= \operatorname{li}(x) - \sum_{\rho} [[zeros: \operatorname{li}(x^{\rho})]] \\ &\quad - \ln 2 + \int_x^\infty \frac{dt}{t(t^2-1)\ln t} \end{aligned}"
+  links={{ pi: { c: 5, label: "π(x) — the staircase" }, li: { c: 1, label: "Li(x)" }, xlog: { c: 2, label: "x / ln x" }, zeros: { c: 3, label: "one wave per zeta zero" } }}
+/>
+
+<PrimeStaircase xmax={100} explicit zeros={20} curves={["li", "xlog"]} title="Hover a symbol" />
+
+Here <M t="\sim" /> means the ratio tends to 1, <M t="\mu" /> is the Möbius function, and the sum runs over the non-trivial zeros <M t="\rho" /> of <M t="\zeta" />, paired with their conjugates.
+
+<Depth level="rigorous">
+
+**Chebyshev and PNT** (Apostol ch. 4, 13). With <M t="\psi(x) = \sum_{p^k \le x} \ln p" />, PNT is equivalent to <M t="\psi(x) \sim x" />, and von Mangoldt's form of the explicit formula is <M t="\psi_0(x) = x - \sum_\rho \frac{x^\rho}{\rho} - \ln 2\pi - \tfrac12 \ln(1 - x^{-2})" /> (sum taken symmetrically, <M t="x > 1" />). PNT follows from <M t="\zeta(1 + it) \ne 0" /> (Hadamard–de la Vallée Poussin; Newman's short Tauberian proof). The zero-free region <M t="\sigma > 1 - c/\ln|t|" /> gives <M t="\pi(x) = \operatorname{Li}(x) + O\big(x e^{-c\sqrt{\ln x}}\big)" />. **Riemann hypothesis** <M t="\iff" /> all <M t="\rho" /> have <M t="\operatorname{Re}\rho = \tfrac12" /> <M t="\iff" /> <M t="\pi(x) = \operatorname{Li}(x) + O(\sqrt{x}\ln x)" /> (von Koch). Here each pair <M t="\rho, \bar\rho" /> is computed from the asymptotic series <M t="\operatorname{li}(x^\rho) \approx \frac{x^\rho}{\rho\ln x}\sum_k \frac{k!}{(\rho \ln x)^k}" />, accurate because <M t="|\rho \ln x| \ge 9.8" /> on the plotted range; the zero heights are Odlyzko's. Littlewood (1914) showed <M t="\pi(x) - \operatorname{Li}(x)" /> changes sign infinitely often, though no crossing below <M t="10^{19}" /> is known.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="How many primes are there up to $100$? That is, $\pi(100) = ?$" answer={25} hint="Read the height of the staircase at $x = 100$." explain="$2, 3, 5, 7, 11, \dots, 89, 97$: there are $25$." />
+
+<Exercise kind="number" prompt="Estimate $\pi(1000)$ by $x/\ln x$ at $x = 1000$. (one decimal)" answer={144.8} tolerance={0.2} hint="$\ln 1000 \approx 6.9078$." explain="$1000 / 6.9078 \approx 144.8$. The truth is $168$; $\operatorname{Li}(1000) \approx 176.6$ is closer in relative terms as $x$ grows." />
+
+<PrimeStaircase xmax={1000} curves={["li"]} x={302.5} task={{ on: "pi", prompt: "Move the probe to a spot where $\\pi(x) = 100$ (the 100th prime is just below it).", target: 100 }} />
+
+<PrimeStaircase xmax={100} explicit zeros={0} curves={[]} task={{ on: "zeros", prompt: "Add at least $30$ zeta zeros and watch the curve lock onto the steps.", atLeast: 30 }} />
+
+<Exercise kind="choice" prompt="What does the prime number theorem say about $\pi(x) \big/ \frac{x}{\ln x}$ as $x \to \infty$?" choices={["It tends to $0$", "It tends to $1$", "It tends to $\\infty$", "It oscillates forever"]} answer={1} hint="The two curves grow at the same rate." explain="$\pi(x) \sim x/\ln x$ means the ratio tends to $1$, even though the difference grows without bound." />
+
+</Try>

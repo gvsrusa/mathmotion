@@ -1,0 +1,103 @@
+---
+id: elliptic-curves
+title: "Elliptic Curves"
+level: L8
+topic: algebraic-geometry
+summary: "Draw a line through two points on a cubic curve, find the third, flip it — and you have invented a way to add points. The same rule on a clock of p hours secures the internet."
+prerequisites: [varieties, groups]
+next: [millennium-problems, algebraic-number-theory]
+tags: [cryptography, geometry]
+depth: [intuition, student, rigorous]
+sources:
+  - "J. H. Silverman, J. Tate, Rational Points on Elliptic Curves, 2nd ed. (Springer, 2015), ch. 1 (the group law), ch. 4 (curves over finite fields)"
+  - "L. C. Washington, Elliptic Curves: Number Theory and Cryptography, 2nd ed. (CRC, 2008), ch. 2 and ch. 4 (Hasse's theorem)"
+  - "J. H. Silverman, The Arithmetic of Elliptic Curves, 2nd ed., §III.2 (group law), §VIII (Mordell–Weil)"
+  - "Wikipedia: Elliptic curve (https://en.wikipedia.org/wiki/Elliptic_curve)"
+  - "Wikipedia: Elliptic-curve cryptography (https://en.wikipedia.org/wiki/Elliptic-curve_cryptography)"
+realWorld: "Every time your browser shows a padlock, it very likely ran elliptic-curve Diffie–Hellman: your phone and the server each multiplied a point on a curve over a huge finite field. Bitcoin signatures use the curve y² = x³ + 7. And elliptic curves were the key to Andrew Wiles's proof of Fermat's Last Theorem."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Two points on a curve. A ruler. Can you ADD them? Watch the line." />
+
+<EllipticAdd mode="real" a={-1} b={1} px={-1} qx={0.3} title="Adding points with a ruler" />
+
+The curve is <M t="y^2 = x^3 - x + 1" />. A straight line through two of its points always hits it **one more time**. Flip that third point upside down: that is <M t="P + Q" />.
+
+</Hook>
+
+<Play>
+
+Drag <M t="P" /> (blue) and <M t="Q" /> (green) along the curve. Press **Step** to see the recipe in slow motion: line, third point <M t="R^*" />, flip.
+
+<EllipticAdd mode="real" a={-1} b={1} px={-1.2} qx={1} />
+
+<Dot pose="think" say="Make Q sit right on top of P's mirror image. The line goes straight up and never comes back — the answer is O, the point at infinity." />
+
+**Analogy:** it's like a game of billiards on the curve: shoot through two balls, see where the line lands, bounce it across the mirror. *Where it breaks:* billiard shots don't come with a rule like <M t="(P+Q)+R = P+(Q+R)" />, but this addition does — and that is far from easy to see from the picture.
+
+</Play>
+
+<See>
+
+**Doubling.** If <M t="Q = P" />, use the tangent line. Keep adding <M t="P" /> and you march along the curve: <M t="P, 2P, 3P, \dots" />
+
+<EllipticAdd mode="real" a={-1} b={1} px={0} double title="Doubling with the tangent line" />
+
+Now replace real numbers by **clock arithmetic** mod a prime <M t="p" />. The same equation has only finitely many solutions — a scatter of dots — but the same addition formulas still work. Tap a dot: its multiples hop around and come back to <M t="O" />.
+
+<EllipticAdd mode="finite" a={1} b={1} p={29} title="The same equation over 𝔽ₚ" />
+
+The number of dots stays close to <M t="p + 1" />. That is **Hasse's theorem**, and it is why cryptographers can predict the size of their group.
+
+<Depth level="student">
+
+**Where the formula comes from.** Put the line <M t="y = \lambda x + \nu" /> into <M t="y^2 = x^3 + ax + b" />:
+
+<M display t="x^3 - \lambda^2 x^2 + (a - 2\lambda\nu)x + (b - \nu^2) = 0." />
+
+Its three roots are <M t="x_P, x_Q, x_{R}" />, and the sum of the roots of a monic cubic is minus the <M t="x^2" /> coefficient, so <M t="x_P + x_Q + x_R = \lambda^2" />. That gives <M t="x_{P+Q} = \lambda^2 - x_P - x_Q" /> with no square roots — which is exactly why the rule also works mod <M t="p" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The group law.** On <M t="E: y^2 = x^3 + ax + b" /> with <M t="4a^3 + 27b^2 \ne 0" />, for <M t="P \ne \pm Q" />:
+
+<LinkedFormula
+  tex="\begin{aligned} [[line: \lambda]] &= \frac{y_{[[Q: Q]]} - y_{[[P: P]]}}{x_Q - x_P} \\ x_{[[sum: P+Q]]} &= \lambda^2 - x_P - x_Q \\ y_{P+Q} &= \lambda\,(x_P - x_{P+Q}) - y_P \end{aligned}"
+  links={{ P: { c: 1, label: "P" }, Q: { c: 2, label: "Q" }, line: { c: 3, label: "λ — slope of the line" }, sum: { c: 5, label: "P + Q" } }}
+/>
+
+<EllipticAdd mode="real" a={-1} b={1} px={-1} qx={0.3} title="Hover a symbol" />
+
+For doubling use the tangent slope <M t="\lambda = (3x_P^2 + a)/(2y_P)" />. The point at infinity <M t="O" /> is the identity and <M t="-(x, y) = (x, -y)" />. With this addition the points form an **abelian group**.
+
+<Depth level="rigorous">
+
+**Projective picture.** <M t="E" /> is the projective cubic <M t="Y^2Z = X^3 + aXZ^2 + bZ^3" /> with <M t="O = [0:1:0]" />; <M t="4a^3+27b^2 \neq 0" /> (discriminant <M t="\Delta = -16(4a^3 + 27b^2) \ne 0" />) means it is smooth. The rule "<M t="P + Q + R = O" /> iff <M t="P, Q, R" /> are collinear" defines a commutative group; associativity follows from the Cayley–Bacharach theorem for cubics, or from the bijection <M t="E \to \operatorname{Pic}^0(E)" />, <M t="P \mapsto [P - O]" /> (Silverman III.3).
+
+**Arithmetic.** *Mordell–Weil:* <M t="E(\mathbb{Q}) \cong \mathbb{Z}^r \oplus T" /> is finitely generated; *Mazur* lists the 15 possible torsion groups <M t="T" />. Over <M t="\mathbb{F}_p" />, *Hasse:* <M t="|\#E(\mathbb{F}_p) - (p + 1)| \le 2\sqrt{p}" />, and <M t="E(\mathbb{F}_p)" /> is cyclic or a product of two cyclic groups. ECC rests on the hardness of the discrete logarithm: given <M t="P" /> and <M t="kP" />, find <M t="k" />. The Birch and Swinnerton-Dyer conjecture predicts <M t="r" /> from the counts <M t="\#E(\mathbb{F}_p)" /> — a Millennium Prize problem.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="On $y^2 = x^3 - x + 1$, take $P = (1, 1)$ and $Q = (0, 1)$. What is the $x$-coordinate of $P + Q$?" answer={-1} hint="The line through them is horizontal: $\lambda = 0$." explain="$x_{P+Q} = 0^2 - 1 - 0 = -1$, and $y_{P+Q} = 0\cdot(1-(-1)) - 1 = -1$, so $P + Q = (-1, -1)$." />
+
+<Exercise kind="number" prompt="Same curve, $P = (0, 1)$. Double it with the tangent: what is the $x$-coordinate of $2P$? (decimal)" answer={0.25} tolerance={0.001} hint="$\lambda = (3\cdot 0^2 + a)/(2\cdot 1)$ with $a = -1$." explain="$\lambda = -\tfrac12$, so $x_{2P} = \tfrac14 - 0 - 0 = 0.25$ (and $y_{2P} = -0.875$)." />
+
+<EllipticAdd mode="finite" a={1} b={1} p={5} task={{ on: "count", prompt: "Slide $p$ until the curve $y^2 = x^3 + x + 1$ has $\\#E = 18$ points (counting $O$). Two primes work!", target: 18 }} />
+
+<Exercise kind="choice" prompt="What is $P + (-P)$?" choices={["$2P$", "$O$, the point at infinity", "$(0, 0)$", "It is undefined"]} answer={1} hint="The line through $(x, y)$ and $(x, -y)$ is vertical." explain="A vertical line meets the cubic at only two affine points; its third point is $O$, and flipping $O$ gives $O$." />
+
+<EllipticAdd mode="real" a={-1} b={1} px={-1} qx={0.3} task={{ on: "multiple", prompt: "Press **Add P again** until you see $4P$.", atLeast: 4 }} />
+
+<Exercise kind="number" prompt="Over $\mathbb{F}_{101}$, what is the largest $\#E$ Hasse's bound allows? (whole number)" answer={122} hint="$p + 1 + 2\sqrt p$, rounded down." explain="$102 + 2\sqrt{101} \approx 102 + 20.10 = 122.1$, so at most $122$." />
+
+</Try>
