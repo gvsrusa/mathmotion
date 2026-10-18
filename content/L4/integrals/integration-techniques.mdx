@@ -1,0 +1,110 @@
+---
+id: integration-techniques
+title: "Substitution, Parts, Partial Fractions"
+level: L4
+topic: integrals
+summary: "Three ways to turn a hard integral into an easy one. Look at the area from the side, stretch the ruler, or split a fraction into pieces."
+prerequisites: [ftc, derivative-rules]
+next: [multiple-integrals, fourier-series, laplace-transform]
+tags: [history]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Integration by parts (https://en.wikipedia.org/wiki/Integration_by_parts), incl. the 'Visualization' section"
+  - "Wikipedia: Integration by substitution (https://en.wikipedia.org/wiki/Integration_by_substitution)"
+  - "Wikipedia: Partial fraction decomposition (https://en.wikipedia.org/wiki/Partial_fraction_decomposition)"
+  - "Stewart, Calculus: Early Transcendentals, §5.5 (substitution), §7.1 (integration by parts), §7.4 (partial fractions)"
+  - "Spivak, Calculus, ch. 19 (Integration in Elementary Terms)"
+realWorld: "Engineers use partial fractions to work out how circuits and car suspensions respond to a bump (the Laplace transform). Physicists use integration by parts to compute the work done by a changing force. Substitution is how statisticians turn any bell curve into the one standard table."
+---
+
+<Hook>
+
+<Dot pose="think" say="What is the area under y = ln x? Nobody knows a shape like that… unless you turn your head sideways." />
+
+<PartsArea title="Two areas that always fill a rectangle" />
+
+The orange curve cuts a rectangle into two pieces. The blue piece is easy to measure. The green piece is the hard one. But together they make a rectangle, and a rectangle is easy!
+
+</Hook>
+
+<Play>
+
+The curve is traced by the point <M t="(u, v) = (\ln x,\; x)" /> as <M t="x" /> runs from 1 to <M t="b" />. The **green** area, beside the curve, is <M t="\int u\,dv = \int_1^b \ln x\,dx" />, the one we want.
+
+<PartsArea b={2} title="Drag b and watch the two areas" />
+
+The **blue** area under the curve is <M t="\int v\,du" />. Here <M t="du = dx/x" />, so it is <M t="\int_1^b x \cdot \tfrac1x\,dx = b - 1" />. Easy! Green = rectangle − blue.
+
+<Dot pose="point" say="At b = e ≈ 2.718 the rectangle is e × 1, the blue part is e − 1, so the green part is exactly 1." />
+
+</Play>
+
+<See>
+
+**Substitution: change the ruler.** Some integrals look messy only because of how we measure. Swap <M t="x" /> for <M t="u = x^2" />, and evenly spaced <M t="x" /> marks land unevenly on the <M t="u" /> axis.
+
+<PartsArea mode="sub" f="cos(x)" g="x^2" title="Same area, two rulers" />
+
+The analogy: **changing currency**. A price in dollars and the same price in euros look different but are worth the same. The factor <M t="g'(x)" /> is the exchange rate. Where it breaks: a currency rate is the same everywhere, but <M t="g'(x)" /> changes from place to place, which is why the yellow ticks spread out.
+
+**Partial fractions: split it up.** <M t="\frac{1}{x(x+1)}" /> looks hard, but it is the difference of two easy pieces:
+
+<FunctionPlot exprs={["1/x", "-1/(x+1)", "1/x - 1/(x+1)"]} links={["p1", "p2", "sum"]} view={{ x: [0.2, 4], y: [-1.2, 3] }} height={260} title="1/x minus 1/(x+1) is 1/(x(x+1))" />
+
+Each piece integrates to a logarithm, so the whole thing does too: <M t="\int \frac{dx}{x(x+1)} = \ln|x| - \ln|x+1| + C" />.
+
+<Depth level="student">
+
+**Choosing u and dv.** Pick <M t="u" /> to get *simpler* when differentiated (polynomials, logs) and <M t="dv" /> easy to integrate (exponentials, sines). Example: <M t="\int x e^x\,dx" /> with <M t="u = x" />, <M t="dv = e^x dx" /> gives <M t="x e^x - \int e^x\,dx = (x-1)e^x + C" />.
+
+**Finding the pieces.** Write <M t="\frac{1}{x(x+1)} = \frac{A}{x} + \frac{B}{x+1}" />, so <M t="1 = A(x+1) + Bx" />. Put <M t="x = 0" />: <M t="A = 1" />. Put <M t="x = -1" />: <M t="B = -1" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Integration by parts** is the product rule read backwards:
+
+<LinkedFormula
+  tex="\int_a^b [[udv: u\,dv]] = \Big[[[uv: uv]]\Big]_a^b - \int_a^b [[vdu: v\,du]]"
+  links={{ udv: { c: 2, label: "∫u dv — the green area beside the curve" }, uv: { c: 5, label: "uv — the big rectangle (minus the small one)" }, vdu: { c: 1, label: "∫v du — the blue area under the curve" } }}
+/>
+
+<PartsArea b={3} title="Hover a symbol to see its area" />
+
+**Substitution** is the chain rule read backwards. With <M t="u = g(x)" />:
+
+<LinkedFormula
+  tex="[[xside: \int_a^b f(g(x))\,g'(x)\,dx]] = [[uside: \int_{g(a)}^{g(b)} f(u)\,du]]"
+  links={{ xside: { c: 1, label: "the area in the x world" }, uside: { c: 2, label: "the same area in the u world" } }}
+/>
+
+<PartsArea mode="sub" b={1.6} title="Hover a side to light its area" />
+
+<Depth level="rigorous">
+
+**Parts.** If <M t="u, v" /> are continuously differentiable on <M t="[a,b]" />, integrate <M t="(uv)' = u'v + uv'" /> and apply the FTC: <M t="\int_a^b uv' = [uv]_a^b - \int_a^b u'v" />. The area picture needs <M t="u, v" /> monotone, but the identity does not.
+
+**Substitution.** If <M t="g" /> is <M t="C^1" /> on <M t="[a,b]" /> and <M t="f" /> is continuous on <M t="g([a,b])" />, let <M t="F' = f" />. Then <M t="(F\circ g)' = (f\circ g)\,g'" />, so both sides equal <M t="F(g(b)) - F(g(a))" />. The map <M t="g" /> need not be one-to-one.
+
+**Partial fractions.** Over <M t="\mathbb{R}" /> every proper rational function <M t="P/Q" /> splits into terms <M t="\frac{A}{(x-r)^k}" /> and <M t="\frac{Bx + C}{(x^2+px+q)^k}" />, one family for each real root and each irreducible quadratic factor of <M t="Q" />. (This follows from the fundamental theorem of algebra and Bézout's identity.) Each term has an elementary antiderivative: logarithms, powers and arctangents.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<PartsArea task={{ prompt: "Drag $b$ until the green area $\\int_1^b \\ln x\\,dx$ is exactly 1.", on: "udv", target: 1, tolerance: 0.02 }} />
+
+<Exercise kind="number" prompt="By parts: $\int_0^1 x e^x\,dx = ?$" answer={1} tolerance={0.001} hint="$u = x$, $dv = e^x\,dx$. An antiderivative is $(x-1)e^x$." explain="$[(x-1)e^x]_0^1 = 0 - (-1) = 1$." />
+
+<Exercise kind="number" prompt="By substitution ($u = x^2$): $\int_0^1 2x\cos(x^2)\,dx = ?$ (decimal)" answer={0.8415} tolerance={0.001} hint="$du = 2x\,dx$, and $u$ runs from 0 to 1." explain="$\int_0^1 \cos u\,du = \sin 1 \approx 0.8415$." />
+
+<PartsArea mode="sub" b={0.5} task={{ prompt: "Make both areas equal to 1. (Then $\\sin(b^2) = 1$.)", on: "area", target: 1, tolerance: 0.005 }} />
+
+<Exercise kind="number" prompt="With partial fractions: $\int_1^2 \frac{dx}{x(x+1)} = ?$ (decimal)" answer={0.2877} tolerance={0.001} hint="$\frac{1}{x(x+1)} = \frac1x - \frac{1}{x+1}$." explain="$[\ln x - \ln(x+1)]_1^2 = \ln\frac23 - \ln\frac12 = \ln\frac43 \approx 0.2877$." />
+
+</Try>

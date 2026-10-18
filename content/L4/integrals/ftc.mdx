@@ -1,0 +1,107 @@
+---
+id: ftc
+title: "Fundamental Theorem of Calculus"
+level: L4
+topic: integrals
+summary: "Collect area under a curve as you walk along it. The speed at which your total grows is exactly the height of the curve. That one fact connects derivatives and integrals."
+prerequisites: [integrals]
+next: [integration-techniques, slope-fields, line-surface-integrals]
+tags: [history]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Fundamental theorem of calculus (https://en.wikipedia.org/wiki/Fundamental_theorem_of_calculus)"
+  - "Stewart, Calculus: Early Transcendentals, §5.3 (The Fundamental Theorem of Calculus)"
+  - "Spivak, Calculus, ch. 14 (The Fundamental Theorem of Calculus), Theorems 1 and 2"
+  - "Isaac Barrow, Lectiones Geometricae (1670), Lecture X, the geometric form later used by Newton and Leibniz"
+realWorld: "A car's odometer adds up speed over time, and its speedometer reads how fast that total is growing. Hydrologists turn a river's flow rate into the total volume of a flood, and doctors turn a drug's absorption rate into the total dose. Each time, the theorem lets them skip adding up millions of tiny rectangles."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Walk along the curve and scoop up all the area under it. How fast does your pile of area grow?" />
+
+<AreaAccumulator title="Press play: scoop up area as you walk" />
+
+The bottom graph is your running total of area. Watch its slope. Where the orange curve is tall, the total climbs steeply. Where the curve dips below zero, the total goes *down*.
+
+</Hook>
+
+<Play>
+
+Start simple. The curve is the straight line <M t="f(x) = x" />. The area from 0 to <M t="x" /> is a triangle: <M t="\tfrac12 \cdot x \cdot x" />.
+
+<AreaAccumulator expr="x" a={0} b={4} x={2} title="A triangle of area" />
+
+The bottom graph is <M t="A(x) = x^2/2" />, a parabola. Its slope at <M t="x" /> is <M t="x" />, exactly the height of the yellow stick in the top graph.
+
+<Dot pose="point" say="Drag x to 3. The area is 4.5, and it grows at rate 3, the height of the line." />
+
+</Play>
+
+<See>
+
+**The analogy:** the top graph is a **speedometer**, the bottom graph is an **odometer**. Speed tells you how fast distance piles up; distance is all the speed you have collected so far.
+
+Where it breaks: an odometer never runs backwards. The area total does: when the curve goes below zero (a car reversing), you lose area.
+
+Why does the slope of <M t="A" /> equal <M t="f" />? Nudge <M t="x" /> by a tiny <M t="h" />. The new area is a thin sliver, almost a rectangle of height <M t="f(x)" /> and width <M t="h" />.
+
+<FormulaMorph
+  title="The sliver argument"
+  frames={["A(x+h) - A(x) | \\approx | f(x) | \\cdot h", "\\frac{A(x+h) - A(x)}{h} | \\approx | f(x)", "A'(x) | = | f(x)"]}
+  captions={["The new sliver is about height × width.", "Divide by the width h.", "Let h → 0: the slope of the area is the height."]}
+/>
+
+So <M t="A" /> is an **antiderivative** of <M t="f" />: a function whose derivative is <M t="f" />. Find any antiderivative <M t="F" />, and the area from <M t="a" /> to <M t="b" /> is just <M t="F(b) - F(a)" />. No rectangles needed!
+
+<Depth level="student">
+
+**Example.** <M t="F(x) = x^3/3" /> has <M t="F' = x^2" />, so <M t="\int_0^2 x^2\,dx = F(2) - F(0) = 8/3" />, the number the Riemann sums crept toward in the previous lesson.
+
+**Why any antiderivative works.** Two antiderivatives of <M t="f" /> differ by a constant <M t="C" /> (their difference has derivative 0). In <M t="F(b) - F(a)" /> the <M t="C" /> cancels.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The Fundamental Theorem of Calculus.** If <M t="f" /> is continuous, then the area function has slope <M t="f" />:
+
+<LinkedFormula
+  tex="\frac{d}{dx}\,[[A: \int_a^x f(t)\,dt]] = [[slope: f(x)]]"
+  links={{ A: { c: 2, label: "A(x) — the area collected so far" }, slope: { c: 3, label: "f(x) — the height, which is the slope of A" } }}
+/>
+
+<AreaAccumulator expr="sin(x) + 0.3" x={2.5} title="Hover a symbol to see its part" />
+
+and, for any antiderivative <M t="F" /> of <M t="f" />,
+
+<LinkedFormula
+  tex="[[area: \int_a^b f(x)\,dx]] = F(b) - F(a)"
+  links={{ area: { c: 1, label: "the shaded signed area" } }}
+/>
+
+<Depth level="rigorous">
+
+**Part 1.** Let <M t="f" /> be continuous on <M t="[a,b]" /> and <M t="A(x) = \int_a^x f" />. For <M t="h \ne 0" />, <M t="\frac{A(x+h)-A(x)}{h} = \frac1h\int_x^{x+h} f(t)\,dt" />, which lies between the minimum and maximum of <M t="f" /> on the interval between <M t="x" /> and <M t="x+h" />. By continuity both tend to <M t="f(x)" />, so <M t="A'(x) = f(x)" /> (one-sided at the endpoints).
+
+**Part 2.** If <M t="F' = f" /> on <M t="[a,b]" />, then <M t="(F - A)' = 0" />, so <M t="F - A" /> is constant by the Mean Value Theorem, and <M t="F(b) - F(a) = A(b) - A(a) = \int_a^b f" />. Part 2 needs only that <M t="f" /> be Riemann integrable and that <M t="F" /> be differentiable with <M t="F' = f" /> (apply the MVT on each cell of a partition). Part 1 can fail when <M t="f" /> is discontinuous.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<AreaAccumulator expr="x" a={0} b={4} x={0.5} task={{ prompt: "Collect exactly 2 units of area under $f(x) = x$.", on: "A", target: 2, tolerance: 0.02 }} />
+
+<Exercise kind="number" prompt="Use an antiderivative: $\int_0^2 x^2\,dx = ?$ (decimal)" answer={2.6667} tolerance={0.001} hint="$F(x) = x^3/3$ works, because $F'(x) = x^2$." explain="$F(2) - F(0) = 8/3 - 0 \approx 2.6667$." />
+
+<Exercise kind="choice" prompt="What is $\frac{d}{dx}\int_0^x \sin(t^2)\,dt$?" choices={["$\\cos(x^2)$", "$\\sin(x^2)$", "$2x\\cos(x^2)$", "$-\\cos(x^2)$"]} answer={1} hint="The slope of the area function is the height of the curve at $x$." explain="By Part 1 of the theorem the answer is $f(x) = \sin(x^2)$. This works even though $\sin(t^2)$ has no simple antiderivative." />
+
+<Exercise kind="number" prompt="$\int_0^\pi \sin x\,dx = ?$" answer={2} tolerance={0.001} hint="An antiderivative of $\sin x$ is $-\cos x$." explain="$-\cos\pi - (-\cos 0) = 1 + 1 = 2$." />
+
+<AreaAccumulator task={{ prompt: "Find an $x$ where the area total stops growing (its slope $f(x)$ is 0).", on: "f", target: 0, tolerance: 0.05 }} />
+
+</Try>

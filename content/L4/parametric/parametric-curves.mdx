@@ -1,0 +1,104 @@
+---
+id: parametric-curves
+title: "Parametric Curves & Arc Length"
+level: L4
+topic: parametric
+summary: "Give a pen two instructions at once, how far right and how far up at each moment, and it draws loops, hearts and rolling-wheel arches. Calculus then tells you how fast it moves and how much ink it uses."
+prerequisites: [derivatives, integrals, polar-coordinates]
+next: [curves-surfaces, line-surface-integrals, fourier-series]
+tags: [art]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Parametric equation (https://en.wikipedia.org/wiki/Parametric_equation)"
+  - "Wikipedia: Arc length (https://en.wikipedia.org/wiki/Arc_length)"
+  - "Wikipedia: Cycloid (https://en.wikipedia.org/wiki/Cycloid), incl. Wren's 1658 rectification"
+  - "Wikipedia: Lissajous curve (https://en.wikipedia.org/wiki/Lissajous_curve)"
+  - "Stewart, Calculus: Early Transcendentals, §10.1–10.2 (curves defined by parametric equations; calculus with parametric curves)"
+  - "do Carmo, Differential Geometry of Curves and Surfaces, §1.3 (regular curves, arc length)"
+realWorld: "Every font on your screen is drawn with parametric Bézier curves. Robot arms, CNC cutters and animation software move a tool along x(t), y(t) and use arc length to keep its speed steady. Old oscilloscopes drew Lissajous figures to compare two radio frequencies."
+---
+
+<Hook>
+
+<Dot pose="wave" say="This pen gets two orders every moment: how far right, and how far up. Press play and see what it draws!" />
+
+<ParametricPen preset="lissajous" title="Press play: a pen with two orders" />
+
+Left–right follows one wave, up–down follows another. Mixed together they make a knot. Try the other buttons: a heart, a spiral, a rolling wheel.
+
+</Hook>
+
+<Play>
+
+The simplest pair of orders: go right by <M t="\cos t" /> and up by <M t="\sin t" />. Here <M t="t" /> is the clock.
+
+<ParametricPen preset="circle" presets={["circle"]} t={1} title="Two shadows make a circle" />
+
+Drag <M t="t" />. The blue shadow on the floor is <M t="x(t)" />; the pink shadow on the wall is <M t="y(t)" />. Together they steer the pen around a circle.
+
+<Dot pose="point" say="The green arrow is the velocity. It always points along the path, the way the pen is about to move." />
+
+</Play>
+
+<See>
+
+**The analogy:** an Etch A Sketch with two knobs, one for left–right and one for up–down, both turned by a clock. Where it breaks: a real Etch A Sketch draws even when the clock stops. Here, if both knob speeds hit zero, the pen pauses, and that is where sharp corners can appear.
+
+**Velocity** is the pair of speeds <M t="(x'(t),\, y'(t))" />. Its length is the pen's **speed**. Ink used = speed × time, added up:
+
+<FormulaMorph
+  title="From a tiny step to arc length"
+  frames={["\\Delta s | \\approx | \\sqrt{(\\Delta x)^2 + (\\Delta y)^2}", "\\Delta s | \\approx | \\sqrt{x'(t)^2 + y'(t)^2} | \\,\\Delta t", "L | = | \\int_a^b | \\sqrt{x'(t)^2 + y'(t)^2} | \\,dt"]}
+  captions={["A tiny step is the long side of a tiny right triangle (Pythagoras).", "Δx ≈ x′Δt and Δy ≈ y′Δt: pull out Δt.", "Add up all the steps: speed integrated over time."]}
+/>
+
+A wheel rolls along the ground and a pen sits on its rim. One turn of the wheel draws a **cycloid** arch.
+
+<ParametricPen preset="cycloid" presets={["cycloid"]} t={2} title="A pen on a rolling wheel" />
+
+Watch the speed: at each cusp the pen stops dead (speed 0) before lifting again. One arch uses exactly **8** units of ink: four times the wheel's diameter.
+
+<Depth level="student">
+
+**Polar curves are parametric.** The spiral <M t="r = \theta/6" /> is <M t="x = \frac{t}{6}\cos t,\; y = \frac{t}{6}\sin t" />. In general <M t="x = r(\theta)\cos\theta" />, <M t="y = r(\theta)\sin\theta" />, and the arc length becomes <M t="\int \sqrt{r^2 + r'^2}\,d\theta" />.
+
+**Slope of a parametric curve.** By the chain rule, <M t="\frac{dy}{dx} = \frac{y'(t)}{x'(t)}" /> wherever <M t="x'(t) \ne 0" />.
+
+**The cycloid's 8.** <M t="x = t - \sin t" />, <M t="y = 1 - \cos t" />, so speed <M t="= \sqrt{(1-\cos t)^2 + \sin^2 t} = \sqrt{2 - 2\cos t} = 2\left|\sin\tfrac t2\right|" />, and <M t="\int_0^{2\pi} 2\sin\tfrac t2\,dt = 8" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**A parametric curve** is a pair of functions <M t="t \mapsto (x(t), y(t))" />. If both are continuously differentiable, its **arc length** from <M t="t = a" /> to <M t="t = b" /> is
+
+<LinkedFormula
+  tex="[[s: L]] = \int_a^b [[v: \sqrt{x'(t)^2 + y'(t)^2}]]\;dt, \qquad \text{position } \big([[x: x(t)]],\, [[y: y(t)]]\big)"
+  links={{ s: { c: 3, label: "L — the ink used (arc length)" }, v: { c: 2, label: "the speed — length of the velocity arrow" }, x: { c: 1, label: "x(t) — the floor shadow" }, y: { c: 4, label: "y(t) — the wall shadow" } }}
+/>
+
+<ParametricPen preset="heart" t={2} title="Hover a symbol to see its part" />
+
+<Depth level="rigorous">
+
+**Definition.** For a continuous <M t="\gamma : [a,b] \to \mathbb{R}^2" />, <M t="L(\gamma) = \sup_P \sum_i |\gamma(t_i) - \gamma(t_{i-1})|" /> over all partitions <M t="P" />; <M t="\gamma" /> is *rectifiable* if this is finite. **Theorem.** If <M t="\gamma \in C^1" />, then <M t="L(\gamma) = \int_a^b |\gamma'(t)|\,dt" />. *Sketch:* by the Mean Value Theorem in each coordinate, each chord equals <M t="\sqrt{x'(\xi_i)^2 + y'(\eta_i)^2}\,\Delta t_i" />. Uniform continuity of <M t="x', y'" /> makes these sums Riemann sums for <M t="\int|\gamma'|" />, and refining a partition never decreases the polygon length. Arc length doesn't depend on the parametrisation: for <M t="t = \phi(u)" /> with <M t="\phi' > 0" />, the substitution rule turns one integral into the other.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<ParametricPen preset="circle" presets={["circle"]} t={0.5} task={{ prompt: "Stop the pen after exactly half a lap of the unit circle: ink used $= \\pi$.", on: "length", target: 3.1416, tolerance: 0.02 }} />
+
+<Exercise kind="number" prompt="A pen follows $x = 3\cos t$, $y = 3\sin t$. What is its speed?" answer={3} hint="Speed $= \sqrt{x'(t)^2 + y'(t)^2}$." explain="$x' = -3\sin t$, $y' = 3\cos t$, so speed $= \sqrt{9\sin^2 t + 9\cos^2 t} = 3$ at every moment." />
+
+<Exercise kind="number" prompt="For $x = t^2$, $y = t^3$, what is the slope $dy/dx$ at $t = 1$?" answer={1.5} tolerance={0.001} hint="$\frac{dy}{dx} = \frac{y'(t)}{x'(t)}$." explain="$y' = 3t^2 = 3$ and $x' = 2t = 2$ at $t = 1$, so the slope is $3/2$." />
+
+<ParametricPen preset="cycloid" presets={["cycloid"]} t={1} task={{ prompt: "Find a moment $t > 0$ when the pen on the wheel is at rest (speed below 0.05).", on: "speed", atMost: 0.05 }} />
+
+<Exercise kind="number" prompt="How long is one arch of the cycloid traced by a wheel of radius 1?" answer={8} tolerance={0.01} hint="Speed is $2|\sin(t/2)|$. Integrate from 0 to $2\pi$." explain="$\int_0^{2\pi} 2\sin\frac t2\,dt = \left[-4\cos\frac t2\right]_0^{2\pi} = 4 + 4 = 8$, as Christopher Wren showed in 1658." />
+
+</Try>

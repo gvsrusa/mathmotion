@@ -1,0 +1,114 @@
+---
+id: derivative-rules
+title: "Derivative Rules as Stories"
+level: L4
+topic: derivatives
+summary: "A rectangle grows on two sides at once, and a nudge passes through two machines. Those two pictures give you the product rule and the chain rule."
+prerequisites: [derivatives]
+next: [derivative-applications, integration-techniques, taylor-series, backpropagation]
+tags: [history]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Product rule (https://en.wikipedia.org/wiki/Product_rule)"
+  - "Wikipedia: Chain rule (https://en.wikipedia.org/wiki/Chain_rule)"
+  - "Stewart, Calculus: Early Transcendentals, §3.2 (product and quotient rules) and §3.4 (the chain rule)"
+  - "Spivak, Calculus, ch. 10 (Differentiation), Theorems 4–5 and 9"
+  - "Leibniz's manuscript of 11 November 1675, where he first writes d(xy) = x dy + y dx (Child, The Early Mathematical Manuscripts of Leibniz, 1920)"
+realWorld: "Every neural network learns by the chain rule: 'backpropagation' passes a nudge backwards through millions of little machines and multiplies their stretch factors. The product rule turns up whenever two things change together, like revenue = price × number sold."
+---
+
+<Hook>
+
+<Dot pose="wave" say="A square garden has side x. Make the side a tiny bit longer. Where does the new grass go?" />
+
+<ProductRuleArea u="x" v="x" x={2} dx={0.3} title="Grow a square garden" />
+
+The new grass is two thin strips along two sides, plus a crumb in the corner. Each strip is about <M t="x" /> long, so the area grows about <M t="2x" /> times as fast as the side. That is the derivative of <M t="x^2" />!
+
+</Hook>
+
+<Play>
+
+Now the two sides are different: one side is <M t="u = x" />, the other is <M t="v = x^2/2" />. Both change when <M t="x" /> changes.
+
+<ProductRuleArea title="Nudge x and watch the rectangle grow" />
+
+Slide **Δx** down. The blue strip (<M t="v\,\Delta u" />) and the green strip (<M t="u\,\Delta v" />) get thinner, but the yellow corner shrinks *much* faster: it is small times small.
+
+<Dot pose="point" say="Watch the readout: Δ(uv)/Δx homes in on u′v + uv′ as Δx gets tiny." />
+
+</Play>
+
+<See>
+
+**The story of the product rule:** two people each stretch one side. The total change is "what the first stretch added" plus "what the second added". The corner, where both stretch at once, is too small to matter in the limit.
+
+Where the story breaks: if <M t="u" /> or <M t="v" /> is negative or shrinking, the "strips" are taken away instead of added. The algebra still works; the picture just needs signed areas.
+
+<FormulaMorph
+  title="From strips to the product rule"
+  frames={["\\Delta(uv) | = | v\\,\\Delta u | + | u\\,\\Delta v | + | \\Delta u\\,\\Delta v", "\\frac{\\Delta(uv)}{\\Delta x} | = | v\\frac{\\Delta u}{\\Delta x} | + | u\\frac{\\Delta v}{\\Delta x} | + | \\Delta u\\frac{\\Delta v}{\\Delta x}", "(uv)' | = | v\\,u' | + | u\\,v' | + | 0"]}
+  captions={["The new area is two strips and a corner.", "Divide everything by the nudge Δx.", "Let Δx → 0: Δu → 0 kills the corner term."]}
+/>
+
+**The chain rule is a story about machines.** Feed <M t="x" /> into machine <M t="g" /> and get <M t="u" />; feed <M t="u" /> into machine <M t="f" /> and get <M t="y" />. A tiny nudge is stretched by the first machine, then stretched again by the second.
+
+<ProductRuleArea mode="chain" inner="x^2" outer="sin(x)" x={1} dx={0.1} title="A nudge passes through two machines" />
+
+All three windows use the same scale, so you can see the yellow nudge grow (or flip) as it passes through. Stretch factors **multiply**.
+
+<Depth level="student">
+
+**The quotient rule comes for free.** Write <M t="u/v = u \cdot v^{-1}" />. By the chain rule <M t="(v^{-1})' = -v^{-2}v'" />, so the product rule gives
+
+<M display t="\left(\frac{u}{v}\right)' = \frac{u'}{v} - \frac{u v'}{v^2} = \frac{u'v - uv'}{v^2}." />
+
+**The power rule by induction:** <M t="(x^{n})' = (x \cdot x^{n-1})' = x^{n-1} + x\,(n-1)x^{n-2} = n x^{n-1}" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Product rule.** If <M t="u" /> and <M t="v" /> are differentiable, so is <M t="uv" />, and
+
+<LinkedFormula
+  tex="(uv)' = [[vdu: u'\,v]] + [[udv: u\,v']]"
+  links={{ vdu: { c: 1, label: "u′v — the blue strip, v·Δu per Δx" }, udv: { c: 2, label: "uv′ — the green strip, u·Δv per Δx" } }}
+/>
+
+<ProductRuleArea x={2} dx={0.25} title="Hover a symbol to light its strip" />
+
+**Chain rule.** If <M t="g" /> is differentiable at <M t="x" /> and <M t="f" /> at <M t="g(x)" />, then
+
+<LinkedFormula
+  tex="\big(f(g(x))\big)' = [[fp: f'(g(x))]] \cdot [[gp: g'(x)]]"
+  links={{ fp: { c: 2, label: "f′(u) — stretch of the outer machine" }, gp: { c: 1, label: "g′(x) — stretch of the inner machine" } }}
+/>
+
+<ProductRuleArea mode="chain" x={1.5} dx={0.05} title="Hover a symbol to light its machine" />
+
+<Depth level="rigorous">
+
+**Proof of the product rule.** <M t="\frac{u(x+h)v(x+h) - u(x)v(x)}{h} = u(x+h)\frac{v(x+h)-v(x)}{h} + v(x)\frac{u(x+h)-u(x)}{h}" />. As <M t="h \to 0" />, the difference quotients tend to <M t="v'(x)" /> and <M t="u'(x)" />, and <M t="u(x+h) \to u(x)" /> because a differentiable function is continuous. This is exactly where the corner term dies.
+
+**Proof of the chain rule.** Define <M t="\varphi(k) = \frac{f(g(x)+k) - f(g(x))}{k}" /> for <M t="k \ne 0" /> and <M t="\varphi(0) = f'(g(x))" />; <M t="\varphi" /> is continuous at 0. With <M t="k = g(x+h) - g(x)" />, <M t="\frac{f(g(x+h)) - f(g(x))}{h} = \varphi(k)\,\frac{k}{h}" /> for every <M t="h \ne 0" />, even when <M t="k = 0" />. Let <M t="h \to 0" />: <M t="k \to 0" />, so the right side tends to <M t="f'(g(x))\,g'(x)" />. (The naive "multiply and divide by <M t="\Delta u" />" argument fails when <M t="\Delta u = 0" /> for small <M t="h" />; <M t="\varphi" /> fixes that.)
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<ProductRuleArea task={{ prompt: "Shrink Δx until the yellow corner $\\Delta u\\,\\Delta v$ is at most 0.01.", on: "corner", atMost: 0.01 }} />
+
+<Exercise kind="number" prompt="Let $y = x^2 \sin x$. What is $y'(\pi)$? (decimal)" answer={-9.8696} tolerance={0.01} hint="Product rule with $u = x^2$, $v = \sin x$: $y' = 2x\sin x + x^2\cos x$." explain="$\sin\pi = 0$ and $\cos\pi = -1$, so $y'(\pi) = 0 + \pi^2\cdot(-1) = -\pi^2 \approx -9.8696$." />
+
+<Exercise kind="choice" prompt="What is the derivative of $\sin(x^2)$?" choices={["$\\cos(x^2)$", "$2x\\cos(x^2)$", "$2x\\cos x$", "$\\cos(2x)$"]} answer={1} hint="Outer machine $\sin$, inner machine $x^2$. Multiply the stretches." explain="$f'(g(x))\,g'(x) = \cos(x^2)\cdot 2x$." />
+
+<Exercise kind="number" prompt="Let $y = (3x+1)^5$. What is $y'(0)$?" answer={15} hint="Inner $g = 3x + 1$ stretches by 3; outer $u^5$ stretches by $5u^4$." explain="$y' = 5(3x+1)^4\cdot 3$; at $x = 0$ that is $5\cdot 1\cdot 3 = 15$." />
+
+<ProductRuleArea mode="chain" x={0.7} dx={0.05} task={{ prompt: "Find an $x$ where the output of $\\sin(x^2)$ stops moving: make $(f\\circ g)' \\approx 0$.", on: "derivative", target: 0, tolerance: 0.1 }} />
+
+</Try>
