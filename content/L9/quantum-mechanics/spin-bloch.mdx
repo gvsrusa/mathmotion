@@ -1,0 +1,111 @@
+---
+id: spin-bloch
+title: "Spin, Pauli Matrices & the Bloch Sphere"
+level: L9
+topic: quantum-mechanics
+summary: "A qubit is just two complex numbers — yet every one of them is a single arrow pointing somewhere on a ball. Gates are turns of that ball."
+prerequisites: [operators-observables]
+next: [entanglement, qubits-gates]
+tags: [physics, quantum]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Bloch sphere (https://en.wikipedia.org/wiki/Bloch_sphere)"
+  - "Wikipedia: Pauli matrices (https://en.wikipedia.org/wiki/Pauli_matrices)"
+  - "M. A. Nielsen & I. L. Chuang, Quantum Computation and Quantum Information, §1.2 and §4.2 (Cambridge, 2010)"
+  - "D. J. Griffiths, Introduction to Quantum Mechanics, §4.4 Spin (2nd ed., Pearson, 2005)"
+  - "W. Gerlach & O. Stern, Der experimentelle Nachweis der Richtungsquantelung im Magnetfeld, Z. Physik 9, 349 (1922)"
+realWorld: "Every qubit in a quantum computer — a trapped ion, a superconducting loop, a single electron — is steered by turning its Bloch arrow with microwave or laser pulses. MRI scanners do the same to the spins of hydrogen nuclei in your body, then listen to them swing back."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Shoot tiny magnets through a magnetic field. You'd expect a smear. You get exactly two dots." />
+
+In 1922 Stern and Gerlach fired silver atoms through a magnet. Every atom landed **up** or **down** — never in between. That two-way choice is called **spin**, and it is the simplest quantum system there is: a **qubit**.
+
+<BlochSphere theta={60} phi={120} gates={[]} title="One qubit, one arrow" />
+
+Here is the surprise: the qubit's state is not a coin showing up or down. It is an arrow that can point **anywhere** on a ball.
+
+</Hook>
+
+<Play>
+
+Drag the ball to turn it. Use the sliders: **θ** (pink) tips the arrow away from the north pole <M t="|0\rangle" />; **φ** (yellow) swings it around the equator.
+
+<BlochSphere theta={0} phi={0} title="Point the arrow anywhere" />
+
+Press **Measure 100**. The arrow decides the odds: near the top you mostly get 0, near the bottom mostly 1, on the equator 50/50. Press **Collapse** — measuring snaps the arrow to a pole.
+
+<Dot pose="think" say="Try φ. The odds of 0 and 1 don't change at all! So what does φ do? Keep reading." />
+
+</Play>
+
+<See>
+
+Now press the gate buttons. Each **gate** is a turn of the ball. **X** flips it half a turn about the x-axis (a quantum NOT), **Z** half-turns about z, **H** half-turns about the diagonal between x and z, **S** and **T** are a quarter and an eighth of a turn about z.
+
+<BlochSphere theta={0} phi={0} title="Gates are rotations" />
+
+Start at <M t="|0\rangle" /> and press **H**: the arrow lands on the equator at <M t="|+\rangle" />. Press **Z**: it swings to <M t="|-\rangle" />. Both give 50/50 when measured — yet they are different states, because a later **H** sends one to 0 and the other to 1. That hidden difference is the phase φ.
+
+Analogy: the arrow is like a compass needle. Where the analogy breaks: opposite points on the ball, like <M t="|0\rangle" /> and <M t="|1\rangle" />, are **perpendicular** states, not opposite ones — the angle on the ball is twice the angle between the vectors.
+
+<Depth level="student">
+
+The three **Pauli matrices** measure spin along x, y and z:
+
+<M display t="\sigma_x = \begin{pmatrix}0&1\\1&0\end{pmatrix},\quad \sigma_y = \begin{pmatrix}0&-i\\i&0\end{pmatrix}," />
+
+<M display t="\sigma_z = \begin{pmatrix}1&0\\0&-1\end{pmatrix}" />
+
+Each has eigenvalues <M t="\pm 1" /> (spin up or down along that axis; physical spin is <M t="\tfrac{\hbar}{2}\sigma" />). The arrow's coordinates are the averages <M t="\vec r = (\langle\sigma_x\rangle, \langle\sigma_y\rangle, \langle\sigma_z\rangle)" />, and the chance of measuring 0 is <M t="P(0) = \tfrac{1 + z}{2} = \cos^2\tfrac{\theta}{2}" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The Bloch sphere.** Every qubit state can be written, up to an unobservable overall phase, as
+
+<LinkedFormula
+  tex="|[[psi: \psi]]\rangle = [[alpha: \cos\tfrac{\theta}{2}]]\,|0\rangle + [[beta: e^{i\varphi}\sin\tfrac{\theta}{2}]]\,|1\rangle"
+  links={{ psi: { c: 5, label: "ψ — the state arrow" }, alpha: { c: 1, label: "amplitude of |0⟩ (its square is P(0))" }, beta: { c: 2, label: "amplitude of |1⟩ (its square is P(1))" } }}
+/>
+
+<BlochSphere theta={110} phi={45} gates={["H", "S"]} title="Hover a symbol to see its part" />
+
+The point with polar angle θ and azimuth φ on the unit sphere is that state. Measuring gives 0 with probability <M t="\cos^2(\theta/2)" />.
+
+<Depth level="student">
+
+Single-qubit gates are rotations:
+
+<M display t="\begin{aligned} R_{\hat n}(\alpha) &= e^{-i\alpha\,\hat n\cdot\vec\sigma/2} \\ &= \cos\tfrac{\alpha}{2}\,I - i\sin\tfrac{\alpha}{2}\,\hat n\cdot\vec\sigma \end{aligned}" />
+
+This turns the Bloch arrow by angle α about <M t="\hat n" />. For example <M t="Z = iR_z(\pi)" /> and <M t="H = iR_{(x+z)/\sqrt2}(\pi)" />, so they agree with those rotations up to a global phase.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Why a sphere.** States are rays in <M t="\mathbb{C}^2" />: unit vectors modulo a phase, i.e. <M t="\mathbb{CP}^1" />, which is diffeomorphic to <M t="S^2" /> (the Riemann sphere). The map <M t="|\psi\rangle \mapsto \vec r = \langle\psi|\vec\sigma|\psi\rangle" /> realises this, and <M t="|\langle\psi|\chi\rangle|^2 = \tfrac{1 + \vec r_\psi\cdot\vec r_\chi}{2}" />, so orthogonal states are antipodal. The Pauli algebra <M t="\sigma_j\sigma_k = \delta_{jk}I + i\,\varepsilon_{jkl}\sigma_l" /> gives <M t="U(\vec r\cdot\vec\sigma)U^\dagger = (R\vec r)\cdot\vec\sigma" />, defining the 2-to-1 homomorphism <M t="SU(2)\to SO(3)" />. Its kernel <M t="\{\pm I\}" /> is why a spin-½ particle picks up a sign under a <M t="2\pi" /> rotation and needs <M t="4\pi" /> to return exactly.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="A qubit has $\theta = 60^\circ$. What is the probability of measuring 0? (decimal)" answer={0.75} tolerance={0.01} hint="$P(0) = \cos^2(\theta/2)$." explain="$\cos^2 30^\circ = (\sqrt3/2)^2 = 0.75$." />
+
+<BlochSphere theta={0} phi={0} gates={[]} measure={false} task={{ prompt: "Tilt the arrow so that $P(0) = 0.25$.", on: "p0", target: 0.25, tolerance: 0.01 }} />
+
+<Exercise kind="choice" prompt="Which gate is a quarter turn of the Bloch sphere about the z-axis?" choices={["$X$", "$H$", "$S$", "$T$"]} answer={2} hint="$Z$ is a half turn; $T$ is an eighth of a turn." explain="$S = \operatorname{diag}(1, i)$ adds phase $90^\circ$: a quarter turn about z. $S^2 = Z$." />
+
+<BlochSphere theta={0} phi={0} measure={false} task={{ prompt: "Using only the gate buttons, turn $|0\\rangle$ into $|-\\rangle$ (Bloch vector $(-1, 0, 0)$).", on: "x", target: -1, tolerance: 0.01 }} />
+
+<Exercise kind="number" prompt="What is the x-coordinate of the Bloch vector of $|+\rangle = \frac{1}{\sqrt2}(|0\rangle + |1\rangle)$?" answer={1} tolerance={0.001} hint="$x = 2\,\mathrm{Re}(\bar\alpha\beta)$." explain="$\alpha = \beta = 1/\sqrt2$, so $x = 2\cdot\frac12 = 1$: the point $(1, 0, 0)$." />
+
+</Try>
