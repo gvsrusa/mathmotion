@@ -11,6 +11,10 @@ import { polarToCartesian, samplePolar } from "@/lib/math/trig";
 
 const NAN = () => NaN;
 const toX = (expr: string) => expr.replace(/\\theta|θ/g, "theta").replace(/\btheta\b/g, "x");
+/** does the formula use this parameter? (unused sliders are hidden, e.g. k for the cardioid) */
+const uses = (expr: string, name: string) => new RegExp(`\\b${name}\\b`).test(expr);
+/** kid-friendly display: θ for theta, · for * */
+const pretty = (expr: string) => expr.replace(/theta/g, "θ").replace(/\s*\*\s*/g, "·");
 
 export type PolarParam = { name: string; min: number; max: number; value: number; step?: number };
 export type PolarPreset = { label: string; expr: string; thetaMax?: number };
@@ -35,7 +39,8 @@ export type PolarPlotProps = {
 /**
  * Polar curves r = f(θ): an arm of length r sweeps round as θ grows, and its tip traces the
  * curve — roses, cardioids, spirals. Negative r points the arm backwards (drawn dashed).
- * Drag the θ slider or press play; params become sliders; presets swap curves.
+ * Drag the θ slider or press play; params become sliders (hidden while the current preset's
+ * formula does not use them); presets swap curves.
  * Links: r(5, the arm), theta(3, the angle), curve(1, traced curve).
  */
 export function PolarPlot({ expr: expr0 = "2*sin(k*theta)", params = [{ name: "k", min: 1, max: 7, value: 3, step: 1 }], thetaMax: tmax0 = Math.PI * 2, rMax = 2.5, presets, autoplay = true, title = "Polar curves", task }: PolarPlotProps) {
@@ -101,7 +106,7 @@ export function PolarPlot({ expr: expr0 = "2*sin(k*theta)", params = [{ name: "k
         <>
           <PlayButton playing={playing} onToggle={() => (theta >= thetaMax - 1e-6 && !playing ? restart() : setPlaying((p) => !p))} />
           <Slider label="θ" value={Number(th.toFixed(2))} min={0} max={Number(thetaMax.toFixed(2))} step={0.01} onChange={(v) => { setPlaying(false); setTheta(v); }} format={(v) => `${fmt(v / Math.PI)}π`} color="var(--link-3)" />
-          {params.map((p) => (
+          {params.filter((p) => uses(expr, p.name)).map((p) => (
             <Slider
               key={p.name}
               label={p.name}
@@ -135,7 +140,7 @@ export function PolarPlot({ expr: expr0 = "2*sin(k*theta)", params = [{ name: "k
             </div>
           )}
           <p className="font-mono text-sm tabular-nums">
-            <span style={{ color: "var(--link-5)" }}>r = {expr.replace(/theta/g, "θ")}</span>
+            <span style={{ color: "var(--link-5)" }}>r = {pretty(expr)}</span>
             <span className="text-muted"> = {fmt(r)}</span>
           </p>
         </>
@@ -152,7 +157,7 @@ export function PolarPlot({ expr: expr0 = "2*sin(k*theta)", params = [{ name: "k
           return <line key={i} x1={180} y1={180} x2={180 + 172 * Math.cos(a)} y2={180 - 172 * Math.sin(a)} stroke="var(--line)" strokeOpacity={i % 3 === 0 ? 0.9 : 0.4} />;
         })}
         {Array.from({ length: Math.floor(rMax) }, (_, i) => (
-          <text key={i} x={180 + S * (i + 1) + 2} y={176} fontSize={9} fill="var(--muted)" className="font-mono">{i + 1}</text>
+          <text key={i} x={180 + S * (i + 1) + 2} y={175} fontSize={12} fill="var(--muted)" className="font-mono">{i + 1}</text>
         ))}
         {/* full curve (faint) and traced part */}
         <path d={path(thetaMax)} fill="none" stroke="var(--ink)" strokeOpacity={0.14} strokeWidth={2} />
@@ -174,7 +179,7 @@ export function PolarPlot({ expr: expr0 = "2*sin(k*theta)", params = [{ name: "k
           </>
         )}
         {r < 0 && shown && (
-          <text x={8} y={350} fontSize={11} fill="var(--link-5)" className="font-mono">r &lt; 0: the arm points backwards</text>
+          <text x={8} y={350} fontSize={14} fill="var(--link-5)" className="font-mono">r &lt; 0: the arm points backwards</text>
         )}
       </svg>
     </Frame>

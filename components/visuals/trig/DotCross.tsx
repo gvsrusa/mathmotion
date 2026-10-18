@@ -189,7 +189,8 @@ function Arrow3({ to, color, width = 4 }: { to: V3; color: string; width?: numbe
   );
 }
 
-function CrossScene({ u, v, w }: { u: V3; v: V3; w: V3 }) {
+type Hl = { u: boolean; v: boolean; par: boolean; cross: boolean };
+function CrossScene({ u, v, w, hl }: { u: V3; v: V3; w: V3; hl: Hl }) {
   const shape = useMemo(() => {
     const g = new THREE.BufferGeometry();
     const s = u.map((x, i) => x + v[i]) as V3;
@@ -202,12 +203,12 @@ function CrossScene({ u, v, w }: { u: V3; v: V3; w: V3 }) {
     <>
       <gridHelper args={[8, 8, "#444444", "#2a2a2a"]} />
       <mesh geometry={shape}>
-        <meshBasicMaterial color={HEX.par} transparent opacity={0.28} side={THREE.DoubleSide} />
+        <meshBasicMaterial color={HEX.par} transparent opacity={hl.par ? 0.55 : 0.28} side={THREE.DoubleSide} />
       </mesh>
-      <Line points={[T(u), T(s), T(v)]} color={HEX.par} lineWidth={1.5} dashed dashSize={0.15} gapSize={0.1} />
-      <Arrow3 to={u} color={HEX.u} />
-      <Arrow3 to={v} color={HEX.v} />
-      <Arrow3 to={w} color={HEX.cross} width={5} />
+      <Line points={[T(u), T(s), T(v)]} color={HEX.par} lineWidth={hl.par ? 3 : 1.5} dashed dashSize={0.15} gapSize={0.1} />
+      <Arrow3 to={u} color={HEX.u} width={hl.u ? 8 : 4} />
+      <Arrow3 to={v} color={HEX.v} width={hl.v ? 8 : 4} />
+      <Arrow3 to={w} color={HEX.cross} width={hl.cross ? 9 : 5} />
     </>
   );
 }
@@ -249,7 +250,11 @@ function CrossView({ lenU = 3, lenV = 2, angle = 60, title, task }: DotCrossProp
           <Slider label="|v|" value={b} min={0.5} max={4} step={0.5} onChange={(x) => { setB(x); say(a, x, ang); }} format={(x) => fmt(x)} color={C(2)} />
           <Slider label="θ" value={ang} min={0} max={360} step={5} onChange={(x) => { setAng(x); say(a, b, x); }} format={(x) => `${x}°`} color={C(4)} />
           <p className="font-mono text-sm tabular-nums">
-            <span style={{ color: C(5) }}>|u×v|</span> = <span style={{ color: C(1) }}>{fmt(a)}</span>·<span style={{ color: C(2) }}>{fmt(b)}</span>·sin <span style={{ color: C(4) }}>{ang}°</span> = <span style={{ color: C(3) }}>{fmt(area)}</span>{" "}
+            <span style={{ color: C(5) }} className={L.cross.on ? "underline" : ""} {...L.cross.props}>|u×v|</span> ={" "}
+            <span style={{ color: C(1) }} className={L.u.on ? "underline" : ""} {...L.u.props}>{fmt(a)}</span>·
+            <span style={{ color: C(2) }} className={L.v.on ? "underline" : ""} {...L.v.props}>{fmt(b)}</span>·sin{" "}
+            <span style={{ color: C(4) }} className={L.theta.on ? "underline" : ""} {...L.theta.props}>{ang}°</span> ={" "}
+            <span style={{ color: C(3) }} className={L.proj.on ? "underline" : ""} {...L.proj.props}>area {fmt(area)}</span>{" "}
             <span className="text-muted">{Math.abs(wTrue[2]) < 1e-9 ? "(flat: zero vector)" : wTrue[2] > 0 ? "(points up)" : "(points down)"}</span>
           </p>
         </>
@@ -260,7 +265,7 @@ function CrossView({ lenU = 3, lenV = 2, angle = 60, title, task }: DotCrossProp
         <div className="h-72 w-full overflow-hidden rounded-xl bg-black sm:h-96">
           <Canvas camera={{ position: [5.2, 4.4, 6.4], fov: 42 }} dpr={[1, 2]} aria-hidden>
             <OrbitControls target={[1, 0.6, -0.6]} enableZoom={false} enablePan={false} autoRotate={!reduced} autoRotateSpeed={0.6} />
-            <CrossScene u={u} v={v} w={w} />
+            <CrossScene u={u} v={v} w={w} hl={{ u: L.u.on, v: L.v.on, par: L.proj.on, cross: L.cross.on }} />
           </Canvas>
         </div>
       ) : gl === false ? (

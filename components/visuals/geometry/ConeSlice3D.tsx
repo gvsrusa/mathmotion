@@ -161,7 +161,7 @@ export function ConeSlice3D({ tilt: t0 = 20, height: h0 = 0.9, alpha = 30, title
             <line x1={planeEnds[0][0]} y1={planeEnds[0][1]} x2={planeEnds[1][0]} y2={planeEnds[1][1]} stroke="var(--link-1)" strokeWidth={L.plane.on ? 5 : 3} />
           </g>
           <circle cx={80} cy={120} r={2.5} fill="var(--ink)" />
-          <text x={8} y={232} fontSize={10} fill="var(--muted)">side view</text>
+          <text x={8} y={230} fontSize={14} fill="var(--muted)">side view</text>
         </svg>
         <svg viewBox="0 0 260 240" className="w-full" role="img" aria-label={`The cut, laid flat: a ${NAMES[type]}`}>
           <rect x={0} y={0} width={260} height={240} rx={10} fill="var(--surface-2)" />
@@ -173,8 +173,8 @@ export function ConeSlice3D({ tilt: t0 = 20, height: h0 = 0.9, alpha = 30, title
             ))}
           </g>
           {curves2.length === 0 && <circle cx={130} cy={120} r={3} fill="var(--link-5)" />}
-          <text x={10} y={22} fontSize={13} fill="var(--link-5)">{NAMES[type]}</text>
-          <text x={10} y={232} fontSize={10} fill="var(--muted)">the cut, laid flat</text>
+          <text x={10} y={26} fontSize={18} fill="var(--link-5)">{NAMES[type]}</text>
+          <text x={10} y={230} fontSize={14} fill="var(--muted)">the cut, laid flat</text>
         </svg>
       </div>
     </Frame>

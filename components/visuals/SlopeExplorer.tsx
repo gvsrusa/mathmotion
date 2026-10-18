@@ -12,10 +12,14 @@ import { useAnnounce } from "@/components/ui/Providers";
 type P = [number, number];
 const snap = (v: P): P => [Math.round(v[0]), Math.round(v[1])];
 
-export type SlopeExplorerProps = { p?: P; q?: P; title?: string; task?: TaskSpec & { on: "m" | "b" } };
+export type SlopeExplorerProps = { p?: P; q?: P; title?: string; angle?: boolean; task?: TaskSpec & { on: "m" | "b" } };
 
-/** Two draggable points define a line; slope drawn as a staircase. Links: "m" (rise/run), "b" (intercept), "rise", "run". */
-export function SlopeExplorer({ p: p0 = [-2, -1], q: q0 = [2, 1], title = "Slope as stairs", task }: SlopeExplorerProps) {
+/**
+ * Two draggable points define a line; slope drawn as a staircase. `angle` (default off) also marks
+ * the angle θ the line makes with the horizontal at the first point and reads out tan θ = slope.
+ * Links: "m" (rise/run), "b" (intercept), "rise", "run", "theta" (the angle, slot 3).
+ */
+export function SlopeExplorer({ p: p0 = [-2, -1], q: q0 = [2, 1], title = "Slope as stairs", angle = false, task }: SlopeExplorerProps) {
   const [p, setP] = useState<P>(p0);
   const [q, setQ] = useState<P>(q0);
   const announce = useAnnounce();
@@ -25,6 +29,12 @@ export function SlopeExplorer({ p: p0 = [-2, -1], q: q0 = [2, 1], title = "Slope
   const run = useLink("run");
   const bL = useLink("b");
   const mL = useLink("m");
+  const thL = useLink("theta");
+  const th = line ? Math.atan(line.m) : NaN; // angle with the horizontal, (−90°, 90°)
+  const arc: P[] = line && angle ? Array.from({ length: 25 }, (_, i) => {
+    const t = (th * i) / 24;
+    return [p[0] + 1.2 * Math.cos(t), p[1] + 1.2 * Math.sin(t)];
+  }) : [];
 
   const moved = (np: P, nq: P) => {
     const l = lineThrough(np, nq);
@@ -64,6 +74,11 @@ export function SlopeExplorer({ p: p0 = [-2, -1], q: q0 = [2, 1], title = "Slope
                 {"   "}slope = <span style={{ color: "var(--link-2)" }}>rise {fmt(q[1] - p[1])}</span> /{" "}
                 <span style={{ color: "var(--link-1)" }}>run {fmt(q[0] - p[0])}</span>
               </span>
+              {angle && (
+                <span className="text-muted">
+                  {"   "}<span style={{ color: "var(--link-3)" }}>θ = {fmt((th * 180) / Math.PI, 1)}°</span>, tan θ = {fmt(Math.tan(th), 3)}
+                </span>
+              )}
             </>
           ) : (
             <span className="text-bad">Vertical line — slope undefined (run = 0)</span>
@@ -90,8 +105,15 @@ export function SlopeExplorer({ p: p0 = [-2, -1], q: q0 = [2, 1], title = "Slope
             </g>
           </>
         )}
-        <MovablePoint point={p} onMove={(v) => { const s = snap(v); setP(s); moved(s, q); }} color="var(--accent)" />
-        <MovablePoint point={q} onMove={(v) => { const s = snap(v); setQ(s); moved(p, s); }} color="var(--accent)" />
+        {arc.length > 1 && (
+          <g {...(thL.props as React.SVGProps<SVGGElement>)}>
+            <Line.Segment point1={p} point2={[p[0] + 1.8, p[1]]} color="var(--muted)" weight={1.5} />
+            <Polyline points={arc} color="var(--link-3)" weight={thL.on ? 5 : 3} />
+            <Text x={p[0] + 1.6 * Math.cos(th / 2)} y={p[1] + 1.6 * Math.sin(th / 2)} attach="e" size={14} color="var(--link-3)">θ</Text>
+          </g>
+        )}
+        <MovablePoint point={p} constrain={(v) => snap(v as P)} onMove={(v) => { const s = snap(v); setP(s); moved(s, q); }} color="var(--accent)" />
+        <MovablePoint point={q} constrain={(v) => snap(v as P)} onMove={(v) => { const s = snap(v); setQ(s); moved(p, s); }} color="var(--accent)" />
       </Plane>
     </Frame>
   );

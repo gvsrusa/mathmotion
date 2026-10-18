@@ -73,7 +73,7 @@ function Tip({ p, name, onMove, color }: { p: V2; name: string; onMove: (p: V2) 
  * Vectors as arrows on a grid. Drag the tips of u (blue) and v (green) — they snap to whole
  * numbers; keys work too. "Tip-to-tail" slides v onto the end of u (and u onto the end of v):
  * both routes end at u + v (orange), the diagonal of a parallelogram. "Components" shows the
- * x- and y-steps. Scalar mode: a k slider stretches u into k·u (negative k flips it).
+ * x- and y-steps (in add mode: the sum's steps split into u's part, blue, and v's part, green). Scalar mode: a k slider stretches u into k·u (negative k flips it).
  * Links: u(1) v(2) ku(3) comp(4) sum(5).
  */
 export function VectorAdd({ u: u0 = [4, 1], v: v0 = [1, 3], k: k0 = 2, tipToTail = true, components = false, scalar = false, title, task }: VectorAddProps) {
@@ -127,6 +127,13 @@ export function VectorAdd({ u: u0 = [4, 1], v: v0 = [1, 3], k: k0 = 2, tipToTail
             ) : (
               <> + <span style={{ color: C(2) }}>v {vec(v)}</span> = <span style={{ color: C(5) }}>{vec(s)}</span> <span className="text-muted">|u+v| = {fmt(len(s))}</span></>
             )}
+            {comp && !scalar && (
+              <>
+                <br />
+                <span className="text-muted">across </span><span style={{ color: C(1) }}>{fmt(u[0])}</span> + <span style={{ color: C(2) }}>{fmt(v[0])}</span> = <span style={{ color: C(5) }}>{fmt(s[0])}</span>
+                <span className="text-muted">, up </span><span style={{ color: C(1) }}>{fmt(u[1])}</span> + <span style={{ color: C(2) }}>{fmt(v[1])}</span> = <span style={{ color: C(5) }}>{fmt(s[1])}</span>
+              </>
+            )}
           </p>
         </>
       }
@@ -152,7 +159,16 @@ export function VectorAdd({ u: u0 = [4, 1], v: v0 = [1, 3], k: k0 = 2, tipToTail
                 <g {...L.u.props}><Arrow from={px(v)} to={px(s)} color={C(1)} width={w(L.u.on, 2.5)} dash="7 5" /></g>
               </>
             )}
-            {comp && compArrows(s)}
+            {comp && (
+              // the sum's steps, split into u's part (blue) and v's part (green):
+              // across u₁ then v₁, then up u₂ then v₂ — so (u+v)'s steps are u's steps plus v's
+              <g {...L.comp.props}>
+                <Arrow from={O} to={px([u[0], 0])} color={C(1)} width={w(L.comp.on, 2)} dash="5 4" />
+                <Arrow from={px([u[0], 0])} to={px([s[0], 0])} color={C(2)} width={w(L.comp.on, 2)} dash="5 4" />
+                <Arrow from={px([s[0], 0])} to={px([s[0], u[1]])} color={C(1)} width={w(L.comp.on, 2)} dash="5 4" />
+                <Arrow from={px([s[0], u[1]])} to={px(s)} color={C(2)} width={w(L.comp.on, 2)} dash="5 4" />
+              </g>
+            )}
             <g {...L.sum.props}><Arrow from={O} to={px(s)} color={C(5)} width={w(L.sum.on, 4)} /></g>
             <g {...L.u.props}><Arrow from={O} to={px(u)} color={C(1)} width={w(L.u.on)} /></g>
             <g {...L.v.props}><Arrow from={O} to={px(v)} color={C(2)} width={w(L.v.on)} /></g>
