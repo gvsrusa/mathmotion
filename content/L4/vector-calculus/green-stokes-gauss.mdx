@@ -1,0 +1,97 @@
+---
+id: green-stokes-gauss
+title: "Green, Stokes & Gauss"
+level: L4
+topic: vector-calculus
+summary: "Chop a loop into tiny loops. Every inside wall is walked twice in opposite directions and cancels, so the spin around the edge equals all the little spins inside added up."
+prerequisites: [line-surface-integrals]
+next: [cauchy-integral, heat-equation, manifolds]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Green's theorem (https://en.wikipedia.org/wiki/Green%27s_theorem)"
+  - "Wikipedia: Stokes' theorem (https://en.wikipedia.org/wiki/Stokes%27_theorem)"
+  - "Wikipedia: Divergence theorem (https://en.wikipedia.org/wiki/Divergence_theorem)"
+  - "Stewart, Calculus: Early Transcendentals, §16.4, §16.8–16.9 (Green's theorem; Stokes' theorem; the divergence theorem)"
+  - "Spivak, Calculus on Manifolds, ch. 5 (Stokes' theorem on manifolds)"
+realWorld: "A planimeter, a mechanical gadget surveyors used to measure the area of a field on a map, works by Green's theorem: you trace only the boundary. Gauss's law (electric flux out of a closed surface = charge inside) and the conservation laws behind weather and ocean models are the divergence theorem."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Split a big loop into little loops. Inside walls get walked both ways, so they cancel. Only the outer edge is left!" />
+
+<VectorField P="-y^2" Q="x" path={{ kind: "rect", c: [-1, -1], w: 2, h: 2 }} cells={2} pathHandles={false} particles={60} title="Little whirlpools add up" />
+
+Each dashed cell has its own small circulation (the orange curl-arrows). Their sum is printed next to the big loop's circulation. They match.
+
+</Hook>
+
+<Play>
+
+Slide **cells** up to 8 × 8. The little arrows track how much the water twists in each cell. However finely you chop, the total stays the same, and it equals the circulation around the outer edge.
+
+<VectorField P="-y^2" Q="x" path={{ kind: "rect", c: [-1, -1], w: 2, h: 2 }} cells={4} green particles={60} title="Chop finer: the sum never changes" />
+
+<Dot pose="point" say="Tiny loops measure curl × area. Add them all up and you get the double integral of the curl." />
+
+Like a crowd of people each turning on the spot: inside, neighbours' shoves cancel, and only the people on the edge make the crowd's outline rotate. The analogy breaks: real people bump; field contributions cancel exactly.
+
+</Play>
+
+<See>
+
+**Green's theorem** says circulation around the edge equals total curl inside. Its twin says flux out through the edge equals total divergence inside. Move and resize the circle and compare all four numbers.
+
+<VectorField P="x^2 - y" Q="x + y^2" path={{ kind: "circle", c: [1, 0.5], r: 1 }} green flux particles={80} title="Two forms of Green's theorem" />
+
+Here <M t="\operatorname{curl}\mathbf F = 2" /> everywhere, so the circulation is <M t="2 \times" /> area wherever the circle sits. The divergence <M t="2x + 2y" /> changes, so the flux depends on the position.
+
+<FormulaMorph
+  title="One idea, four theorems"
+  frames={["\\int_a^b | f'(x)\\,dx | = | f(b) - f(a)", "\\iint_R | \\operatorname{curl}\\mathbf F\\,dA | = | \\oint_{\\partial R} \\mathbf F\\cdot d\\mathbf r", "\\iint_S | (\\nabla\\times\\mathbf F)\\cdot d\\mathbf S | = | \\oint_{\\partial S} \\mathbf F\\cdot d\\mathbf r", "\\iiint_E | \\nabla\\cdot\\mathbf F\\,dV | = | \\oiint_{\\partial E} \\mathbf F\\cdot d\\mathbf S"]}
+  captions={["The Fundamental Theorem of Calculus: inside total = what happens at the two ends.", "Green: total curl in a flat region = circulation around its edge.", "Stokes: the same on a curved surface in space.", "Gauss (divergence theorem): total source in a solid = flux out of its skin."]}
+/>
+
+<Depth level="student">
+
+**Area from the boundary.** Pick <M t="\mathbf F = \tfrac12(-y, x)" />, which has curl 1. Green gives <M t="\text{Area}(R) = \tfrac12\oint_{\partial R} (x\,dy - y\,dx)" />. That is how a planimeter measures area by tracing only the outline, and how the shoelace formula for polygons is derived.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Green's theorem** for a region <M t="R" /> whose edge <M t="\partial R" /> runs counter-clockwise:
+
+<LinkedFormula
+  tex="\begin{gathered} [[work: \oint_{\partial R} \mathbf F\cdot d\mathbf r]] = [[curl: \iint_R \left(\frac{\partial Q}{\partial x} - \frac{\partial P}{\partial y}\right) dA]] \\[0.6em] [[flux: \oint_{\partial R} \mathbf F\cdot\mathbf n\,ds]] = \iint_R \nabla\cdot\mathbf F\,dA \end{gathered}"
+  links={{ work: { c: 3, label: "circulation around the edge" }, curl: { c: 5, label: "total curl inside (the little whirlpools)" }, flux: { c: 2, label: "flux out through the edge" } }}
+/>
+
+<VectorField P="-y^2" Q="x" path={{ kind: "rect", c: [-1, -1], w: 2, h: 2 }} cells={3} green flux particles={0} title="Hover the formula's parts" />
+
+**Stokes:** <M t="\oint_{\partial S}\mathbf F\cdot d\mathbf r = \iint_S (\nabla\times\mathbf F)\cdot d\mathbf S" />. **Gauss:** <M t="\oiint_{\partial E}\mathbf F\cdot d\mathbf S = \iiint_E \nabla\cdot\mathbf F\,dV" />.
+
+<Depth level="rigorous">
+
+**Hypotheses.** Green: <M t="R" /> bounded by a piecewise <M t="C^1" /> simple closed curve, positively oriented; <M t="P, Q" /> are <M t="C^1" /> on an open set containing <M t="\overline R" />. Proof for rectangles is two applications of the FTC; general regions follow by the cell-decomposition shown above plus a limiting argument. All three are cases of the **generalised Stokes theorem** <M t="\int_{\partial M}\omega = \int_M d\omega" /> for a compact oriented manifold with boundary <M t="M" /> and a smooth form <M t="\omega" />. The hole matters: <M t="\frac{(-y,x)}{x^2+y^2}" /> has zero curl off the origin, but circulation <M t="2\pi" /> around it.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Use $\text{Area} = \tfrac12\oint (x\,dy - y\,dx)$ for the circle of radius 3. (decimal)" answer={28.274} tolerance={0.05} hint="The integral just computes the area." explain="$\pi \cdot 3^2 = 9\pi \approx 28.27$." />
+
+<VectorField P="x^2 - y" Q="x + y^2" path={{ kind: "circle", c: [1, 0.5], r: 1 }} green flux particles={60} task={{ prompt: "Drag the circle's centre until no net water flows out: flux $= 0$.", on: "flux", target: 0, tolerance: 0.05 }} />
+
+<Exercise kind="number" prompt="A field has curl equal to 2 everywhere. A loop encloses an area of 5. What is the circulation around it?" answer={10} tolerance={0.001} hint="Green: circulation = total curl inside." explain="$\iint 2\,dA = 2 \times 5 = 10$." />
+
+<Exercise kind="choice" prompt="Gauss: what is the flux of $\mathbf F = (x, y, z)$ out of the unit sphere?" choices={["$0$", "$\\tfrac{4\\pi}{3}$", "$4\\pi$", "$3$"]} answer={2} hint="$\nabla\cdot\mathbf F = 3$, and the unit ball has volume $\tfrac{4\pi}{3}$." explain="$\iiint 3\,dV = 3 \cdot \tfrac{4\pi}{3} = 4\pi$." />
+
+<VectorField P="-y^2" Q="x" path={{ kind: "rect", c: [-1, -1], w: 2, h: 2 }} cells={1} pathHandles={false} particles={0} task={{ prompt: "Split the square into 64 little loops ($k = 8$). Does the sum still match the edge?", on: "cells", atLeast: 8 }} />
+
+</Try>

@@ -1,0 +1,96 @@
+---
+id: divergence-curl
+title: "Divergence & Curl"
+level: L4
+topic: vector-calculus
+summary: "Drop a cork into moving water. Does the water around it spread out or squeeze in? Does the cork spin? Those two questions are divergence and curl."
+prerequisites: [gradient]
+next: [line-surface-integrals, green-stokes-gauss, phase-portraits]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Divergence (https://en.wikipedia.org/wiki/Divergence)"
+  - "Wikipedia: Curl (mathematics) (https://en.wikipedia.org/wiki/Curl_(mathematics))"
+  - "Stewart, Calculus: Early Transcendentals, §16.1 and §16.5 (Vector fields; curl and divergence)"
+  - "Schey, Div, Grad, Curl, and All That, 4th ed. (Norton, 2005), ch. II–III"
+realWorld: "Weather forecasters read curl as the spin of air that grows into cyclones, and divergence as air spreading out (high pressure) or piling up (low pressure). Maxwell's equations of electricity and magnetism are written with div and curl, and so are the equations that simulate water and smoke in films and games."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Every arrow says which way the water is moving here, and how fast. I'm the white dot. Drag me around!" />
+
+<VectorField P="-y" Q="x" probe={[1, 0.5]} title="A whirlpool" />
+
+The green blob is a little patch of water drifting with the flow. The orange paddle wheel shows whether the water would twist a cork placed there.
+
+</Hook>
+
+<Play>
+
+Two sliders control the flow. **a** makes water stream outward (or inward). **b** makes it swirl. Drag the probe and change both.
+
+<VectorField P="a*x - b*y" Q="b*x + a*y" params={[{ name: "a", min: -1, max: 1, value: 0.5, step: 0.05 }, { name: "b", min: -1, max: 1, value: 0, step: 0.05 }]} probe={[1, 0.5]} title="Spread (a) and spin (b)" />
+
+<Dot pose="point" say="With a > 0 the green blob grows: water is created there. With b > 0 the paddle spins counter-clockwise." />
+
+Like a sprinkler (spreading) and a bathtub drain (swirling). The analogy breaks: real water cannot be created from nothing, but a mathematical field can have sources anywhere.
+
+</Play>
+
+<See>
+
+Here is a surprise. In this river every arrow points straight right, faster near the top. No swirling at all, yet the paddle wheel turns!
+
+<VectorField P="y" Q="0" probe={[0, 0]} title="A shear flow: straight lines, but it still spins" />
+
+The top of the paddle is pushed harder than the bottom, so it turns clockwise. Curl measures that **difference in push**, not curvy-looking arrows.
+
+<FormulaMorph
+  title="Reading the two formulas"
+  frames={["\\mathbf F = | (P, | Q)", "\\nabla \\cdot \\mathbf F = | P_x | + | Q_y", "\\operatorname{curl} \\mathbf F = | Q_x | - | P_y"]}
+  captions={["A field has an x-part P and a y-part Q.", "Divergence: how fast P grows going right, plus how fast Q grows going up. Net outflow.", "Curl: how fast Q grows going right, minus how fast P grows going up. Net twist."]}
+/>
+
+<Depth level="student">
+
+In 3D, <M t="\mathbf F = (P, Q, R)" />, <M t="\nabla\cdot\mathbf F = P_x + Q_y + R_z" /> and <M t="\nabla\times\mathbf F = (R_y - Q_z,\ P_z - R_x,\ Q_x - P_y)" />. Curl is then a vector: the axis the paddle wheel turns around. Our 2D curl is its <M t="z" />-component. Two identities you can check by hand: <M t="\nabla\times(\nabla f) = \mathbf 0" /> and <M t="\nabla\cdot(\nabla\times\mathbf F) = 0" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Divergence and (2D) curl** of <M t="\mathbf F = (P, Q)" />:
+
+<LinkedFormula
+  tex="\begin{gathered} [[div: \nabla\cdot\mathbf F]] = \frac{\partial P}{\partial x} + \frac{\partial Q}{\partial y} \\[0.6em] [[curl: \operatorname{curl}\mathbf F]] = \frac{\partial Q}{\partial x} - \frac{\partial P}{\partial y} \end{gathered}"
+  links={{ div: { c: 2, label: "divergence — the blob grows or shrinks" }, curl: { c: 5, label: "curl — the paddle wheel spins" } }}
+/>
+
+<VectorField P="x - y" Q="x + y^2" probe={[0.5, -0.5]} title="Hover div or curl" />
+
+A paddle wheel spins at angular speed <M t="\tfrac12\operatorname{curl}\mathbf F" />. A blob of area <M t="A" /> changes area at rate <M t="(\nabla\cdot\mathbf F)\,A" />.
+
+<Depth level="rigorous">
+
+**Coordinate-free definitions.** For a small disk <M t="D_\varepsilon" /> around <M t="\mathbf p" /> with boundary circle <M t="C_\varepsilon" />, <M t="\nabla\cdot\mathbf F(\mathbf p) = \lim_{\varepsilon\to0}\frac{1}{\pi\varepsilon^2}\oint_{C_\varepsilon}\mathbf F\cdot\mathbf n\,ds" /> (flux density) and <M t="\operatorname{curl}\mathbf F(\mathbf p) = \lim_{\varepsilon\to0}\frac{1}{\pi\varepsilon^2}\oint_{C_\varepsilon}\mathbf F\cdot d\mathbf r" /> (circulation density), for <M t="\mathbf F \in C^1" />. These show div and curl do not depend on the coordinates chosen, and they lead straight to the Green, Stokes and Gauss theorems.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="For $\mathbf F = (x^2,\ xy)$, what is $\nabla\cdot\mathbf F$ at $(1, 2)$?" answer={3} tolerance={0.001} hint="$P_x = 2x$ and $Q_y = x$." explain="$\nabla\cdot\mathbf F = 2x + x = 3x$, which is $3$ at $x = 1$." />
+
+<Exercise kind="number" prompt="What is the curl of the whirlpool $\mathbf F = (-y,\ x)$?" answer={2} tolerance={0.001} hint="$Q_x - P_y$ with $Q = x$, $P = -y$." explain="$Q_x = 1$ and $P_y = -1$, so the curl is $1 - (-1) = 2$ everywhere." />
+
+<VectorField P="-y^2" Q="x" probe={[1, 1]} task={{ prompt: "Drag the probe to a spot where the paddle wheel does not turn: curl $= 0$.", on: "curl", target: 0, tolerance: 0.05 }} />
+
+<VectorField P="a*x" Q="y" params={[{ name: "a", min: -2, max: 2, value: 1, step: 0.05 }]} probe={[1, 1]} probeShow="div" task={{ prompt: "Choose $a$ so the water neither spreads nor squeezes: $\\nabla\\cdot\\mathbf F = 0$.", on: "div", target: 0, tolerance: 0.03 }} />
+
+<Exercise kind="choice" prompt="In the shear flow $\mathbf F = (y, 0)$, which way does a paddle wheel at the origin turn?" choices={["It does not turn", "Counter-clockwise", "Clockwise", "It depends on its size"]} answer={2} hint="Compute $Q_x - P_y$. Its sign is the spin direction (positive = counter-clockwise)." explain="$Q_x - P_y = 0 - 1 = -1 < 0$: clockwise, because the top is pushed harder than the bottom." />
+
+</Try>
