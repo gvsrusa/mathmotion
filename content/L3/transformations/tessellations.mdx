@@ -1,0 +1,98 @@
+---
+id: tessellations
+title: "Tessellations"
+level: L3
+topic: transformations
+summary: "Which shapes cover a floor with no gaps? Only three regular polygons can do it alone — but bend the edges the right way and you can tile with lizards."
+prerequisites: [geometric-transformations]
+next: [groups, polyhedra-euler]
+tags: [art]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Tessellation (https://en.wikipedia.org/wiki/Tessellation)"
+  - "B. Grünbaum and G. C. Shephard, Tilings and Patterns (W. H. Freeman, 1987)"
+  - "J. Kepler, Harmonices Mundi, Book II (1619) — the regular and semiregular tilings"
+  - "D. Schattschneider, M. C. Escher: Visions of Symmetry (Abrams, 2004)"
+  - "D. Smith, J. S. Myers, C. S. Kaplan, C. Goodman-Strauss, An aperiodic monotile, Combinatorial Theory 4 (2024)"
+realWorld: "Floor tiles, honeycombs, brick walls, solar-panel layouts and the pixels on your screen are tessellations. Engineers pick hexagons when they want the least wall for the most space — that's why bees do too."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Bees build with hexagons. Why not pentagons? Try it!" />
+
+<Tessellation sides={5} title="Can pentagons tile a floor?" />
+
+Three pentagons squeeze around a corner and leave a **36° gap**. A fourth won't fit. Gaps at every corner means no floor.
+
+</Hook>
+
+<Play>
+
+Click the numbers to try triangles, squares, hexagons, heptagons and octagons.
+
+<Tessellation sides={6} title="Which ones fit?" />
+
+Triangles, squares and hexagons close up perfectly. Octagons need little squares to fill the holes. Pentagons and heptagons leave gaps.
+
+<Dot pose="think" say="Look at the yellow corner angles. What do they have to add up to?" />
+
+</Play>
+
+<See>
+
+Around any corner of a tiling, the angles must add up to a full turn: **360°**. A regular <M t="n" />-gon has corner angle <M t="\frac{(n-2)\cdot 180^\circ}{n}" />, so the question is which of these divide 360° exactly.
+
+- Triangle 60°: six fit. Square 90°: four fit. Hexagon 120°: three fit.
+- Pentagon 108°: three make 324°. Octagon 135°: two make 270°.
+
+Bigger polygons have angles over 120°, so only two could ever meet — never enough.
+
+Escher's trick: tiles don't have to be polygons. Push a bump **out** of one edge and the same bump **in** on the opposite edge. Slide copies over and they lock together.
+
+<Tessellation mode="escher" title="Cut here, paste there" />
+
+**Analogy:** it's like borrowing — whatever one tile borrows from its neighbour's side, it gives back on its own other side. Where it breaks: this only works for matching opposite edges by sliding; a bump on a triangle's edge needs a turn instead, which is how Escher made his rotating lizards.
+
+<Depth level="student">
+
+If <M t="k" /> regular <M t="n" />-gons meet at a corner, then <M t="k \cdot \frac{(n-2)180}{n} = 360" />. Rearranging gives <M t="(n-2)(k-2) = 4" />, whose only whole-number solutions with <M t="n \ge 3" /> are <M t="(n, k) = (3, 6), (4, 4), (6, 3)" />. That's a proof that only three regular tilings exist.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The corner rule.** A tiling by regular <M t="n" />-gons, <M t="k" /> at each corner, needs
+
+<LinkedFormula
+  tex="k \times [[angle: \frac{(n-2)\cdot 180^\circ}{n}]] = 360^\circ"
+  links={{ angle: { c: 3, label: "corner angle of a regular n-gon (yellow)" } }}
+/>
+
+<Tessellation sides={4} title="Hover the angle to light up the corners" />
+
+Only <M t="n = 3, 4, 6" /> work. These are the three **regular tessellations**.
+
+<Depth level="rigorous">
+
+A tiling is **periodic** if two independent translations map it to itself; its symmetry group is then one of exactly **17 wallpaper groups** (Fedorov 1891, Pólya 1924). Allowing several regular polygons with the same arrangement at every vertex adds exactly 8 **semiregular** (Archimedean) tilings, e.g. 4.8.8 (octagons and squares), as Kepler found in 1619. Convex pentagons tile in exactly 15 families (Rao, 2017, completing a search begun by Reinhardt in 1918). Penrose tilings (1974) use two shapes and are never periodic; in 2023 Smith, Myers, Kaplan and Goodman-Strauss found a single "hat" tile that tiles the plane only non-periodically.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Which regular polygon tiles the plane on its own?" choices={["Triangle", "Pentagon", "Heptagon", "Octagon"]} answer={0} hint="Its corner angle must divide 360° exactly." explain="$60^\circ \times 6 = 360^\circ$. The others leave gaps or overlaps." />
+
+<Exercise kind="number" prompt="What is the corner angle of a regular octagon, in degrees?" answer={135} tolerance={0} unit="°" hint="Use $\frac{(n-2)\cdot 180}{n}$ with $n = 8$." explain="$\frac{6 \cdot 180}{8} = 135^\circ$." />
+
+<Tessellation sides={5} task={{ prompt: "Pick a polygon that leaves no gap at all around a corner.", on: "gap", target: 0, tolerance: 0.000001 }} />
+
+<Exercise kind="number" prompt="How many equilateral triangles meet at each corner of the triangle tiling?" answer={6} tolerance={0} hint="Divide 360° by the triangle's corner angle." explain="$360^\circ \div 60^\circ = 6$." />
+
+<Tessellation mode="escher" bump={[0.1, 0, 0.1, 0]} task={{ prompt: "Design a wild tile: make the bumps and twists add up to at least $0.8$.", on: "bump", atLeast: 0.8 }} />
+
+</Try>

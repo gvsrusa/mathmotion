@@ -1,0 +1,96 @@
+---
+id: compass-straightedge
+title: "Compass & Straightedge"
+level: L3
+topic: constructions
+summary: "With only a compass and a ruler with no markings, you can build perfect triangles, halve any segment or angle, and draw a hexagon — but some things are impossible forever."
+prerequisites: [points-lines-angles]
+next: [triangles, pythagoras, galois-theory]
+tags: [history, puzzles]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Straightedge and compass construction (https://en.wikipedia.org/wiki/Straightedge_and_compass_construction)"
+  - "Euclid, Elements I.1 (equilateral triangle), I.9 (bisect an angle), I.10 (bisect a segment), IV.15 (regular hexagon)"
+  - "P. L. Wantzel, Recherches sur les moyens de reconnaître si un problème de géométrie peut se résoudre avec la règle et le compas, J. Math. Pures Appl. 2 (1837)"
+  - "R. Courant and H. Robbins, What Is Mathematics?, ch. III (Oxford, 1941)"
+realWorld: "Architects of Gothic cathedrals laid out windows and arches with cords and compasses. Today CAD programs and laser cutters use the same constructions — intersect circles and lines — to place points exactly."
+---
+
+<Hook>
+
+<Dot pose="wave" say="No numbers, no protractor. Just a compass and a blank ruler. Can you build a perfect triangle?" />
+
+<GeometryBoard preset="equilateral" />
+
+Press **Start**, then **Next step**. Two circles, one crossing point, three lines… and every side is exactly the same length. This is the very first construction in Euclid's *Elements*, written about 2,300 years ago.
+
+</Hook>
+
+<Play>
+
+Your turn. The **Compass** draws a circle from a centre through a point. **Line** and **Segment** are the straightedge. **Intersect** marks where two curves cross.
+
+<GeometryBoard tools={["move", "point", "segment", "line", "circle", "intersect"]} title="Free construction" />
+
+Build something, then switch to **Move** and drag A or B. Everything you built follows along — a construction is a recipe, not a drawing.
+
+<Dot pose="think" say="Draw a circle around A through B, and one around B through A. Where do they cross?" />
+
+</Play>
+
+<See>
+
+Three classic recipes. Step through each one.
+
+<GeometryBoard preset="perpBisector" />
+
+Both crossing points are the same distance from A as from B. The line through them cuts AB exactly in half, at a right angle — the **perpendicular bisector**.
+
+<GeometryBoard preset="angleBisector" />
+
+Equal circles make a kite shape; its line of symmetry splits the angle into two equal halves.
+
+<GeometryBoard preset="hexagon" />
+
+Keep the compass open to the radius and walk it around the circle: it fits **exactly six** times.
+
+**Analogy:** constructions are like cooking with only two utensils — every dish must be made by drawing circles and lines and marking where they cross. Where it breaks: some dishes are impossible with these tools, and mathematicians *proved* it.
+
+<Depth level="student">
+
+Why does the equilateral recipe work? C is on the circle around A, so <M t="CA = AB" /> (both are radii). C is also on the circle around B, so <M t="CB = BA" />. Therefore <M t="CA = AB = BC" />. The hexagon works for the same reason: each new circle makes an equilateral triangle with the centre.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Euclid I.1.** If C is a crossing point of the circle centred A through B and the circle centred B through A, then
+
+<LinkedFormula
+  tex="[[ca: |CA|]] = [[ab: |AB|]] = [[cb: |CB|]]"
+  links={{ ca: { c: 1, label: "radius of the circle around A" }, ab: { c: 1, label: "the given segment (both radii)" }, cb: { c: 1, label: "radius of the circle around B" } }}
+/>
+
+and triangle ABC is equilateral. The allowed moves: draw the line through two points, draw the circle with a given centre through a given point, and mark intersections.
+
+<Depth level="rigorous">
+
+**Constructible numbers.** Starting from points <M t="0" /> and <M t="1" />, the constructible coordinates form the smallest field containing <M t="\mathbb{Q}" /> that is closed under square roots: intersecting lines solves linear equations, and intersecting circles solves quadratics. So a constructible number lies in a tower <M t="\mathbb{Q} = K_0 \subset \cdots \subset K_m" /> with <M t="[K_{i+1} : K_i] = 2" />, and has degree <M t="2^k" /> over <M t="\mathbb{Q}" />. **Wantzel (1837):** <M t="\sqrt[3]{2}" /> (doubling the cube) has degree 3 and <M t="\cos 20^\circ" /> (trisecting 60°) is a root of the irreducible cubic <M t="8x^3 - 6x - 1" />, so neither is constructible. Lindemann (1882): <M t="\pi" /> is transcendental, so the circle cannot be squared. **Gauss–Wantzel:** a regular <M t="n" />-gon is constructible iff <M t="n = 2^k p_1 \cdots p_r" /> with distinct Fermat primes <M t="p_i" />.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<GeometryBoard tools={["move", "circle", "intersect", "segment"]} title="Build an equilateral triangle" task={{ prompt: "Using the compass and Intersect, construct an exact equilateral triangle on AB.", on: "equilateral", target: 1 }} />
+
+<GeometryBoard tools={["move", "circle", "intersect", "line", "segment"]} title="Find the midpoint" task={{ prompt: "Construct the exact midpoint of AB (no Midpoint tool!).", on: "midpoint", target: 1 }} />
+
+<Exercise kind="choice" prompt="Which of these is impossible with compass and straightedge alone?" choices={["Bisect any angle", "Trisect any angle", "Draw a regular hexagon", "Draw a perpendicular bisector"]} answer={1} hint="Wantzel proved one of them impossible in 1837." explain="Trisecting a general angle (e.g. 60°) would construct $\cos 20^\circ$, a root of an irreducible cubic — impossible." />
+
+<Exercise kind="number" prompt="Keeping the compass open to the radius and stepping around the circle, how many steps bring you back to the start?" answer={6} tolerance={0} hint="Each step makes an equilateral triangle with the centre: 60° per step." explain="$360^\circ \div 60^\circ = 6$ — a regular hexagon." />
+
+</Try>

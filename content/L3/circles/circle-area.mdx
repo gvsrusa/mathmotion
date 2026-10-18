@@ -1,0 +1,96 @@
+---
+id: circle-area
+title: "Area of a Circle"
+level: L3
+topic: circles
+summary: "Cut a circle into pizza slices and lay them head-to-tail. They form a rectangle πr wide and r tall — so the area is πr²."
+prerequisites: [pi-circumference]
+next: [area-volume, integrals, polar-coordinates]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Area of a circle (https://en.wikipedia.org/wiki/Area_of_a_circle)"
+  - "Archimedes, Measurement of a Circle, Proposition 1, in T. L. Heath, The Works of Archimedes (Cambridge, 1897)"
+  - "Stewart, Calculus: Early Transcendentals, §6.1 and §7.3 (area by integration)"
+realWorld: "Pizza prices, sprinkler coverage, the light a telescope mirror collects, the strength of a round steel cable — all scale with πr², so doubling the radius gives four times as much."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Pizza time! I'll cut it into slices and line them up. What shape appears?" />
+
+<CircleSlices slices={8} title="Slice it, line it up" />
+
+Press **Play**. The slices flip and slide into a wavy strip. Same pizza, same amount of cheese — only rearranged. And a strip is something we know how to measure.
+
+</Hook>
+
+<Play>
+
+Move the **slices** slider, then rearrange again.
+
+<CircleSlices slices={16} t={1} title="More slices, straighter edges" />
+
+The bumpy top and bottom flatten out, and the slanted ends stand up straighter. With lots of slices the strip is almost a perfect **rectangle**.
+
+<Dot pose="point" say="Try 'Lots of slices'. How tall is the strip? How wide?" />
+
+</Play>
+
+<See>
+
+Look at the strip's two measurements.
+
+- **Height:** each slice runs from the centre to the crust, so the strip is one **radius** <M t="r" /> tall.
+- **Width:** half the crusts are on top and half on the bottom. The top is half the circumference: <M t="\tfrac{1}{2}\cdot 2\pi r = \pi r" />.
+
+<FormulaMorph
+  title="Rectangle → circle area"
+  frames={["\\text{area} | = | \\text{width} | \\times | \\text{height}", "A | = | \\pi r | \\times | r", "A | = | \\pi r^2"]}
+  captions={["A rectangle's area is width times height…", "…the strip is πr wide and r tall…", "…so the circle's area is π r squared."]}
+/>
+
+**Analogy:** it's like unrolling a sleeping bag — the stuff inside doesn't change, it just becomes a shape you can measure with a ruler. Where it breaks: a sleeping bag really is a rectangle; the strip only *becomes* one in the limit of infinitely many slices.
+
+<Depth level="student">
+
+Area grows with the **square** of the radius. Double <M t="r" /> and the area becomes <M t="\pi(2r)^2 = 4\pi r^2" />: four times as much. That's why one 12-inch pizza (<M t="36\pi \approx 113" /> square inches) beats two 8-inch ones (<M t="2\cdot 16\pi \approx 101" />).
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Area of a circle.** A circle of radius <M t="r" /> encloses
+
+<LinkedFormula
+  tex="A = [[half: \pi r]] \cdot [[r: r]] = \pi r^2"
+  links={{ half: { c: 5, label: "πr — half the circumference (strip width)" }, r: { c: 4, label: "r — the radius (strip height)" } }}
+/>
+
+<CircleSlices slices={24} t={1} title="Hover a symbol to light up its part" />
+
+<Depth level="rigorous">
+
+**Archimedes, Measurement of a Circle, Prop. 1:** the circle's area equals that of a right triangle with legs <M t="r" /> and <M t="C" />. He proves it by double *reductio*: if the area were larger, an inscribed regular polygon (area <M t="\tfrac12 \cdot \text{apothem} \cdot \text{perimeter} < \tfrac12 rC" />) could be made to exceed the triangle; if smaller, a circumscribed polygon could be made to fall below it.
+
+In modern terms the inscribed <M t="n" />-gon has area <M t="\tfrac{n}{2} r^2 \sin\tfrac{2\pi}{n} \to \pi r^2" />. Or integrate thin rings of circumference <M t="2\pi\rho" />: <M t="A = \int_0^r 2\pi\rho\,d\rho = \pi r^2" /> — the derivative of the area with respect to <M t="r" /> is the circumference.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="A pizza has radius 15 cm. What is its area? (nearest whole cm²)" answer={707} tolerance={1} unit="cm²" hint="$A = \pi r^2$ with $r = 15$." explain="$\pi \times 225 \approx 706.9$ cm²." />
+
+<Exercise kind="choice" prompt="You double a circle's radius. Its area becomes…" choices={["$2\\times$ as big", "$3\\times$ as big", "$4\\times$ as big", "$\\pi\\times$ as big"]} answer={2} hint="Square the new radius: $(2r)^2$." explain="$\pi(2r)^2 = 4\pi r^2$: four times the area." />
+
+<Exercise kind="number" prompt="A round rug covers 50.27 m². What is its radius?" answer={4} tolerance={0.05} unit="m" hint="Undo each step: divide by $\pi$, then take the square root." explain="$r = \sqrt{50.27/\pi} = \sqrt{16.0} = 4$ m." />
+
+<CircleSlices slices={4} task={{ prompt: "Cut at least 32 slices and rearrange them into a nearly perfect rectangle.", on: "slices", atLeast: 32 }} />
+
+<Exercise kind="choice" prompt="Which has more pizza: one 12-inch pizza, or two 8-inch pizzas? (inches = diameter)" choices={["One 12-inch", "Two 8-inch", "They are equal"]} answer={0} hint="Use radii 6 and 4, and compare $\pi r^2$." explain="$36\pi \approx 113$ in² beats $2 \times 16\pi \approx 101$ in²." />
+
+</Try>

@@ -1,0 +1,99 @@
+---
+id: conic-sections
+title: "Conic Sections"
+level: L3
+topic: coordinate-geometry
+summary: "Slice a double cone with a flat knife. Tilt the knife a little, a lot, or exactly as steep as the cone — and out fall the circle, the ellipse, the parabola and the hyperbola."
+prerequisites: [coordinate-geometry, quadratics]
+next: [polar-coordinates, parametric-curves, varieties]
+tags: [history]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wikipedia: Conic section (https://en.wikipedia.org/wiki/Conic_section)"
+  - "Apollonius of Perga, Conics, Books I–IV (c. 200 BC), trans. T. L. Heath (Cambridge, 1896)"
+  - "G. P. Dandelin, Mémoire sur quelques propriétés remarquables de la focale parabolique (1822) — Dandelin spheres"
+  - "J. Kepler, Astronomia Nova (1609) — planets move on ellipses"
+realWorld: "Planets and comets travel on ellipses, parabolas and hyperbolas. Satellite dishes and car headlights are parabolas because they send every ray through one focus, and whispering galleries are ellipses."
+---
+
+<Hook>
+
+<Dot pose="wave" say="One cone, one flat slice. Tilt the knife and watch the orange curve change shape." />
+
+<ConeSlice3D tilt={20} title="Slice a cone" />
+
+The blue sheet is the knife. Where it cuts the cone you get the orange curve, shown flat on the right. Drag the 3D picture to look around.
+
+</Hook>
+
+<Play>
+
+Move the **tilt** slider slowly from 0° up to 85°.
+
+<ConeSlice3D tilt={0} title="Tilt the knife" />
+
+Flat knife: a **circle**. A little tilt: a stretched circle, an **ellipse**. Tilt it exactly as steep as the cone's side: the curve never closes — a **parabola**. Steeper still: the knife cuts both cones, giving the two-piece **hyperbola**.
+
+<Dot pose="think" say="At what tilt does the ellipse break open? Compare it with the cone's slope." />
+
+</Play>
+
+<See>
+
+What decides the shape is how the knife's tilt compares with the cone's sides. This cone's sides are 30° from its axis, so they are 60° from horizontal.
+
+- tilt 0°: circle
+- tilt between 0° and 60°: ellipse
+- tilt exactly 60° (parallel to a side): parabola
+- tilt over 60°: hyperbola
+
+One number measures this, the **eccentricity** <M t="e" />: <M t="e = 0" /> for a circle, <M t="0 < e < 1" /> for an ellipse, <M t="e = 1" /> for a parabola and <M t="e > 1" /> for a hyperbola.
+
+<FunctionPlot exprs={["a*x^2"]} params={[{ name: "a", min: -2, max: 2, value: 0.5 }]} view={{ x: [-4, 4], y: [-3, 5] }} title="A parabola in coordinates: y = a x²" />
+
+In coordinates every conic is a **degree-2** equation: <M t="\frac{x^2}{a^2} + \frac{y^2}{b^2} = 1" /> (ellipse), <M t="y = ax^2" /> (parabola), <M t="\frac{x^2}{a^2} - \frac{y^2}{b^2} = 1" /> (hyperbola).
+
+**Analogy:** it's like shining a torch on a wall. Straight on: a round spot. Tilted: an oval. Tilt until the beam's edge runs parallel to the wall: the spot stretches forever. Where it breaks: a torch only makes one cone of light, so it can't show the hyperbola's second branch.
+
+<Depth level="student">
+
+Each conic has a **focus** and a **directrix** line: the curve is every point whose distance to the focus is <M t="e" /> times its distance to the directrix. For an ellipse <M t="\frac{x^2}{a^2} + \frac{y^2}{b^2} = 1" /> with <M t="a > b" />, the foci sit at <M t="(\pm c, 0)" /> with <M t="c^2 = a^2 - b^2" />, and <M t="e = c/a" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Conic sections.** A plane tilted at angle <M t="\beta" /> cutting a cone whose sides make angle <M t="\alpha" /> with its axis gives a conic of eccentricity
+
+<LinkedFormula
+  tex="[[curve: e]] = \frac{\sin [[plane: \beta]]}{\cos [[cone: \alpha]]}"
+  links={{ curve: { c: 5, label: "e — eccentricity of the cut (orange curve)" }, plane: { c: 1, label: "β — tilt of the plane (blue)" }, cone: { c: 3, label: "α — half-angle of the cone (yellow)" } }}
+/>
+
+<ConeSlice3D tilt={45} title="Hover a symbol: curve, plane or cone" />
+
+<M t="e = 0" /> circle, <M t="e < 1" /> ellipse, <M t="e = 1" /> parabola, <M t="e > 1" /> hyperbola.
+
+<Depth level="rigorous">
+
+**Dandelin spheres (1822).** For an elliptic section, inscribe two spheres in the cone tangent to the plane at <M t="F_1, F_2" />. For a point <M t="P" /> on the curve, <M t="PF_i" /> equals the distance along the generator through <M t="P" /> to the sphere's circle of tangency (equal tangent lengths), so <M t="PF_1 + PF_2" /> is the generator length between the two circles — a constant. This proves the section is the locus <M t="PF_1 + PF_2 = 2a" />, and similar arguments give the focus–directrix property with <M t="e = \sin\beta / \cos\alpha" />. **Algebraically**, a nondegenerate conic <M t="Ax^2 + Bxy + Cy^2 + Dx + Ey + F = 0" /> is an ellipse, parabola or hyperbola as <M t="B^2 - 4AC" /> is negative, zero or positive — a projective invariant: all nondegenerate conics are equivalent over <M t="\mathbb{RP}^2" />.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<ConeSlice3D tilt={20} task={{ prompt: "Tilt the plane until the cut is a parabola.", on: "tilt", target: 60, tolerance: 0.5 }} />
+
+<Exercise kind="choice" prompt="A cone is cut by a perfectly horizontal plane (not through the tip). The cut is…" choices={["a circle", "an ellipse", "a parabola", "a hyperbola"]} answer={0} hint="Every horizontal slice of a round cone is round." explain="Tilt 0 gives $e = 0$: a circle." />
+
+<Exercise kind="number" prompt="For a cone with half-angle 30° cut at a 45° tilt, what is the eccentricity? (2 decimals)" answer={0.82} tolerance={0.01} hint="$e = \sin 45^\circ / \cos 30^\circ$." explain="$e = 0.7071 / 0.8660 \approx 0.816$ — less than 1, so an ellipse." />
+
+<Exercise kind="choice" prompt="What kind of conic is $x^2 - y^2 = 1$?" choices={["Circle", "Ellipse", "Parabola", "Hyperbola"]} answer={3} hint="Compute $B^2 - 4AC$ with $A = 1$, $B = 0$, $C = -1$." explain="$0 - 4(1)(-1) = 4 > 0$: a hyperbola." />
+
+<Exercise kind="number" prompt="The ellipse $\frac{x^2}{25} + \frac{y^2}{9} = 1$ has foci at $(\pm c, 0)$. What is $c$?" answer={4} tolerance={0} hint="$c^2 = a^2 - b^2$ with $a = 5$, $b = 3$." explain="$c = \sqrt{25 - 9} = 4$." />
+
+</Try>
