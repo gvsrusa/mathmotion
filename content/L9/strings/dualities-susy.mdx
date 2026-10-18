@@ -1,0 +1,102 @@
+---
+id: dualities-susy
+title: "Dualities, Supersymmetry & Mirror Symmetry"
+level: L9
+topic: strings
+summary: "A string on a huge circle and a string on a tiny circle give exactly the same physics. Two shapes, one physics — and that coincidence let physicists count curves no mathematician could."
+prerequisites: [extra-dimensions, fields-fock-space]
+next: [noncommutative-geometry, langlands]
+tags: [physics]
+depth: [intuition, student, rigorous]
+sources:
+  - "Barton Zwiebach, A First Course in String Theory, 2nd ed. (Cambridge, 2009), ch. 17 (T-duality)"
+  - "Joseph Polchinski, String Theory, Vol. I (Cambridge, 1998), §8.3"
+  - "P. Candelas, X. de la Ossa, P. Green, L. Parkes, A pair of Calabi–Yau manifolds as an exactly soluble superconformal theory, Nucl. Phys. B 359 (1991) 21–74"
+  - "Edward Witten, Supersymmetry and Morse theory, J. Differential Geom. 17 (1982) 661–692"
+  - "K. Hori et al., Mirror Symmetry (Clay Mathematics Monographs 1, AMS, 2003)"
+  - "Wikipedia: T-duality (https://en.wikipedia.org/wiki/T-duality)"
+realWorld: "Mirror symmetry turned a physics coincidence into a counting machine: in 1991 it predicted that a famous 3-D shape (the quintic) contains exactly 609,250 conics and 317,206,375 twisted cubics — numbers later proven by mathematicians. Dualities are now a standard trick: when a problem is hard on one side, physicists solve it on the other."
+---
+
+<Hook>
+
+<Dot pose="wave" say="A giant circle and a tiny circle. Same music? Listen to the levels on the right." />
+
+<TDuality R={2} n={1} w={1} title="Two circles, one physics" />
+
+Put a loop of string on a circle. On the left the circle has radius <M t="R" />; on the right, <M t="1/R" />. Every energy level matches, rung for rung. Physics cannot tell a big circle from a small one.
+
+</Hook>
+
+<Play>
+
+A closed string has two ways to "use" a circle. It can **move** around it (blue, momentum <M t="n" />), or **wrap** around it like a rubber band (green, winding <M t="w" />).
+
+<TDuality R={0.5} n={2} w={0} />
+
+Slide **R**. Moving is cheap on a big circle; wrapping is cheap on a small one. Watch the blue and green parts of the bars trade places.
+
+<Dot pose="point" say="Find the radius where the two circles are the same size." />
+
+</Play>
+
+<See>
+
+Momentum around a circle costs <M t="n/R" /> (the Kaluza–Klein ladder). Wrapping costs the string's length times its tension, which grows like <M t="wR" />. Together:
+
+<FormulaMorph
+  title="Swap the radius, swap the roles"
+  frames={["M^2 | = | \\frac{n^2}{R^2} | + | w^2 R^2", "R | \\to | \\frac{1}{R}", "M^2 | = | n^2 R^2 | + | \\frac{w^2}{R^2}", "n | \\leftrightarrow | w", "M^2 | = | \\frac{n^2}{R^2} | + | w^2 R^2"]}
+  captions={["Momentum part + winding part (string tension set to 1).", "Replace the radius by its inverse…", "…momentum now costs like winding did…", "…so relabel: call winding 'momentum' and vice versa…", "…and the formula is back. Same spectrum."]}
+/>
+
+Analogy: one song written in two keys. **Where it breaks:** a particle can only move, not wrap, so the duality is invisible for particles. It is something only extended strings can do.
+
+<Depth level="student">
+
+**Supersymmetry.** The string theories that work need **supersymmetry**: every boson (force carrier, like the photon) has a fermion partner (matter-like, like the electron) of the same mass. An operator <M t="Q" /> turns bosons into fermions, and its square is the energy: <M t="\{Q, Q^\dagger\} = H" />. So energies are never negative, and every state with <M t="E > 0" /> comes in a boson–fermion pair. No partner has been seen yet, so if supersymmetry is real it must be broken at today's energies.
+
+</Depth>
+
+Dualities go further. Two completely different Calabi–Yau shapes <M t="X" /> and <M t="\check X" /> can give the same string physics: **mirror symmetry**. It swaps two of their Hodge numbers, <M t="h^{1,1} \leftrightarrow h^{2,1}" />, so a hard count on one side becomes an easy integral on the other.
+
+<Depth level="rigorous">
+
+**T-duality, precisely.** For a closed bosonic string on <M t="S^1_R" /> (with <M t="\alpha' = 1" />), <M t="M^2 = \frac{n^2}{R^2} + w^2R^2 + 2(N + \tilde N - 2)" /> with level matching <M t="N - \tilde N = nw" />. The map <M t="R \mapsto 1/R" />, <M t="n \leftrightarrow w" />, which on the worldsheet flips the sign of the right-moving coordinate <M t="X_R \mapsto -X_R" />, preserves both, and it is an exact symmetry of the full interacting theory (it even exchanges type IIA and IIB). <M t="R = 1" /> is a fixed point with enhanced <M t="SU(2)\times SU(2)" /> symmetry.
+
+**Witten index.** In supersymmetric quantum mechanics, <M t="H = \{Q, Q^\dagger\}" />, <M t="Q^2 = 0" />, nonzero-energy states pair up, so <M t="\operatorname{Tr}(-1)^F" /> counts only zero-energy states and is deformation-invariant. For the sigma model on a manifold <M t="M" /> it equals <M t="\chi(M)" />, giving Witten's proof of the Morse inequalities.
+
+**Mirror symmetry.** Mirror pairs satisfy <M t="h^{1,1}(X) = h^{2,1}(\check X)" />, exchanging complex-structure and Kähler moduli (the A- and B-models). Candelas–de la Ossa–Green–Parkes computed period integrals on the mirror quintic and predicted the genus-0 Gromov–Witten counts <M t="n_1 = 2875" />, <M t="n_2 = 609250" />, <M t="n_3 = 317206375" />; Givental and Lian–Liu–Yau proved the formula (1996–97). Kontsevich's homological mirror symmetry conjectures <M t="D^b\mathrm{Coh}(X) \simeq D^\pi\mathrm{Fuk}(\check X)" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**T-duality.** A closed string on a circle of radius <M t="R" /> with momentum <M t="n" /> and winding <M t="w" />:
+
+<LinkedFormula
+  tex="M^2 = \frac{[[n: n]]^2}{[[R: R]]^2} + [[w: w]]^2[[R: R]]^2"
+  links={{ n: { c: 1, label: "n — momentum (moving round)" }, w: { c: 2, label: "w — winding (wrapping round)" }, R: { c: 5, label: "R — circle radius" } }}
+/>
+
+is unchanged by <M t="R \to 1/R" /> together with <M t="n \leftrightarrow w" />. So the whole spectrum at radius <M t="R" /> equals the spectrum at <M t="1/R" />.
+
+<TDuality R={1.5} n={2} w={1} title="Hover a symbol to see its part" />
+
+</NameIt>
+
+<Try>
+
+<TDuality R={2.5} n={1} w={1} task={{ prompt: "Find the **self-dual** radius, where $R = 1/R$.", on: "R", target: 1, tolerance: 0.03 }} />
+
+<Exercise kind="number" prompt="On a circle with $R = 2$, a string has $n = 1$, $w = 1$. What is $M^2 = n^2/R^2 + w^2R^2$?" answer={4.25} tolerance={0.01} hint="$1/4 + 4$." explain="$M^2 = 0.25 + 4 = 4.25$. On the dual circle $R = 0.5$ the same mode (now $n = w = 1$ again) gives $4 + 0.25$." />
+
+<Exercise kind="choice" prompt="At $R = 2$ the string has $(n, w) = (3, 0)$, so $M^2 = 9/4$. Which state on the circle of radius $1/2$ has the same $M^2$?" choices={["$(n, w) = (3, 0)$", "$(n, w) = (0, 3)$", "$(n, w) = (1, 1)$", "$(n, w) = (0, 1)$"]} answer={1} hint="T-duality swaps momentum and winding." explain="On $R = 1/2$: $(0,3)$ gives $w^2R^2 = 9 \cdot \tfrac14 = 9/4$. ✓" />
+
+<Exercise kind="number" prompt="The quintic Calabi–Yau has $(h^{1,1}, h^{2,1}) = (1, 101)$. What is $h^{1,1}$ of its mirror?" answer={101} hint="Mirror symmetry swaps the two numbers." explain="The mirror quintic has $(h^{1,1}, h^{2,1}) = (101, 1)$." />
+
+<TDuality R={1.4} n={0} w={0} task={{ prompt: "Make $M^2 = 2$ exactly (hint: try $R = 1$).", on: "E", target: 2, tolerance: 0.02 }} />
+
+</Try>

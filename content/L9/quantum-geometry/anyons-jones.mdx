@@ -1,0 +1,98 @@
+---
+id: anyons-jones
+title: "Topological Phases, Anyons & the Jones Polynomial"
+level: L9
+topic: quantum-geometry
+summary: "In a flat world, swapping two particles leaves a braid behind. Braids remember knots — and a knot's Jones polynomial is exactly what a topological quantum computer would calculate."
+prerequisites: [tqft-quantum-groups, quantum-error-correction]
+next: [millennium-problems]
+tags: [quantum]
+depth: [intuition, student, rigorous]
+sources:
+  - "Vaughan Jones, A polynomial invariant for knots via von Neumann algebras, Bull. AMS 12 (1985) 103–111"
+  - "Louis Kauffman, State models and the Jones polynomial, Topology 26 (1987) 395–407"
+  - "Edward Witten, Quantum field theory and the Jones polynomial, Comm. Math. Phys. 121 (1989) 351–399"
+  - "C. Nayak, S. Simon, A. Stern, M. Freedman, S. Das Sarma, Non-Abelian anyons and topological quantum computation, Rev. Mod. Phys. 80 (2008) 1083"
+  - "Colin Adams, The Knot Book (AMS, 2004), ch. 6 (the bracket polynomial)"
+  - "Wikipedia: Jones polynomial (https://en.wikipedia.org/wiki/Jones_polynomial)"
+realWorld: "Quantum-computer companies are building qubits from anyons, because information stored in a braid cannot be jostled loose by noise. Abelian anyons have been seen in the fractional quantum Hall effect (direct braiding evidence came in 2020), and the Jones polynomial is also used to classify knotted DNA and proteins."
+---
+
+<Hook>
+
+<Dot pose="think" say="Swap two particles, then swap them back the same way. Did anything change?" />
+
+<BraidAnyons strands={2} word={[1, 1]} closure={false} bracket={false} title="Two swaps make a braid" />
+
+In our 3-D world, swapping two identical particles twice is the same as doing nothing. In a **flat** world it is not: their paths through time wind around each other, like two strands of hair. Particles that remember these braids are called **anyons**.
+
+</Hook>
+
+<Play>
+
+Press the swap buttons. <M t="\sigma_1" /> swaps particles 1 and 2 with the left one passing **in front**; <M t="\sigma_1^{-1}" /> sends it **behind**. Time runs down the picture.
+
+<BraidAnyons strands={3} word={[]} closure={false} />
+
+<Dot pose="point" say="Press play to watch the dance. Then switch on 'close the braid' and see what knot you made." />
+
+</Play>
+
+<See>
+
+Join the bottom of the braid to its top and the strands become a **knot** (or several linked loops). Is it really knotted? Counting crossings is not enough. We need an **invariant**: a number, or a polynomial, that stays the same however the knot is wiggled.
+
+Kauffman found a recipe. Undo each crossing in one of two ways, weight the ways by <M t="A" /> and <M t="A^{-1}" />, and count the loops left over:
+
+<M display t="\langle \text{crossing}\rangle = A\,\langle \text{one smoothing}\rangle + A^{-1}\langle \text{the other}\rangle" />
+
+<M display t="\langle D \sqcup \bigcirc\rangle = d\,\langle D\rangle, \qquad d = -A^2 - A^{-2}" />
+
+<BraidAnyons strands={2} word={[1, 1, 1]} title="The trefoil: computed live" />
+
+Analogy: a knot's fingerprint. **Where it breaks:** different fingerprints prove two knots differ, but equal fingerprints do not prove they are the same — some knots share a Jones polynomial.
+
+<Depth level="student">
+
+**Why anyons?** Swapping two identical particles multiplies the quantum state by a phase <M t="e^{i\theta}" />. In 3-D, swapping twice can be shrunk to doing nothing, so <M t="e^{2i\theta} = 1" />: <M t="\theta = 0" /> (bosons) or <M t="\pi" /> (fermions). In 2-D the double swap winds one particle around the other and cannot be undone, so any <M t="\theta" /> is allowed (Leinaas–Myrheim 1977, Wilczek 1982). For **non-abelian** anyons the swap is a matrix, not a number, and braiding performs a quantum computation.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Braid group and Kauffman bracket.** <M t="B_n" /> has generators <M t="\sigma_1,\dots,\sigma_{n-1}" /> with <M t="\sigma_i\sigma_{i+1}\sigma_i = \sigma_{i+1}\sigma_i\sigma_{i+1}" /> and <M t="\sigma_i\sigma_j = \sigma_j\sigma_i" /> for <M t="|i-j| \ge 2" />; the configuration space of <M t="n" /> unordered points in <M t="\mathbb{R}^2" /> has <M t="\pi_1 = B_n" />, whereas in <M t="\mathbb{R}^3" /> it is the symmetric group. Every link is a braid closure (Alexander), and two braids give the same link iff related by conjugation and stabilisation (Markov). The bracket <M t="\langle D\rangle = \sum_S A^{a(S) - b(S)} d^{|S| - 1}" /> is invariant under Reidemeister II and III but picks up <M t="-A^{\pm 3}" /> under I, so <M t="(-A^3)^{-w(D)}\langle D\rangle" /> is a link invariant; at <M t="A = t^{-1/4}" /> it is Jones's <M t="V_L(t)" />.
+
+**Topological quantum computation.** Ground states of a topological phase on a surface form the TQFT state space; braiding anyons acts by the representation of <M t="B_n" /> coming from <M t="U_q(\mathfrak{sl}_2)" /> at a root of unity. For Fibonacci anyons (<M t="q = e^{2\pi i/5}" />) the image is dense, so braiding is universal (Freedman–Larsen–Wang 2002), and approximating <M t="V_L(e^{2\pi i/k})" /> is BQP-complete (Aharonov–Jones–Landau 2006). Kitaev's toric code — the quantum error-correcting code — is the simplest topological phase, with abelian anyons <M t="e, m" /> of mutual braiding phase <M t="-1" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The Jones polynomial** of a link diagram <M t="D" /> with writhe <M t="w" /> (signed crossings):
+
+<LinkedFormula
+  tex="V(t) = [[w: (-A^{3})^{-w}]]\,[[bracket: \langle D\rangle]]\ \Big|_{A = t^{-1/4}}"
+  links={{ w: { c: 3, label: "writhe correction (−A³)^(−w)" }, bracket: { c: 2, label: "⟨D⟩ — Kauffman bracket (state sum)" } }}
+/>
+
+<BraidAnyons strands={3} word={[1, -2, 1, -2]} title="Hover a symbol to see its part" />
+
+The right-handed trefoil has <M t="V(t) = t + t^3 - t^4" />; the unknot has <M t="V = 1" />. Different polynomials, so the trefoil really is knotted.
+
+</NameIt>
+
+<Try>
+
+<BraidAnyons strands={2} word={[]} task={{ prompt: "Braid a **trefoil**: make the closure's Jones polynomial match a trefoil.", on: "trefoil", target: 1 }} />
+
+<Exercise kind="number" prompt="The loop value is $d = -A^2 - A^{-2}$. What is $d$ at $A = 1$?" answer={-2} hint="$-1 - 1$." explain="$d = -1 - 1 = -2$. (At $A = 1$ the bracket only counts loops, with signs.)" />
+
+<Exercise kind="choice" prompt="The right-handed trefoil has $V(t) = t + t^3 - t^4$. Mirroring a knot replaces $t$ by $t^{-1}$. What is the left-handed trefoil's polynomial?" choices={["$t + t^3 - t^4$", "$t^{-1} + t^{-3} - t^{-4}$", "$-t - t^3 + t^4$", "$t + t^3 + t^4$"]} answer={1} hint="Swap every power $t^k$ for $t^{-k}$." explain="$V = t^{-1} + t^{-3} - t^{-4}$. It differs from the right-handed one, so the trefoil is not its own mirror image." />
+
+<BraidAnyons strands={3} word={[]} task={{ prompt: "Find a braid with **at least 2 crossings** whose closure has Jones polynomial $1$.", on: "unknotted", target: 1 }} />
+
+<Exercise kind="number" prompt="Evaluate the trefoil's $V(t) = t + t^3 - t^4$ at $t = 1$." answer={1} hint="Plug in: $1 + 1 - 1$." explain="$V(1) = 1$. In fact $V_K(1) = 1$ for every knot." />
+
+</Try>

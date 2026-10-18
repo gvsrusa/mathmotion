@@ -1,0 +1,108 @@
+---
+id: extra-dimensions
+title: "Extra Dimensions & Calabi–Yau Manifolds"
+level: L9
+topic: strings
+summary: "A garden hose looks like a line from far away, but up close it has a circle at every point. Could space hide extra dimensions the same way?"
+prerequisites: [manifolds, general-relativity]
+next: [dualities-susy]
+tags: [physics]
+depth: [intuition, student, rigorous]
+sources:
+  - "Theodor Kaluza, Zum Unitätsproblem der Physik, Sitzungsber. Preuss. Akad. Wiss. (1921) 966–972"
+  - "Oskar Klein, Quantentheorie und fünfdimensionale Relativitätstheorie, Z. Phys. 37 (1926) 895–906"
+  - "Barton Zwiebach, A First Course in String Theory, 2nd ed. (Cambridge, 2009), ch. 2–3"
+  - "Shing-Tung Yau & Steve Nadis, The Shape of Inner Space (Basic Books, 2010)"
+  - "P. Candelas, G. Horowitz, A. Strominger, E. Witten, Vacuum configurations for superstrings, Nucl. Phys. B 258 (1985) 46–74"
+  - "Wikipedia: Kaluza–Klein theory (https://en.wikipedia.org/wiki/Kaluza%E2%80%93Klein_theory)"
+realWorld: "Physicists at the Large Hadron Collider search for 'Kaluza–Klein particles' — heavy copies of known particles that would betray tiny curled-up dimensions. So far none have appeared, which tells us any extra circle is smaller than about 10⁻¹⁹ metres. The same maths (Fourier modes on a circle) runs every waveguide and guitar string."
+---
+
+<Hook>
+
+<Dot pose="think" say="Is this a line? Zoom in before you answer." />
+
+<GardenHose ladder={false} zoom={0} title="A line… or is it?" />
+
+A garden hose seen from across a field looks like a **line**: one direction to move. Walk closer and every point of that line turns out to be a tiny **circle**. What if space itself is like that — with extra directions too small to notice?
+
+</Hook>
+
+<Play>
+
+Drag **zoom** to get close, then play with the **radius R** of the hidden circle.
+
+<GardenHose zoom={0.85} R={0.6} E={4} />
+
+The ladder on the left is what a particle physicist would measure. Each rung is a particle that is "spinning" around the hidden circle. Make R small and watch the rungs fly off the top.
+
+<Dot pose="point" say="Shrink R to 0.2. How many rungs are still below the dashed energy line?" />
+
+</Play>
+
+<See>
+
+Why a ladder? A quantum particle is a wave. Going around the circle, the wave must join up with itself, so a whole number <M t="n" /> of wavelengths must fit:
+
+<FormulaMorph
+  title="Why masses come in steps of 1/R"
+  frames={["2\\pi R | = | n | \\lambda", "p | = | \\frac{2\\pi\\hbar}{\\lambda}", "p | = | \\frac{n\\hbar}{R}", "m_n | = | \\frac{|n|}{R}"]}
+  captions={["n wavelengths fit around the circle…", "…a shorter wave carries more momentum (de Broglie)…", "…so momentum around the circle comes in steps…", "…which we, who cannot see the circle, measure as mass (ħ = c = 1)."]}
+/>
+
+Analogy: Dot walking on the hose can go along it, or around it. **Where it breaks:** the circle is not a tube *inside* space. Every single point of space would carry its own little circle, and we cannot shine light into it — seeing it would take energy about <M t="1/R" />.
+
+<Depth level="student">
+
+**Kaluza–Klein.** In 1921 Kaluza wrote Einstein's gravity in **five** dimensions. Curling the fifth into a circle, the 5D metric splits into the 4D metric, a 4D vector field, and a scalar. The vector field obeys Maxwell's equations: electromagnetism falls out of geometry. Klein (1926) added the quantum step above: the momentum <M t="n/R" /> around the circle behaves as **electric charge**, which explains why charge comes in whole-number units.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Fourier modes.** A massless field on <M t="M^4 \times S^1_R" /> with coordinate <M t="y \sim y + 2\pi R" /> expands as <M t="\phi(x,y) = \sum_{n\in\mathbb{Z}} \phi_n(x)\, e^{iny/R}" />. The 5D wave equation <M t="\Box_5\phi = 0" /> becomes, mode by mode,
+
+<M display t="\left(\Box_4 + \frac{n^2}{R^2}\right)\phi_n(x) = 0," />
+
+the Klein–Gordon equation with mass <M t="|n|/R" />. At energies <M t="E \ll 1/R" /> only the zero mode survives: the effective theory is 4-dimensional.
+
+</Depth>
+
+Superstring theory is only consistent in **10** dimensions, so it needs **6** hidden ones. They cannot be curled up any old way: to keep some supersymmetry, the 6-dimensional shape must be a **Calabi–Yau manifold**.
+
+<Depth level="rigorous">
+
+**Calabi–Yau threefolds.** A compact Kähler manifold of complex dimension 3 with vanishing first Chern class. Yau's proof (1977) of the Calabi conjecture gives it a unique Ricci-flat Kähler metric in each Kähler class; its holonomy lies in <M t="SU(3)" />, which leaves exactly one covariantly constant spinor and hence <M t="\mathcal{N}=1" /> supersymmetry in 4D. The Hodge numbers <M t="h^{1,1}" /> and <M t="h^{2,1}" /> count shape and size deformations; the Euler characteristic is <M t="\chi = 2\,(h^{1,1} - h^{2,1})" />. For the quintic hypersurface in <M t="\mathbb{CP}^4" />, <M t="h^{1,1}=1" />, <M t="h^{2,1}=101" />. In the simplest heterotic compactifications the number of particle generations is <M t="|\chi|/2" /> (Candelas–Horowitz–Strominger–Witten 1985).
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Kaluza–Klein tower.** A field moving on a hidden circle of radius <M t="R" /> appears in the visible dimensions as a tower of particles:
+
+<LinkedFormula
+  tex="m_n = \frac{[[n: |n|]]}{[[R: R]]}, \qquad \text{spacing } [[spacing: \tfrac{1}{R}]]"
+  links={{ n: { c: 1, label: "n — how many waves fit around (the rungs)" }, R: { c: 5, label: "R — radius of the hidden circle" }, spacing: { c: 2, label: "1/R — gap between rungs" } }}
+/>
+
+<GardenHose zoom={0.9} R={1} E={4} title="Hover a symbol to see its part" />
+
+Only modes with <M t="m_n \le E" /> can be made with energy <M t="E" />, so a tiny circle hides: <M t="2\lfloor ER\rfloor + 1" /> modes are visible.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="The hidden circle has radius $R = 0.5$. What is the mass of the $n = 3$ mode? (units with $\hbar = c = 1$)" answer={6} tolerance={0.01} hint="Use $m_n = |n|/R$." explain="$m_3 = 3/0.5 = 6$." />
+
+<GardenHose zoom={0.85} R={1} E={4} task={{ prompt: "Shrink $R$ until only the $n = 0$ mode is below $E = 4$ (the circle becomes invisible).", on: "visible", target: 1 }} />
+
+<Exercise kind="number" prompt="With $R = 1$ and energy budget $E = 4$, how many modes (counting $+n$ and $-n$ separately, plus $n = 0$) are visible?" answer={9} hint="Visible means $|n|/R \le 4$, so $|n| \le 4$." explain="$n = -4, \dots, 4$: that is $2\cdot 4 + 1 = 9$ modes." />
+
+<Exercise kind="choice" prompt="Why haven't we noticed extra dimensions?" choices={["They are hidden behind the stars", "If they are curled up very small, seeing them needs enormous energy $\\sim 1/R$", "They only exist on Tuesdays", "Light travels around them too fast"]} answer={1} hint="Look at the ladder: what happens to the rungs as R shrinks?" explain="The first rung sits at $1/R$. A circle of radius $10^{-19}$ m needs energies beyond today's colliders." />
+
+<Exercise kind="number" prompt="A Calabi–Yau threefold has $h^{1,1} = 1$ and $h^{2,1} = 101$ (the quintic). What is its Euler characteristic $\chi = 2(h^{1,1} - h^{2,1})$?" answer={-200} hint="$1 - 101 = -100$." explain="$\chi = 2(1 - 101) = -200$." />
+
+</Try>
