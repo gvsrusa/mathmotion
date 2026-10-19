@@ -20,6 +20,7 @@ import {
   orbitEnergy,
   pendulumPeriod,
   perihelionAdvance,
+  perihelionShift,
   polygonArea,
   properTime,
   rapidity,
@@ -183,6 +184,21 @@ describe("orbits & geodesics", () => {
     const adv = unwrap(pg[1] - pg[0]);
     const pred = perihelionAdvance(1, L);
     expect(Math.abs(adv - pred) / pred).toBeLessThan(0.08);
+  });
+
+  it("perihelionShift agrees with the weak-field formula and does not fold shifts above 180°", () => {
+    const s0 = start(300, 0.05);
+    const { pts } = integrateOrbit("gr", s0, 1, 0.2, 300_000);
+    const pred = perihelionAdvance(1, angMom(s0));
+    expect(Math.abs(perihelionShift(pts) - pred) / pred).toBeLessThan(0.08);
+    // synthetic rosette r = 2 − cos(kφ) with k = 0.5: pericentres 4π apart → shift 2π (360°)
+    const ros: [number, number][] = Array.from({ length: 4000 }, (_, i) => {
+      const phi = (i / 4000) * 10 * Math.PI;
+      const r = 2 - Math.cos(0.5 * phi);
+      return [r * Math.cos(phi), r * Math.sin(phi)];
+    });
+    expect(perihelionShift(ros)).toBeCloseTo(2 * Math.PI, 2);
+    expect(perihelionShift([[1, 0], [0, 1], [-1, 0]])).toBeNaN();
   });
 
   it("light bends by 4M/b in GR, half of that for a Newtonian corpuscle", () => {

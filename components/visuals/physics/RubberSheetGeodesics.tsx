@@ -4,7 +4,7 @@
 import { useMemo, useRef, useState } from "react";
 import { Button, Frame, PlayButton, Slider, fmt, useRaf } from "../shared";
 import { Legend } from "../dynamics/kit";
-import { angMom, circularSpeed, deflection, integrateOrbit, lightDeflection, orbitEnergy, perihelionAdvance, sheetHeight, type Gravity, type OrbitState, type P2 } from "@/lib/math/physics";
+import { angMom, circularSpeed, deflection, integrateOrbit, lightDeflection, orbitEnergy, perihelionAdvance, perihelionShift, sheetHeight, type Gravity, type OrbitState, type P2 } from "@/lib/math/physics";
 import { TaskBanner, useTask, type TaskSpec } from "@/components/lesson/Task";
 import { useLink } from "@/components/lesson/LessonContext";
 import { useAnnounce, useReducedMotion } from "@/components/ui/Providers";
@@ -97,13 +97,7 @@ export function RubberSheetGeodesics({ mode: mode0 = "orbit", toggle = true, gra
   // measured GR effects
   const precession = useMemo(() => {
     if (light) return NaN;
-    const pts = paths.gr.pts;
-    const r = pts.map(([x, y]) => Math.hypot(x, y));
-    const mins: number[] = [];
-    for (let i = 1; i < r.length - 1; i++) if (r[i] < r[i - 1] && r[i] <= r[i + 1]) mins.push(Math.atan2(pts[i][1], pts[i][0]));
-    if (mins.length < 2) return NaN;
-    const d = mins[1] - mins[0];
-    return (Math.atan2(Math.sin(d), Math.cos(d)) * 180) / Math.PI;
+    return (perihelionShift(paths.gr.pts) * 180) / Math.PI;
   }, [paths, light]);
   const capturedGR = paths.gr.captured;
   const deflGR = light && !capturedGR ? (Math.abs(deflection(paths.gr.states)) * 180) / Math.PI : 0;
@@ -160,7 +154,7 @@ export function RubberSheetGeodesics({ mode: mode0 = "orbit", toggle = true, gra
   const marbleN = nPts[nPts.length - 1];
   const stride = (n: number) => Math.max(1, Math.floor(n / 1500));
   const [mx, my] = proj(0, 0);
-  const massR = Math.max(4, 2 * M * K);
+  const massR = Math.max(2.5, M * K); // half the horizon radius, so the yellow horizon ring stays visible
   const hz = toD(Array.from({ length: 49 }, (_, i): P2 => [2 * M * Math.cos((i * Math.PI) / 24), 2 * M * Math.sin((i * Math.PI) / 24)]));
   const ps = toD(Array.from({ length: 49 }, (_, i): P2 => [3 * M * Math.cos((i * Math.PI) / 24), 3 * M * Math.sin((i * Math.PI) / 24)]));
 
@@ -235,12 +229,12 @@ export function RubberSheetGeodesics({ mode: mode0 = "orbit", toggle = true, gra
           <path d={hz} fill="var(--surface)" stroke="var(--link-3)" strokeWidth={lHz.on ? 3.5 : 2} />
         </g>
         <ellipse cx={mx} cy={my - massR * 0.5 * (1 - morph)} rx={massR} ry={massR * (morph + (1 - morph) * 0.95)} fill="var(--link-4)" fillOpacity={0.85} stroke="var(--link-4)" strokeWidth={lM.on ? 4 : 1.5} {...(lM.props as React.SVGProps<SVGEllipseElement>)} />
-        <text x={mx + massR + 4} y={my - massR - 2} fontSize={13} fill="var(--link-4)" stroke="var(--surface)" strokeWidth={3} paintOrder="stroke" className="font-mono">
+        <text x={mx + 2 * M * K + 4} y={my - 2 * M * K - 2} fontSize={15} fill="var(--link-4)" stroke="var(--surface)" strokeWidth={3} paintOrder="stroke" className="font-mono">
           M
         </text>
         {showN && marbleN && Math.hypot(...marbleN) < RW && <circle cx={proj(...marbleN)[0]} cy={proj(...marbleN)[1] - 5 * (1 - morph)} r={5} fill="var(--link-2)" />}
         {showGR && marble && Math.hypot(...marble) < RW && <circle cx={proj(...marble)[0]} cy={proj(...marble)[1] - 6 * (1 - morph)} r={7} fill="var(--accent)" stroke="var(--surface)" strokeWidth={1.5} />}
-        <text x={10} y={18} fontSize={12} fill="var(--muted)" className="font-mono">
+        <text x={10} y={20} fontSize={15} fill="var(--muted)" className="font-mono">
           {morph < 0.5 ? "rubber-sheet analogy" : "flat map: real geodesics"}
         </text>
       </svg>

@@ -108,13 +108,14 @@ export function MeasurementProjection({
     const c2: [number, number] = [counts[0], counts[1]];
     for (let i = 0; i < n; i++) c2[sampleOutcome(pPrep, rng.current())]++;
     setCounts(c2);
+    setTh(prep); // fresh copies are freshly prepared, so the bars show ψ again
     setNMeas((m) => m + n);
     announce(`${c2[0] + c2[1]} fresh copies: ${fmt(values[0])} came up ${fmt((c2[0] / (c2[0] + c2[1])) * 100, 0)}% of the time.`);
   };
 
   // geometry
   const W = 800;
-  const H = 440;
+  const H = 452;
   const cx = 230;
   const cy = 210;
   const R = 165;
@@ -211,7 +212,7 @@ export function MeasurementProjection({
             {[be, be + Math.PI / 2].map((a, i) => (
               <line key={i} {...axisLine(a)} stroke="var(--link-4)" strokeWidth={lB.on ? 3 : 1.6} strokeDasharray="8 6" />
             ))}
-            <text x={P(be, R + 30)[0]} y={P(be, R + 30)[1]} fontSize={22} fill="var(--link-4)" textAnchor="middle">
+            <text x={P(be, R + 30)[0]} y={P(be, R + 30)[1]} fontSize={28} fill="var(--link-4)" textAnchor="middle">
               B={fmt(valuesB[0])}
             </text>
           </g>
@@ -227,7 +228,7 @@ export function MeasurementProjection({
               <line {...axisLine(a)} stroke={col} strokeWidth={l.on ? 3 : 1.6} opacity={0.75} />
               <line x1={tip[0]} y1={tip[1]} x2={pr[0]} y2={pr[1]} stroke={col} strokeDasharray="4 5" strokeWidth={1.5} />
               <line x1={cx} y1={cy} x2={pr[0]} y2={pr[1]} stroke={col} strokeWidth={l.on ? 10 : 7} strokeLinecap="round" opacity={0.85} />
-              <text x={lx} y={ly + 8} fontSize={24} fill={col} textAnchor={lx > cx + 5 ? "start" : lx < cx - 5 ? "end" : "middle"}>
+              <text x={lx} y={ly + 10} fontSize={30} fill={col} textAnchor={lx > cx + 5 ? "start" : lx < cx - 5 ? "end" : "middle"}>
                 e{i + 1} ({fmt(values[i])})
               </text>
             </g>
@@ -251,12 +252,12 @@ export function MeasurementProjection({
           >
             <circle cx={tip[0]} cy={tip[1]} r={12} fill="var(--accent)" stroke="var(--surface)" strokeWidth={3} />
           </g>
-          <text x={tip[0] + 16} y={tip[1] - 12} fontSize={28} fill="var(--accent)">
+          <text x={tip[0] + 16} y={tip[1] - 12} fontSize={32} fill="var(--accent)">
             |ψ⟩
           </text>
         </g>
         {/* Born bars + histogram */}
-        <text x={BX} y={30} fontSize={22} fill="var(--muted)">
+        <text x={BX} y={32} fontSize={28} fill="var(--muted)">
           chance = (shadow)²
         </text>
         {[0, 1].map((i) => {
@@ -268,11 +269,11 @@ export function MeasurementProjection({
               <rect x={BX} y={barY(i)} width={BW} height={26} rx={5} fill="var(--line)" opacity={0.35} />
               <rect x={BX} y={barY(i)} width={BW * pA[i]} height={26} rx={5} fill={col} opacity={0.9} />
               {total > 0 && <rect x={BX} y={barY(i) + 32} width={Math.max(1, BW * obs)} height={10} rx={3} fill="none" stroke={col} strokeWidth={2} />}
-              <text x={BX} y={barY(i) - 8} fontSize={22} fill={col}>
+              <text x={BX} y={barY(i) - 8} fontSize={28} fill={col}>
                 A = {fmt(values[i])}: {fmt(pA[i] * 100, 0)}%
               </text>
               {total > 0 && (
-                <text x={BX + BW} y={barY(i) - 8} fontSize={18} textAnchor="end" fill="var(--muted)">
+                <text x={BX + BW} y={barY(i) + 68} fontSize={24} textAnchor="end" fill="var(--muted)">
                   seen {fmt(obs * 100, 0)}% of {total}
                 </text>
               )}
@@ -280,28 +281,28 @@ export function MeasurementProjection({
           );
         })}
         <g {...lE.props}>
-          <line x1={BX} x2={BX + BW} y1={300} y2={300} stroke="var(--line)" />
-          <text x={BX} y={326} fontSize={20} fill="var(--muted)">
+          <line x1={BX} x2={BX + BW} y1={318} y2={318} stroke="var(--line)" />
+          <text x={BX} y={346} fontSize={24} fill="var(--muted)">
             {fmt(Math.min(...values))}
           </text>
-          <text x={BX + BW} y={326} fontSize={20} textAnchor="end" fill="var(--muted)">
+          <text x={BX + BW} y={346} fontSize={24} textAnchor="end" fill="var(--muted)">
             {fmt(Math.max(...values))}
           </text>
-          <polygon points={`${ePos},300 ${ePos - 10},282 ${ePos + 10},282`} fill="var(--link-3)" />
-          <text x={Math.max(BX + 60, Math.min(BX + BW - 60, ePos))} y={274} fontSize={21} textAnchor="middle" fill="var(--link-3)">
+          <polygon points={`${ePos},318 ${ePos - 10},300 ${ePos + 10},300`} fill="var(--link-3)" />
+          <text x={Math.max(BX + 80, Math.min(BX + BW - 80, ePos))} y={292} fontSize={28} textAnchor="middle" fill="var(--link-3)">
             ⟨A⟩ = {fmt(ex, 2)}
           </text>
         </g>
         {second && (
           <g {...lB.props}>
-            <text x={BX} y={366} fontSize={20} fill="var(--link-4)">
+            <text x={BX} y={386} fontSize={24} fill="var(--link-4)">
               B = {fmt(valuesB[0])}: {fmt(pB[0] * 100, 0)}% · B = {fmt(valuesB[1])}: {fmt(pB[1] * 100, 0)}%
             </text>
-            <rect x={BX} y={376} width={BW} height={14} rx={4} fill="var(--line)" opacity={0.35} />
-            <rect x={BX} y={376} width={BW * pB[0]} height={14} rx={4} fill="var(--link-4)" />
+            <rect x={BX} y={396} width={BW} height={14} rx={4} fill="var(--line)" opacity={0.35} />
+            <rect x={BX} y={396} width={BW * pB[0]} height={14} rx={4} fill="var(--link-4)" />
           </g>
         )}
-        <text x={BX} y={H - 14} fontSize={19} fill="var(--muted)">
+        <text x={BX} y={H - 10} fontSize={24} fill="var(--muted)">
           drag the orange tip
         </text>
       </svg>

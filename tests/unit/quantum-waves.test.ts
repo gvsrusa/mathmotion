@@ -15,6 +15,7 @@ import {
   ket2,
   makeBoxBasis,
   makeGrid,
+  momentumDensity,
   makeStepper,
   momentumStats,
   normSq,
@@ -201,5 +202,15 @@ describe("infinite square well", () => {
     const d0 = boxEvolve(b, eig, 0);
     const d1 = boxEvolve(b, eig, 2.7);
     for (const j of [100, 333, 600]) expect(d1.re[j] ** 2 + d1.im[j] ** 2).toBeCloseTo(d0.re[j] ** 2 + d0.im[j] ** 2, 12);
+  });
+});
+
+describe("WavePacket barrier defaults", () => {
+  it("the default packet (k₀ = 1.5, σ = 4) sits below the default wall V₀ = 1.6, so what gets through tunnels", () => {
+    const g = makeGrid(1024, 200);
+    const p = momentumDensity(gaussianPacket(g.x, -25, 4, 1.5, g.dx));
+    let over = 0;
+    for (let j = 0; j < p.length; j++) if (0.5 * g.k[j] ** 2 > 1.6) over += p[j];
+    expect(over).toBeLessThan(0.02);
   });
 });

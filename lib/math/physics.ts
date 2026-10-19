@@ -246,6 +246,23 @@ export function deflection(states: OrbitState[]): number {
 /** Weak-field light deflection: GR 4M/b, Newtonian corpuscle 2M/b. */
 export const lightDeflection = (g: Gravity, M: number, b: number) => (g === "gr" ? 4 : 2) * (M / b);
 
+/**
+ * Measured perihelion shift (radians) between the first two pericentres of a sampled path:
+ * swept polar angle (unwrapped, so shifts above π are not folded back) minus 2π. NaN if fewer
+ * than two pericentres.
+ */
+export function perihelionShift(pts: P2[]): number {
+  const r = pts.map(([x, y]) => Math.hypot(x, y));
+  const mins: number[] = [];
+  let phi = Math.atan2(pts[0][1], pts[0][0]);
+  for (let i = 1; i < pts.length - 1; i++) {
+    const d = Math.atan2(pts[i][1], pts[i][0]) - Math.atan2(pts[i - 1][1], pts[i - 1][0]);
+    phi += Math.atan2(Math.sin(d), Math.cos(d));
+    if (r[i] < r[i - 1] && r[i] <= r[i + 1]) mins.push(phi);
+  }
+  return mins.length < 2 ? NaN : mins[1] - mins[0] - 2 * Math.PI;
+}
+
 /** GR perihelion advance per orbit (weak field): 6πM²/L² (= 6πM / (a(1 − e²))). */
 export const perihelionAdvance = (M: number, L: number) => (6 * Math.PI * M * M) / (L * L);
 

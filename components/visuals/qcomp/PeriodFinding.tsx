@@ -8,6 +8,7 @@ import { mulberry32 } from "@/lib/math/probability";
 import { TaskBanner, useTask, type TaskSpec } from "@/components/lesson/Task";
 import { useLink } from "@/components/lesson/LessonContext";
 import { useAnnounce } from "@/components/ui/Providers";
+import { useSvgScale } from "./useSvgScale";
 
 export type PeriodFindingProps = {
   /** number to factor (default 15) */
@@ -43,6 +44,7 @@ export function PeriodFinding({ N: N0 = 15, a: a0 = 7, choices = [15, 21, 33, 35
   const [shot, setShot] = useState(1);
   const announce = useAnnounce();
   const L = { r: useLink("r"), peaks: useLink("peaks"), k: useLink("k") };
+  const [svgRef, fk] = useSvgScale(520);
 
   const P = useMemo(() => (r ? shorSpectrum(Q, r) : []), [Q, r]);
   const pmax = useMemo(() => Math.max(1e-9, ...P), [P]);
@@ -149,22 +151,22 @@ export function PeriodFinding({ N: N0 = 15, a: a0 = 7, choices = [15, 21, 33, 35
     >
       <TaskBanner task={task} done={done} />
       {/* act 1 */}
-      <p className="font-mono text-xs uppercase tracking-wider text-muted">
+      <p className="font-mono text-xs tracking-wide text-muted">
         1 · f(x) = {a}ˣ mod {N}
       </p>
-      <svg viewBox={`0 0 ${W} 130`} className="w-full" role="img" aria-label={`values of ${a} to the x mod ${N}: ${fx.slice(0, 12).join(", ")}…${r ? ` repeating every ${r}` : ""}`}>
+      <svg ref={svgRef} viewBox={`0 0 ${W} 130`} className="w-full" role="img" aria-label={`values of ${a} to the x mod ${N}: ${fx.slice(0, 12).join(", ")}…${r ? ` repeating every ${r}` : ""}`}>
         <line x1={30} x2={W - 14} y1={112} y2={112} stroke="var(--line)" />
-        <text x={24} y={py(N - 1) + 4} fontSize={12} textAnchor="end" fill="var(--muted)" className="font-mono">
+        <text x={24} y={py(N - 1) + 4} fontSize={12 * fk} textAnchor="end" fill="var(--muted)" className="font-mono">
           {N - 1}
         </text>
-        <text x={24} y={116} fontSize={12} textAnchor="end" fill="var(--muted)" className="font-mono">
+        <text x={24} y={116} fontSize={12 * fk} textAnchor="end" fill="var(--muted)" className="font-mono">
           0
         </text>
         {r > 0 &&
           Array.from({ length: Math.floor((xs - 1) / r) + 1 }, (_, j) => (
             <g key={j} {...L.r.props}>
               <line x1={px(j * r)} x2={px(j * r)} y1={14} y2={112} stroke="var(--link-5)" strokeDasharray="4 3" strokeWidth={L.r.on ? 2.5 : 1.2} />
-              <text x={px(j * r)} y={126} fontSize={12} textAnchor="middle" fill="var(--link-5)" className="font-mono">
+              <text x={px(j * r)} y={127} fontSize={12 * fk} textAnchor="middle" fill="var(--link-5)" className="font-mono">
                 {j * r}
               </text>
             </g>
@@ -174,13 +176,13 @@ export function PeriodFinding({ N: N0 = 15, a: a0 = 7, choices = [15, 21, 33, 35
           <circle key={x} cx={px(x)} cy={py(v)} r={3} fill={x < r ? "var(--link-5)" : "var(--ink)"} />
         ))}
         {r > 0 && (
-          <text x={W - 14} y={12} fontSize={13} textAnchor="end" fill="var(--link-5)" className="font-mono">
+          <text x={W - 14} y={4 + 10 * fk} fontSize={13 * fk} textAnchor="end" fill="var(--link-5)" className="font-mono">
             r = {r}
           </text>
         )}
       </svg>
       {/* act 2 */}
-      <p className="mt-2 font-mono text-xs uppercase tracking-wider text-muted">2 · after the QFT on Q = {Q} states: P(k)</p>
+      <p className="mt-2 font-mono text-xs tracking-wide text-muted">2 · after the QFT on Q = {Q} states: P(k)</p>
       {r ? (
         <svg
           viewBox={`0 0 ${W} 146`}
@@ -194,7 +196,7 @@ export function PeriodFinding({ N: N0 = 15, a: a0 = 7, choices = [15, 21, 33, 35
             <g key={j} {...L.peaks.props}>
               <line x1={sx((j * Q) / r)} x2={sx((j * Q) / r)} y1={128} y2={136} stroke="var(--link-1)" strokeWidth={L.peaks.on ? 3 : 1.5} />
               {(r <= 8 || j % 2 === 0) && (
-                <text x={sx((j * Q) / r)} y={145} fontSize={11} textAnchor="middle" fill="var(--link-1)" className="font-mono">
+                <text x={sx((j * Q) / r)} y={145} fontSize={11 * fk} textAnchor="middle" fill="var(--link-1)" className="font-mono">
                   {fmt((j * Q) / r, 0)}
                 </text>
               )}
@@ -204,7 +206,7 @@ export function PeriodFinding({ N: N0 = 15, a: a0 = 7, choices = [15, 21, 33, 35
           <g {...L.k.props}>
             <line x1={sx(kk)} x2={sx(kk)} y1={14} y2={128} stroke="var(--link-2)" strokeWidth={L.k.on ? 3.5 : 2} />
             <circle cx={sx(kk)} cy={sy(P[kk] ?? 0)} r={4} fill="var(--link-2)" />
-            <text x={Math.min(W - 120, sx(kk) + 5)} y={22} fontSize={13} fill="var(--link-2)" className="font-mono">
+            <text x={Math.min(W - 120 * fk, sx(kk) + 5)} y={22} fontSize={13 * fk} fill="var(--link-2)" className="font-mono">
               k = {kk} ({fmt((P[kk] ?? 0) * 100, 1)}%)
             </text>
           </g>
@@ -217,7 +219,7 @@ export function PeriodFinding({ N: N0 = 15, a: a0 = 7, choices = [15, 21, 33, 35
       {/* act 3 */}
       {r > 0 && (
         <div className="mt-2 text-sm" aria-live="polite">
-          <p className="font-mono text-xs uppercase tracking-wider text-muted">3 · continued fractions</p>
+          <p className="font-mono text-xs tracking-wide text-muted">3 · continued fractions</p>
           <p className="mt-1 font-mono">
             <span style={{ color: "var(--link-2)" }}>{kk}</span>/{Q} = [{terms[0]}
             {terms.length > 1 ? "; " : ""}

@@ -21,7 +21,7 @@ realWorld: "Every qubit in a quantum computer — a trapped ion, a superconducti
 
 <Dot pose="wave" say="Shoot tiny magnets through a magnetic field. You'd expect a smear. You get exactly two dots." />
 
-In 1922 Stern and Gerlach fired silver atoms through a magnet. Every atom landed **up** or **down** — never in between. That two-way choice is called **spin**, and it is the simplest quantum system there is: a **qubit**.
+In 1922 Stern and Gerlach fired silver atoms through a magnet. Every atom landed **up** or **down** — never in between. The tiny magnet inside each atom is called its **spin**, and measuring it only ever gives one of two answers. A thing with two answers like this is the simplest quantum system there is: a **qubit**.
 
 <BlochSphere theta={60} phi={120} gates={[]} title="One qubit, one arrow" />
 
@@ -104,7 +104,7 @@ This turns the Bloch arrow by angle α about <M t="\hat n" />. For example <M t=
 
 <Exercise kind="choice" prompt="Which gate is a quarter turn of the Bloch sphere about the z-axis?" choices={["$X$", "$H$", "$S$", "$T$"]} answer={2} hint="$Z$ is a half turn; $T$ is an eighth of a turn." explain="$S = \operatorname{diag}(1, i)$ adds phase $90^\circ$: a quarter turn about z. $S^2 = Z$." />
 
-<BlochSphere theta={0} phi={0} measure={false} task={{ prompt: "Using only the gate buttons, turn $|0\\rangle$ into $|-\\rangle$ (Bloch vector $(-1, 0, 0)$).", on: "x", target: -1, tolerance: 0.01 }} />
+<BlochSphere theta={0} phi={0} measure={false} sliders={false} task={{ prompt: "Using only the gate buttons, turn $|0\\rangle$ into $|-\\rangle$ (Bloch vector $(-1, 0, 0)$).", on: "x", target: -1, tolerance: 0.01 }} />
 
 <Exercise kind="number" prompt="What is the x-coordinate of the Bloch vector of $|+\rangle = \frac{1}{\sqrt2}(|0\rangle + |1\rangle)$?" answer={1} tolerance={0.001} hint="$x = 2\,\mathrm{Re}(\bar\alpha\beta)$." explain="$\alpha = \beta = 1/\sqrt2$, so $x = 2\cdot\frac12 = 1$: the point $(1, 0, 0)$." />
 

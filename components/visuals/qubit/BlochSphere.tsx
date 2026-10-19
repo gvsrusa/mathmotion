@@ -1,9 +1,9 @@
 "use client";
 // @visual view
 // @height 640
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
-import { Html, Line, OrbitControls } from "@react-three/drei";
+import { Line, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 import { Button, Frame, Slider, fmt, useRaf } from "../shared";
 import { TaskBanner, useTask, type TaskSpec } from "@/components/lesson/Task";
@@ -16,6 +16,14 @@ const C = (n: number) => `var(--link-${n})`;
 const D = Math.PI / 180;
 const HEX = { 1: "#56b4e9", 2: "#009e73", 3: "#f0e442", 4: "#cc79a7", 5: "#ff7a00", grid: "#5a5a5a", axis: "#9a9a9a" };
 const ALL: GateName[] = ["X", "Y", "Z", "H", "S", "T"];
+const GATE_TURN: Record<GateName, string> = {
+  X: "half turn about x",
+  Y: "half turn about y",
+  Z: "half turn about z",
+  H: "half turn about the x–z diagonal",
+  S: "quarter turn about z",
+  T: "eighth turn about z",
+};
 
 export type BlochSphereProps = {
   /** Initial polar angle θ and azimuth φ in degrees (default 0, 0 = |0⟩). */
@@ -29,6 +37,8 @@ export type BlochSphereProps = {
   gates?: GateName[];
   /** Show measurement buttons and the probability bars (default true). */
   measure?: boolean;
+  /** Show the θ and φ sliders (default true). false = gates only (e.g. "use only the gate buttons" tasks). */
+  sliders?: boolean;
   title?: string;
   /**
    * on: "p0" (probability of measuring 0), "x" | "y" | "z" (Bloch components), "theta" (degrees),
@@ -65,7 +75,8 @@ const fmtC = (re: number, im: number) => {
 /**
  * The Bloch sphere: every qubit state |ψ⟩ = cos(θ/2)|0⟩ + e^{iφ} sin(θ/2)|1⟩ is an arrow to a point
  * on a ball (|0⟩ north, |1⟩ south, |±⟩ on ±x, |±i⟩ on ±y). Sliders set θ and φ; gate buttons
- * X Y Z H S T animate the rotation each gate performs (rotation axis drawn dashed, path in orange).
+ * X Y Z H S T animate the rotation each gate performs (rotation axis drawn dashed grey, path in orange).
+ * `sliders={false}` hides the θ/φ sliders so a task can only be solved with gates.
  * Measuring along z: P(0) = (1 + z)/2. "Measure 100" tallies outcomes; "Collapse" measures once
  * and snaps the arrow to a pole. `mixed` lets the arrow shrink inside the ball (ρ = (I + r·σ)/2),
  * adds a length slider and a "Dephase" button, and shows ρ, purity tr ρ² = (1 + |r|²)/2,
@@ -73,12 +84,13 @@ const fmtC = (re: number, im: number) => {
  * Links: psi / r (5, state arrow), alpha (1, amplitude of |0⟩ / P(0)), beta (2, amplitude of |1⟩ / P(1)),
  * phi (3, azimuth), theta (4, polar angle).
  */
-export function BlochSphere({ theta = 0, phi = 0, mixed = false, r: r0 = 1, gates = ALL, measure = true, title, task }: BlochSphereProps) {
+export function BlochSphere({ theta = 0, phi = 0, mixed = false, r: r0 = 1, gates = ALL, measure = true, sliders = true, title, task }: BlochSphereProps) {
   const [ang, setAng] = useState({ th: theta, ph: phi, len: mixed ? Math.max(0, Math.min(1, r0)) : 1 });
   const [anim, setAnim] = useState<Anim | null>(null);
   const [trail, setTrail] = useState<{ pts: V3[]; axis?: V3 } | null>(null);
   const [counts, setCounts] = useState<[number, number]>([0, 0]);
   const [nGates, setNGates] = useState(0);
+  const [lastGate, setLastGate] = useState<string | null>(null);
   const seed = useRef(1);
   const [gl] = useState<boolean | null>(() => (typeof window === "undefined" ? null : supportsWebGL()));
   const reduced = useReducedMotion();
@@ -113,12 +125,16 @@ export function BlochSphere({ theta = 0, phi = 0, mixed = false, r: r0 = 1, gate
   const applyGate = (g: GateName) => {
     const { axis, angle } = GATE_ROTATION[g];
     const to = rotateVec(r, axis, angle);
+    const still = Math.hypot(to[0] - r[0], to[1] - r[1], to[2] - r[2]) < 1e-6;
+    const note = `Last gate: ${g} (${GATE_TURN[g]})${still ? " — the arrow lies on the turning axis, so it stays put" : ""}.`;
     go(to, { axis, angle }, true);
     setNGates((n) => n + 1);
+    setLastGate(note);
     setCounts([0, 0]);
-    announce(`Applied ${g}. ${describe(to)}`);
+    announce(`Applied ${g}. ${still ? "The arrow lies on the turning axis, so it does not move. " : ""}${describe(to)}`);
   };
   const setFromSlider = (next: { th: number; ph: number; len: number }) => {
+    setLastGate(null);
     setAnim(null);
     setTrail(null);
     setCounts([0, 0]);
@@ -151,7 +167,7 @@ export function BlochSphere({ theta = 0, phi = 0, mixed = false, r: r0 = 1, gate
   return (
     <Frame
       title={title ?? (mixed ? "Pure states on the skin, mixed states inside" : "The Bloch sphere")}
-      desc={`${describe(r)} θ = ${fmt(ang.th, 0)}°, φ = ${fmt(ang.ph, 0)}°${mixed ? `, length ${fmt(ang.len)}, purity ${fmt(pur)}` : ""}.`}
+      desc={`${lastGate ? `${lastGate} ` : ""}${describe(r)} θ = ${fmt(ang.th, 0)}°, φ = ${fmt(ang.ph, 0)}°${mixed ? `, length ${fmt(ang.len)}, purity ${fmt(pur)}` : ""}.`}
       controls={
         <>
           {gates.length > 0 && (
@@ -163,8 +179,12 @@ export function BlochSphere({ theta = 0, phi = 0, mixed = false, r: r0 = 1, gate
               ))}
             </div>
           )}
-          <Slider label="θ" value={Math.round(ang.th)} min={0} max={180} step={1} color={C(4)} format={(v) => `${v}°`} onChange={(v) => setFromSlider({ ...ang, th: v })} />
-          <Slider label="φ" value={Math.round(ang.ph)} min={0} max={359} step={1} color={C(3)} format={(v) => `${v}°`} onChange={(v) => setFromSlider({ ...ang, ph: v })} />
+          {sliders && (
+            <>
+              <Slider label="θ" value={Math.round(ang.th)} min={0} max={180} step={1} color={C(4)} format={(v) => `${v}°`} onChange={(v) => setFromSlider({ ...ang, th: v })} />
+              <Slider label="φ" value={Math.round(ang.ph)} min={0} max={359} step={1} color={C(3)} format={(v) => `${v}°`} onChange={(v) => setFromSlider({ ...ang, ph: v })} />
+            </>
+          )}
           {mixed && (
             <>
               <Slider label="|r|" value={Math.round(ang.len * 100) / 100} min={0} max={1} step={0.01} color={C(5)} format={(v) => fmt(v)} onChange={(v) => setFromSlider({ ...ang, len: v })} />
@@ -202,6 +222,7 @@ export function BlochSphere({ theta = 0, phi = 0, mixed = false, r: r0 = 1, gate
             <p className="text-muted">
               r = ({fmt(r[0])}, {fmt(r[1])}, {fmt(r[2])})
             </p>
+            {lastGate && gates.length > 0 && <p className="font-sans text-xs text-muted">{lastGate}</p>}
           </div>
           {measure && <ProbBars p0={p0} counts={counts} tot={tot} />}
         </>
@@ -210,7 +231,7 @@ export function BlochSphere({ theta = 0, phi = 0, mixed = false, r: r0 = 1, gate
       <TaskBanner task={task} done={done} />
       {gl ? (
         <div className="relative h-72 w-full overflow-hidden rounded-xl bg-black sm:h-96">
-          <Canvas camera={{ position: [2.9, 1.85, 3.75], fov: 38 }} dpr={[1, 2]} aria-hidden>
+          <Canvas frameloop="demand" camera={{ position: [2.9, 1.85, 3.75], fov: 38 }} dpr={[1, 2]} aria-hidden>
             <OrbitControls enableZoom={false} enablePan={false} />
             <Scene r={shown} trail={trail} anim={!!anim} mixed={mixed} thick={arrowOn} />
           </Canvas>
@@ -246,7 +267,7 @@ function ProbBars({ p0, counts, tot }: { p0: number; counts: [number, number]; t
     <div className="w-full font-mono text-sm tabular-nums">
       {row("P(0)", p0, counts[0], 1, a)}
       {row("P(1)", 1 - p0, counts[1], 2, b)}
-      {tot > 0 && <p className="text-xs text-muted">white tick = fraction seen in {tot} measurements</p>}
+      {tot > 0 && <p className="text-xs text-muted">tick = fraction seen in {tot} measurements</p>}
     </div>
   );
 }
@@ -264,11 +285,31 @@ function supportsWebGL() {
 const T = (p: V3): [number, number, number] => [p[1], p[2], p[0]];
 const circle = (f: (t: number) => V3, n = 96) => Array.from({ length: n + 1 }, (_, i) => T(f((i / n) * 2 * Math.PI)));
 
+// Labels are camera-facing sprites drawn from a canvas texture (drei <Html> overlays sometimes
+// failed to mount or position, which hid the |0⟩ label). ~0.24 world units tall ≈ 12 px on phones.
 function Label({ at, children, color = "#d0d0d0" }: { at: V3; children: string; color?: string }) {
+  const sprite = useMemo(() => {
+    const W = 256, H = 96;
+    const c = document.createElement("canvas");
+    c.width = W;
+    c.height = H;
+    const g = c.getContext("2d");
+    if (g) {
+      g.font = "600 60px ui-monospace, SFMono-Regular, Menlo, monospace";
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillStyle = color;
+      g.fillText(children, W / 2, H / 2);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return { tex, scale: [0.24 * (W / H), 0.24, 1] as [number, number, number] };
+  }, [children, color]);
+  useEffect(() => () => sprite.tex.dispose(), [sprite]);
   return (
-    <Html position={T(at)} center zIndexRange={[10, 0]}>
-      <span style={{ color, font: "600 13px ui-monospace, monospace", whiteSpace: "nowrap", pointerEvents: "none", userSelect: "none" }}>{children}</span>
-    </Html>
+    <sprite position={T(at)} scale={sprite.scale} renderOrder={10}>
+      <spriteMaterial map={sprite.tex} transparent depthTest={false} depthWrite={false} toneMapped={false} />
+    </sprite>
   );
 }
 
@@ -310,7 +351,7 @@ function Scene({ r, trail, anim, mixed, thick }: { r: V3; trail: { pts: V3[]; ax
       <Label at={[0, 1.42, 0]}>|+i⟩</Label>
       <Label at={[0, -1.42, 0]}>|−i⟩</Label>
       {trail?.axis && (
-        <Line points={[T(trail.axis.map((x) => -1.4 * x) as V3), T(trail.axis.map((x) => 1.4 * x) as V3)]} color={HEX[4]} lineWidth={1.6} dashed dashSize={0.08} gapSize={0.06} />
+        <Line points={[T(trail.axis.map((x) => -1.4 * x) as V3), T(trail.axis.map((x) => 1.4 * x) as V3)]} color="#e0e0e0" lineWidth={1.6} dashed dashSize={0.08} gapSize={0.06} />
       )}
       {trail && <Line points={trail.pts.map(T)} color={HEX[5]} lineWidth={2} transparent opacity={anim ? 0.9 : 0.45} />}
       {/* θ/φ guides: drop line to the equator and the shadow on it */}
@@ -366,7 +407,7 @@ function SvgBloch({ r, trail, mixed, thick }: { r: V3; trail: { pts: V3[]; axis?
           {s}
         </text>
       ))}
-      {trail?.axis && <line x1={P(trail.axis.map((q) => -1.3 * q) as V3)[0]} y1={P(trail.axis.map((q) => -1.3 * q) as V3)[1]} x2={P(trail.axis.map((q) => 1.3 * q) as V3)[0]} y2={P(trail.axis.map((q) => 1.3 * q) as V3)[1]} stroke={C(4)} strokeDasharray="5 4" />}
+      {trail?.axis && <line x1={P(trail.axis.map((q) => -1.3 * q) as V3)[0]} y1={P(trail.axis.map((q) => -1.3 * q) as V3)[1]} x2={P(trail.axis.map((q) => 1.3 * q) as V3)[0]} y2={P(trail.axis.map((q) => 1.3 * q) as V3)[1]} stroke="var(--ink)" strokeOpacity={0.7} strokeDasharray="5 4" />}
       {trail && <path d={pathOf(trail.pts)} fill="none" stroke={C(5)} strokeOpacity={0.5} strokeWidth={2} />}
       <line x1={x} y1={y} x2={P([r[0], r[1], 0])[0]} y2={P([r[0], r[1], 0])[1]} stroke={C(4)} strokeDasharray="3 3" />
       <line x1={0} y1={0} x2={P([r[0], r[1], 0])[0]} y2={P([r[0], r[1], 0])[1]} stroke={C(3)} strokeWidth={2} />

@@ -21,7 +21,7 @@ realWorld: "Deutsch–Jozsa itself solves a made-up puzzle, but its trick — en
 
 <GroverBars mode="interference" qubits={3} sizable={false} title="Eight signs, one sum" />
 
-Each bar is one input <M t="x" />. Tap a bar to make <M t="f(x) = 1" /> — its bar flips upside down. The dashed line is the **average**. Make half the bars point down and watch the average vanish.
+Each bar is one question you could ask the box. Tap a bar to make the box answer **1** there — that bar flips upside down. The dashed line is the **average** height. Make half the bars point down and watch the average vanish.
 
 </Hook>
 
@@ -31,7 +31,7 @@ Try all four buttons and some patterns of your own. When is the average biggest?
 
 <GroverBars mode="interference" qubits={4} f="0110100110010110" title="Flip signs, watch the mean" />
 
-<Dot pose="point" say="The chance of reading 0000 is the average squared, times N. Constant: 100%. Balanced: exactly 0%." />
+<Dot pose="point" say="The chance of reading all zeros is N × (average)². Same answer everywhere: 100%. Half and half: exactly 0%." />
 
 </Play>
 
@@ -45,7 +45,7 @@ The quantum circuit asks every input at once. Switch the oracle and look at the 
 
 The bottom qubit starts in <M t="|1\rangle" /> and after H it sits in <M t="|-\rangle" />. When the oracle XORs <M t="f(x)" /> into it, the bit flip turns into a **sign** on <M t="|x\rangle" /> — "phase kickback". The last Hadamards add those signs up.
 
-**Analogy:** a choir where each singer sings "+" or "−". A microphone at the front hears only the sum. *Where it breaks:* a real choir's sound is energy and can't cancel to perfect silence everywhere; amplitudes can, exactly.
+**Analogy:** a tug-of-war where each input pulls the rope one step left (+) or right (−). The final Hadamards only report where the rope ends up. All pulling the same way: the rope moves as far as it can. Half and half: it stays exactly in the middle. *Where it breaks:* the "pulls" are amplitudes, and the chance you see is the result **squared** — and nobody pulls one at a time: all inputs pull at once, in a single query.
 
 <Depth level="student">
 
@@ -67,7 +67,7 @@ Applying <M t="H^{\otimes n}" /> and reading the <M t="|0\dots0\rangle" /> ampli
 
 <LinkedFormula
   tex="P(0\dots0) = \Big|\,[[mean: \tfrac{1}{N}\textstyle\sum_x (-1)^{f(x)}]]\,\Big|^2"
-  links={{ mean: { c: 3, label: "mean of the ± bars (dashed line) × √N … read as an amplitude" } }}
+  links={{ mean: { c: 3, label: "mean sign = dashed mean line × √N (the amplitude of |0…0⟩)" } }}
 />
 
 <GroverBars mode="interference" qubits={3} sizable={false} f="00001111" title="Hover the formula: the mean line" />

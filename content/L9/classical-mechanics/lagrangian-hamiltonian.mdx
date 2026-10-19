@@ -18,7 +18,7 @@ realWorld: "Robot arms, satellites and video-game physics engines are programmed
 
 <Hook>
 
-<Dot pose="wave" say="Each orange dot is a different pendulum. Watch the swarm swirl, but never cross itself." />
+<Dot pose="wave" say="Every point in the orange blob is a different pendulum. Watch the blob swirl and stretch. It never tears and never folds over itself." />
 
 <PhaseSpaceFlow autoplay toggle={false} r={0.5} q0={1.2} title="A swarm of pendulums" />
 
@@ -28,13 +28,13 @@ Newton says: find every force, then add them up. In 1788 Lagrange found a shortc
 
 <Play>
 
-Every point on this map is a complete snapshot of a pendulum: its angle <M t="q" /> (across) and its momentum <M t="p" /> (up). Tap the map to drop a new blob of pendulums, then press play.
+Every point on this map is a complete snapshot of a pendulum: its angle <M t="q" /> (across) and its momentum <M t="p" /> (up: how fast it swings, and which way). Tap the map to drop a new blob of pendulums, then press play.
 
 <PhaseSpaceFlow scene />
 
 <Dot pose="point" say="Put the blob above the dashed pink curve. The pendulums stop swinging and loop over the top!" />
 
-Think of the map as a "save game": one point stores everything you need to replay the future. The analogy breaks in one way: this map is not space. A pendulum moves along a curve, but its snapshot moves on a flat sheet of (angle, momentum).
+Think of the map as a "save game": one point stores everything you need to replay the future. Where the analogy breaks: this map is not space. The pendulum swings on a curve; its snapshot moves on a sheet of (angle, momentum) that really wraps round like a tube, because one full turn (2π) brings the angle back to the start.
 
 </Play>
 
@@ -56,7 +56,7 @@ Lagrange's recipe uses the *difference* instead, the **Lagrangian** <M t="L = T 
 
 <M display t="\dot q = \frac{\partial H}{\partial p} = p, \qquad \dot p = -\frac{\partial H}{\partial q} = -\omega^2 \sin q." />
 
-For a spring, <M t="H = \tfrac12 p^2 + \tfrac12\omega^2 q^2" />: the levels are ellipses. Flip the toggle above to see them.
+For a spring, <M t="H = \tfrac12 p^2 + \tfrac12\omega^2 q^2" />: the levels are ellipses. Press **Pendulum ⇄** on the Play map to see them.
 
 </Depth>
 

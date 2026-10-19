@@ -40,7 +40,7 @@ export type WavePacketProps = {
   k0?: number;
   /** Starting centre x₀ (defaults: free 0, box 3, barrier −25). */
   x0?: number;
-  /** Barrier height V₀ (default 1.2) and width a (default 1). */
+  /** Barrier height V₀ (default 1.6: the whole default packet, k₀ = 1.5, σ = 4, has E < V₀, so what gets through really tunnels) and width a (default 1). */
   V0?: number;
   width?: number;
   /** Box only: start in the n-th energy eigenstate instead of a packet (0 = packet, default). */
@@ -91,7 +91,7 @@ function padBox(psi: Psi): Psi {
  * Re ψ), "V" (3 yellow, the potential and energy), "dx" (4 pink, Δx), "dp" (2 green, momentum
  * distribution and Δp).
  */
-export function WavePacket({ title, mode = "free", sigma: s0, k0: k00, x0: xx0, V0: v00 = 1.2, width: a0 = 1, n: n0 = 0, edit = true, autoplay = false, loop = autoplay, task }: WavePacketProps) {
+export function WavePacket({ title, mode = "free", sigma: s0, k0: k00, x0: xx0, V0: v00 = 1.6, width: a0 = 1, n: n0 = 0, edit = true, autoplay = false, loop = autoplay, task }: WavePacketProps) {
   const announce = useAnnounce();
   const D = DEF[mode];
   const [sigma, setSigma] = useState(s0 ?? D.sigma);
@@ -243,7 +243,7 @@ export function WavePacket({ title, mode = "free", sigma: s0, k0: k00, x0: xx0, 
           <Button onClick={() => advance(5)}>+5 time</Button>
           <Button onClick={reset}>Reset</Button>
           <Choice
-            label="Re ψ"
+            label="real part"
             value={showRe}
             options={[
               { id: "off", label: "Hide" },
@@ -292,8 +292,8 @@ export function WavePacket({ title, mode = "free", sigma: s0, k0: k00, x0: xx0, 
       <TaskBanner task={task} done={done} />
       <svg viewBox={`0 0 ${W} ${H1}`} className="w-full" role="img" aria-label={status}>
         <line x1={20} x2={W - 20} y1={base} y2={base} stroke="var(--line)" />
-        {[v0, (v0 + v1) / 2, v1].map((x) => (
-          <text key={x} x={X(x)} y={base + 26} fontSize={22} textAnchor={x === v0 ? "start" : x === v1 ? "end" : "middle"} fill="var(--muted)">
+        {(box ? [0, BOXL / 2, BOXL] : [v0, (v0 + v1) / 2, v1]).map((x) => (
+          <text key={x} x={X(x)} y={base + 26} fontSize={28} textAnchor={box ? "middle" : x === v0 ? "start" : x === v1 ? "end" : "middle"} fill="var(--muted)">
             x = {fmt(x, 1)}
           </text>
         ))}
@@ -306,11 +306,11 @@ export function WavePacket({ title, mode = "free", sigma: s0, k0: k00, x0: xx0, 
         {mode === "barrier" && (
           <g {...lV.props}>
             <rect x={X(0)} y={base - V0 * Escale} width={Math.max(2, X(a) - X(0))} height={V0 * Escale} fill="var(--link-3)" opacity={lV.on ? 0.65 : 0.4} />
-            <text x={X(a) + 6} y={base - V0 * Escale + 22} fontSize={21} fill="var(--link-3)">
+            <text x={X(a) + 6} y={base - V0 * Escale + 22} fontSize={26} fill="var(--link-3)">
               V₀ = {fmt(V0)}
             </text>
             <line x1={20} x2={W - 20} y1={base - E0 * Escale} y2={base - E0 * Escale} stroke="var(--link-3)" strokeDasharray="6 6" opacity={0.8} />
-            <text x={24} y={base - E0 * Escale - 8} fontSize={21} fill="var(--link-3)">
+            <text x={24} y={base - E0 * Escale - 8} fontSize={26} fill="var(--link-3)">
               packet energy E ≈ {fmt(E0, 2)}
             </text>
           </g>
@@ -327,18 +327,18 @@ export function WavePacket({ title, mode = "free", sigma: s0, k0: k00, x0: xx0, 
                 <line x1={l} x2={r} y1={y} y2={y} stroke="var(--link-4)" strokeWidth={lDx.on ? 5 : 3} />
                 <line x1={l} x2={l} y1={y - 8} y2={y + 8} stroke="var(--link-4)" strokeWidth={3} />
                 <line x1={r} x2={r} y1={y - 8} y2={y + 8} stroke="var(--link-4)" strokeWidth={3} />
-                <text x={(l + r) / 2} y={y - 12} fontSize={22} textAnchor="middle" fill="var(--link-4)">
+                <text x={(l + r) / 2} y={y - 10} fontSize={28} textAnchor="middle" fill="var(--link-4)">
                   2Δx
                 </text>
               </>
             );
           })()}
         </g>
-        <text x={box ? X(0) + 10 : W - 24} y={box ? 36 : base - 8} fontSize={22} textAnchor={box ? "start" : "end"} fill="var(--accent)">
+        <text x={box ? X(0) + 10 : W - 24} y={box ? 36 : base - 8} fontSize={28} textAnchor={box ? "start" : "end"} fill="var(--accent)">
           |ψ(x, t)|²
         </text>
         {atEdge && (
-          <text x={W / 2} y={80} fontSize={22} textAnchor="middle" fill="var(--bad)">
+          <text x={W / 2} y={80} fontSize={28} textAnchor="middle" fill="var(--bad)">
             reached the edge of the simulated world — press Reset
           </text>
         )}
@@ -346,7 +346,7 @@ export function WavePacket({ title, mode = "free", sigma: s0, k0: k00, x0: xx0, 
 
       {box ? (
         <svg viewBox={`0 0 ${W} ${H2}`} className="mt-1 w-full" role="img" aria-label={`Energy ladder: levels grow like n squared. Energy ${fmt(Ebox, 3)}.`} {...lV.props}>
-          <text x={20} y={24} fontSize={20} fill="var(--muted)">
+          <text x={20} y={28} fontSize={26} fill="var(--muted)">
             levels Eₙ ∝ n² · bars = share |cₙ|²
           </text>
           {Array.from({ length: 6 }, (_, i) => {
@@ -356,19 +356,19 @@ export function WavePacket({ title, mode = "free", sigma: s0, k0: k00, x0: xx0, 
             return (
               <g key={n}>
                 <line x1={60} x2={300} y1={y} y2={y} stroke="var(--link-3)" strokeWidth={2} />
-                <text x={52} y={y + 6} fontSize={18} textAnchor="end" fill="var(--muted)">
+                <text x={52} y={y + 7} fontSize={22} textAnchor="end" fill="var(--muted)">
                   n={n}
                 </text>
                 <rect x={310} y={y - 5} width={Math.max(0, w * 400)} height={10} rx={3} fill="var(--accent)" />
                 {w > 0.01 && (
-                  <text x={316 + w * 400} y={y + 6} fontSize={17} fill="var(--muted)">
+                  <text x={316 + w * 400} y={y + 6} fontSize={22} fill="var(--muted)">
                     {fmt(w * 100, 0)}%
                   </text>
                 )}
               </g>
             );
           })}
-          <text x={W - 20} y={24} fontSize={20} textAnchor="end" fill="var(--muted)">
+          <text x={W - 20} y={28} fontSize={26} textAnchor="end" fill="var(--muted)">
             higher n: {fmt(Math.max(0, 1 - coef.slice(0, 6).reduce((s, z) => s + z.re ** 2 + z.im ** 2, 0)) * 100, 0)}%
           </text>
         </svg>
@@ -377,34 +377,34 @@ export function WavePacket({ title, mode = "free", sigma: s0, k0: k00, x0: xx0, 
           <line x1={20} x2={W - 20} y1={kb} y2={kb} stroke="var(--line)" />
           <path d={momD} fill="var(--link-2)" fillOpacity={lDp.on ? 0.5 : 0.28} stroke="var(--link-2)" strokeWidth={lDp.on ? 4 : 2.2} {...lDp.props} />
           {[-kv, 0, kv].map((k) => (
-            <text key={k} x={KX(k)} y={kb + 26} fontSize={22} textAnchor={k < 0 ? "start" : k > 0 ? "end" : "middle"} fill="var(--muted)">
+            <text key={k} x={KX(k)} y={kb + 26} fontSize={28} textAnchor={k < 0 ? "start" : k > 0 ? "end" : "middle"} fill="var(--muted)">
               p = {fmt(k, 1)}
             </text>
           ))}
           <g {...lDp.props}>
             <line x1={KX(Math.max(-kv, ms.mean - ms.sd))} x2={KX(Math.min(kv, ms.mean + ms.sd))} y1={36} y2={36} stroke="var(--link-2)" strokeWidth={3} />
-            <text x={KX(ms.mean)} y={24} fontSize={22} textAnchor="middle" fill="var(--link-2)">
+            <text x={KX(ms.mean)} y={24} fontSize={28} textAnchor="middle" fill="var(--link-2)">
               2Δp
             </text>
           </g>
-          <text x={W - 24} y={kb - 8} fontSize={22} textAnchor="end" fill="var(--link-2)">
+          <text x={W - 24} y={kb - 8} fontSize={28} textAnchor="end" fill="var(--link-2)">
             momentum |φ(p)|²
           </text>
         </svg>
       )}
 
-      <svg viewBox={`0 0 ${W} 80`} className="mt-1 w-full" role="img" aria-label={`Uncertainty gauge: Δx times Δp is ${fmt(prod, 3)}; the forbidden zone is below one half.`}>
+      <svg viewBox={`0 0 ${W} 86`} className="mt-1 w-full" role="img" aria-label={`Uncertainty gauge: Δx times Δp is ${fmt(prod, 3)}; the forbidden zone is below one half.`}>
         <rect x={GX(0)} y={18} width={GX(0.5) - GX(0)} height={16} fill="var(--bad)" opacity={0.35} />
         <rect x={GX(0.5)} y={18} width={GX(3) - GX(0.5)} height={16} fill="var(--line)" opacity={0.4} />
         <line x1={GX(0.5)} x2={GX(0.5)} y1={10} y2={42} stroke="var(--bad)" strokeWidth={2} />
         <polygon points={`${GX(prod)},16 ${GX(prod) - 9},2 ${GX(prod) + 9},2`} fill="var(--accent)" />
-        <text x={GX(0.25)} y={62} fontSize={20} textAnchor="middle" fill="var(--bad)">
+        <text x={GX(0.25)} y={68} fontSize={26} textAnchor="middle" fill="var(--bad)">
           forbidden
         </text>
-        <text x={GX(0.5) + 6} y={62} fontSize={20} fill="var(--muted)">
+        <text x={GX(0.5) + 6} y={68} fontSize={26} fill="var(--muted)">
           ħ/2
         </text>
-        <text x={GX(3) - 2} y={62} fontSize={20} textAnchor="end" fill="var(--muted)">
+        <text x={GX(3) - 2} y={68} fontSize={26} textAnchor="end" fill="var(--muted)">
           Δx·Δp = {fmt(prod, 3)}
         </text>
       </svg>
