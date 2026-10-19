@@ -45,7 +45,7 @@ export function useSvgUnits(ref: React.RefObject<SVGSVGElement | null>) {
 export function Choice<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: { id: T; label: string }[]; onChange: (v: T) => void }) {
   return (
     <div role="group" aria-label={label} className="flex flex-wrap items-center gap-1.5">
-      <span className="mr-1 text-xs uppercase tracking-wider text-muted">{label}</span>
+      <span className="mr-1 text-xs tracking-wider text-muted">{label}</span>
       {options.map((o) => (
         <button
           key={o.id}
