@@ -15,7 +15,7 @@ sources:
   - "C. Nayak, S. Simon, A. Stern, M. Freedman, S. Das Sarma, Non-Abelian anyons and topological quantum computation, Rev. Mod. Phys. 80 (2008) 1083"
   - "Colin Adams, The Knot Book (AMS, 2004), ch. 6 (the bracket polynomial)"
   - "Wikipedia: Jones polynomial (https://en.wikipedia.org/wiki/Jones_polynomial)"
-realWorld: "Quantum-computer companies are building qubits from anyons, because information stored in a braid cannot be jostled loose by noise. Abelian anyons have been seen in the fractional quantum Hall effect (direct braiding evidence came in 2020), and the Jones polynomial is also used to classify knotted DNA and proteins."
+realWorld: "Some quantum-computer companies are trying to build qubits from non-abelian anyons, because information stored in a braid would be very hard for local noise to jostle loose; no such qubit has been convincingly demonstrated yet. Abelian anyons have been seen in the fractional quantum Hall effect (direct braiding evidence came in 2020), and the Jones polynomial is also used to classify knotted DNA and proteins."
 ---
 
 <Hook>
@@ -50,7 +50,7 @@ Kauffman found a recipe. Undo each crossing in one of two ways, weight the ways 
 
 <BraidAnyons strands={2} word={[1, 1, 1]} title="The trefoil: computed live" />
 
-Analogy: a knot's fingerprint. **Where it breaks:** different fingerprints prove two knots differ, but equal fingerprints do not prove they are the same — some knots share a Jones polynomial.
+Analogy: a knot's fingerprint. **Where it breaks:** different fingerprints prove two knots differ, but equal fingerprints do not prove they are the same — some different knots share a Jones polynomial. Whether *any* real knot has the same polynomial as the unknot is still an open question.
 
 <Depth level="student">
 
@@ -62,7 +62,7 @@ Analogy: a knot's fingerprint. **Where it breaks:** different fingerprints prove
 
 **Braid group and Kauffman bracket.** <M t="B_n" /> has generators <M t="\sigma_1,\dots,\sigma_{n-1}" /> with <M t="\sigma_i\sigma_{i+1}\sigma_i = \sigma_{i+1}\sigma_i\sigma_{i+1}" /> and <M t="\sigma_i\sigma_j = \sigma_j\sigma_i" /> for <M t="|i-j| \ge 2" />; the configuration space of <M t="n" /> unordered points in <M t="\mathbb{R}^2" /> has <M t="\pi_1 = B_n" />, whereas in <M t="\mathbb{R}^3" /> it is the symmetric group. Every link is a braid closure (Alexander), and two braids give the same link iff related by conjugation and stabilisation (Markov). The bracket <M t="\langle D\rangle = \sum_S A^{a(S) - b(S)} d^{|S| - 1}" /> is invariant under Reidemeister II and III but picks up <M t="-A^{\pm 3}" /> under I, so <M t="(-A^3)^{-w(D)}\langle D\rangle" /> is a link invariant; at <M t="A = t^{-1/4}" /> it is Jones's <M t="V_L(t)" />.
 
-**Topological quantum computation.** Ground states of a topological phase on a surface form the TQFT state space; braiding anyons acts by the representation of <M t="B_n" /> coming from <M t="U_q(\mathfrak{sl}_2)" /> at a root of unity. For Fibonacci anyons (<M t="q = e^{2\pi i/5}" />) the image is dense, so braiding is universal (Freedman–Larsen–Wang 2002), and approximating <M t="V_L(e^{2\pi i/k})" /> is BQP-complete (Aharonov–Jones–Landau 2006). Kitaev's toric code — the quantum error-correcting code — is the simplest topological phase, with abelian anyons <M t="e, m" /> of mutual braiding phase <M t="-1" />.
+**Topological quantum computation.** Ground states of a topological phase on a surface form the TQFT state space; braiding anyons acts by the representation of <M t="B_n" /> coming from <M t="U_q(\mathfrak{sl}_2)" /> at a root of unity. For Fibonacci anyons (<M t="q = e^{2\pi i/5}" />) the image is dense, so braiding is universal (Freedman–Larsen–Wang 2002). A quantum computer can approximate <M t="V_L(e^{2\pi i/k})" /> efficiently (Aharonov–Jones–Landau 2006), and for plat closures with <M t="k \ge 5" /> this approximation problem is BQP-complete. Kitaev's toric code — a quantum error-correcting code — is one of the simplest topological phases, with abelian anyons <M t="e, m" /> of mutual braiding phase <M t="-1" />.
 
 </Depth>
 

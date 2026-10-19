@@ -125,17 +125,17 @@ export function TDuality({ R: R0 = 2, n: n0 = 1, w: w0 = 1, title = "T-duality: 
         {panel(300, 1 / R, w, n, `radius 1/R = ${fmt(1 / R)}`)}
       </svg>
       <div className="mt-2 grid items-center gap-3 sm:grid-cols-[3fr_2fr]">
-        <svg viewBox="0 0 300 200" className="w-full" role="img" aria-label={`Spectra up to M² = ${EMAX}: ${levels.a.length} levels at R and ${levels.b.length} at 1/R, ${same ? "identical" : "different"}`}>
+        <svg viewBox="0 0 300 212" className="w-full" role="img" aria-label={`Spectra up to M² = ${EMAX}: ${levels.a.length} levels at R and ${levels.b.length} at 1/R, ${same ? "identical" : "different"}`}>
           <line x1={30} y1={15} x2={30} y2={190} stroke="var(--line)" />
-          <text x={2} y={12} fontSize={10} fill="var(--muted)">
+          <text x={2} y={12} fontSize={12} fill="var(--muted)">
             M²
           </text>
           {bar(44, mom, wind)}
           {bar(82, wind, mom)}
-          <text x={57} y={199} fontSize={9} textAnchor="middle" fill="var(--muted)">
+          <text x={57} y={207} fontSize={12} textAnchor="middle" fill="var(--muted)">
             R
           </text>
-          <text x={95} y={199} fontSize={9} textAnchor="middle" fill="var(--muted)">
+          <text x={95} y={207} fontSize={12} textAnchor="middle" fill="var(--muted)">
             1/R
           </text>
           {E <= EMAX && <line x1={40} x2={112} y1={yOf(E)} y2={yOf(E)} stroke="var(--link-3)" strokeWidth={L.E.on ? 3 : 1.5} {...L.E.props} />}
@@ -146,11 +146,11 @@ export function TDuality({ R: R0 = 2, n: n0 = 1, w: w0 = 1, title = "T-duality: 
               </g>
             )),
           )}
-          <text x={170} y={199} fontSize={9} textAnchor="middle" fill="var(--muted)">
-            all levels, R
+          <text x={170} y={207} fontSize={12} textAnchor="middle" fill="var(--muted)">
+            levels, R
           </text>
-          <text x={250} y={199} fontSize={9} textAnchor="middle" fill="var(--muted)">
-            all levels, 1/R
+          <text x={250} y={207} fontSize={12} textAnchor="middle" fill="var(--muted)">
+            levels, 1/R
           </text>
         </svg>
         <div className="space-y-1 text-sm">

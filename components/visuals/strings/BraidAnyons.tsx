@@ -180,10 +180,10 @@ export function BraidAnyons({ strands: n0 = 3, word: w0 = [1, 1, 1], closure: c0
           <div role="group" aria-label="Swap neighbouring particles" className="flex flex-wrap items-center gap-1.5">
             <span className="mr-1 text-sm text-muted">swap</span>
             {Array.from({ length: n - 1 }, (_, i) => i + 1).flatMap((i) => [
-              <button key={`p${i}`} type="button" disabled={c >= maxC} onClick={() => push(i)} aria-label={`σ${SUB[i]}: slot ${i} passes over slot ${i + 1}`} className="min-h-9 min-w-11 rounded-lg border border-line px-2 py-1 font-mono text-sm hover:border-accent disabled:opacity-40">
+              <button key={`p${i}`} type="button" disabled={c >= maxC} onClick={() => push(i)} aria-label={`σ${SUB[i]}: slot ${i} passes over slot ${i + 1}`} className="min-h-11 min-w-11 rounded-lg border border-line px-2 py-1 font-mono text-sm hover:border-accent disabled:opacity-40">
                 σ{SUB[i]}
               </button>,
-              <button key={`m${i}`} type="button" disabled={c >= maxC} onClick={() => push(-i)} aria-label={`σ${SUB[i]}⁻¹: slot ${i} passes under slot ${i + 1}`} className="min-h-9 min-w-11 rounded-lg border border-line px-2 py-1 font-mono text-sm hover:border-accent disabled:opacity-40">
+              <button key={`m${i}`} type="button" disabled={c >= maxC} onClick={() => push(-i)} aria-label={`σ${SUB[i]}⁻¹: slot ${i} passes under slot ${i + 1}`} className="min-h-11 min-w-11 rounded-lg border border-line px-2 py-1 font-mono text-sm hover:border-accent disabled:opacity-40">
                 σ{SUB[i]}⁻¹
               </button>,
             ])}

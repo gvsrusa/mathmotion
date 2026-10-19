@@ -102,11 +102,11 @@ export function GardenHose({ R: R0 = 0.6, zoom: z0 = 0, E: E0 = 4, ladder = true
             {r > 8 && (
               <>
                 <line x1={ex} y1={cy} x2={ex} y2={cy - r} stroke="var(--accent)" strokeWidth={1.5} strokeDasharray="3 2" />
-                <text x={ex + 5} y={cy - r / 2} fontSize={13} fill="var(--accent)">
+                <text x={ex + 5} y={cy - r / 2} fontSize={15} fill="var(--accent)">
                   R
                 </text>
                 <circle cx={ant.x} cy={ant.y} r={Math.min(7, 2 + r / 10)} fill="var(--accent)" />
-                <text x={ex + rx + 10} y={cy - r - 8} fontSize={13} fill="var(--muted)">
+                <text x={ex + rx + 10} y={cy - r - 8} fontSize={15} fill="var(--muted)">
                   Dot can walk around the circle
                 </text>
               </>
@@ -116,12 +116,12 @@ export function GardenHose({ R: R0 = 0.6, zoom: z0 = 0, E: E0 = 4, ladder = true
           <>
             <line x1={ex} y1={cy} x2={W - 10} y2={cy} stroke="var(--ink)" strokeWidth={2} />
             <circle cx={ex + ((phi / (2 * Math.PI)) * (W - ex - 20))} cy={cy} r={4} fill="var(--accent)" />
-            <text x={ex} y={cy - 14} fontSize={13} fill="var(--muted)">
-              looks like a line: Dot can only go left or right
+            <text x={ex} y={cy - 14} fontSize={15} fill="var(--muted)">
+              a line: Dot can only go left or right
             </text>
           </>
         )}
-        <text x={10} y={154} fontSize={13} fill="var(--muted)" className="font-mono">
+        <text x={10} y={154} fontSize={15} fill="var(--muted)" className="font-mono">
           zoom ×{mag} · R = {fmt(R)}
         </text>
       </svg>

@@ -173,7 +173,7 @@ export function SpringMattress({ title, beads = 8, mode: mode0 = "pluck", modes 
             ) : (
               <>
                 <span style={{ color: "var(--accent)" }} {...(nL.props as React.HTMLAttributes<HTMLSpanElement>)}>{fockKet(occ)}</span>
-                <span className="text-muted"> · {total} quanta · E − E₀ = {fmt(eAbove, 3)} ħω₀</span>
+                <span className="text-muted"> · {total} quanta · E − E₀ = {fmt(eAbove, 3)} ħ (k = m = 1)</span>
               </>
             )}
           </p>
@@ -226,7 +226,7 @@ export function SpringMattress({ title, beads = 8, mode: mode0 = "pluck", modes 
           </g>
         ))}
         {mode === "quanta" && total === 0 && (
-          <text x={W / 2} y={H - 10} textAnchor="middle" fontSize={12} fill="var(--link-3)" className="font-mono" {...(halfL.props as React.SVGProps<SVGTextElement>)}>
+          <text x={W / 2} y={H - 8} textAnchor="middle" fontSize={14} fill="var(--link-3)" className="font-mono" {...(halfL.props as React.SVGProps<SVGTextElement>)}>
             vacuum: still jiggling (zero-point ½ħω per mode)
           </text>
         )}
@@ -240,7 +240,7 @@ export function SpringMattress({ title, beads = 8, mode: mode0 = "pluck", modes 
               <svg viewBox="-2 0 44 24" className="w-full" aria-hidden {...(modeL.props as React.SVGProps<SVGSVGElement>)} data-link-el="mode">
                 <polyline points={pts} fill="none" stroke="var(--link-2)" strokeWidth={modeL.on ? 3 : 1.6} />
               </svg>
-              <span className="flex flex-col items-center font-mono text-[10px] leading-tight sm:flex-row sm:text-xs" style={{ color: "var(--link-1)", fontWeight: omL.on ? 700 : 400 }} {...(omL.props as React.HTMLAttributes<HTMLSpanElement>)} data-link-el="omega">
+              <span className="flex flex-col items-center font-mono text-[11px] leading-tight sm:flex-row sm:text-xs" style={{ color: "var(--link-1)", fontWeight: omL.on ? 700 : 400 }} {...(omL.props as React.HTMLAttributes<HTMLSpanElement>)} data-link-el="omega">
                 <span>ω{k + 1}</span>
                 <span className="hidden sm:inline">=</span>
                 <span>{fmt(w, 2)}</span>
@@ -257,9 +257,9 @@ export function SpringMattress({ title, beads = 8, mode: mode0 = "pluck", modes 
                     ))}
                   </div>
                   <span className="font-mono text-xs" style={{ color: "var(--accent)" }}>n={occ[k]}</span>
-                  <div className="flex flex-col gap-1">
-                    <button type="button" aria-label={`Add a quantum to mode ${k + 1}`} onClick={() => changeOcc(k, 1)} className="h-7 w-7 rounded border border-line text-sm hover:border-accent">+</button>
-                    <button type="button" aria-label={`Remove a quantum from mode ${k + 1}`} onClick={() => changeOcc(k, -1)} className="h-7 w-7 rounded border border-line text-sm hover:border-accent">−</button>
+                  <div className="flex w-full flex-col items-center gap-1">
+                    <button type="button" aria-label={`Add a quantum to mode ${k + 1}`} onClick={() => changeOcc(k, 1)} className="h-11 w-full max-w-11 rounded border border-line text-sm hover:border-accent">+</button>
+                    <button type="button" aria-label={`Remove a quantum from mode ${k + 1}`} onClick={() => changeOcc(k, -1)} className="h-11 w-full max-w-11 rounded border border-line text-sm hover:border-accent">−</button>
                   </div>
                 </>
               )}

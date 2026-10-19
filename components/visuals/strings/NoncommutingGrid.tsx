@@ -133,7 +133,7 @@ export function NoncommutingGrid({
         return (
           <g key={k}>
             <circle cx={x} cy={y} r={on ? 11 : 6} fill={on ? color : "var(--surface)"} stroke={on ? color : "var(--muted)"} strokeWidth={link.on ? 3 : 1.5} />
-            <text x={cx + 70 * Math.cos(th)} y={90 - 70 * Math.sin(th) + 4} textAnchor="middle" fontSize={10} fill="var(--muted)">
+            <text x={cx + 70 * Math.cos(th)} y={90 - 70 * Math.sin(th) + 4} textAnchor="middle" fontSize={14} fill="var(--muted)">
               {k}
             </text>
             {on && (
@@ -150,7 +150,7 @@ export function NoncommutingGrid({
           </g>
         );
       })}
-      <text x={cx} y={176} textAnchor="middle" fontSize={12} fill={color}>
+      <text x={cx} y={178} textAnchor="middle" fontSize={15} fill={color}>
         {label}
       </text>
     </g>
@@ -221,8 +221,8 @@ export function NoncommutingGrid({
               <span style={{ color: "var(--link-1)" }}>A then B</span> vs <span style={{ color: "var(--link-2)" }}>B then A</span>
             </p>
             <div className="flex flex-wrap items-end gap-3">
-              <MatView m={AB} color="var(--link-1)" label="B·A" />
-              <MatView m={BA} color="var(--link-2)" label="A·B" />
+              <MatView m={AB} color="var(--link-1)" label="A then B" />
+              <MatView m={BA} color="var(--link-2)" label="B then A" />
               <span {...L.comm.props}>
                 <MatView m={C} color="var(--accent)" label="difference" />
               </span>

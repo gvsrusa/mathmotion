@@ -147,8 +147,8 @@ export function LatticeZoom({ title, K: K0 = 0.3, level: lv0 = 0, control = true
                   <rect width={SZ} height={SZ} fill="var(--surface)" stroke="var(--line)" strokeWidth={6} />
                   <path d={paths[i]} fill="var(--ink)" fillOpacity={0.85} />
                 </svg>
-                <span className="font-mono text-[10px] leading-none text-muted sm:text-xs"><span className="sr-only">Level {i}: </span>{lv.M}×{lv.M}</span>
-                <span className="font-mono text-[10px] leading-none sm:text-xs">{fmt(stats[i].a * 100, 0)}%</span>
+                <span className="font-mono text-[11px] leading-none text-muted sm:text-xs"><span className="sr-only">Level {i}: </span>{lv.M}×{lv.M}</span>
+                <span className="font-mono text-[11px] leading-none sm:text-xs">{fmt(stats[i].a * 100, 0)}%</span>
               </button>
             ))}
           </div>
@@ -158,15 +158,15 @@ export function LatticeZoom({ title, K: K0 = 0.3, level: lv0 = 0, control = true
               {[0, 0.25, 0.5, 0.75, 1].map((t) => (
                 <g key={t}>
                   <line x1={kx(t)} x2={kx(t)} y1={40} y2={48} stroke="var(--muted)" />
-                  <text x={kx(t)} y={62} textAnchor="middle" fontSize={10} fill="var(--muted)" className="font-mono">{t === 1 ? "1+" : t}</text>
+                  <text x={kx(t)} y={62} textAnchor="middle" fontSize={12} fill="var(--muted)" className="font-mono">{t === 1 ? "1+" : t}</text>
                 </g>
               ))}
               <g {...(fixL.props as React.SVGProps<SVGGElement>)} data-link-el="fixed">
                 <line x1={kx(ISING_KC)} x2={kx(ISING_KC)} y1={30} y2={52} stroke="var(--link-3)" strokeWidth={fixL.on ? 3.5 : 2} />
-                <text x={kx(ISING_KC)} y={24} textAnchor="middle" fontSize={10} fill="var(--link-3)" className="font-mono">K_c</text>
+                <text x={kx(ISING_KC)} y={24} textAnchor="middle" fontSize={12} fill="var(--link-3)" className="font-mono">K_c</text>
               </g>
-              <text x={kx(0)} y={24} fontSize={10} fill="var(--muted)" className="font-mono">random</text>
-              <text x={kx(1)} y={24} textAnchor="end" fontSize={10} fill="var(--muted)" className="font-mono">ordered</text>
+              <text x={kx(0)} y={24} fontSize={12} fill="var(--muted)" className="font-mono">random</text>
+              <text x={kx(1)} y={24} textAnchor="end" fontSize={12} fill="var(--muted)" className="font-mono">ordered</text>
               <g {...(flowL.props as React.SVGProps<SVGGElement>)} data-link-el="flow">
                 {stats.slice(0, -1).map((s, i) => {
                   const a = kx(s.keff), b = kx(stats[i + 1].keff);

@@ -24,7 +24,7 @@ const DOORS: Door[] = [
     field: "computer science",
     kid: "If an answer is quick to CHECK (like a finished sudoku), is it always quick to FIND?",
     claim: "Is every problem whose solutions can be verified in polynomial time also solvable in polynomial time?",
-    status: "Open. Most experts bet P ≠ NP; internet encryption quietly relies on it.",
+    status: "Open. Most experts bet P ≠ NP; internet encryption quietly relies on it (and on even stronger, unproved guesses).",
   },
   {
     id: 2,
@@ -58,7 +58,7 @@ const DOORS: Door[] = [
     short: "Navier–Stokes",
     name: "Navier–Stokes smoothness",
     field: "PDE / fluids",
-    kid: "Could swirling water ever spin up infinitely fast in a single point, from a perfectly calm start?",
+    kid: "Could swirling water ever spin up infinitely fast at a single point, starting from a perfectly smooth flow?",
     claim: "Do smooth initial conditions in 3D always give smooth solutions for all time (or can they blow up)?",
     status: "Open. Settled in 2D; in 3D, weak solutions exist (Leray, 1934) but smoothness is unknown.",
   },
@@ -69,7 +69,7 @@ const DOORS: Door[] = [
     field: "number theory",
     kid: "Does a curve have infinitely many fraction-points? Count its points mod each prime and the answer leaks out.",
     claim: "The rank of the group of rational points of an elliptic curve equals the order of vanishing of its L-function L(E, s) at s = 1.",
-    status: "Open. Proved for analytic rank 0 and 1 (Gross–Zagier, Kolyvagin).",
+    status: "Open. The rank part is proved when L(E, s) vanishes to order 0 or 1 at s = 1 (Gross–Zagier, Kolyvagin).",
   },
   {
     id: 7,

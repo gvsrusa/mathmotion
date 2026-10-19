@@ -38,8 +38,8 @@ export type ProofStepperProps = {
  * ⊢, the claim below). Middle: the tactic buttons — every one is always available, so you can try a
  * wrong move and read the error. Right: the Lean source being written and the kernel's verdict. Here
  * + is defined by recursion on the right (n + 0 = n, n + succ m = succ (n + m)), so n + 0 = n is rfl
- * but 0 + n = n needs induction. `sorry` closes a goal without proof — the kernel then rejects the
- * whole theorem. "Watch" replays a correct proof step by step.
+ * but 0 + n = n needs induction. `sorry` closes a goal without proof — the theorem then depends on the axiom sorryAx and
+ * does not count as proved. "Watch" replays a correct proof step by step.
  * Links: "goal" (slot 5, the claim after ⊢), "hyp" (slot 1, hypotheses / ih), "tactic" (slot 2, the
  * Lean script), "kernel" (slot 3, the kernel verdict).
  */
@@ -80,7 +80,7 @@ export function ProofStepper({ puzzles, start, watch = true, title, task }: Proo
     }
     setHist([...h, { st: r.state, tac }]);
     const v = kernelVerdict(r.state);
-    const extra = v === "accepted" ? " No goals. Kernel: accepted ✓" : v === "rejected" ? " No goals, but the kernel rejects: declaration uses 'sorry'." : "";
+    const extra = v === "accepted" ? " No goals. Kernel: accepted ✓" : v === "rejected" ? " No goals, but Lean warns: declaration uses 'sorry', so the theorem is not proved." : "";
     setMsg({ ok: v !== "rejected", text: r.msg + extra });
     announce(r.msg + extra);
     if (v === "accepted") setSolved((s) => new Set(s).add(pid));
@@ -117,7 +117,7 @@ export function ProofStepper({ puzzles, start, watch = true, title, task }: Proo
   return (
     <Frame
       title={title ?? "A proof, checked step by step"}
-      desc={`Theorem ${P.label}. ${verdict === "accepted" ? "Kernel accepted the proof." : verdict === "rejected" ? "Kernel rejected: uses sorry." : `${st.goals.length} goal(s) open; current goal ${goal ? showGoal(goal) : ""}.`}`}
+      desc={`Theorem ${P.label}. ${verdict === "accepted" ? "Kernel accepted the proof." : verdict === "rejected" ? "Not proved: the proof uses sorry." : `${st.goals.length} goal(s) open; current goal ${goal ? showGoal(goal) : ""}.`}`}
       controls={
         <>
           <Choice label="theorem" value={pid} options={list.map((p) => ({ id: p.id, label: `${solved.has(p.id) ? "✓ " : ""}${p.label}` }))} onChange={reset} />
@@ -127,7 +127,7 @@ export function ProofStepper({ puzzles, start, watch = true, title, task }: Proo
                 key={t}
                 type="button"
                 onClick={() => apply(t)}
-                className={`rounded-lg border px-2.5 py-1 font-mono text-sm hover:border-accent ${t === "sorry" ? "border-dashed border-line text-muted" : "border-line"}`}
+                className={`min-h-11 rounded-lg border px-2.5 py-1 font-mono text-sm hover:border-accent ${t === "sorry" ? "border-dashed border-line text-muted" : "border-line"}`}
               >
                 {leanName[t]}
               </button>
@@ -211,7 +211,7 @@ export function ProofStepper({ puzzles, start, watch = true, title, task }: Proo
           >
             <p className="mb-1 text-xs uppercase tracking-widest text-muted">kernel</p>
             <p style={{ color: verdict === "accepted" ? "var(--ok)" : verdict === "rejected" ? "var(--bad)" : "var(--link-3)", fontWeight: Lk.on ? 700 : 400 }}>
-              {verdict === "accepted" ? "✓ accepted: every step re-checked" : verdict === "rejected" ? "✗ rejected: declaration uses 'sorry'" : `… waiting: ${st.goals.length} goal(s) open`}
+              {verdict === "accepted" ? "✓ accepted: every step re-checked" : verdict === "rejected" ? "✗ not proved: declaration uses 'sorry'" : `… waiting: ${st.goals.length} goal(s) open`}
             </p>
             <p className="mt-1 text-xs text-muted">{refused} move(s) refused so far — errors are the checker doing its job.</p>
           </div>

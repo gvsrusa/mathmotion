@@ -15,16 +15,16 @@ sources:
   - "Edward Witten, Supersymmetry and Morse theory, J. Differential Geom. 17 (1982) 661–692"
   - "K. Hori et al., Mirror Symmetry (Clay Mathematics Monographs 1, AMS, 2003)"
   - "Wikipedia: T-duality (https://en.wikipedia.org/wiki/T-duality)"
-realWorld: "Mirror symmetry turned a physics coincidence into a counting machine: in 1991 it predicted that a famous 3-D shape (the quintic) contains exactly 609,250 conics and 317,206,375 twisted cubics — numbers later proven by mathematicians. Dualities are now a standard trick: when a problem is hard on one side, physicists solve it on the other."
+realWorld: "Mirror symmetry turned a physics coincidence into a counting machine: in 1991 it reproduced the known count of 609,250 conics on a famous 6-dimensional shape (the quintic) and predicted 317,206,375 twisted cubics. Mathematicians' own computer count first disagreed — until they found a bug in their program, and the prediction was confirmed. Dualities are now a standard trick: when a problem is hard on one side, physicists solve it on the other."
 ---
 
 <Hook>
 
-<Dot pose="wave" say="A giant circle and a tiny circle. Same music? Listen to the levels on the right." />
+<Dot pose="wave" say="A giant circle and a tiny circle. Do they play the same notes? Compare their energy levels." />
 
 <TDuality R={2} n={1} w={1} title="Two circles, one physics" />
 
-Put a loop of string on a circle. On the left the circle has radius <M t="R" />; on the right, <M t="1/R" />. Every energy level matches, rung for rung. Physics cannot tell a big circle from a small one.
+Put a loop of string on a circle. On the left the circle has radius <M t="R" />; on the right, <M t="1/R" />. Every energy level matches, rung for rung. A string cannot tell a big circle from a small one.
 
 </Hook>
 
@@ -54,7 +54,7 @@ Analogy: one song written in two keys. **Where it breaks:** a particle can only 
 
 <Depth level="student">
 
-**Supersymmetry.** The string theories that work need **supersymmetry**: every boson (force carrier, like the photon) has a fermion partner (matter-like, like the electron) of the same mass. An operator <M t="Q" /> turns bosons into fermions, and its square is the energy: <M t="\{Q, Q^\dagger\} = H" />. So energies are never negative, and every state with <M t="E > 0" /> comes in a boson–fermion pair. No partner has been seen yet, so if supersymmetry is real it must be broken at today's energies.
+**Supersymmetry.** The string theories with matter particles (superstrings) need **supersymmetry**: every boson (like the photon) has a fermion partner (the hypothetical *photino*), and every fermion (like the electron) has a boson partner (the *selectron*), of the same mass. An operator <M t="Q" /> turns bosons into fermions, and its square is the energy: <M t="\{Q, Q^\dagger\} = H" />. So energies are never negative, and every state with <M t="E > 0" /> comes in a boson–fermion pair. No partner has been seen yet, so if supersymmetry is real it must be broken at today's energies.
 
 </Depth>
 
@@ -62,11 +62,11 @@ Dualities go further. Two completely different Calabi–Yau shapes <M t="X" /> a
 
 <Depth level="rigorous">
 
-**T-duality, precisely.** For a closed bosonic string on <M t="S^1_R" /> (with <M t="\alpha' = 1" />), <M t="M^2 = \frac{n^2}{R^2} + w^2R^2 + 2(N + \tilde N - 2)" /> with level matching <M t="N - \tilde N = nw" />. The map <M t="R \mapsto 1/R" />, <M t="n \leftrightarrow w" />, which on the worldsheet flips the sign of the right-moving coordinate <M t="X_R \mapsto -X_R" />, preserves both, and it is an exact symmetry of the full interacting theory (it even exchanges type IIA and IIB). <M t="R = 1" /> is a fixed point with enhanced <M t="SU(2)\times SU(2)" /> symmetry.
+**T-duality, precisely.** For a closed bosonic string on <M t="S^1_R" /> (with <M t="\alpha' = 1" />), <M t="M^2 = \frac{n^2}{R^2} + w^2R^2 + 2(N + \tilde N - 2)" /> with level matching <M t="N - \tilde N = nw" />. The map <M t="R \mapsto 1/R" />, <M t="n \leftrightarrow w" />, which on the worldsheet flips the sign of the right-moving coordinate <M t="X_R \mapsto -X_R" />, preserves both. It holds to all orders in string perturbation theory (with the string coupling rescaled) and is believed to be exact; for superstrings it even exchanges type IIA and IIB. <M t="R = 1" /> is a fixed point with enhanced <M t="SU(2)\times SU(2)" /> symmetry.
 
 **Witten index.** In supersymmetric quantum mechanics, <M t="H = \{Q, Q^\dagger\}" />, <M t="Q^2 = 0" />, nonzero-energy states pair up, so <M t="\operatorname{Tr}(-1)^F" /> counts only zero-energy states and is deformation-invariant. For the sigma model on a manifold <M t="M" /> it equals <M t="\chi(M)" />, giving Witten's proof of the Morse inequalities.
 
-**Mirror symmetry.** Mirror pairs satisfy <M t="h^{1,1}(X) = h^{2,1}(\check X)" />, exchanging complex-structure and Kähler moduli (the A- and B-models). Candelas–de la Ossa–Green–Parkes computed period integrals on the mirror quintic and predicted the genus-0 Gromov–Witten counts <M t="n_1 = 2875" />, <M t="n_2 = 609250" />, <M t="n_3 = 317206375" />; Givental and Lian–Liu–Yau proved the formula (1996–97). Kontsevich's homological mirror symmetry conjectures <M t="D^b\mathrm{Coh}(X) \simeq D^\pi\mathrm{Fuk}(\check X)" />.
+**Mirror symmetry.** Mirror pairs satisfy <M t="h^{1,1}(X) = h^{2,1}(\check X)" />, exchanging complex-structure and Kähler moduli (the A- and B-models). Candelas–de la Ossa–Green–Parkes computed period integrals on the mirror quintic and predicted the genus-0 Gromov–Witten counts <M t="n_1 = 2875" />, <M t="n_2 = 609250" />, <M t="n_3 = 317206375" />; Givental and Lian–Liu–Yau proved the formula (1996–97). Kontsevich's homological mirror symmetry conjectures <M t="D^b\mathrm{Coh}(X) \simeq D^\pi\mathrm{Fuk}(\check X)" />; it is proved in some cases (e.g. Seidel for the quartic surface, Sheridan for Calabi–Yau hypersurfaces in projective space) but open in general.
 
 </Depth>
 

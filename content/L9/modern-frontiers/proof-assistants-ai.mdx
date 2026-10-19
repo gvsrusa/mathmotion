@@ -15,7 +15,7 @@ sources:
   - "The mathlib Community, The Lean mathematical library, CPP 2020"
   - "Google DeepMind, AI achieves silver-medal standard solving International Mathematical Olympiad problems (July 2024, https://deepmind.google/discover/blog/ai-solves-imo-problems-at-silver-medal-level/)"
   - "T. Hales et al., A formal proof of the Kepler conjecture, Forum Math. Pi 5 (2017) e2"
-realWorld: "Formal proofs already guard real systems: the seL4 operating-system kernel and the CompCert C compiler are proved correct, and chip makers verify floating-point units. In mathematics, Lean's mathlib holds over a hundred thousand theorems, and AI systems that write Lean proofs can be trusted exactly because the kernel re-checks everything they produce."
+realWorld: "Formal proofs already guard real systems: the seL4 operating-system kernel and the CompCert C compiler are proved correct, and chip makers verify floating-point units. In mathematics, Lean's mathlib holds over a hundred thousand theorems, and AI systems that write Lean proofs can be trusted exactly because the kernel re-checks every step they produce (people still check that the theorem statement is the right one)."
 ---
 
 <Hook>
@@ -46,11 +46,11 @@ Pick **n + 0 = n** and press **rfl**: accepted at once. Now go back to **0 + n =
 
 <ProofStepper start="succ_add" puzzles={["zero_add", "succ_add"]} title="Induction on the right argument" />
 
-**The kernel.** Tactics are helpers that build a proof term; a small kernel re-checks that term. Press **sorry** and the goal vanishes, but the kernel then rejects the theorem. That small, trusted core is what makes the whole system reliable.
+**The kernel.** Tactics are helpers that build a proof term; a small kernel re-checks that term. Press **sorry** and the goal vanishes, but Lean flags the theorem: it now rests on an unproved IOU (the axiom sorryAx), so it does not count as proved. That small, trusted core is what makes the whole system reliable.
 
 <Depth level="student">
 
-**AI meets the kernel.** A language model can propose the next tactic, or a whole proof. Most suggestions fail; the kernel says so instantly, and the model tries again. In 2024 DeepMind's AlphaProof found Lean proofs of three IMO problems this way (with AlphaGeometry 2, four of six: silver-medal level). Hallucinations are harmless when every claim must pass the checker.
+**AI meets the kernel.** A language model can propose the next tactic, or a whole proof. Most suggestions fail; the kernel says so instantly, and the model tries again. In 2024 DeepMind's AlphaProof found Lean proofs of three IMO problems this way (with AlphaGeometry 2, four of six: silver-medal level); in 2025 several AI systems reached gold-medal level. Hallucinated steps are harmless when every step must pass the checker — but a human still has to check that the *statement* the AI proved says what we meant.
 
 </Depth>
 
@@ -87,6 +87,6 @@ The **de Bruijn criterion**: a system is trustworthy if its proofs can be checke
 
 <Exercise kind="number" prompt="How many tactics does the proof of $0 + n = n$ here need (induction, then each case)?" answer={4} hint="induction; rfl for zero; then two rewrites for the successor case." explain="induction · rfl · rw [Nat.add_succ] · rw [ih] — four tactics." />
 
-<Exercise kind="choice" prompt="An AI writes a 500-line Lean proof that uses **sorry** once. What does the kernel say?" choices={["Accepted: 499 lines are correct", "Rejected: the theorem depends on an unproved step", "Accepted, with a 0.2% error", "It asks the AI to try harder"]} answer={1} hint="sorry is an IOU, not a proof." explain="The declaration depends on the axiom sorryAx, so it is not accepted as a proof — however good the other lines are." />
+<Exercise kind="choice" prompt="An AI writes a 500-line Lean proof that uses **sorry** once. What does Lean say?" choices={["Proved: 499 lines are correct", "Not proved: Lean flags that the theorem depends on an unproved step", "Accepted, with a 0.2% error", "It asks the AI to try harder"]} answer={1} hint="sorry is an IOU, not a proof." explain="The declaration depends on the axiom sorryAx, so it is not accepted as a proof — however good the other lines are." />
 
 </Try>

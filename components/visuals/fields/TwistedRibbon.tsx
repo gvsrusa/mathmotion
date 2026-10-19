@@ -166,7 +166,7 @@ export function TwistedRibbon({ title, mode: m0 = "ribbon", modes = true, halfTw
       {mode === "ribbon" ? (
         <svg viewBox="0 0 400 270" className="mx-auto block w-full max-w-xl cursor-grab select-none outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]" {...orbit.bind}>
           <path d={pathOf(cam, base)} fill="none" stroke="var(--link-1)" strokeWidth={baseL.on ? 4 : 2} strokeDasharray="5 4" {...(baseL.props as React.SVGProps<SVGPathElement>)} data-link-el="base" />
-          <Label3 c={cam} at={[0, -1.15, -0.75]} color="var(--link-1)" size={11}>base circle</Label3>
+          <Label3 c={cam} at={[0, -1.15, -0.75]} color="var(--link-1)" size={14}>base circle</Label3>
           {faces.map((fc, i) => (
             <path key={i} d={fc.d} fill={fc.front ? "var(--link-1)" : "var(--link-4)"} fillOpacity={0.32} stroke={fc.front ? "var(--link-1)" : "var(--link-4)"} strokeOpacity={0.35} strokeWidth={0.6} />
           ))}
