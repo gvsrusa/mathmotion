@@ -182,7 +182,6 @@ export function HeatGrid({ mode = "plate", preset, bc: bc0 = "insulated", bcTogg
     [W, H],
   );
   const { post, busy } = useHeatPort(draw);
-  const threaded = !!snap?.worker;
 
   const reset = useCallback(
     (p: string, b: HeatBC = bc) => {
@@ -343,7 +342,6 @@ export function HeatGrid({ mode = "plate", preset, bc: bc0 = "insulated", bcTogg
             {bc !== "insulated" && bc !== "periodic" && snap && <span className="text-muted"> (started {fmt(initTotal, 1)})</span>}
             <span style={{ color: "var(--accent)" }}>{"  "}max {snap ? fmt(snap.max) : "…"}</span>
             <span style={{ color: "var(--link-1)" }}>{"  "}min {snap ? fmt(snap.min) : "…"}</span>
-            <span className="text-muted">{"  "}{threaded ? "· worker" : "· main thread"}</span>
           </p>
         </>
       }
@@ -372,6 +370,7 @@ export function HeatGrid({ mode = "plate", preset, bc: bc0 = "insulated", bcTogg
         </div>
       )}
       {rod && (
+        <div className="relative">
         <svg
           ref={graph}
           viewBox={`0 0 ${GW} ${GH}`}
@@ -401,12 +400,6 @@ export function HeatGrid({ mode = "plate", preset, bc: bc0 = "insulated", bcTogg
           <line x1={20} x2={GW - 20} y1={gy(0)} y2={gy(0)} stroke="var(--line)" />
           <line x1={20} x2={GW - 20} y1={gy(1)} y2={gy(1)} stroke="var(--line)" strokeDasharray="2 6" />
           <line x1={20} x2={GW - 20} y1={gy(-1)} y2={gy(-1)} stroke="var(--line)" strokeDasharray="2 6" />
-          <text x={GW - 22} y={gy(1) - 4} fontSize={18} textAnchor="end" fill="var(--muted)">
-            hot
-          </text>
-          <text x={GW - 22} y={gy(-1) + 14} fontSize={18} textAnchor="end" fill="var(--muted)">
-            cold
-          </text>
           <path d={rodHotFill} fill="var(--accent)" opacity={lHot.on ? 0.45 : 0.18} {...lHot.props} />
           <path d={rodColdFill} fill="var(--link-1)" opacity={lCold.on ? 0.45 : 0.18} {...lCold.props} />
           <path d={rodCurve} fill="none" stroke="var(--ink)" strokeWidth={2.4} />
@@ -425,6 +418,14 @@ export function HeatGrid({ mode = "plate", preset, bc: bc0 = "insulated", bcTogg
             <circle cx={gx(cursor[0])} cy={gy(u?.[cursor[0]] ?? 0)} r={9} fill="var(--surface)" stroke="var(--ink)" strokeWidth={2} />
           </g>
         </svg>
+        {/* in CSS px so they stay readable on phones */}
+        <span aria-hidden className="pointer-events-none absolute right-[3%] text-xs text-muted" style={{ bottom: `${100 - (gy(1) / GH) * 100}%` }}>
+          hot
+        </span>
+        <span aria-hidden className="pointer-events-none absolute right-[3%] text-xs text-muted" style={{ top: `${(gy(-1) / GH) * 100}%` }}>
+          cold
+        </span>
+        </div>
       )}
     </Frame>
   );

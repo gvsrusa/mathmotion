@@ -136,7 +136,8 @@ export function VibratingString({ shape: shape0 = "pluck", pluck = [0.3, 0.6], m
   };
 
   const status = `${shape === "pluck" ? `Plucked at ${fmt(p)} with height ${fmt(a)}` : `Shape ${shape}`}. ${nUse} modes. Fundamental holds ${fmt(energy[1] * 100, 0)}% of the energy.${playing ? "" : " Paused."}`;
-  const value = !task ? NaN : task.on === "modes" ? nUse : task.on === "energy1" ? energy[1] * 100 : task.on === "b2" ? Math.abs(b[2]) : p;
+  // "b2" only counts a real pluck (a preset standing wave or a flat string would silence mode 2 without plucking)
+  const value = !task ? NaN : task.on === "modes" ? nUse : task.on === "energy1" ? energy[1] * 100 : task.on === "b2" ? (shape === "pluck" && Math.abs(a) >= 0.1 ? Math.abs(b[2]) : NaN) : p;
   const done = useTask(task, value);
 
   // mode bars
@@ -193,6 +194,7 @@ export function VibratingString({ shape: shape0 = "pluck", pluck = [0.3, 0.6], m
       }
     >
       <TaskBanner task={task} done={done} />
+      <div className="relative">
       <svg
         ref={svg}
         viewBox={`0 0 ${W} ${H}`}
@@ -217,12 +219,6 @@ export function VibratingString({ shape: shape0 = "pluck", pluck = [0.3, 0.6], m
             <path d={ghostL} fill="none" stroke="var(--link-4)" strokeWidth={1} opacity={0.3} />
             <path d={right} fill="none" stroke="var(--link-2)" strokeWidth={lR.on ? 4 : 2} {...lR.props} />
             <path d={left} fill="none" stroke="var(--link-4)" strokeWidth={lL.on ? 4 : 2} {...lL.props} />
-            <text x={X(1)} y={22} fontSize={18} textAnchor="end" fill="var(--link-2)">
-              → right-moving half
-            </text>
-            <text x={X(0)} y={22} fontSize={18} fill="var(--link-4)">
-              left-moving half ←
-            </text>
           </>
         )}
         {modeCurves.map((m) =>
@@ -249,17 +245,29 @@ export function VibratingString({ shape: shape0 = "pluck", pluck = [0.3, 0.6], m
             <circle cx={X(p)} cy={Y(a)} r={11} fill="var(--accent)" stroke="var(--surface)" strokeWidth={3} />
           </g>
         )}
-        {!playing && shape === "pluck" && (
-          <text x={W / 2} y={H - 8} fontSize={18} textAnchor="middle" fill="var(--muted)">
-            drag to pluck · release to play
-          </text>
-        )}
       </svg>
-      <svg viewBox={`0 0 ${BW} ${BH}`} className="mt-1 w-full" role="img" aria-label={`Mode sizes: b1 ${fmt(b[1], 2)}, b2 ${fmt(b[2], 2)}, b3 ${fmt(b[3], 2)}.`} {...lModes.props}>
+      {/* labels in CSS px so they stay readable on phones */}
+      {view === "travel" && (
+        <>
+          <span aria-hidden className="pointer-events-none absolute bottom-6 right-[5%] text-xs" style={{ color: "var(--link-2)" }}>
+            → right-moving half
+          </span>
+          <span aria-hidden className="pointer-events-none absolute bottom-6 left-[5%] text-xs" style={{ color: "var(--link-4)" }}>
+            left-moving half ←
+          </span>
+        </>
+      )}
+      {!playing && shape === "pluck" && (
+        <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-1 text-center text-xs text-muted">
+          drag to pluck · release to play
+        </span>
+      )}
+      </div>
+      <p className="mt-1 text-xs text-muted">
+        bₙ·cos(nπt) for modes n = 1…{showN} (faint = full size bₙ)
+      </p>
+      <svg viewBox={`0 0 ${BW} ${BH - 20}`} className="w-full" role="img" aria-label={`Mode sizes: b1 ${fmt(b[1], 2)}, b2 ${fmt(b[2], 2)}, b3 ${fmt(b[3], 2)}.`} {...lModes.props}>
         <line x1={20} x2={BW - 10} y1={BH / 2} y2={BH / 2} stroke="var(--line)" />
-        <text x={22} y={17} fontSize={17} fill="var(--muted)">
-          bₙ·cos(nπt) for modes n = 1…{showN} (faint = full size bₙ)
-        </text>
         {Array.from({ length: showN }, (_, k) => {
           const n = k + 1;
           const bw = (BW - 40) / showN;
@@ -270,13 +278,15 @@ export function VibratingString({ shape: shape0 = "pluck", pluck = [0.3, 0.6], m
             <g key={n}>
               <rect x={22 + k * bw + bw * 0.2} y={Math.min(BH / 2, BH / 2 - full)} width={bw * 0.6} height={Math.abs(full)} fill="var(--link-1)" opacity={used ? 0.18 : 0.06} />
               <rect x={22 + k * bw + bw * 0.2} y={Math.min(BH / 2, BH / 2 - now)} width={bw * 0.6} height={Math.max(0.5, Math.abs(now))} fill="var(--link-1)" opacity={used ? 0.95 : 0.15} />
-              <text x={22 + k * bw + bw / 2} y={BH - 2} fontSize={16} textAnchor="middle" fill="var(--muted)">
-                {n}
-              </text>
             </g>
           );
         })}
       </svg>
+      <div aria-hidden className="grid text-center font-mono text-xs text-muted" style={{ gridTemplateColumns: `repeat(${showN}, 1fr)`, paddingLeft: `${(22 / BW) * 100}%`, paddingRight: `${(18 / BW) * 100}%` }}>
+        {Array.from({ length: showN }, (_, k) => (
+          <span key={k}>{k + 1}</span>
+        ))}
+      </div>
     </Frame>
   );
 }

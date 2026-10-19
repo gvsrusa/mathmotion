@@ -1,5 +1,6 @@
 "use client";
 // Small helpers shared by the Fourier & PDE visuals (not a visual itself: no @visual line).
+import { useEffect, useState } from "react";
 
 /** SVG path "M x,y L ..." from points already in pixel units. */
 export function polyD(pts: ArrayLike<readonly [number, number]> | readonly (readonly [number, number])[], close = false) {
@@ -19,6 +20,27 @@ export function svgXY(svg: SVGSVGElement, e: { clientX: number; clientY: number 
   return [((e.clientX - r.left) / r.width) * vb.width + vb.x, ((e.clientY - r.top) / r.height) * vb.height + vb.y];
 }
 
+/**
+ * viewBox units per CSS pixel for a rendered SVG (1 until measured), so labels can keep a minimum
+ * on-screen size: fontSize={Math.max(base, 12 * k)}.
+ */
+export function useSvgUnits(ref: React.RefObject<SVGSVGElement | null>) {
+  const [k, setK] = useState(1);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const measure = () => {
+      const m = el.getScreenCTM();
+      if (m && m.a > 0) setK(1 / m.a);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref]);
+  return k;
+}
+
 /** Toggle-button group (radio-like) built from plain buttons with aria-pressed. */
 export function Choice<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: { id: T; label: string }[]; onChange: (v: T) => void }) {
   return (
@@ -30,7 +52,7 @@ export function Choice<T extends string>({ label, value, options, onChange }: { 
           type="button"
           aria-pressed={value === o.id}
           onClick={() => onChange(o.id)}
-          className="rounded-lg border border-line px-2.5 py-1 text-sm hover:border-accent aria-pressed:border-accent aria-pressed:text-accent"
+          className="min-h-11 rounded-lg border border-line px-2.5 py-1 text-sm hover:border-accent aria-pressed:border-accent aria-pressed:text-accent"
         >
           {o.label}
         </button>

@@ -156,7 +156,7 @@ export function EulerMethodSteps({ expr = "y", exact = "exp(x)", x0 = 0, y0 = 1,
           ))}
           {showRK && rk.slice(0, k + 1).map((p, i) => <Pt key={`r${i}`} at={p} color="var(--link-1)" r={3} hollow link="rk4" />)}
           {k >= n && Number.isFinite(yE) && (
-            <Txt at={[x1, yE]} dx={6} dy={4} color="var(--accent)">
+            <Txt at={[x1, yE]} dx={-8} dy={-8} anchor="end" color="var(--accent)">
               Euler
             </Txt>
           )}

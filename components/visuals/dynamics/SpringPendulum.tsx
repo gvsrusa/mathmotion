@@ -69,12 +69,12 @@ export function SpringPendulum({ mode: mode0 = "spring", toggle = true, w0: w00 
   }, [pend, w0, zeta, F, w, x0, T]);
   useRaf(playing, (dt) => {
     let nt = tRef.current + dt;
-    if (nt > T) nt = 0;
+    if (nt > T || nt < 0) nt = 0;
     tRef.current = nt;
     setT(nt);
   });
   const tt = reduced ? T : t;
-  const idx = Math.min(sol.length - 1, Math.round(tt / DT));
+  const idx = Math.max(0, Math.min(sol.length - 1, Math.round(tt / DT)));
   const [x, v] = sol[idx];
   const xMax = Math.max(1, ...sol.map((s) => Math.abs(s[0]))) * 1.1;
   const vMax = Math.max(1, ...sol.map((s) => Math.abs(s[1]))) * 1.1;

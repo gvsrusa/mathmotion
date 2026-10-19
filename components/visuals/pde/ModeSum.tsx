@@ -18,6 +18,8 @@ export type ModeSumProps = {
   kindToggle?: boolean;
   /** Draw this target (the starting shape the coefficients try to match): "box" (a flat-topped box: bₙ = 4/(nπ) for odd n), "tent" (a centred pluck), or "none" (default). */
   target?: "box" | "tent" | "none";
+  /** Show the "Fit a box" / "Fit a tent" buttons (hide them when a task asks for coefficients by hand). Default true. */
+  fit?: boolean;
   title?: string;
   /** on: "b1"…"b8" (a coefficient), "t" (time), "mid" (u(π/2, t)), "terms" (number of nonzero coefficients). */
   task?: TaskSpec & { on?: string };
@@ -41,7 +43,7 @@ const targetFn = (target: "box" | "tent", x: number) => (target === "box" ? (x >
  * the separate sin(nx) terms), "clock" (2 green, time factors T_n(t)), "sum" (5 accent, u(x, t)),
  * "target" (3 yellow, the shape being matched).
  */
-export function ModeSum({ kind: kind0 = "heat", coeffs = [1, 0, 0.5, 0, 0], kindToggle = true, target = "none", title = "Build a solution from modes", task }: ModeSumProps) {
+export function ModeSum({ kind: kind0 = "heat", coeffs = [1, 0, 0.5, 0, 0], kindToggle = true, target = "none", fit = true, title = "Build a solution from modes", task }: ModeSumProps) {
   const announce = useAnnounce();
   const K = Math.max(1, Math.min(8, coeffs.length));
   const [kind, setKind] = useState(kind0);
@@ -130,7 +132,7 @@ export function ModeSum({ kind: kind0 = "heat", coeffs = [1, 0, 0.5, 0, 0], kind
               setPlaying(!playing);
             }}
           />
-          <Button
+          {fit && <Button
             onClick={() => {
               setTgt("box");
               setB(targetCoeffs("box", K));
@@ -139,8 +141,8 @@ export function ModeSum({ kind: kind0 = "heat", coeffs = [1, 0, 0.5, 0, 0], kind
             }}
           >
             Fit a box
-          </Button>
-          <Button
+          </Button>}
+          {fit && <Button
             onClick={() => {
               setTgt("tent");
               setB(targetCoeffs("tent", K));
@@ -149,7 +151,7 @@ export function ModeSum({ kind: kind0 = "heat", coeffs = [1, 0, 0.5, 0, 0], kind
             }}
           >
             Fit a tent
-          </Button>
+          </Button>}
           <Button onClick={() => setB(b.map(() => 0))}>Clear</Button>
           <p className="w-full font-mono text-sm tabular-nums" aria-live="off">
             <span style={{ color: "var(--accent)" }}>u(π/2, t) = {fmt(mid, 3)}</span>
@@ -158,34 +160,26 @@ export function ModeSum({ kind: kind0 = "heat", coeffs = [1, 0, 0.5, 0, 0], kind
       }
     >
       <TaskBanner task={task} done={done} />
+      <div className="relative">
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={status}>
         <line x1={X(0)} x2={X(Math.PI)} y1={Y(0)} y2={Y(0)} stroke="var(--line)" />
         <line x1={X(0)} x2={X(0)} y1={12} y2={H - 12} stroke="var(--line)" />
         <line x1={X(Math.PI)} x2={X(Math.PI)} y1={12} y2={H - 12} stroke="var(--line)" />
-        {[1, -1].map((v) => (
-          <text key={v} x={X(0) - 6} y={Y(v) + 4} fontSize={17} textAnchor="end" fill="var(--muted)">
-            {v > 0 ? "1" : "−1"}
-          </text>
-        ))}
-        <text x={X(0)} y={H - 2} fontSize={17} textAnchor="middle" fill="var(--muted)">
-          0
-        </text>
-        <text x={X(Math.PI)} y={H - 2} fontSize={17} textAnchor="middle" fill="var(--muted)">
-          π
-        </text>
         {tgtD && <path d={tgtD} fill="none" stroke="var(--link-3)" strokeDasharray="6 5" strokeWidth={lT.on ? 3.5 : 1.6} {...lT.props} />}
         <g {...lModes.props}>
           {modeD.map((d, i) => (d ? <path key={i} d={d} fill="none" stroke={COLORS[i]} strokeWidth={lModes.on ? 2.6 : 1.4} opacity={0.85} /> : null))}
         </g>
         <path d={sumD} fill="none" stroke="var(--accent)" strokeWidth={lSum.on ? 6 : 3.5} strokeLinecap="round" {...lSum.props} />
-        <text x={W - 30} y={20} fontSize={18} textAnchor="end" fill="var(--muted)">
-          t = {fmt(t, 2)}
-        </text>
       </svg>
-      <svg viewBox="0 0 800 100" className="mt-1 w-full" role="img" aria-label={`Time factors: ${b.map((_, i) => `mode ${i + 1} ${fmt(modeTime(kind, i + 1, t), 2)}`).join(", ")}.`} {...lClock.props}>
-        <text x={30} y={14} fontSize={17} fill="var(--muted)">
-          clock of each mode: {kind === "heat" ? "e^(−n²t)" : "cos(nt)"}
-        </text>
+      {/* axis labels in CSS px so they stay readable on phones */}
+      <span aria-hidden className="pointer-events-none absolute -translate-y-1/2 font-mono text-xs text-muted" style={{ right: `${100 - (X(0) / W) * 100 + 0.8}%`, top: `${(Y(1) / H) * 100}%` }}>1</span>
+      <span aria-hidden className="pointer-events-none absolute -translate-y-1/2 font-mono text-xs text-muted" style={{ right: `${100 - (X(0) / W) * 100 + 0.8}%`, top: `${(Y(-1) / H) * 100}%` }}>−1</span>
+      <span aria-hidden className="pointer-events-none absolute bottom-0 -translate-x-1/2 font-mono text-xs text-muted" style={{ left: `${(X(0) / W) * 100}%` }}>0</span>
+      <span aria-hidden className="pointer-events-none absolute bottom-0 -translate-x-1/2 font-mono text-xs text-muted" style={{ left: `${(X(Math.PI) / W) * 100}%` }}>π</span>
+      <span aria-hidden className="pointer-events-none absolute top-0 right-[4%] font-mono text-xs text-muted">t = {fmt(t, 2)}</span>
+      </div>
+      <p className="mt-1 text-xs text-muted">clock of each mode: {kind === "heat" ? "e^(−n²t)" : "cos(nt)"}</p>
+      <svg viewBox="0 20 800 80" className="w-full" role="img" aria-label={`Time factors: ${b.map((_, i) => `mode ${i + 1} ${fmt(modeTime(kind, i + 1, t), 2)}`).join(", ")}.`} {...lClock.props}>
         <line x1={30} x2={770} y1={60} y2={60} stroke="var(--line)" />
         {b.map((_, i) => {
           const bw = 740 / b.length;
@@ -194,13 +188,15 @@ export function ModeSum({ kind: kind0 = "heat", coeffs = [1, 0, 0.5, 0, 0], kind
           return (
             <g key={i}>
               <rect x={30 + i * bw + bw * 0.3} y={Math.min(60, 60 - hh)} width={bw * 0.4} height={Math.max(0.5, Math.abs(hh))} fill={COLORS[i]} opacity={lClock.on ? 1 : 0.85} />
-              <text x={30 + i * bw + bw / 2} y={98} fontSize={16} textAnchor="middle" fill="var(--muted)">
-                n={i + 1}
-              </text>
             </g>
           );
         })}
       </svg>
+      <div aria-hidden className="grid text-center font-mono text-xs text-muted" style={{ gridTemplateColumns: `repeat(${b.length}, 1fr)`, paddingLeft: `${(30 / 800) * 100}%`, paddingRight: `${(30 / 800) * 100}%` }}>
+        {b.map((_, i) => (
+          <span key={i}>n={i + 1}</span>
+        ))}
+      </div>
     </Frame>
   );
 }

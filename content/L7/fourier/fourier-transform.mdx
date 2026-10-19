@@ -88,7 +88,7 @@ Its size <M t="|\hat g(f)|" /> says how much of frequency <M t="f" /> is present
 
 <Try>
 
-<WindingMachine tones={[{ freq: 2.5, amp: 1 }]} f={0.8} mixer={false} task={{ prompt: "Find the note hidden in this signal: set the winding speed $f$ right on its spike.", on: "f", target: 2.5, tolerance: 0.05 }} title="Find the hidden note" />
+<WindingMachine tones={[{ freq: 2.5, amp: 1 }]} f={0.8} mixer={false} toneSliders={false} task={{ prompt: "Find the note hidden in this signal: set the winding speed $f$ right on its spike.", on: "f", target: 2.5, tolerance: 0.05 }} title="Find the hidden note" />
 
 <Exercise kind="number" prompt="The signal is $g(t) = 1 + \cos(2\pi \cdot 3t)$. Wound at $f = 3$, where does the centre of mass sit (its distance from the middle)?" answer={0.5} tolerance={0.02} hint="$\cos\theta = \tfrac12(e^{i\theta} + e^{-i\theta})$. Only one of those pieces stops spinning." explain="Winding at 3 cancels the $e^{2\pi i 3t}$ half of the cosine, which averages to $\tfrac12$; everything else keeps spinning and averages to 0." />
 

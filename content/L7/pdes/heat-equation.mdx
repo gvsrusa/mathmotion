@@ -35,7 +35,7 @@ Grab the brush. Paint hot (orange) and cold (blue) anywhere, then press play.
 
 Here is the rule each cell follows: **look at your four neighbours and move a little toward their average.** A hot cell next to cold ones cools; a cold cell next to hot ones warms.
 
-<Dot pose="point" say="It's like a rumour spreading: everyone ends up halfway between what their friends believe." />
+<Dot pose="point" say="It's like a rumour spreading: everyone drifts toward what their friends believe, until the whole town agrees." />
 
 Where the analogy breaks: real metal has no cells, and heat never "decides" anything. The grid is our approximation; shrink the cells and the rule becomes an equation about smooth curves.
 
@@ -82,7 +82,9 @@ In 2D or 3D the second derivative becomes the **Laplacian** <M t="\nabla^2 u = u
 
 **Well-posedness on the line.** For bounded continuous <M t="g" />, the solution of <M t="u_t = \kappa u_{xx}" />, <M t="u(x,0) = g(x)" /> is the convolution with the heat kernel
 
-<M display t="\begin{aligned} u(x,t) = \int_{-\infty}^{\infty} &\frac{1}{\sqrt{4\pi\kappa t}} \\ &\times e^{-(x-y)^2/(4\kappa t)}\, g(y)\,dy, \end{aligned}" />
+<M display t="u(x,t) = \int_{-\infty}^{\infty} \Phi(x-y,t)\, g(y)\,dy," />
+
+<M display t="\Phi(x,t) = \frac{1}{\sqrt{4\pi\kappa t}}\, e^{-x^2/(4\kappa t)}," />
 
 which is <M t="C^\infty" /> for every <M t="t > 0" /> (instant smoothing) and unique among solutions of moderate growth. On a bounded domain the **weak maximum principle** holds: <M t="\max u" /> over the space-time cylinder is attained at <M t="t = 0" /> or on the boundary, which gives uniqueness for the Dirichlet problem. **Numerics:** the explicit scheme above is stable iff <M t="r = \kappa\Delta t/\Delta x^2 \le \tfrac12" /> in 1D (<M t="\le\tfrac14" /> in 2D, used in the plate): substituting <M t="u_i = \xi^n e^{ijk\Delta x}" /> gives the amplification factor <M t="\xi = 1 - 4r\sin^2(k\Delta x/2)" />, and <M t="|\xi| \le 1" /> for all <M t="k" /> exactly when <M t="r \le \tfrac12" />.
 

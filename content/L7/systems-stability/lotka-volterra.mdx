@@ -29,7 +29,7 @@ Rabbits boom. Then foxes boom, because there's plenty to eat. Then rabbits crash
 
 <Play>
 
-Change the four rates. Start with lots of foxes, or very few rabbits. The loop on the right is the same story drawn as one curve: rabbits across, foxes up.
+Change the four rates. Start with lots of foxes, or very few rabbits. The blue loop is the same story drawn as one curve: rabbits across, foxes up.
 
 <PredatorPrey meadow={false} title="Chase each other round" />
 
@@ -46,7 +46,7 @@ The model is two sentences:
 
 Balance needs both rates zero: <M t="y = \alpha/\beta" /> and <M t="x = \gamma/\delta" />. Here is the whole flow, with orbits circling the balance point:
 
-<VectorField P="a*x - b*x*y" Q="d*x*y - g*y" params={[{ name: "a", min: 0.5, max: 1.5, value: 1, step: 0.05, label: "α" }, { name: "b", min: 0.2, max: 1, value: 0.5, step: 0.05, label: "β" }, { name: "g", min: 0.3, max: 1.5, value: 0.75, step: 0.05, label: "γ" }, { name: "d", min: 0.1, max: 0.5, value: 0.25, step: 0.05, label: "δ" }]} view={{ x: [0, 10], y: [0, 6] }} seeds={[[5, 1], [4, 2], [8, 1]]} seedOnClick particles={100} backward={false} steps={1600} title="Every orbit is a closed loop" />
+<VectorField P="a*x - b*x*y" Q="d*x*y - g*y" params={[{ name: "a", min: 0.5, max: 1.5, value: 1, step: 0.05, label: "α" }, { name: "b", min: 0.2, max: 1, value: 0.5, step: 0.05, label: "β" }, { name: "g", min: 0.3, max: 1.5, value: 0.75, step: 0.05, label: "γ" }, { name: "d", min: 0.1, max: 0.5, value: 0.25, step: 0.05, label: "δ" }]} view={{ x: [0, 10], y: [0, 6] }} seeds={[[5, 1], [4, 2], [8, 1]]} seedOnClick probeShow="none" particles={100} backward={false} steps={1600} title="Every orbit is a closed loop" />
 
 Analogy: a thermostat that always reacts too late — heat on, overshoot, heat off, overshoot. Where it breaks: real ecosystems are noisy and crowded; add the logistic brake for rabbits and the loops spiral in to the balance point.
 
@@ -54,7 +54,9 @@ Analogy: a thermostat that always reacts too late — heat on, overshoot, heat o
 
 Linearise at the balance point <M t="(\gamma/\delta,\ \alpha/\beta)" />:
 
-<M display t="J = \begin{pmatrix} 0 & -\beta\gamma/\delta \\ \delta\alpha/\beta & 0 \end{pmatrix},\quad \operatorname{tr}J = 0,\ \det J = \alpha\gamma" />
+<M display t="J = \begin{pmatrix} 0 & -\beta\gamma/\delta \\ \delta\alpha/\beta & 0 \end{pmatrix}" />
+
+<M display t="\operatorname{tr}J = 0, \qquad \det J = \alpha\gamma" />
 
 Eigenvalues <M t="\pm i\sqrt{\alpha\gamma}" />: a centre, so small cycles have period about <M t="2\pi/\sqrt{\alpha\gamma}" />. But a centre is exactly the case where linearisation can't decide! We need something stronger…
 
@@ -64,7 +66,7 @@ Eigenvalues <M t="\pm i\sqrt{\alpha\gamma}" />: a centre, so small cycles have p
 
 Divide the equations: <M t="\frac{dy}{dx} = \frac{y(\delta x - \gamma)}{x(\alpha - \beta y)}" />, which separates to <M t="\frac{\alpha - \beta y}{y}dy = \frac{\delta x - \gamma}{x}dx" />. Integrating,
 
-<M display t="V(x, y) = \delta x - \gamma\ln x + \beta y - \alpha\ln y = \text{const}" />
+<M display t="\begin{aligned} V(x, y) = {}&\delta x - \gamma\ln x \\ &+ \beta y - \alpha\ln y = \text{const} \end{aligned}" />
 
 along every orbit. <M t="V" /> is strictly convex on <M t="x, y > 0" /> with its unique minimum at the equilibrium, so its level sets are closed curves: every orbit is periodic (a **conservative** system), and the equilibrium is stable but not asymptotically stable. Averaging over one period gives <M t="\bar x = \gamma/\delta" />, <M t="\bar y = \alpha/\beta" /> (Volterra's principle).
 
@@ -77,7 +79,7 @@ along every orbit. <M t="V" /> is strictly convex on <M t="x, y > 0" /> with its
 **The Lotka–Volterra equations** (<M t="x" /> prey, <M t="y" /> predators):
 
 <LinkedFormula
-  tex="[[prey: x']] = \alpha x - \beta xy, \qquad [[pred: y']] = \delta xy - \gamma y, \qquad [[eq: (x^*, y^*) = (\gamma/\delta,\ \alpha/\beta)]]"
+  tex="\begin{gathered}[[prey: x']] = \alpha x - \beta xy \\ [[pred: y']] = \delta xy - \gamma y \\ [[eq: (x^*, y^*) = (\gamma/\delta,\ \alpha/\beta)]]\end{gathered}"
   links={{ prey: { c: 2, label: "x′ — rabbits' rate of change" }, pred: { c: 5, label: "y′ — foxes' rate of change" }, eq: { c: 3, label: "the balance point" } }}
 />
 

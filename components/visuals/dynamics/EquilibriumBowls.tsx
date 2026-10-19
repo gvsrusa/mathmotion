@@ -35,6 +35,8 @@ export type EquilibriumBowlsProps = {
   show?: "bowls" | "chart" | "both";
   /** Starting matrix A = [a, b, c, d] for the chart (sliders −3…3). Default stable spiral [−0.5, 2, −2, −0.5]. */
   matrix?: [number, number, number, number];
+  /** Show the one-click preset buttons under the chart (hide them when a task asks for the sliders). Default true. */
+  presets?: boolean;
   /** Friction in the bowls (default 0.6). */
   friction?: number;
   title?: string;
@@ -57,7 +59,7 @@ const REST: Ball[] = [0, 1, 2].map(() => ({ x: 0, v: 0, y: 0, w: 0 }));
  * portrait. Links: "bowl" (2 green), "hill" (4 pink), "saddle" (3 yellow), "tr" (1 blue, τ),
  * "det" (4 pink, Δ), "lambda" (5 accent, the eigenvalues and the point on the chart).
  */
-export function EquilibriumBowls({ show = "both", matrix = [-0.5, 2, -2, -0.5], friction = 0.6, title = "Balls in bowls", task }: EquilibriumBowlsProps) {
+export function EquilibriumBowls({ show = "both", matrix = [-0.5, 2, -2, -0.5], presets = true, friction = 0.6, title = "Balls in bowls", task }: EquilibriumBowlsProps) {
   const reduced = useReducedMotion();
   const announce = useAnnounce();
   const [m, setM] = useState(matrix);
@@ -153,13 +155,13 @@ export function EquilibriumBowls({ show = "both", matrix = [-0.5, 2, -2, -0.5], 
                   <Slider key={n} label={n} value={m[i]} min={-3} max={3} step={0.25} format={(v) => fmt(v)} onChange={(v) => setEntry(i, v)} />
                 ))}
               </div>
-              <div className="flex flex-wrap gap-2">
+              {presets && <div className="flex flex-wrap gap-2">
                 {Object.entries(PRESETS).map(([k, p]) => (
                   <Button key={k} pressed={kind === k} onClick={() => { setM(p); announce(k); }}>
                     {k}
                   </Button>
                 ))}
-              </div>
+              </div>}
               <p className="w-full font-mono text-sm tabular-nums" aria-live="polite">
                 <span style={{ color: "var(--link-1)" }}>τ = {fmt(e.tr)}</span> · <span style={{ color: "var(--link-4)" }}>Δ = {fmt(e.det)}</span> · <span style={{ color: "var(--accent)" }}>λ = {eigText(e)}</span> → <b style={{ color: KIND_COLOR[kind] }}>{kind}</b>
               </p>
