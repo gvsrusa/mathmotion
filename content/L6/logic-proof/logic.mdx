@@ -101,7 +101,7 @@ The **contrapositive** <M t="\neg q \to \neg p" /> is equivalent to <M t="p \to 
 
 <Exercise kind="number" prompt="How many rows does the truth table of a formula with 4 letters have?" answer={16} hint="Each letter doubles the number of rows." explain="$2^4 = 16$." />
 
-<TruthTable formula="" vars={["p", "q"]} editable goal="0110" task={{ on: "match", prompt: "Build a formula whose column is F, T, T, F (“exactly one of p, q”). Use only ∧, ∨ and ¬.", target: 1 }} title="Exclusive or" />
+<TruthTable formula="" vars={["p", "q"]} editable keys={["p", "q", "¬", "∧", "∨", "(", ")"]} goal="0110" task={{ on: "match", prompt: "Build a formula whose column is F, T, T, F (“exactly one of p, q”). Use only ∧, ∨ and ¬.", target: 1 }} title="Exclusive or" />
 
 <Exercise kind="choice" prompt="Which formula is equivalent to $\neg(p \land q)$?" choices={["$\\neg p \\land \\neg q$", "$\\neg p \\lor \\neg q$", "$p \\lor q$", "$\\neg p \\to \\neg q$"]} answer={1} hint="Not both … means at least one is not." explain="De Morgan: $\neg(p\land q) \equiv \neg p \lor \neg q$." />
 

@@ -16,6 +16,8 @@ export type TruthTableProps = {
   vars?: string[];
   /** show the keypad so the learner can build their own formula */
   editable?: boolean;
+  /** keypad tokens when `editable` (default p q r ¬ ∧ ∨ → ↔ ( )) — e.g. drop → and ↔ to enforce "only ∧, ∨, ¬" */
+  keys?: string[];
   /** show the switch-circuit view (AND = series, OR = parallel, ¬ = switch that opens when pressed) */
   circuit?: boolean;
   /** show the in-between columns (sub-formulas) */
@@ -110,11 +112,11 @@ function drawCircuit(c: Circuit, x: number, y: number, env: Env, key: string, li
  * flip the input switches and watch the current row light up; the full table lists every row in
  * textbook order (first variable slowest, T before F). The circuit view rewrites the formula with
  * only AND / OR / NOT — AND becomes switches in series, OR in parallel — and the lamp is lit exactly
- * when the formula is true. Props: formula, vars, editable, circuit, steps (sub-formula columns),
+ * when the formula is true. Props: formula, vars, editable, keys (keypad tokens), circuit, steps (sub-formula columns),
  * goal (target column like "1011"), task { on: "trueRows" | "output" | "match" }.
  * Links: "p" (1), "q" (2), "r" (3), "out" (5 — output column and lamp).
  */
-export function TruthTable({ formula = "p ∧ q", vars = ["p", "q"], editable = false, circuit = false, steps = false, goal, title = "Truth table", task }: TruthTableProps) {
+export function TruthTable({ formula = "p ∧ q", vars = ["p", "q"], editable = false, keys = ["p", "q", "r", "¬", "∧", "∨", "→", "↔", "(", ")"], circuit = false, steps = false, goal, title = "Truth table", task }: TruthTableProps) {
   const [src, setSrc] = useState(formula);
   const [env, setEnv] = useState<Env>({ p: true, q: true, r: true });
   const [view, setView] = useState<"table" | "circuit">(circuit ? "circuit" : "table");
@@ -170,7 +172,7 @@ export function TruthTable({ formula = "p ∧ q", vars = ["p", "q"], editable = 
                 aria-pressed={!!env[v]}
                 onClick={() => flip(v)}
                 {...links[v]?.props}
-                className="rounded-lg border px-3 py-1.5 font-mono text-sm"
+                className="min-h-11 rounded-lg border px-3 py-1.5 font-mono text-sm"
                 style={{ borderColor: varColor(v), color: varColor(v), background: env[v] ? "color-mix(in srgb, currentColor 14%, transparent)" : undefined }}
               >
                 {v} = {TF(!!env[v])}
@@ -181,7 +183,7 @@ export function TruthTable({ formula = "p ∧ q", vars = ["p", "q"], editable = 
             <Button pressed={view === "table"} onClick={() => setView("table")}>Table</Button>
             <Button pressed={view === "circuit"} onClick={() => setView("circuit")}>Circuit</Button>
           </div>
-          {editable && <TokenPad src={src} setSrc={setSrc} tokens={["p", "q", "r", "¬", "∧", "∨", "→", "↔", "(", ")"]} />}
+          {editable && <TokenPad src={src} setSrc={setSrc} tokens={keys} />}
         </>
       }
     >
@@ -218,7 +220,15 @@ export function TruthTable({ formula = "p ∧ q", vars = ["p", "q"], editable = 
                 <tr
                   key={i}
                   onClick={() => pickRow(r)}
-                  className="cursor-pointer"
+                  tabIndex={0}
+                  aria-label={`Row ${vs.map((v) => `${v} ${TF(r[v])}`).join(", ")}${p ? `: ${TF(evalProp(p, r))}` : ""}. Press to set the switches to this row.`}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      pickRow(r);
+                    }
+                  }}
+                  className="cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-accent"
                   style={{ background: i === curRow ? "color-mix(in srgb, var(--accent) 16%, transparent)" : undefined }}
                   aria-current={i === curRow ? "true" : undefined}
                 >

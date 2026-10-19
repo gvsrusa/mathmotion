@@ -145,8 +145,8 @@ export function ArrowDiagram({ mode = "function", domain = ["1", "2", "3"], codo
       </svg>
     );
   } else {
-    const H = 300;
-    const cx = W / 2, cy = H / 2 + 6, R = 105;
+    const H = 340;
+    const cx = W / 2, cy = H / 2, R = 105;
     const pos = (i: number) => {
       const t = -Math.PI / 2 + (2 * Math.PI * i) / nx;
       return [Math.round(100 * (cx + R * Math.cos(t))) / 100, Math.round(100 * (cy + R * Math.sin(t))) / 100];
@@ -198,7 +198,7 @@ export function ArrowDiagram({ mode = "function", domain = ["1", "2", "3"], codo
       controls={
         editable && (
           <>
-            <span className="text-sm text-muted">{from === null ? (mode === "function" ? "Tap an element of X to start an arrow." : "Tap a start element.") : `From ${nameX(from)}: tap where it goes.`}</span>
+            <span className="text-sm text-muted">{from === null ? (mode === "function" ? "Tap an element of X to start an arrow." : "Tap a start element, then its end (tap the same one twice for a loop).") : `From ${nameX(from)}: tap where it goes.`}</span>
             <Button onClick={() => { setArrows([]); setFrom(null); }}>clear arrows</Button>
             <Button onClick={() => { setArrows(a0); setFrom(null); }}>↺ reset</Button>
           </>

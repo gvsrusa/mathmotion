@@ -75,10 +75,11 @@ export function EuclidRectangles({ a: a0 = 21, b: b0 = 8, mode = "gcd", c: c0 = 
 
   // scale rectangle into the box
   const BW = 380;
-  const s = Math.min((BW - 50) / a, 250 / b);
-  const BH = b * s + 26;
-  const ox = (BW - a * s) / 2;
-  const oy = 18;
+  // leave a margin on the left for the "b = …" label and on top for "a = …"
+  const s = Math.min((BW - 110) / a, 250 / b);
+  const BH = b * s + 32;
+  const ox = Math.max(56, (BW - a * s) / 2);
+  const oy = 24;
   const lastStep = steps.length;
   const lastSq = sq[sq.length - 1]?.step; // the final band: squares of side gcd
   const currentStep = cur ? sq[cur - 1].step : 0;
@@ -149,11 +150,11 @@ export function EuclidRectangles({ a: a0 = 21, b: b0 = 8, mode = "gcd", c: c0 = 
             </g>
           );
         })}
-        <text x={ox + (a * s) / 2} y={Math.max(10, oy - 2)} fontSize={11} textAnchor="middle" fill="var(--link-1)" fontWeight={la.on ? 700 : 400} {...la.props}>
+        <text x={ox + (a * s) / 2} y={oy - 6} fontSize={15} textAnchor="middle" fill="var(--link-1)" fontWeight={la.on ? 700 : 400} {...la.props}>
           a = {a}
         </text>
-        <text x={Math.max(10, ox - 4)} y={oy + (b * s) / 2} fontSize={11} textAnchor="end" fill="var(--link-2)" fontWeight={lb.on ? 700 : 400} {...lb.props}>
-          {ox > 30 ? `b = ${b}` : ""}
+        <text x={ox - 6} y={oy + (b * s) / 2 + 5} fontSize={15} textAnchor="end" fill="var(--link-2)" fontWeight={lb.on ? 700 : 400} {...lb.props}>
+          b = {b}
         </text>
       </svg>
       <ol className="mt-2 grid gap-0.5 font-mono text-sm tabular-nums" aria-label="Division steps" {...lq.props}>

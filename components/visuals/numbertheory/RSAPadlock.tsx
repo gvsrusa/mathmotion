@@ -48,7 +48,9 @@ function Padlock({ open, x, y }: { open: boolean; x: number; y: number }) {
 /** Points of the orbit b^1 … b^k mod n on a wheel of n positions. */
 function Wheel({ n, base, hops, color, label, extra, mark }: { n: number; base: number; hops: number; color: string; label: string; extra?: React.ReactNode; mark?: number }) {
   const ang = (v: number) => -Math.PI / 2 + (2 * Math.PI * v) / n;
-  const pt = (v: number, r = RW) => [C + r * Math.cos(ang(v)), C + r * Math.sin(ang(v))] as const;
+  // rounded so server and browser render identical attributes (no hydration mismatch from last-digit trig noise)
+  const r2 = (x: number) => Math.round(x * 100) / 100;
+  const pt = (v: number, r = RW) => [r2(C + r * Math.cos(ang(v))), r2(C + r * Math.sin(ang(v)))] as const;
   const pts: number[] = [];
   let v = 1 % n;
   for (let i = 0; i < hops; i++) {
@@ -67,7 +69,7 @@ function Wheel({ n, base, hops, color, label, extra, mark }: { n: number; base: 
           <g key={i}>
             <circle cx={pt(i)[0]} cy={pt(i)[1]} r={n > 60 ? 1.2 : 2} fill="var(--muted)" />
             {lab && (
-              <text x={pt(i, RW + 13)[0]} y={pt(i, RW + 13)[1] + 3.5} fontSize={n > 24 ? 8 : 10} textAnchor="middle" fill={i === 1 ? "var(--ok)" : "var(--muted)"}>
+              <text x={pt(i, RW + 14)[0]} y={pt(i, RW + 14)[1] + 4} fontSize={n > 24 ? 10 : 12} textAnchor="middle" fill={i === 1 ? "var(--ok)" : "var(--muted)"}>
                 {i}
               </text>
             )}

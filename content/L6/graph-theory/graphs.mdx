@@ -28,7 +28,7 @@ Click a land mass to start, then click bridges to cross them. People in Königsb
 
 <Play>
 
-Euler's trick: the shape of the river doesn't matter. Only *which land touches which bridge* matters. Press **Map → graph**: each land mass becomes a dot (a **vertex**) and each bridge a line (an **edge**).
+Euler's trick: the shape of the river doesn't matter. Only *which land touches which bridge* matters. In the bridges picture above, press **Map → graph**: each land mass becomes a dot (a **vertex**) and each bridge a line (an **edge**).
 
 Now try an easier puzzle: draw this little house without lifting your pen. Use **walk**, or build your own graph with the tools.
 
@@ -40,7 +40,7 @@ Now try an easier puzzle: draw this little house without lifting your pen. Use *
 
 <See>
 
-Count the edges at each vertex. That number is the vertex's **degree**. Press **Euler check**: it labels every degree and rings the odd ones in pink.
+Count the edges at each vertex. That number is the vertex's **degree**. **Euler check** is switched on below: it labels every degree and rings the odd ones in pink. Press play to watch it hunt for a walk.
 
 <GraphNetwork preset="konigsberg" editable={false} algorithms={["euler"]} algorithm="euler" title="Count the bridges at each land mass" />
 
@@ -83,11 +83,11 @@ A **graph** is a set of vertices joined by edges. A walk using every edge exactl
 
 <Exercise kind="number" prompt="Add up the degrees of Königsberg's four land masses." answer={14} hint="Every bridge has two ends." explain="$3 + 3 + 3 + 5 = 14 = 2 \times 7$ bridges." />
 
-<GraphNetwork preset="envelope" editable={false} tools={["walk"]} algorithms={[]} task={{ on: "walk", prompt: "Draw the house in one stroke: walk all 8 edges without reusing one.", target: 8 }} />
+<GraphNetwork preset="envelope" editable={false} tools={["walk"]} algorithms={[]} title="One stroke" task={{ on: "walk", prompt: "Draw the house in one stroke: walk all 8 edges without reusing one.", target: 8 }} />
 
 <Exercise kind="choice" prompt="Can a graph have exactly 5 vertices of odd degree?" choices={["Yes", "No", "Only if it is disconnected"]} answer={1} hint="Think about the handshake lemma." explain="The degree sum $2|E|$ is even, so the odd degrees must come in pairs." />
 
-<GraphNetwork preset="konigsberg" algorithms={["euler"]} task={{ on: "eulerKind", prompt: "Use the edge tool to add **one** bridge so a walk over every bridge exactly once becomes possible.", atLeast: 1 }} />
+<GraphNetwork preset="konigsberg" algorithms={["euler"]} title="Add a bridge" task={{ on: "eulerAdded", prompt: "Use the edge tool to add **one** bridge so a walk over every bridge exactly once becomes possible.", atLeast: 1 }} />
 
 <Exercise kind="choice" prompt="In $K_5$ (5 vertices, every pair joined) every vertex has degree 4. What does Euler's theorem say?" choices={["No Euler path", "Euler path, but no circuit", "Euler circuit"]} answer={2} hint="How many vertices have odd degree?" explain="Zero odd vertices, and $K_5$ is connected, so an Euler circuit exists." />
 

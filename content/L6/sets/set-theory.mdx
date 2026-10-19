@@ -20,7 +20,7 @@ realWorld: "Every database query (SQL's JOIN, UNION, EXCEPT), every search filte
 
 <Dot pose="wave" say="20 kids like cats, 15 like dogs, 8 like both. How many like at least one?" />
 
-<VennDiagram names={["Cats", "Dogs"]} counts={[7, 12, 7, 8]} task={{ on: "size", prompt: "Shade every region of kids who like cats **or** dogs and read the total.", target: 27 }} title="Pet survey" />
+<VennDiagram names={["Cats", "Dogs"]} counts={[5, 12, 7, 8]} task={{ on: "size", prompt: "Tap every region of kids who like cats **or** dogs (or both), then read the total.", target: 27 }} title="Pet survey" />
 
 Not <M t="20 + 15 = 35" /> — the 8 who like both would be counted twice!
 
@@ -65,7 +65,7 @@ For three sets, add back the triple overlap:
 **Set operations** are defined by membership, element by element:
 
 <LinkedFormula
-  tex="x \in [[A: A]] \cup [[B: B]] \iff x \in [[A: A]] \lor x \in [[B: B]], \qquad [[shade: |A \cup B|]] = |A| + |B| - |A \cap B|"
+  tex="\begin{gathered} x \in [[A: A]] \cup [[B: B]] \iff x \in [[A: A]] \lor x \in [[B: B]] \\ [[shade: |A \cup B|]] = |A| + |B| - |A \cap B| \end{gathered}"
   links={{ A: { c: 1, label: "A — blue circle" }, B: { c: 2, label: "B — green circle" }, shade: { c: 5, label: "the shaded union" } }}
 />
 
@@ -83,7 +83,7 @@ Sets are determined by their elements (**extensionality**: <M t="A = B \iff \for
 
 <Exercise kind="number" prompt="In a class, 18 play football, 12 play chess and 5 do both. How many do at least one?" answer={25} hint="$|A \cup B| = |A| + |B| - |A \cap B|$." explain="$18 + 12 - 5 = 25$." />
 
-<VennDiagram goal="A \ B" task={{ on: "match", prompt: "Shade exactly the hatched region. What is its name?", target: 1 }} title="Match the hatching" />
+<VennDiagram goal="A \ B" task={{ on: "match", prompt: "Shade exactly the hatched region. Its name appears on top when you get it.", target: 1 }} title="Match the hatching" />
 
 <VennDiagram sets={3} mode="build" expr="" goal="(A ∩ B) \ C" task={{ on: "match", prompt: "Write an expression for the hatched region.", target: 1 }} title="Name the region" />
 

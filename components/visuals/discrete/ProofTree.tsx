@@ -39,7 +39,7 @@ function Tree({ lines, i, goal }: { lines: Line[]; i: number; goal?: Prop }) {
         <span className={`whitespace-nowrap rounded px-1.5 font-mono text-sm ${isGoal ? "bg-accent/15 font-bold text-accent" : l.rule === "premise" ? "text-[var(--link-1)]" : "text-ink"}`}>
           {show(l.p)}
         </span>
-        {l.from.length > 0 && <span className="whitespace-nowrap text-[10px] text-muted">{l.rule}</span>}
+        {l.from.length > 0 && <span className="whitespace-nowrap text-xs text-muted">{l.rule}</span>}
       </div>
     </div>
   );
@@ -120,7 +120,7 @@ export function ProofTree({ premises = ["p → q", "q → r", "p"], goal = "r", 
                 type="button"
                 onClick={() => apply(r)}
                 title={RULES[r].form}
-                className={`rounded-lg border px-2.5 py-1.5 text-left text-xs hover:border-accent ${RULES[r].valid ? "border-line" : "border-dashed border-bad/70"}`}
+                className={`min-h-11 rounded-lg border px-2.5 py-1.5 text-left text-xs hover:border-accent ${RULES[r].valid ? "border-line" : "border-dashed border-bad/70"}`}
               >
                 <span className="block text-sm">{RULES[r].name}</span>
                 <span className="font-mono text-muted">{RULES[r].form}</span>
@@ -147,7 +147,7 @@ export function ProofTree({ premises = ["p → q", "q → r", "p"], goal = "r", 
                 aria-pressed={on}
                 onClick={() => toggle(i)}
                 {...(prem ? lP.props : {})}
-                className={`flex w-full items-center gap-3 rounded-lg border px-3 py-1.5 text-left font-mono text-sm ${on ? "border-accent bg-accent/10" : "border-line"}`}
+                className={`flex min-h-11 w-full items-center gap-3 rounded-lg border px-3 py-1.5 text-left font-mono text-sm ${on ? "border-accent bg-accent/10" : "border-line"}`}
                 style={prem && lP.on ? { borderColor: "var(--link-1)", borderWidth: 2 } : undefined}
               >
                 <span className="w-5 text-muted">{i + 1}.</span>

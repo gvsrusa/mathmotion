@@ -20,9 +20,9 @@ realWorld: "Lottery odds (1 in 13,983,816 for picking 6 of 49), poker hands, PIN
 
 <Dot pose="wave" say="Four beads, a string with two spots. How many different strings can you make?" />
 
-<BeadArrangements n={4} k={2} controls={false} title="Make a bead string" />
+<BeadArrangements n={4} k={2} controls={false} hideUnfound title="Make a bead string" />
 
-Tap beads to thread them. Each string you make gets a tick in the list below. Can you find them all — and guess how many there are before you finish?
+Tap two beads to make a string. Each new string joins the list below. Guess how many there are, then try to find them all. (AB and BA count as different strings.)
 
 </Hook>
 
@@ -44,7 +44,7 @@ Change the number of beads <M t="n" /> and slots <M t="k" />. The little number 
 
 where <M t="n! = n \times (n-1) \times \cdots \times 1" /> ("n factorial").
 
-Now switch **order matters** to **no**. The strings ABC, ACB, BAC, BCA, CAB, CBA are one *handful* <M t="\{A, B, C\}" />. Each handful of 3 was counted <M t="3! = 6" /> times, so divide.
+In the next picture **order matters** is switched to **no**. The strings ABC, ACB, BAC, BCA, CAB, CBA are one *handful* <M t="\{A, B, C\}" />. Each handful of 3 was counted <M t="3! = 6" /> times, so divide.
 
 <BeadArrangements n={5} k={3} order={false} title="Handfuls instead of strings" />
 

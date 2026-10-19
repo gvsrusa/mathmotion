@@ -39,7 +39,7 @@ Here, <M t="p" /> = "it rains", <M t="q" /> = "the grass is wet", <M t="r" /> = 
 
 <See>
 
-Every valid rule passes a test: in **every** row of the truth table where the premises are true, the conclusion is true too. Fake rules fail in at least one row — a **counterexample**. Try both fallacies below; each one is refuted with a specific row.
+Every valid rule passes a test: in **every** row of the truth table where the premises are true, the conclusion is true too. Fake rules fail in at least one row — a **counterexample**. Below, first prove <M t="t" />. Then test the two fake rules (dashed buttons): *Denying the antecedent* on <M t="p \to q" /> and <M t="\neg p" />, and *Affirming the consequent* on <M t="s \to t" /> and <M t="t" />. Each is refuted by one row.
 
 <ProofTree premises={["p → q", "¬q", "p ∨ s", "s → t"]} goal="t" title="A longer chain: try modus tollens" />
 

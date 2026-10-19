@@ -32,13 +32,13 @@ Grow the spiral, move the cursor (arrow keys work), and switch on Euler's famous
 
 <PrimeSpiral mode="ulam" size={41} euler title="Walk the spiral" />
 
-<Dot pose="point" say="n² + n + 41 is prime for n = 0, 1, 2, … all the way to 39! Its values sit on one diagonal." />
+<Dot pose="point" say="n² + n + 41 is prime for n = 0, 1, 2, … all the way to 39! Here its values (pink) are scattered. Ulam found that if you start the spiral at 41 instead of 1, they all line up on one diagonal." />
 
 </Play>
 
 <See>
 
-Diagonals in the spiral are quadratics like <M t="4n^2 + bn + c" />. Some never share a factor with 2, 3 or 5, so they catch more primes than their share.
+Diagonals in the spiral are quadratics like <M t="4n^2 + bn + c" />. Some of them are never divisible by 2, 3 or 5, so they catch more primes than their share.
 
 Zoom out and **count** instead. <M t="\pi(x)" /> is the number of primes up to <M t="x" />. It climbs like a staircase — one step per prime.
 
@@ -79,12 +79,12 @@ Analogy: rain thinning out as you walk away from a storm. Where it breaks: prime
 
 <Exercise kind="number" prompt="How many primes are there up to 100? That is, $\pi(100)$." answer={25} hint="2, 3, 5, 7, 11, … 97." explain="There are 25 primes below 100, from 2 to 97." />
 
-<PrimeSpiral mode="count" x={100} task={{ on: "x", prompt: "Slide $x$ up to **10,000** and read $\pi(x)$.", target: 10000 }} />
+<PrimeSpiral mode="count" x={100} task={{ on: "x", prompt: "Slide $x$ up to **10,000** and read $\\pi(x)$.", target: 10000 }} />
 
-<Exercise kind="number" prompt="Roughly what is the chance a random number near one million is prime? (decimal, use $1/\ln x$)" answer={0.0724} tolerance={0.004} hint="$\ln(10^6) = 6 \ln 10 \approx 13.8$." explain="$1/13.8 \approx 0.072$: about 1 in 14 numbers. (The true count from 999,000 to 1,000,000 is close to this.)" />
+<Exercise kind="number" prompt="Roughly what is the chance a random number near one million is prime? (decimal, use $1/\ln x$)" answer={0.0724} tolerance={0.004} hint="$\ln(10^6) = 6 \ln 10 \approx 13.8$." explain="$1/13.8 \approx 0.072$: about 1 in 14 numbers. (Between 999,000 and 1,000,000 there really are 65 primes: about 1 in 15.)" />
 
 <Exercise kind="choice" prompt="Euler's $n^2 + n + 41$ is prime for $n = 0$ to $39$. What happens at $n = 40$?" choices={["Still prime", "$1681 = 41^2$, not prime", "It equals 1"]} answer={1} hint="Factor $40^2 + 40 + 41 = 40\cdot 41 + 41$." explain="$40\cdot41 + 41 = 41\cdot 41 = 1681$." />
 
-<PrimeSpiral mode="ulam" size={21} task={{ on: "k", prompt: "Move the cursor to the first number after 100 that is prime.", target: 101 }} />
+<PrimeSpiral mode="ulam" size={15} task={{ on: "k", prompt: "Move the cursor to the first number after 100 that is prime.", target: 101 }} />
 
 </Try>

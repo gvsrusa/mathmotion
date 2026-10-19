@@ -56,7 +56,10 @@ export function PascalPaths({ mode = "paths", rows: r0 = 7, modulus: m0 = 2, sli
   const showNums = mode !== "mod" || rows <= 16;
 
   const step = (s: 0 | 1) => {
-    if (path.length >= rows - 1) return;
+    if (path.length >= rows - 1) {
+      announce("That's the bottom row. Press back to top to walk another route.");
+      return;
+    }
     const p = [...path, s];
     setPath(p);
     setPick(null);
@@ -116,7 +119,7 @@ export function PascalPaths({ mode = "paths", rows: r0 = 7, modulus: m0 = 2, sli
             <circle cx={x} cy={y} r={r} fill={fill} stroke={isSel ? "var(--accent)" : onRoute(n, k) ? "var(--ink)" : "var(--line)"} strokeWidth={isSel && L.cell.on ? 4 : 1.5} />
           )}
           {showNums && (
-            <text x={x} y={y + (mode === "mod" ? dy * 0.1 : 0) + 4} textAnchor="middle" fontSize={Math.min(13, (mode === "mod" ? dx * 0.36 : r * 0.78) * (num > 99 ? 0.8 : 1))} className="font-mono" fill={isSel && mode !== "mod" ? "var(--surface)" : modRows && v !== 0 && m === 2 ? "var(--surface)" : "var(--ink)"} pointerEvents="none">
+            <text x={x} y={y + (mode === "mod" ? dy * 0.1 : 0) + 4} textAnchor="middle" fontSize={mode === "mod" ? Math.min(13, dx * 0.36 * (num > 99 ? 0.8 : 1)) : Math.min(15, r * 0.9) * (num > 99 ? 0.8 : 1)} className="font-mono" fill={isSel && mode !== "mod" ? "var(--surface)" : modRows && v !== 0 && m === 2 ? "var(--surface)" : "var(--ink)"} pointerEvents="none">
               {num}
             </text>
           )}
@@ -165,7 +168,19 @@ export function PascalPaths({ mode = "paths", rows: r0 = 7, modulus: m0 = 2, sli
           {cells}
         </svg>
       </div>
-      {mode === "mod" && <p className="text-center text-xs text-muted">{m === 2 ? "orange = odd, dark = even" : `colour = remainder 1…${m - 1}, dark = divisible by ${m}`}</p>}
+      {mode === "mod" && (
+        <p className="mt-1 text-center font-mono text-sm" aria-live="off">
+          {pick ? (
+            <>
+              row {sel[0]}, position {sel[1]}: {Number.isSafeInteger(val) ? val : "a huge number"} → remainder <span className="font-bold text-accent">{modRows?.[sel[0]]?.[sel[1]]}</span>
+              {m === 2 && <span className="text-muted"> ({modRows?.[sel[0]]?.[sel[1]] ? "odd" : "even"})</span>}
+            </>
+          ) : (
+            <span className="text-muted">tap a cell to see its row and number</span>
+          )}
+        </p>
+      )}
+      {mode === "mod" && <p className="text-center text-xs text-muted">{m === 2 ? "orange = odd, blank = even" : `colour = remainder 1…${m - 1}, blank = divisible by ${m}`}</p>}
       {mode === "binomial" && (
         <div className="mt-1 overflow-x-auto text-center" tabIndex={0} role="region" aria-label={`${tTitle}: binomial expansion`}>
           <span dangerouslySetInnerHTML={{ __html: tex(`(a+b)^{${sel[0]}} = ${binomialTex(sel[0])}`, true) }} />

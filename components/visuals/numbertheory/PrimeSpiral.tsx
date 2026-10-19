@@ -26,7 +26,9 @@ const XS = [20, 30, 50, 100, 200, 300, 500, 1000, 2000, 3000, 5000, 10000, 20000
 
 /**
  * Where do primes live? The Ulam spiral writes 1, 2, 3, … in a square spiral and lights the primes: they crowd onto
- * diagonal lines (quadratic polynomials such as Euler's n² + n + 41, which is prime for n = 0…39). A cursor (slider
+ * diagonal lines (each diagonal is a quadratic 4n² + bn + c). The "n² + n + 41" toggle marks Euler's polynomial
+ * (prime for n = 0…39) in pink: on a spiral that starts at 1 its values scatter; they only line up on one diagonal
+ * when the spiral starts at 41. A cursor (slider
  * or arrow keys) walks the spiral and says whether k is prime. The counting panel draws the staircase π(x) (number
  * of primes ≤ x, orange) with the Prime Number Theorem's x/ln x (green) and the far better Li(x) = ∫₂ˣ dt/ln t (blue).
  * Links: "pi" π(x) staircase / primes (5), "xlnx" x/ln x (2), "li" Li(x) (1), "diag" Euler-polynomial cells (4).
@@ -95,7 +97,7 @@ export function PrimeSpiral({ mode = "both", size: size0 = 61, x: x0 = 1000, eul
           Array.from({ length: maxK }, (_, i) => {
             const [ux, uy] = ulam(i + 1);
             return (
-              <text key={i} x={(ux + half + 0.5) * cell} y={(half - uy + 0.5) * cell + 3} fontSize={Math.min(10, cell * 0.38)} textAnchor="middle" fill={flags[i + 1] ? "var(--surface)" : "var(--muted)"}>
+              <text key={i} x={(ux + half + 0.5) * cell} y={(half - uy + 0.5) * cell + 3} fontSize={Math.min(12, cell * 0.46)} textAnchor="middle" fill={flags[i + 1] ? "var(--surface)" : "var(--muted)"}>
                 {i + 1}
               </text>
             );
@@ -163,10 +165,10 @@ export function PrimeSpiral({ mode = "both", size: size0 = 61, x: x0 = 1000, eul
       <svg viewBox={`0 0 ${PW} ${PH}`} className="w-full" role="img" aria-label={`Prime counting up to ${X}: π(x) = ${piX}, x/ln x ≈ ${fmt(xln, 1)}, Li(x) ≈ ${fmt(li, 1)}.`}>
         <line x1={pad} x2={PW - 4} y1={sy(0)} y2={sy(0)} stroke="var(--line)" />
         <line x1={pad} x2={pad} y1={8} y2={sy(0)} stroke="var(--line)" />
-        <text x={PW - 6} y={PH - 4} fontSize={10} textAnchor="end" fill="var(--muted)">
+        <text x={PW - 6} y={PH - 4} fontSize={13} textAnchor="end" fill="var(--muted)">
           x = {X.toLocaleString("en-US")}
         </text>
-        <text x={pad - 4} y={sy(yMax / 1.08) + 4} fontSize={10} textAnchor="end" fill="var(--muted)">
+        <text x={pad - 4} y={sy(yMax / 1.08) + 4} fontSize={13} textAnchor="end" fill="var(--muted)">
           {Math.round(yMax / 1.08)}
         </text>
         <path d={curve((v) => v / Math.log(v), 3)} fill="none" stroke="var(--link-2)" strokeWidth={lx.on ? 4 : 2} {...lx.props} />

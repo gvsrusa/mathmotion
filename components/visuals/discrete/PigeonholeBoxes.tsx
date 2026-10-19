@@ -113,7 +113,7 @@ function Boxes({ pigeons = 5, boxes = 4, sliders = true, seed = 5, title = "Pige
             </>
           )}
           <Button onClick={random}>🎲 random</Button>
-          <Button onClick={spread}>spread evenly</Button>
+          {task?.on !== "max" && <Button onClick={spread}>spread evenly</Button>}
           <Button onClick={() => setInBox([])}>↺ empty boxes</Button>
         </>
       }
@@ -205,7 +205,7 @@ function Birthday({ people = 23, sliders = true, seed = 11, title = "Shared birt
   const cw = (W - 20) / 73;
   // (5 rows of 73 days)
   // plot
-  const px = (x: number) => 40 + ((x - 1) / 79) * (W - 60);
+  const px = (x: number) => 52 + ((x - 1) / 79) * (W - 72);
   const py = (y: number) => 250 - y * 120;
 
   return (
@@ -235,12 +235,12 @@ function Birthday({ people = 23, sliders = true, seed = 11, title = "Shared birt
           {last.length ? (dup.size ? `shared birthday! (${dup.size} day${dup.size > 1 ? "s" : ""})` : "no shared birthday this time") : "press +1 to meet a group"}
         </text>
         {/* chance curve */}
-        <line x1={40} x2={W - 20} y1={py(0)} y2={py(0)} stroke="var(--line)" />
-        <line x1={40} x2={40} y1={py(0)} y2={py(1)} stroke="var(--line)" />
-        <line x1={40} x2={W - 20} y1={py(0.5)} y2={py(0.5)} stroke="var(--line)" strokeDasharray="3 3" />
-        <text x={34} y={py(1) + 4} textAnchor="end" fontSize={15} fill="var(--muted)">100%</text>
-        <text x={34} y={py(0.5) + 4} textAnchor="end" fontSize={15} fill="var(--muted)">50%</text>
-        <text x={34} y={py(0) + 4} textAnchor="end" fontSize={15} fill="var(--muted)">0</text>
+        <line x1={52} x2={W - 20} y1={py(0)} y2={py(0)} stroke="var(--line)" />
+        <line x1={52} x2={52} y1={py(0)} y2={py(1)} stroke="var(--line)" />
+        <line x1={52} x2={W - 20} y1={py(0.5)} y2={py(0.5)} stroke="var(--line)" strokeDasharray="3 3" />
+        <text x={46} y={py(1) + 4} textAnchor="end" fontSize={15} fill="var(--muted)">100%</text>
+        <text x={46} y={py(0.5) + 4} textAnchor="end" fontSize={15} fill="var(--muted)">50%</text>
+        <text x={46} y={py(0) + 4} textAnchor="end" fontSize={15} fill="var(--muted)">0</text>
         {[1, 23, 40, 60, 80].map((x) => (
           <text key={x} x={px(x)} y={py(0) + 15} textAnchor="middle" fontSize={15} fill="var(--muted)">{x}</text>
         ))}

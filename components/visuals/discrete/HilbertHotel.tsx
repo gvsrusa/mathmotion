@@ -149,7 +149,7 @@ export function HilbertHotel({ rooms = 8, offers = ["one", "k", "bus"], title = 
           return (
             <g key={r} {...(freed ? lFree.props : {})}>
               <rect x={10 + r * cw + 2} y={30} width={cw - 4} height={60} rx={4} fill="none" stroke={freed ? "var(--link-2)" : "var(--line)"} strokeWidth={freed ? (lFree.on ? 4 : 2.5) : 1.5} />
-              <text x={rx(r)} y={110} textAnchor="middle" fontSize={14} fill="var(--muted)" className="font-mono">{r + 1}</text>
+              <text x={rx(r)} y={112} textAnchor="middle" fontSize={16} fill="var(--muted)" className="font-mono">{r + 1}</text>
             </g>
           );
         })}
@@ -160,7 +160,7 @@ export function HilbertHotel({ rooms = 8, offers = ["one", "k", "bus"], title = 
           return (
             <g key={g.id} opacity={x1 > W ? 1 - e : 1}>
               <circle cx={x} cy={y} r={Math.min(18, cw / 2 - 3)} fill={fill(g)} stroke={g.kind === "old" ? "var(--ink)" : "none"} strokeWidth={1.5} />
-              <text x={x} y={y + 4} textAnchor="middle" fontSize={Math.min(14, cw / 3)} fill={g.kind === "old" ? "var(--ink)" : "var(--surface)"} className="font-mono">
+              <text x={x} y={y + 4} textAnchor="middle" fontSize={Math.min(16, cw / 2.8)} fill={g.kind === "old" ? "var(--ink)" : "var(--surface)"} className="font-mono">
                 {label(g)}
               </text>
             </g>
@@ -168,7 +168,7 @@ export function HilbertHotel({ rooms = 8, offers = ["one", "k", "bus"], title = 
         })}
         {rule?.tex.includes("2n") && <text x={W / 2} y={156} textAnchor="middle" fontSize={15} fill="var(--link-2)">odd rooms 1, 3, 5, … → bus seats 1, 2, 3, …</text>}
       </svg>
-      <p className="text-center text-xs text-muted">white = original guests (by first room) · orange = newcomers · green = bus passengers</p>
+      <p className="text-center text-sm text-muted">white = original guests (by first room) · orange = newcomers · green = bus passengers</p>
     </Frame>
   );
 }

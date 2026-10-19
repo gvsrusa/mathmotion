@@ -29,15 +29,15 @@ export function TokenPad({
             type="button"
             aria-label={NAMES[t] ? `${NAMES[t]} (${t})` : t}
             onClick={() => setSrc(src + t)}
-            className="min-w-10 rounded-lg border border-line px-2 py-1.5 font-mono text-base hover:border-accent"
+            className="min-h-11 min-w-11 rounded-lg border border-line px-2 py-1.5 font-mono text-base hover:border-accent"
           >
             {t}
           </button>
         ))}
-        <button type="button" onClick={() => setSrc([...src].slice(0, -1).join(""))} className="rounded-lg border border-line px-2 py-1.5 text-sm hover:border-accent">
+        <button type="button" onClick={() => setSrc([...src].slice(0, -1).join(""))} className="min-h-11 rounded-lg border border-line px-2 py-1.5 text-sm hover:border-accent">
           ⌫ delete
         </button>
-        <button type="button" onClick={() => setSrc("")} className="rounded-lg border border-line px-2 py-1.5 text-sm hover:border-accent">
+        <button type="button" onClick={() => setSrc("")} className="min-h-11 rounded-lg border border-line px-2 py-1.5 text-sm hover:border-accent">
           clear
         </button>
       </div>
