@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { byId, lessonHref } from "@/lib/curriculum";
-import { streak, today, useProgress } from "@/lib/progress";
+import { streak, useProgress, useToday } from "@/lib/progress";
 import { addDays } from "@/lib/review";
 import { badges, levelStats, readyNext } from "@/lib/stats";
 import { Emblem } from "./Emblem";
@@ -27,7 +27,8 @@ function Ring({ done, total }: { done: number; total: number }) {
 /** 12 weeks × 7 days, columns are weeks ending this week (UTC days, like the streak). */
 function Heatmap({ days }: { days: string[] }) {
   const set = new Set(days);
-  const now = today();
+  const now = useToday();
+  if (!now) return <figure style={{ height: 7 * 16 + 20 }} />;
   const dow = new Date(now + "T00:00:00Z").getUTCDay();
   const start = addDays(now, -(11 * 7 + dow));
   const cells = Array.from({ length: 84 }, (_, i) => addDays(start, i)).filter((d) => d <= now);

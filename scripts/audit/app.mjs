@@ -228,7 +228,7 @@ await check("playground: typed expressions plot (plotter, surface, field, explai
 await check("gallery: every visual demo mounts without errors", async (p) => {
   await go(p, "/components/");
   const visit = () => p.evaluate(async () => {
-    for (const s of document.querySelectorAll("main section[id]")) {
+    for (const s of document.querySelectorAll("section[id]")) {
       s.scrollIntoView();
       await new Promise((r) => setTimeout(r, 60));
     }
@@ -237,7 +237,7 @@ await check("gallery: every visual demo mounts without errors", async (p) => {
   await p.waitForTimeout(1500);
   await visit();
   const [n, empty] = await p.evaluate(() => {
-    const ss = [...document.querySelectorAll("main section[id]")];
+    const ss = [...document.querySelectorAll("section[id]")];
     return [ss.length, ss.filter((s) => !s.querySelector("pre")).map((s) => s.id)];
   });
   ok(n >= 200 && !empty.length, `${n} sections, not mounted: ${empty.slice(0, 5).join(", ")}`);

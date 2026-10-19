@@ -100,3 +100,9 @@ export function useProgress(): Progress {
     () => EMPTY,
   );
 }
+
+const noSubscribe = () => () => {};
+/** Today's UTC date on the client, "" while prerendering/hydrating (the build date would mismatch). */
+export function useToday(): string {
+  return useSyncExternalStore(noSubscribe, today, () => "");
+}
