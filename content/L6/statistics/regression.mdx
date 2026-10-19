@@ -89,11 +89,11 @@ In matrix form <M t="\hat\beta = (X^\top X)^{-1}X^\top y" />: the fitted vector 
 
 <Exercise kind="number" prompt="Points (1,2), (2,4), (3,5), (4,4), (5,5). What is the least-squares slope $b$?" answer={0.6} tolerance={0.001} hint="$\bar x = 3$, $\bar y = 4$. Compute $\sum (x-\bar x)(y-\bar y)$ and $\sum (x-\bar x)^2$." explain="$\sum(x-\bar x)(y-\bar y) = 6$ and $\sum (x-\bar x)^2 = 10$, so $b = 0.6$ (and $a = 4 - 0.6 \cdot 3 = 2.2$)." />
 
-<RegressionSprings points={[[1, 2.2], [2, 2.6], [3, 4.1], [4, 3.9], [5, 5.6], [6, 5.4], [7, 7.2], [8, 6.9], [9, 1]]} task={{ on: "r", prompt: "One point is an outlier. Drag it back in line until $r \\ge 0.95$.", atLeast: 0.95 }} />
+<RegressionSprings points={[[1, 2.2], [2, 2.6], [3, 4.1], [4, 3.9], [5, 5.6], [6, 5.4], [7, 7.2], [8, 6.9], [9, 1]]} presets={false} task={{ on: "r", prompt: "One point is an outlier. Drag it back in line until $r \\ge 0.95$.", atLeast: 0.95 }} />
 
 <Exercise kind="number" prompt="The correlation is $r = 0.8$. What share of the variation does the line explain ($R^2$)?" answer={0.64} tolerance={0.001} hint="$R^2 = r^2$ for a straight-line fit." explain="$0.8^2 = 0.64$: the line explains 64% of the variation in $y$." />
 
-<RegressionSprings task={{ on: "r", prompt: "Drag points to make a falling pattern with $r \\le -0.5$.", atMost: -0.5 }} />
+<RegressionSprings presets={false} task={{ on: "r", prompt: "Drag points to make a falling pattern with $r \\le -0.5$.", atMost: -0.5 }} />
 
 <Exercise kind="choice" prompt="Why does one far-away point move the line so much?" choices={["Its spring is stretched far, and energy grows with the square of the stretch", "The line always passes through the highest point", "Outliers are counted twice", "It doesn't — regression ignores outliers"]} answer={0} hint="Compare a residual of 1 with a residual of 4." explain="Squared residuals: 1 vs 16. Least squares cares 16 times more about the far point, so it drags the line toward it." />
 

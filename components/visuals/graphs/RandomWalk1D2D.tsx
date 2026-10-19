@@ -155,10 +155,10 @@ function Walkers({ mode = "1d", walkers, p, N, i0, seed = 5, title, task, extra 
         <circle cx={cx} cy={cy} r={Math.sqrt(n) * sc} fill="none" stroke="var(--accent)" strokeWidth={lS.on ? 4 : 2} strokeDasharray="5 4" {...lS.props} />
         <circle cx={cx} cy={cy} r={Math.max(0.1, r) * sc} fill="none" stroke="var(--link-2)" strokeWidth={1.5} />
         <circle cx={cx + s.x[0] * sc} cy={cy - s.y[0] * sc} r={4.5} fill="var(--accent)" />
-        <text x={8} y={16} fontSize={13} fill="var(--accent)">
+        <text x={8} y={16} fontSize={14} fill="var(--accent)">
           - - radius √n = {fmt(Math.sqrt(n), 1)}
         </text>
-        <text x={8} y={31} fontSize={13} fill="var(--link-2)">
+        <text x={8} y={31} fontSize={14} fill="var(--link-2)">
           — rms distance = {fmt(r, 1)}
         </text>
       </svg>
@@ -178,22 +178,22 @@ function Walkers({ mode = "1d", walkers, p, N, i0, seed = 5, title, task, extra 
     body = (
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`${mode === "ruin" ? "Gambler's ruin" : "1D random walk"}: ${Wn} walkers after ${n} steps; rms distance ${fmt(r, 1)}.`}>
         <line x1={34} x2={PW} y1={sy(mode === "ruin" ? i0 : 0)} y2={sy(mode === "ruin" ? i0 : 0)} stroke="var(--line)" />
-        <text x={30} y={sy(mode === "ruin" ? i0 : 0) + 4} fontSize={12} textAnchor="end" fill="var(--muted)">
+        <text x={30} y={sy(mode === "ruin" ? i0 : 0) + 4} fontSize={14} textAnchor="end" fill="var(--muted)">
           {mode === "ruin" ? i0 : 0}
         </text>
         {mode === "ruin" && (
           <>
             <line x1={34} x2={PW} y1={sy(N)} y2={sy(N)} stroke="var(--ok)" strokeWidth={2} />
             <line x1={34} x2={PW} y1={sy(0)} y2={sy(0)} stroke="var(--bad)" strokeWidth={2} />
-            <text x={30} y={sy(N) + 4} fontSize={12} textAnchor="end" fill="var(--ok)">
+            <text x={30} y={sy(N) + 4} fontSize={14} textAnchor="end" fill="var(--ok)">
               {N}
             </text>
-            <text x={30} y={sy(0) + 4} fontSize={12} textAnchor="end" fill="var(--bad)">
+            <text x={30} y={sy(0) + 4} fontSize={14} textAnchor="end" fill="var(--bad)">
               0
             </text>
           </>
         )}
-        <text x={PW} y={H - 2} fontSize={12} textAnchor="end" fill="var(--muted)">
+        <text x={PW} y={H - 2} fontSize={14} textAnchor="end" fill="var(--muted)">
           time n →
         </text>
         <g {...lP.props}>

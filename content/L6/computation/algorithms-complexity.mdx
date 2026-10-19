@@ -42,7 +42,7 @@ The chart under the race plots comparisons for every size from 4 to 64. Two lane
 
 **Bubble sort** walks along swapping neighbours that are out of order, over and over. For a backwards list of <M t="n" /> bars it compares every pair once:
 
-<M display t="(n-1) + (n-2) + \cdots + 1 = \frac{n(n-1)}{2}" />
+<M display t="\begin{aligned} &(n-1) + (n-2) + \cdots + 1 \\ &= \frac{n(n-1)}{2} \end{aligned}" />
 
 That is about <M t="n^2/2" />: double the bars, four times the work.
 
@@ -75,7 +75,7 @@ On the linear axis <M t="2^n" /> leaves the chart almost at once. Press **log ax
 **Big-O notation** describes how work grows with input size <M t="n" />, ignoring constant factors. The racing sorts split into two families:
 
 <LinkedFormula
-  tex="\underbrace{\text{bubble, insertion}}_{[[n2: O(n^2)]]} \qquad \underbrace{\text{merge, quick (average)}}_{[[nlogn: O(n\log n)]]}"
+  tex="\begin{gathered} \underbrace{\text{bubble, insertion}}_{[[n2: O(n^2)]]} \\[4pt] \underbrace{\text{merge, quick (average)}}_{[[nlogn: O(n\log n)]]} \end{gathered}"
   links={{ n2: { c: 2, label: "O(n²) — green dashed guide n²/2" }, nlogn: { c: 5, label: "O(n log n) — orange dashed guide" } }}
 />
 

@@ -149,12 +149,12 @@ export function GaltonBoard({ rows: r0 = 10, bias: b0 = 0.5, curve: c0 = true, s
         )}
         {rows <= 12 &&
           counts.map((_, k) => (
-            <text key={k} x={binX(k)} y={base + 14} fontSize={12.5} fill="var(--muted)" textAnchor="middle" className="font-mono">{k}</text>
+            <text key={k} x={binX(k)} y={base + 14} fontSize={14} fill="var(--muted)" textAnchor="middle" className="font-mono">{k}</text>
           ))}
         <g {...lP.props}>
-          <text x={6} y={16} fontSize={13} fill="var(--link-4)" className="font-mono">p = {fmt(p, 2)}</text>
+          <text x={6} y={16} fontSize={14.5} fill="var(--link-4)" className="font-mono">p = {fmt(p, 2)}</text>
         </g>
-        <text x={414} y={16} fontSize={13} fill="var(--muted)" textAnchor="end" className="font-mono">n = {rows}</text>
+        <text x={414} y={16} fontSize={14.5} fill="var(--muted)" textAnchor="end" className="font-mono">n = {rows}</text>
       </svg>
     </Frame>
   );

@@ -19,6 +19,9 @@ export type GodelSentenceProps = {
   start?: string;
   /** size of the diagonal table (3–6) */
   size?: number;
+  /** show the ready-made example statements in the encoder (default true; hide them when a task asks the learner to
+   *  build one) */
+  examples?: boolean;
   title?: string;
   /** on: "number" = Gödel number of the built statement; "length" = its symbol count; "cases" = cases explored in
    *  the liar panel (of 4); "checked" = rows compared with D in the diagonal panel; "decoded" = 1 when the decoder
@@ -57,7 +60,7 @@ const CASES: Record<"liar" | "godel", { sentence: string; yes: string; no: strin
  *  paradox) and of Gödel's "this sentence has no proof" (true but unprovable). Diagonal: a table of programs ×
  *  inputs (H = halts, ∞ = loops; tap to change). The rogue program D flips the diagonal, so it differs from every
  *  row — no halting-decider can exist. Links: "code" (1), "prime" (2), "number" (5), "diag" (5), "D" (4). */
-export function GodelSentence({ mode: m0 = "encode", tabs = true, start = "0 = 0", size: sz = 5, title = "The sentence machine", task }: GodelSentenceProps) {
+export function GodelSentence({ mode: m0 = "encode", tabs = true, start = "0 = 0", size: sz = 5, examples = true, title = "The sentence machine", task }: GodelSentenceProps) {
   const [mode, setMode] = useState<Mode>(m0);
   const [syms, setSyms] = useState<string[]>(() => start.split(/\s+/).filter((s) => GODEL_SYMBOLS.some((x) => x.s === s)));
   const [dec, setDec] = useState("270");
@@ -141,7 +144,7 @@ export function GodelSentence({ mode: m0 = "encode", tabs = true, start = "0 = 0
               >
                 <span className="font-mono text-base">{s.s}</span>
                 <span className="sr-only">({s.meaning}), code</span>
-                <span className="font-mono text-[10px]" style={{ color: "var(--link-1)" }}>
+                <span className="font-mono text-xs" style={{ color: "var(--link-1)" }}>
                   {s.code}
                 </span>
               </button>
@@ -150,9 +153,13 @@ export function GodelSentence({ mode: m0 = "encode", tabs = true, start = "0 = 0
           <div className="mt-2 flex flex-wrap gap-2">
             <Button onClick={() => setSyms(syms.slice(0, -1))}>⌫ undo</Button>
             <Button onClick={() => setSyms([])}>clear</Button>
-            <Button onClick={() => setSyms(["0", "=", "0"])}>0 = 0</Button>
-            <Button onClick={() => setSyms(["S", "0", "=", "0"])}>S0 = 0</Button>
-            <Button onClick={() => setSyms(["¬", "(", "0", "=", "S", "0", ")"])}>¬(0 = S0)</Button>
+            {examples && (
+              <>
+                <Button onClick={() => setSyms(["0", "=", "0"])}>0 = 0</Button>
+                <Button onClick={() => setSyms(["S", "0", "=", "0"])}>S0 = 0</Button>
+                <Button onClick={() => setSyms(["¬", "(", "0", "=", "S", "0", ")"])}>¬(0 = S0)</Button>
+              </>
+            )}
           </div>
           <div className="mt-3 overflow-x-auto" tabIndex={0} aria-label="encoding">
             <table className="font-mono text-sm">

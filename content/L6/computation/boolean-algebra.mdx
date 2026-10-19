@@ -49,7 +49,7 @@ That is why the half adder works: the sum bit of <M t="A + B" /> is <M t="A \opl
 
 Chain one full adder per bit, passing each carry to the next, and you can add numbers of any length. That chain is a *ripple-carry adder*.
 
-Analogy: gates are like light switches wired in series (AND) or in parallel (OR). Where it breaks: a real switch can't produce NOT — turning on when it is pushed *off* needs a relay or a transistor, which is exactly what made electronic logic possible.
+Analogy: gates are like light switches wired in series (AND) or in parallel (OR). Where it breaks: a switch is flipped by a finger, but a gate's input is another gate's output. For one circuit to flip another, including a NOT that turns on when its input is off, you need a relay or a transistor. That is exactly what made electronic logic possible.
 
 <Depth level="student">
 
@@ -74,7 +74,7 @@ Now the most useful law. Is "not (A and B)" the same as "not A, or not B"? Build
 **De Morgan's laws.** For all Boolean values <M t="A, B" />:
 
 <LinkedFormula
-  tex="[[out1: \neg(A \land B)]] \;=\; [[out2: \neg A \lor \neg B]] \qquad \neg(A \lor B) = \neg A \land \neg B"
+  tex="\begin{gathered} [[out1: \neg(A \land B)]] \;=\; [[out2: \neg A \lor \neg B]] \\ \neg(A \lor B) = \neg A \land \neg B \end{gathered}"
   links={{ out1: { c: 5, label: "L — the NAND gate's output" }, out2: { c: 4, label: "R — NOT, NOT, then OR" } }}
 />
 

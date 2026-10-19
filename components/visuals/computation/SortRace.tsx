@@ -89,10 +89,10 @@ export function SortRace({ n: n0 = 16, kind: k0 = "random", algos = SORT_ALGOS, 
     const place = ranking.findIndex((x) => x.a === r.a) + 1;
     return (
       <g key={r.a}>
-        <text x={10} y={y0 - 5} fontSize={12} fill={COLOR[r.a]}>
+        <text x={10} y={y0 - 5} fontSize={14} fill={COLOR[r.a]}>
           {NAME[r.a]} sort
         </text>
-        <text x={W - 10} y={y0 - 5} fontSize={12} textAnchor="end" fill={lCmp.on ? "var(--accent)" : "var(--ink)"} className="font-mono" {...lCmp.props}>
+        <text x={W - 10} y={y0 - 5} fontSize={14} textAnchor="end" fill={lCmp.on ? "var(--accent)" : "var(--ink)"} className="font-mono" {...lCmp.props}>
           {f.cmp} comparison{f.cmp === 1 ? "" : "s"}{fin ? ` ✓ ${["", "1st", "2nd", "3rd", "4th"][place]}` : ""}
         </text>
         {f.a.map((v, i) => {
@@ -170,32 +170,32 @@ export function SortRace({ n: n0 = 16, kind: k0 = "random", algos = SORT_ALGOS, 
         {lanes}
       </svg>
       {chart && (
-        <svg viewBox="0 0 400 225" className="mt-2 w-full" aria-label="Comparisons against n">
+        <svg viewBox="0 0 400 228" className="mt-2 w-full" aria-label="Comparisons against n">
           <line x1={CX0} x2={CX1} y1={CY0} y2={CY0} stroke="var(--line)" />
           <line x1={CX0} x2={CX0} y1={CY0} y2={CY1} stroke="var(--line)" />
           {[0, 500, 1000, 1500, 2000].map((v) => (
-            <text key={v} x={CX0 - 4} y={cy(v) + 4} fontSize={10} textAnchor="end" fill="var(--muted)" className="font-mono">
+            <text key={v} x={CX0 - 4} y={cy(v) + 4} fontSize={13} textAnchor="end" fill="var(--muted)" className="font-mono">
               {v}
             </text>
           ))}
           {[4, 16, 32, 48, 64].map((m) => (
-            <text key={m} x={cx(m)} y={CY0 + 13} fontSize={10} textAnchor="middle" fill="var(--muted)" className="font-mono">
+            <text key={m} x={cx(m)} y={CY0 + 14} fontSize={13} textAnchor="middle" fill="var(--muted)" className="font-mono">
               {m}
             </text>
           ))}
-          <text x={CX1} y={CY0 + 27} fontSize={11} textAnchor="end" fill="var(--muted)">
+          <text x={CX1} y={CY0 + 30} fontSize={13} textAnchor="end" fill="var(--muted)">
             n (items) — mean comparisons, {kind}
           </text>
           <line x1={cx(n)} x2={cx(n)} y1={CY0} y2={CY1} stroke="var(--accent)" strokeDasharray="2 3" />
           <g {...lN2.props}>
             <path d={curve((m) => (m * (m - 1)) / 2)} fill="none" stroke="var(--link-2)" strokeWidth={lN2.on ? 3.5 : 1.5} strokeDasharray="6 4" />
-            <text x={cx(58)} y={cy((58 * 57) / 2) - 6} fontSize={11} fill="var(--link-2)" textAnchor="end">
+            <text x={cx(58)} y={cy((58 * 57) / 2) - 6} fontSize={14} fill="var(--link-2)" textAnchor="end">
               n²/2
             </text>
           </g>
           <g {...lNlog.props}>
             <path d={curve((m) => m * Math.log2(m))} fill="none" stroke="var(--link-5)" strokeWidth={lNlog.on ? 3.5 : 1.5} strokeDasharray="6 4" />
-            <text x={cx(64) - 2} y={cy(384) - 8} fontSize={11} fill="var(--link-5)" textAnchor="end">
+            <text x={cx(64) - 2} y={cy(384) - 8} fontSize={14} fill="var(--link-5)" textAnchor="end">
               n·log₂n
             </text>
           </g>
@@ -208,7 +208,7 @@ export function SortRace({ n: n0 = 16, kind: k0 = "random", algos = SORT_ALGOS, 
             </g>
           ))}
           {pts.data.map(({ a }, i) => (
-            <text key={a} x={CX0 + 8} y={CY1 + 4 + i * 13} fontSize={11} fill={COLOR[a]}>
+            <text key={a} x={CX0 + 8} y={CY1 + 6 + i * 16} fontSize={13.5} fill={COLOR[a]}>
               ● {NAME[a]}
             </text>
           ))}

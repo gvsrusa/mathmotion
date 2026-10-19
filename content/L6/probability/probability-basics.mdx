@@ -32,7 +32,7 @@ Tap squares to build your own event, or use the buttons. Then roll the dice many
 
 <DiceGrid event="none" seed={12} title="Build an event, then roll" />
 
-<Dot pose="point" say="Press +1000. The 'freq' bar creeps up to the 'P' bar. Rolling more makes them match better." />
+<Dot pose="point" say="Shade a few squares first, then press +1000. The 'freq' bar creeps toward the 'P' bar. Rolling more makes them match better." />
 
 </Play>
 
@@ -89,7 +89,7 @@ Doubles: 6 orange squares out of 36, so <M t="P(\text{doubles}) = \tfrac{6}{36} 
 
 <Exercise kind="choice" prompt="Which total is least likely with two dice?" choices={["$2$", "$7$", "$8$", "$11$"]} answer={0} hint="Find the total with the fewest squares." explain="Only (1,1) adds to 2, so $P = 1/36$. (11 has two squares: (5,6) and (6,5).)" />
 
-<DiceGrid event="none" seed={5} task={{ on: "p", prompt: "Shade every outcome where at least one die shows a 6. (Its probability is $\\tfrac{11}{36}$.)", target: 0.30556, tolerance: 0.001 }} />
+<DiceGrid event="none" seed={5} presets={false} match="any6" task={{ on: "match", prompt: "Shade every outcome where at least one die shows a 6 — no more, no fewer. How many squares is that?", target: 1 }} />
 
 <Exercise kind="number" prompt="Use the complement: what is $P(\text{sum} \ne 7)$? (decimal)" answer={0.8333} tolerance={0.002} hint="$P(\text{not } A) = 1 - P(A)$." explain="$1 - \tfrac{6}{36} = \tfrac{30}{36} \approx 0.8333$." />
 

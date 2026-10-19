@@ -21,6 +21,8 @@ export type TuringMachineSimProps = {
   presets?: boolean;
   /** let the learner type a new tape */
   editableInput?: boolean;
+  /** task "accept" only counts when the starting tape has at least this many symbols (default 0) */
+  minInput?: number;
   title?: string;
   /** on: "steps" = steps taken once halted (NaN while running); "ones" = 1s on the tape; "halted" = 1 when halted;
    *  "accept" = 1 when halted in state accept; "gaveUp" = 1 when the step limit was hit without halting */
@@ -35,7 +37,7 @@ const SPEEDS = [2, 6, 20, 80];
  *  the halting problem in miniature: when the limit is hit you cannot tell "slow" from "never". Presets: binary
  *  increment, unary addition, palindrome checker, 2- and 3-state busy beavers, and a machine that never halts.
  *  Links: "head" (5), "state" (1), "rule" (2), "tape" (3). */
-export function TuringMachineSim({ preset = "increment", input, limit: lim0 = 200, presets = true, editableInput = true, title = "Turing machine", task }: TuringMachineSimProps) {
+export function TuringMachineSim({ preset = "increment", input, limit: lim0 = 200, presets = true, editableInput = true, minInput = 0, title = "Turing machine", task }: TuringMachineSimProps) {
   const [name, setName] = useState<PresetName>(preset);
   const spec = TMS[name];
   const m = spec.m;
@@ -57,7 +59,7 @@ export function TuringMachineSim({ preset = "increment", input, limit: lim0 = 20
   const gaveUp = !c.halted && c.steps >= limit;
   const ones = countSymbol(c);
   const value =
-    task?.on === "ones" ? ones : task?.on === "halted" ? (c.halted ? 1 : 0) : task?.on === "accept" ? (c.halted && c.state === "accept" ? 1 : 0) : task?.on === "gaveUp" ? (gaveUp ? 1 : 0) : c.halted ? c.steps : NaN;
+    task?.on === "ones" ? ones : task?.on === "halted" ? (c.halted ? 1 : 0) : task?.on === "accept" ? (c.halted && c.state === "accept" && tapeIn.length >= minInput ? 1 : 0) : task?.on === "gaveUp" ? (gaveUp ? 1 : 0) : c.halted ? c.steps : NaN;
   const done = useTask(task, value);
 
   const describe = (x: TMConfig) => (x.halted ? `Halted in state ${x.state} after ${x.steps} steps.` : x.steps >= limit ? `Gave up after ${limit} steps: still running.` : `Step ${x.steps}, state ${x.state}.`);
@@ -174,7 +176,7 @@ export function TuringMachineSim({ preset = "increment", input, limit: lim0 = 20
                   {show(s)}
                 </text>
                 {idx % 5 === 0 && (
-                  <text x={5 + i * CW + (CW - 2) / 2} y={101} fontSize={10} textAnchor="middle" fill="var(--muted)" className="font-mono">
+                  <text x={5 + i * CW + (CW - 2) / 2} y={103} fontSize={13} textAnchor="middle" fill="var(--muted)" className="font-mono">
                     {idx}
                   </text>
                 )}
@@ -197,11 +199,11 @@ export function TuringMachineSim({ preset = "increment", input, limit: lim0 = 20
         <text x={6} y={34} fontSize={14} fill="var(--ink)" className="font-mono">
           1s {ones}
         </text>
-        <text x={394} y={18} fontSize={13} textAnchor="end" fill={c.halted ? "var(--ok)" : gaveUp ? "var(--bad)" : "var(--muted)"} fontWeight={c.halted || gaveUp ? 700 : 400}>
+        <text x={394} y={18} fontSize={14} textAnchor="end" fill={c.halted ? "var(--ok)" : gaveUp ? "var(--bad)" : "var(--muted)"} fontWeight={c.halted || gaveUp ? 700 : 400}>
           {c.halted ? `HALT (${c.state})` : gaveUp ? "gave up" : "running"}
         </text>
         {gaveUp && (
-          <text x={394} y={34} fontSize={11} textAnchor="end" fill="var(--muted)">
+          <text x={394} y={36} fontSize={13} textAnchor="end" fill="var(--muted)">
             halts later? never?
           </text>
         )}

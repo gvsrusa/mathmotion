@@ -24,7 +24,7 @@ realWorld: "Turing's 1936 machine is the blueprint for every computer: memory (t
 
 <TuringMachineSim preset="increment" presets={false} title="A machine that counts in binary" />
 
-Press **step** a few times. The head runs to the end of 1011 (eleven), then turns the trailing 1 into 0 and the 0 before it into 1: **1100**, twelve. In 1936 Alan Turing argued that *anything* a person can compute by following rules, a machine like this can compute too.
+Press **step** a few times. The head runs to the end of 1011 (eleven), then turns the two 1s at the end into 0s and the 0 before them into 1: **1100**, twelve. In 1936 Alan Turing argued that *anything* a person can compute by following rules, a machine like this can compute too.
 
 </Hook>
 
@@ -63,13 +63,13 @@ This one never stops. At the step limit we give up — but from the outside, "no
 A **Turing machine** is a finite set of states <M t="Q" /> and a transition function that reads one tape symbol:
 
 <LinkedFormula
-  tex="[[rule: \delta]]([[state: q]],\ [[tape: a]]) = (b,\ [[head: d]],\ q'), \qquad d \in \{L, R\}"
-  links={{ rule: { c: 2, label: "δ — the rule table" }, state: { c: 1, label: "q — the current state" }, tape: { c: 3, label: "a — the symbol under the head" }, head: { c: 5, label: "d — move the head left or right" } }}
+  tex="\begin{gathered} [[rule: \delta]]([[state: q]],\ [[tape: a]]) = (b,\ [[head: d]],\ q') \\ d \in \{L, R, S\} \end{gathered}"
+  links={{ rule: { c: 2, label: "δ — the rule table" }, state: { c: 1, label: "q — the current state" }, tape: { c: 3, label: "a — the symbol under the head" }, head: { c: 5, label: "d — move left, right or stay (S)" } }}
 />
 
 <TuringMachineSim preset="bb2" presets={false} editableInput={false} title="Hover a symbol to see its part" />
 
-In state <M t="q" /> reading <M t="a" />: write <M t="b" />, move <M t="d" />, switch to <M t="q'" />.
+In state <M t="q" /> reading <M t="a" />: write <M t="b" />, move <M t="d" />, switch to <M t="q'" />. Turing's own machines only move L or R; our "stay" (S) is a shortcut that a step right and a step back could copy.
 
 **The halting theorem (Turing, 1936).** No Turing machine can decide, for every machine <M t="P" /> and input <M t="x" />, whether <M t="P" /> halts on <M t="x" />.
 
@@ -91,7 +91,7 @@ The halting set <M t="K = \{\langle P\rangle : P(\langle P\rangle) \downarrow\}"
 
 <Exercise kind="number" prompt="The unary adder starts on 111+11 with the head on the first 1. It moves right one cell per step over the six symbols, steps left from the blank, and erases one 1. How many steps in total?" answer={8} hint="Six moves across 111+11, one move back from the blank, one erase." explain="$6 + 1 + 1 = 8$ steps, leaving 11111 — five. Check it with the step counter." />
 
-<TuringMachineSim preset="palindrome" input="abab" presets={false} task={{ on: "accept", target: 1, prompt: "abab is rejected. Edit the tape into a palindrome of at least 4 letters and run until the machine **accepts**." }} />
+<TuringMachineSim preset="palindrome" input="abab" presets={false} minInput={4} task={{ on: "accept", target: 1, prompt: "abab is rejected. Edit the tape into a palindrome of at least 4 letters and run until the machine **accepts**." }} />
 
 <Exercise kind="choice" prompt="What does the halting theorem say?" choices={["Every program eventually halts", "Some programs can't be run on a Turing machine", "No program can correctly decide, for every program and input, whether it halts", "Programs that loop forever are always buggy"]} answer={2} hint="It's about a *decider* that has to work for every case." explain="A decider $H$ would let us build $D$ that does the opposite of what $H$ predicts about $D$ itself — a contradiction." />
 

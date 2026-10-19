@@ -45,7 +45,7 @@ export function CLTSim({ population = "exponential", n: n0 = 5, curve: c0 = true
   const [lo, hi] = pop.range;
   const sim = useSim({
     seed,
-    init: () => ({ counts: new Array(BINS).fill(0) as number[], sum: 0, sumsq: 0, last: [] as number[], lastMean: NaN }),
+    init: () => ({ counts: new Array(256).fill(0) as number[], sum: 0, sumsq: 0, last: [] as number[], lastMean: NaN }),
     step: (s, rng) => {
       const xs: number[] = [];
       let m = 0;
@@ -55,7 +55,8 @@ export function CLTSim({ population = "exponential", n: n0 = 5, curve: c0 = true
         m += x;
       }
       m /= n;
-      const b = Math.min(BINS - 1, Math.max(0, Math.floor(((m - lo) / (hi - lo)) * BINS)));
+      // a die's sample mean can only be a multiple of 1/n: give each possible value its own bar
+      const b = popId === "die" ? Math.round(m * n) - n : Math.min(BINS - 1, Math.max(0, Math.floor(((m - lo) / (hi - lo)) * BINS)));
       s.counts[b]++;
       s.sum += m;
       s.sumsq += m * m;
@@ -72,14 +73,18 @@ export function CLTSim({ population = "exponential", n: n0 = 5, curve: c0 = true
   const done = useTask(task, value);
 
   const sx = (x: number) => L + ((x - lo) / (hi - lo)) * (R - L);
-  const bw = (hi - lo) / BINS;
+  const lattice = popId === "die";
+  const bw = lattice ? 1 / n : (hi - lo) / BINS; // width of one bar in data units
+  const counts = st.counts.slice(0, lattice ? 5 * n + 1 : BINS);
+  const barX0 = lattice ? sx(1 - 0.5 / n) : L;
+  const barX1 = lattice ? sx(6 + 0.5 / n) : R;
   // top panel: population density
   const pdfMax = popId === "die" ? 1 / 6 : Math.max(...Array.from({ length: 200 }, (_, i) => pop.pdf(lo + ((hi - lo) * (i + 0.5)) / 200)));
   const topY = (y: number) => 112 - (Math.min(y, pdfMax * 1.05) / (pdfMax * 1.05)) * 92;
   // bottom panel: histogram
   const base = 372;
   const H = 170;
-  const peak = Math.max(1, ...st.counts, curve ? N * bw * normalPdf(pop.mean, pop.mean, se) : 0);
+  const peak = Math.max(1, ...counts, curve ? N * bw * normalPdf(pop.mean, pop.mean, se) : 0);
   const scale = H / peak;
   const change = (id: PopulationId, k: number) => {
     sim.reset();
@@ -111,7 +116,7 @@ export function CLTSim({ population = "exponential", n: n0 = 5, curve: c0 = true
     >
       <TaskBanner task={task} done={done} />
       <svg viewBox="0 0 420 400" className="w-full max-w-xl">
-        <text x={L} y={14} fontSize={13} fill="var(--link-1)">population ({pop.label})</text>
+        <text x={L} y={14} fontSize={14.5} fill="var(--link-1)">population ({pop.label})</text>
         <g {...lPop.props}>
           {popId === "die" ? (
             [1, 2, 3, 4, 5, 6].map((k) => (
@@ -131,12 +136,12 @@ export function CLTSim({ population = "exponential", n: n0 = 5, curve: c0 = true
           <g>
             <line x1={sx(st.lastMean)} x2={sx(st.lastMean)} y1={136} y2={base - H - 6} stroke="var(--accent)" strokeDasharray="2 3" />
             <path d={`M${sx(st.lastMean) - 6},${base - H - 14} L${sx(st.lastMean) + 6},${base - H - 14} L${sx(st.lastMean)},${base - H - 4} Z`} fill="var(--accent)" />
-            <text x={Math.min(R - 40, Math.max(L + 40, sx(st.lastMean)))} y={150} fontSize={12.5} fill="var(--accent)" textAnchor="middle">x̄ = {fmt(st.lastMean, 2)}</text>
+            <text x={Math.min(R - 40, Math.max(L + 40, sx(st.lastMean)))} y={150} fontSize={14} fill="var(--accent)" textAnchor="middle">x̄ = {fmt(st.lastMean, 2)}</text>
           </g>
         )}
-        <text x={L} y={base - H - 18} fontSize={13} fill="var(--link-2)">means of samples of {n}</text>
+        <text x={L} y={base - H - 18} fontSize={14.5} fill="var(--link-2)">means of samples of {n}</text>
         <g {...lMeans.props}>
-          <Bars counts={st.counts} x0={L} x1={R} y={base} scale={scale} fill="var(--link-2)" opacity={lMeans.on ? 0.95 : 0.7} gap={0.5} />
+          <Bars counts={counts} x0={barX0} x1={barX1} y={base} scale={scale} fill="var(--link-2)" opacity={lMeans.on ? 0.95 : 0.7} gap={0.5} />
         </g>
         {curve && N > 0 && (
           <g {...lNorm.props}>
@@ -147,10 +152,10 @@ export function CLTSim({ population = "exponential", n: n0 = 5, curve: c0 = true
         <line x1={sx(pop.mean)} x2={sx(pop.mean)} y1={base - H} y2={base} stroke="var(--ink)" strokeDasharray="3 3" />
         <g {...lSe.props}>
           <path d={`M${sx(pop.mean - se)},${base + 12} L${sx(pop.mean - se)},${base + 6} L${sx(pop.mean + se)},${base + 6} L${sx(pop.mean + se)},${base + 12}`} fill="none" stroke="var(--link-3)" strokeWidth={lSe.on ? 3.5 : 2} />
-          <text x={sx(pop.mean)} y={base + 24} fontSize={12.5} fill="var(--link-3)" textAnchor="middle">±σ/√n</text>
+          <text x={sx(pop.mean)} y={base + 24} fontSize={14} fill="var(--link-3)" textAnchor="middle">±σ/√n</text>
         </g>
         {[lo, (lo + hi) / 2, hi].map((t) => (
-          <text key={t} x={sx(t)} y={base + 24} fontSize={12.5} fill="var(--muted)" textAnchor={t === lo ? "start" : t === hi ? "end" : "middle"} className="font-mono">
+          <text key={t} x={sx(t)} y={base + 24} fontSize={14} fill="var(--muted)" textAnchor={t === lo ? "start" : t === hi ? "end" : "middle"} className="font-mono">
             {t === (lo + hi) / 2 ? "" : fmt(t, 1)}
           </text>
         ))}

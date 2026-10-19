@@ -22,7 +22,8 @@ export type ConfidenceNetsProps = {
   method?: "z" | "t";
   seed?: number;
   title?: string;
-  /** on: "coverage" = share of nets that caught μ, "samples", "width" = full width of the latest net */
+  /** on: "coverage" = share of nets that caught μ, "samples", "width" = full width of the latest net (only counted
+   *  at the starting confidence level, so the task is solved by changing n) */
   task?: TaskSpec & { on?: "coverage" | "samples" | "width" };
 };
 
@@ -61,7 +62,7 @@ export function ConfidenceNets({ mu = 50, sigma = 10, n: n0 = 10, conf: c0 = 0.9
   const cov = N ? sim.state.hits / N : NaN;
   const last = sim.state.recent[0];
   const width = last ? last.hi - last.lo : NaN;
-  const value = task?.on === "samples" ? N : task?.on === "width" ? width : cov;
+  const value = task?.on === "samples" ? N : task?.on === "width" ? (conf === c0 ? width : NaN) : cov;
   const done = useTask(task, value);
   const crit = method === "z" ? zCritical(conf) : tCritical(conf, n - 1);
   const zMargin = (crit * sigma) / Math.sqrt(n);
@@ -100,11 +101,11 @@ export function ConfidenceNets({ mu = 50, sigma = 10, n: n0 = 10, conf: c0 = 0.9
       <TaskBanner task={task} done={done} />
       <svg viewBox="0 0 420 385" className="w-full max-w-xl">
         {/* coverage gauge */}
-        <text x={L} y={16} fontSize={13} fill="var(--muted)">coverage</text>
+        <text x={L} y={16} fontSize={14.5} fill="var(--muted)">coverage</text>
         <rect x={L + 64} y={6} width={240} height={14} fill="none" stroke="var(--line)" />
         <rect x={L + 64} y={6} width={240 * (Number.isFinite(cov) ? cov : 0)} height={14} fill="var(--link-1)" fillOpacity={0.7} />
         <line x1={L + 64 + 240 * conf} x2={L + 64 + 240 * conf} y1={2} y2={24} stroke="var(--ink)" strokeWidth={2} />
-        <text x={L + 312} y={17} fontSize={13} fill="var(--ink)" className="font-mono">{pct(cov)}</text>
+        <text x={L + 312} y={17} fontSize={14.5} fill="var(--ink)" className="font-mono">{pct(cov)}</text>
         {/* nets */}
         <g {...lNet.props}>
           {sim.state.recent.map((r, i) => (
@@ -117,20 +118,20 @@ export function ConfidenceNets({ mu = 50, sigma = 10, n: n0 = 10, conf: c0 = 0.9
         {last && (
           <g {...lM.props}>
             <line x1={sx(last.m)} x2={sx(last.hi)} y1={rowY(0) - 6} y2={rowY(0) - 6} stroke="var(--link-3)" strokeWidth={lM.on ? 3 : 1.5} />
-            <text x={(sx(last.m) + sx(last.hi)) / 2} y={rowY(0) - 9} fontSize={12.5} fill="var(--link-3)" textAnchor="middle">margin</text>
+            <text x={(sx(last.m) + sx(last.hi)) / 2} y={rowY(0) - 9} fontSize={14} fill="var(--link-3)" textAnchor="middle">margin</text>
           </g>
         )}
         {!last && (
-          <text x={210} y={180} fontSize={13} fill="var(--muted)" textAnchor="middle">Take a sample: each one throws a net.</text>
+          <text x={210} y={180} fontSize={14.5} fill="var(--muted)" textAnchor="middle">Take a sample: each one throws a net.</text>
         )}
         {/* true mean */}
         <g {...lMu.props}>
           <line x1={sx(mu)} x2={sx(mu)} y1={34} y2={rowY(SHOW - 1) + 8} stroke="var(--accent)" strokeWidth={lMu.on ? 4 : 2} />
-          <text x={sx(mu)} y={rowY(SHOW - 1) + 24} fontSize={13} fill="var(--accent)" textAnchor="middle">true μ = {mu}</text>
+          <text x={sx(mu)} y={rowY(SHOW - 1) + 24} fontSize={14.5} fill="var(--accent)" textAnchor="middle">true μ = {mu}</text>
         </g>
         <line x1={L} x2={R} y1={rowY(SHOW - 1) + 8} y2={rowY(SHOW - 1) + 8} stroke="var(--muted)" />
         {[lo, hi].map((t) => (
-          <text key={t} x={sx(t)} y={rowY(SHOW - 1) + 24} fontSize={12.5} fill="var(--muted)" textAnchor={t === lo ? "start" : "end"} className="font-mono">{Math.round(t)}</text>
+          <text key={t} x={sx(t)} y={rowY(SHOW - 1) + 24} fontSize={14} fill="var(--muted)" textAnchor={t === lo ? "start" : "end"} className="font-mono">{Math.round(t)}</text>
         ))}
         {lX.on && last && <circle cx={sx(last.m)} cy={rowY(0)} r={6} fill="none" stroke="var(--link-2)" strokeWidth={2} />}
       </svg>

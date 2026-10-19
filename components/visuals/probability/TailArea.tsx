@@ -137,10 +137,10 @@ export function TailArea({ z: z0 = 1.5, tail: t0 = "two", alpha: a0 = 0.05, df, 
         {[-3, -2, -1, 0, 1, 2, 3].map((t) => (
           <g key={t}>
             <line x1={sx(t)} x2={sx(t)} y1={BASE} y2={BASE + 4} stroke="var(--muted)" />
-            <text x={sx(t)} y={BASE + 16} fontSize={12.5} fill="var(--muted)" textAnchor="middle" className="font-mono">{fmt(t)}</text>
+            <text x={sx(t)} y={BASE + 16} fontSize={14} fill="var(--muted)" textAnchor="middle" className="font-mono">{fmt(t)}</text>
           </g>
         ))}
-        <text x={sx(0)} y={BASE - H - 8} fontSize={13} fill="var(--link-2)" textAnchor="middle">if H₀ were true</text>
+        <text x={sx(0)} y={BASE - H - 8} fontSize={14.5} fill="var(--link-2)" textAnchor="middle">if H₀ were true</text>
         {/* draggable statistic */}
         <g
           role="slider"
@@ -167,7 +167,7 @@ export function TailArea({ z: z0 = 1.5, tail: t0 = "two", alpha: a0 = 0.05, df, 
           <line x1={sx(z)} x2={sx(z)} y1={sy(pdf(z)) - 4} y2={BASE} stroke="var(--link-1)" strokeWidth={lZ.on ? 4 : 2.5} />
           <circle cx={sx(z)} cy={BASE + 34} r={lZ.on ? 11 : 9} fill="var(--accent)" stroke="var(--surface)" strokeWidth={3} />
           <path d={`M${sx(z)},${BASE + 4} L${sx(z) - 5},${BASE + 22} L${sx(z) + 5},${BASE + 22} Z`} fill="var(--accent)" />
-          <text x={Math.min(R - 20, Math.max(L + 20, sx(z)))} y={BASE - H + 14} fontSize={13} fill="var(--link-1)" textAnchor="middle" className="font-mono font-bold">
+          <text x={Math.min(R - 20, Math.max(L + 20, sx(z)))} y={BASE - H + 14} fontSize={14.5} fill="var(--link-1)" textAnchor="middle" className="font-mono font-bold">
             {stat} = {fmt(z, 2)}
           </text>
         </g>

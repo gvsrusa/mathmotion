@@ -41,8 +41,13 @@ export type DiceGridProps = {
   given?: DiceEventId;
   seed?: number;
   title?: string;
-  /** on: "p" = P(A) (or P(A | B) when a B is chosen), "cells" = number of shaded outcomes, "rolls" = dice rolled */
-  task?: TaskSpec & { on?: "p" | "cells" | "rolls" };
+  /** show the A preset buttons (default true; hide them when the task is to find the outcomes yourself) */
+  presets?: boolean;
+  /** with task on "match": the event the shaded cells must equal exactly */
+  match?: DiceEventId;
+  /** on: "p" = P(A) (or P(A | B) when a B is chosen), "cells" = number of shaded outcomes, "rolls" = dice rolled,
+   *  "match" = 1 when the shaded cells are exactly the event `match` */
+  task?: TaskSpec & { on?: "p" | "cells" | "rolls" | "match" };
 };
 
 const GX = 46;
@@ -53,7 +58,7 @@ const C = 42;
  *  shade an event A; its probability is its share of the area. Roll the dice (seeded) to watch the frequency
  *  approach the area. With `conditional`, choose a B: everything outside B dims and P(A | B) = |A∩B| / |B|.
  *  Links: "A" (5, shaded event), "omega" (1, the whole grid), "B" (2, the given event). */
-export function DiceGrid({ event = "sum7", conditional = false, given = "none", seed = 7, title = "Two dice: 36 equally likely outcomes", task }: DiceGridProps) {
+export function DiceGrid({ event = "sum7", conditional = false, given = "none", seed = 7, title = "Two dice: 36 equally likely outcomes", presets = true, match, task }: DiceGridProps) {
   const [A, setA] = useState<boolean[]>(() => fill(event));
   const [bId, setBId] = useState<DiceEventId>(conditional ? given : "none");
   const [focus, setFocus] = useState(0);
@@ -82,7 +87,8 @@ export function DiceGrid({ event = "sum7", conditional = false, given = "none", 
   const hitsB = sim.state.counts.reduce((s, c, i) => s + (inB(i) ? c : 0), 0);
   const hitsAB = sim.state.counts.reduce((s, c, i) => s + (inB(i) && A[i] ? c : 0), 0);
   const freq = hitsB ? hitsAB / hitsB : NaN;
-  const value = task?.on === "cells" ? nA : task?.on === "rolls" ? rolls : p;
+  const matchCells = match ? fill(match) : null;
+  const value = task?.on === "cells" ? nA : task?.on === "rolls" ? rolls : task?.on === "match" ? (matchCells && A.every((v, i) => v === matchCells[i]) ? 1 : 0) : p;
   const done = useTask(task, value);
 
   const say = (next: boolean[], b = bId) => {
@@ -115,12 +121,19 @@ export function DiceGrid({ event = "sum7", conditional = false, given = "none", 
       desc={`${nA} of 36 outcomes shaded as event A.${hasB ? ` Given ${EVENTS[bId].label}: ${nAB} of ${nB}.` : ""} Probability ${fmt(p, 3)}. ${rolls} rolls so far, relative frequency ${fmt(freq, 3)}.`}
       controls={
         <>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm" style={{ color: "var(--link-5)" }}>A:</span>
-            {A_PRESETS.map((id) => (
-              <Button key={id} onClick={() => preset(id)}>{EVENTS[id].label}</Button>
-            ))}
-          </div>
+          {presets ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm" style={{ color: "var(--link-5)" }}>A:</span>
+              {A_PRESETS.map((id) => (
+                <Button key={id} onClick={() => preset(id)}>{EVENTS[id].label}</Button>
+              ))}
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm text-muted">Tap squares to shade event <span style={{ color: "var(--link-5)" }}>A</span>.</span>
+              <Button onClick={() => preset("none")}>clear</Button>
+            </div>
+          )}
           {conditional && (
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm" style={{ color: "var(--link-2)" }}>given B:</span>
@@ -150,10 +163,10 @@ export function DiceGrid({ event = "sum7", conditional = false, given = "none", 
     >
       <TaskBanner task={task} done={done} />
       <svg viewBox="0 0 420 330" className="w-full max-w-xl" role="group" aria-label="Sample space grid">
-        <text x={GX + 3 * C} y={14} textAnchor="middle" fontSize={12} fill="var(--muted)">first die →</text>
-        <text x={12} y={GY + 3 * C} textAnchor="middle" fontSize={12} fill="var(--muted)" transform={`rotate(-90 12 ${GY + 3 * C})`}>second die →</text>
+        <text x={GX + 3 * C} y={14} textAnchor="middle" fontSize={14} fill="var(--muted)">first die →</text>
+        <text x={13} y={GY + 3 * C} textAnchor="middle" fontSize={14} fill="var(--muted)" transform={`rotate(-90 12 ${GY + 3 * C})`}>second die →</text>
         {[1, 2, 3, 4, 5, 6].map((d) => (
-          <g key={d} fontSize={14} fill="var(--ink)" className="font-mono" textAnchor="middle">
+          <g key={d} fontSize={15} fill="var(--ink)" className="font-mono" textAnchor="middle">
             <text x={GX + (d - 0.5) * C} y={GY - 8}>{d}</text>
             <text x={GX - 12} y={GY + (d - 0.5) * C + 5}>{d}</text>
           </g>
@@ -188,7 +201,7 @@ export function DiceGrid({ event = "sum7", conditional = false, given = "none", 
               {...(on ? lA.props : {})}
             >
               <rect x={x + 1.5} y={y + 1.5} width={C - 3} height={C - 3} rx={5} fill={on ? "var(--link-5)" : "transparent"} fillOpacity={on ? (lA.on ? 0.9 : 0.6) : 1} stroke="var(--line)" strokeWidth={1} />
-              <text x={x + C / 2} y={y + C / 2 + 5} textAnchor="middle" fontSize={13} fill={on ? "var(--ink)" : "var(--muted)"} className="pointer-events-none font-mono">
+              <text x={x + C / 2} y={y + C / 2 + 5} textAnchor="middle" fontSize={14.5} fill={on ? "var(--ink)" : "var(--muted)"} className="pointer-events-none font-mono">
                 {a + b}
               </text>
             </g>
@@ -210,18 +223,18 @@ export function DiceGrid({ event = "sum7", conditional = false, given = "none", 
         )}
         {/* last roll panel */}
         <g transform="translate(312 44)">
-          <text x={50} y={-8} textAnchor="middle" fontSize={12} fill="var(--muted)">last roll</text>
+          <text x={50} y={-8} textAnchor="middle" fontSize={14} fill="var(--muted)">last roll</text>
           <Die x={4} y={4} v={lastPair?.[0]} />
           <Die x={56} y={4} v={lastPair?.[1]} />
-          <text x={50} y={78} textAnchor="middle" fontSize={13} fill="var(--ink)" className="font-mono">{lastPair ? `sum ${lastPair[0] + lastPair[1]}` : "—"}</text>
+          <text x={50} y={78} textAnchor="middle" fontSize={14.5} fill="var(--ink)" className="font-mono">{lastPair ? `sum ${lastPair[0] + lastPair[1]}` : "—"}</text>
           {/* frequency vs probability gauge */}
-          <text x={50} y={112} textAnchor="middle" fontSize={12} fill="var(--muted)">area vs rolls</text>
+          <text x={50} y={112} textAnchor="middle" fontSize={14} fill="var(--muted)">area vs rolls</text>
           <rect x={20} y={122} width={22} height={140} fill="none" stroke="var(--line)" />
           <rect x={20} y={122 + 140 * (1 - (Number.isFinite(p) ? p : 0))} width={22} height={140 * (Number.isFinite(p) ? p : 0)} fill="var(--link-5)" fillOpacity={0.6} />
           <rect x={58} y={122} width={22} height={140} fill="none" stroke="var(--line)" />
           <rect x={58} y={122 + 140 * (1 - (Number.isFinite(freq) ? freq : 0))} width={22} height={140 * (Number.isFinite(freq) ? freq : 0)} fill="var(--ink)" fillOpacity={0.55} />
-          <text x={31} y={262} dy={16} textAnchor="middle" fontSize={12} fill="var(--muted)">P</text>
-          <text x={69} y={262} dy={16} textAnchor="middle" fontSize={12} fill="var(--muted)">freq</text>
+          <text x={31} y={262} dy={17} textAnchor="middle" fontSize={14} fill="var(--muted)">P</text>
+          <text x={69} y={262} dy={17} textAnchor="middle" fontSize={14} fill="var(--muted)">freq</text>
         </g>
       </svg>
     </Frame>

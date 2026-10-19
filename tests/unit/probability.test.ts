@@ -154,6 +154,16 @@ describe("experiments", () => {
     expect(sw / 30000).toBeCloseTo(2 / 3, 1);
     expect(st / 30000).toBeCloseTo(1 / 3, 1);
   });
+  it("Monty Hall with 10 doors: switching wins ≈ 9/10, sticking ≈ 1/10", () => {
+    const r = makeRng(4);
+    let sw = 0, st = 0;
+    for (let i = 0; i < 40000; i++) {
+      if (montyHallGame(r, true, 10)) sw++;
+      if (montyHallGame(r, false, 10)) st++;
+    }
+    expect(Math.abs(sw / 40000 - 0.9)).toBeLessThan(0.01);
+    expect(Math.abs(st / 40000 - 0.1)).toBeLessThan(0.01);
+  });
   it("Bayes medical test: 1% prevalence, 90% sensitivity, 9% false positive", () => {
     expect(posterior(0.01, 0.9, 0.09)).toBeCloseTo(0.009 / (0.009 + 0.0891), 12);
   });

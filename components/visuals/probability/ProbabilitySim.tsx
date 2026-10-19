@@ -141,7 +141,7 @@ export function ProbabilitySim({ experiment = "coins", k: k0 = 10, p: p0 = 0.5, 
     >
       <TaskBanner task={task} done={done} />
       <svg viewBox="0 0 420 260" className="w-full max-w-xl">
-        <text x={L} y={14} fontSize={13} fill="var(--muted)">{m.label}: share of {m.noun}</text>
+        <text x={L} y={14} fontSize={14.5} fill="var(--muted)">{m.label}: share of {m.noun}</text>
         <g {...lF.props}>
           <Bars counts={freq} x0={L} x1={R} y={BASE} scale={H / peak} fill="var(--link-2)" opacity={lF.on ? 0.95 : 0.7} gap={Math.min(4, bw * 0.2)} />
         </g>
@@ -156,7 +156,7 @@ export function ProbabilitySim({ experiment = "coins", k: k0 = 10, p: p0 = 0.5, 
         <line x1={L} x2={R} y1={BASE} y2={BASE} stroke="var(--muted)" />
         {m.values.map((v, i) =>
           i % tickEvery === 0 ? (
-            <text key={v} x={cx(i)} y={BASE + 15} fontSize={12} fill="var(--muted)" textAnchor="middle" className="font-mono">{fmt(v)}</text>
+            <text key={v} x={cx(i)} y={BASE + 15} fontSize={14} fill="var(--muted)" textAnchor="middle" className="font-mono">{fmt(v)}</text>
           ) : null,
         )}
         {Number.isFinite(mx) && (

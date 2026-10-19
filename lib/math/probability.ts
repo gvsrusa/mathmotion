@@ -306,9 +306,14 @@ export function leastSquares(pts: readonly (readonly [number, number])[]): Fit {
 export function montyHallGame(rng: Rng, doSwitch: boolean, doors = 3): boolean {
   const car = rng.int(doors);
   const pick = rng.int(doors);
-  // host opens every other door except one, never the car; switching takes the one left closed
-  if (!doSwitch) return pick === car;
-  return pick !== car;
+  // The host, who knows where the car is, opens every door except yours and one other, never showing the car.
+  // The door he leaves closed is the car if you missed it; otherwise one of the other doors, chosen at random.
+  let keep = car;
+  if (pick === car) {
+    keep = rng.int(doors - 1);
+    if (keep >= pick) keep++;
+  }
+  return (doSwitch ? keep : pick) === car;
 }
 
 /** One Galton-board ball: number of right bounces in `rows` pegs (Binomial(rows, p)). */
