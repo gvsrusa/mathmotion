@@ -83,7 +83,7 @@ A **jump** loses too. The defender claims 2, right in the middle of the jump.
 
 <Try>
 
-<Exercise kind="number" prompt="$f(x) = 2x + 1$, $a = 1$, $L = 3$. The challenger picks $\varepsilon = 0.1$. What is the largest δ that wins?" answer={0.05} tolerance={0.0005} hint="$|f(x) - 3| = 2|x - 1|$. When is that less than $0.1$?" explain="$2|x-1| < 0.1 \iff |x - 1| < 0.05$, so $\delta = 0.05$ (or anything smaller)." />
+<Exercise kind="number" prompt="$f(x) = 2x + 1$, $a = 1$, $L = 3$. The challenger picks $\varepsilon = 0.1$. What is the largest δ that wins?" answer={0.05} tolerance={0.0005} hint="$|f(x) - 3| = 2|x - 1|$. When is that less than $0.1$?" explain="$2|x-1| < 0.1 \iff |x - 1| < 0.05$, so $\delta = 0.05$ (or anything smaller)." figure={{ alt: "Close-up of the line y = 2x + 1 near x = 1, with dashed horizontal lines at 2.9 and 3.1 marking the band L ± ε around L = 3", x: [0.6, 1.4], y: [2.7, 3.3], axes: false, plot: ["2*x + 1"], shapes: [{ seg: [[0.6, 3.1], [1.4, 3.1]], dashed: true, color: 2 }, { seg: [[0.6, 2.9], [1.4, 2.9]], dashed: true, color: 2 }, { text: "L + ε", at: [0.7, 3.14], color: 2 }, { text: "L − ε", at: [1.3, 2.86], color: 2 }, { pt: [1, 3], color: 1 }] }} />
 
 <EpsilonDeltaGame delta={0.8} task={{ on: "wins", prompt: "Beat at least 3 different values of ε.", atLeast: 3 }} />
 
@@ -91,6 +91,6 @@ A **jump** loses too. The defender claims 2, right in the middle of the jump.
 
 <Exercise kind="choice" prompt="To prove that a limit is not $L$, you must find…" choices={["one ε that beats every δ", "one δ that fails for every ε", "one x with $f(x) \\ne L$", "that $f(a) \\ne L$"]} answer={0} hint="The challenger only needs one winning move." explain="The negation is: there is an ε such that every δ lets some x escape the band." />
 
-<Exercise kind="number" prompt="$f(x) = x^2$, $a = 2$, $L = 4$, $\varepsilon = 0.5$. Find the largest winning δ (3 decimals)." answer={0.1213} tolerance={0.002} hint="Solve $x^2 < 4.5$ and $x^2 > 3.5$; which side is tighter?" explain="On the right $x < \sqrt{4.5} \approx 2.1213$ (δ ≈ 0.1213); on the left $x > \sqrt{3.5} \approx 1.8708$ (δ ≈ 0.1292). The tighter side wins: δ ≈ 0.1213." />
+<Exercise kind="number" prompt="$f(x) = x^2$, $a = 2$, $L = 4$, $\varepsilon = 0.5$. Find the largest winning δ (3 decimals)." answer={0.1213} tolerance={0.002} hint="Solve $x^2 < 4.5$ and $x^2 > 3.5$; which side is tighter?" explain="On the right $x < \sqrt{4.5} \approx 2.1213$ (δ ≈ 0.1213); on the left $x > \sqrt{3.5} \approx 1.8708$ (δ ≈ 0.1292). The tighter side wins: δ ≈ 0.1213." figure={{ alt: "Close-up of the curve y = x² near x = 2, with dashed horizontal lines at 3.5 and 4.5 marking the band L ± ε around L = 4", x: [1.4, 2.6], y: [3.2, 4.8], axes: false, plot: ["x^2"], shapes: [{ seg: [[1.4, 4.5], [2.6, 4.5]], dashed: true, color: 2 }, { seg: [[1.4, 3.5], [2.6, 3.5]], dashed: true, color: 2 }, { text: "L + ε", at: [1.55, 4.62], color: 2 }, { text: "L − ε", at: [2.45, 3.38], color: 2 }, { pt: [2, 4], color: 1 }] }} />
 
 </Try>

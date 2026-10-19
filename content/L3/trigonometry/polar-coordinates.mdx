@@ -88,7 +88,7 @@ The map <M t="(r, \theta) \mapsto (r\cos\theta, r\sin\theta)" /> from <M t="(0, 
 
 <PolarPlot expr="2*sin(k*theta)" params={[{ name: "k", min: 1, max: 8, value: 2, step: 1 }]} task={{ prompt: "Set $k$ so the rose has exactly 5 petals.", on: "k", target: 5 }} />
 
-<Exercise kind="number" prompt="Convert the point $(x, y) = (3, 4)$ to polar form. What is $r$?" answer={5} tolerance={0.001} hint="$r = \sqrt{x^2 + y^2}$." explain="$r = \sqrt{9 + 16} = 5$." />
+<Exercise kind="number" prompt="Convert the point $(x, y) = (3, 4)$ to polar form. What is $r$?" answer={5} tolerance={0.001} hint="$r = \sqrt{x^2 + y^2}$." explain="$r = \sqrt{9 + 16} = 5$." figure={{ alt: "The point (3, 4) joined to the origin, with dashed legs 3 across and 4 up", x: [-1, 5], y: [-1, 5], axes: true, shapes: [{ seg: [[0, 0], [3, 4]], label: "r = ?" }, { seg: [[0, 0], [3, 0]], dashed: true, color: 1 }, { seg: [[3, 0], [3, 4]], dashed: true, color: 2 }, { pt: [3, 4] }] }} />
 
 <Exercise kind="choice" prompt="What shape is $r = 3$?" choices={["A line", "A circle of radius 3", "A spiral", "A rose"]} answer={1} hint="The arm has the same length in every direction." explain="Every direction, distance 3: a circle of radius 3 around the origin." />
 

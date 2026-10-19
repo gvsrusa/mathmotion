@@ -83,7 +83,7 @@ Why is <M t="v-p" /> perpendicular? With <M t="p = \frac{u\cdot v}{u\cdot u}u" /
 
 <ProjectionShadow task={{ on: "dot", prompt: "Drag $v$ so that $u \\cdot v = 0$ (no shadow at all).", target: 0, tolerance: 0.01 }} />
 
-<Exercise kind="number" prompt="How long is the shadow of $v=(2,1)$ on the line through $u=(3,4)$?" answer={2} tolerance={0.01} hint="Shadow length $= \frac{u\cdot v}{|u|}$, and $|u| = 5$." explain="$u\cdot v = 6+4 = 10$, so the shadow is $10/5 = 2$ long." />
+<Exercise kind="number" prompt="How long is the shadow of $v=(2,1)$ on the line through $u=(3,4)$?" answer={2} tolerance={0.01} hint="Shadow length $= \frac{u\cdot v}{|u|}$, and $|u| = 5$." explain="$u\cdot v = 6+4 = 10$, so the shadow is $10/5 = 2$ long." figure={{ alt: "A dashed line through the origin along u = (3, 4), the arrow u, and the arrow v = (2, 1)", x: [-1, 4.5], y: [-1, 5], axes: true, shapes: [{ seg: [[-0.6, -0.8], [3.6, 4.8]], dashed: true, color: 1 }, { seg: [[0, 0], [3, 4]], arrow: true, color: 1, label: "u" }, { seg: [[0, 0], [2, 1]], arrow: true, label: "v" }] }} />
 
 <ProjectionShadow u={[2, 0]} v={[2, 0.5]} light={false} task={{ on: "angle", prompt: "Drag $v$ so the angle between $u$ and $v$ is $60^\\circ$ (within 1°).", target: 60, tolerance: 1 }} />
 

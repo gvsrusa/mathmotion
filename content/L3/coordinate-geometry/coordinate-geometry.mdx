@@ -87,9 +87,9 @@ In an orthonormal coordinate system the Euclidean distance <M t="d(P, Q) = \lVer
 
 <Try>
 
-<Exercise kind="number" prompt="How far apart are $(1, 2)$ and $(4, 6)$?" answer={5} tolerance={0} hint="$\Delta x = 3$, $\Delta y = 4$." explain="$\sqrt{3^2 + 4^2} = \sqrt{25} = 5$." />
+<Exercise kind="number" prompt="How far apart are $(1, 2)$ and $(4, 6)$?" answer={5} tolerance={0} hint="$\Delta x = 3$, $\Delta y = 4$." explain="$\sqrt{3^2 + 4^2} = \sqrt{25} = 5$." figure={{ alt: "Points (1, 2) and (4, 6) on a grid joined by a segment marked with a question mark, with dashed legs across and up", x: [-1.5, 7.5], y: [-1, 7], axes: true, shapes: [{ seg: [[1, 2], [4, 2]], dashed: true, color: 1 }, { seg: [[4, 2], [4, 6]], dashed: true, color: 2 }, { seg: [[1, 2], [4, 6]] }, { text: "?", at: [2.2, 4.4] }, { pt: [1, 2], label: "(1, 2)" }, { pt: [4, 6], label: "(4, 6)" }] }} />
 
-<Exercise kind="number" prompt="What is the $x$-coordinate of the midpoint of $(-2, 3)$ and $(6, -1)$?" answer={2} tolerance={0} hint="Average the two x-values." explain="$\frac{-2 + 6}{2} = 2$ (the midpoint is $(2, 1)$)." />
+<Exercise kind="number" prompt="What is the $x$-coordinate of the midpoint of $(-2, 3)$ and $(6, -1)$?" answer={2} tolerance={0} hint="Average the two x-values." explain="$\frac{-2 + 6}{2} = 2$ (the midpoint is $(2, 1)$)." figure={{ alt: "Points (-2, 3) and (6, -1) on a grid joined by a segment", x: [-3, 8.5], y: [-2, 4.5], axes: true, shapes: [{ seg: [[-2, 3], [6, -1]], color: 1 }, { pt: [-2, 3], label: "(-2, 3)" }, { pt: [6, -1], label: "(6, -1)" }] }} />
 
 <DistanceMidpoint a={[-3, -2]} b={[3, 2]} task={{ prompt: "Drag the points so they are exactly 5 apart.", on: "d", target: 5, tolerance: 0.000001 }} />
 

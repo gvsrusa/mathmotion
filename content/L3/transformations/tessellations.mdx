@@ -87,7 +87,7 @@ A tiling is **periodic** if two independent translations map it to itself; its s
 
 <Exercise kind="choice" prompt="Which regular polygon tiles the plane on its own?" choices={["Triangle", "Pentagon", "Heptagon", "Octagon"]} answer={0} hint="Its corner angle must divide 360° exactly." explain="$60^\circ \times 6 = 360^\circ$. The others leave gaps or overlaps." />
 
-<Exercise kind="number" prompt="What is the corner angle of a regular octagon, in degrees?" answer={135} tolerance={0} unit="°" hint="Use $\frac{(n-2)\cdot 180}{n}$ with $n = 8$." explain="$\frac{6 \cdot 180}{8} = 135^\circ$." />
+<Exercise kind="number" prompt="What is the corner angle of a regular octagon, in degrees?" answer={135} tolerance={0} unit="°" hint="Use $\frac{(n-2)\cdot 180}{n}$ with $n = 8$." explain="$\frac{6 \cdot 180}{8} = 135^\circ$." figure={{ alt: "A regular octagon", x: [-1.6, 1.6], y: [-1.4, 1.4], shapes: [{ poly: [[1.2, 0.5], [0.5, 1.2], [-0.5, 1.2], [-1.2, 0.5], [-1.2, -0.5], [-0.5, -1.2], [0.5, -1.2], [1.2, -0.5]], fill: true }] }} />
 
 <Tessellation sides={5} task={{ prompt: "Pick a polygon that leaves no gap at all around a corner.", on: "gap", target: 0, tolerance: 0.000001 }} />
 

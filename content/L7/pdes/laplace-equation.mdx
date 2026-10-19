@@ -86,7 +86,7 @@ Harmonic functions have the **mean value property** (each point is the average o
 
 <Try>
 
-<Exercise kind="number" prompt="A point on a settled film has four neighbours at heights $0.2$, $0.4$, $0.6$ and $0.8$. What is its height?" answer={0.5} tolerance={0.001} hint="Harmonic means: equal to the average of the neighbours." explain="$(0.2 + 0.4 + 0.6 + 0.8)/4 = 0.5$." />
+<Exercise kind="number" prompt="A point on a settled film has four neighbours at heights $0.2$, $0.4$, $0.6$ and $0.8$. What is its height?" answer={0.5} tolerance={0.001} hint="Harmonic means: equal to the average of the neighbours." explain="$(0.2 + 0.4 + 0.6 + 0.8)/4 = 0.5$." figure={{ alt: "A grid point of unknown height joined to its four neighbours, at heights 0.2, 0.4, 0.6 and 0.8", x: [-2, 2], y: [-1.6, 1.6], shapes: [{ seg: [[0, 0], [1, 0]], dashed: true, color: 1 }, { seg: [[0, 0], [0, 1]], dashed: true, color: 1 }, { seg: [[0, 0], [-1, 0]], dashed: true, color: 1 }, { seg: [[0, 0], [0, -1]], dashed: true, color: 1 }, { pt: [1, 0], label: "0.2", color: 1 }, { pt: [0, 1], label: "0.4", color: 1 }, { pt: [-1, 0], label: "0.6", color: 1 }, { pt: [0, -1], label: "0.8", color: 1 }, { pt: [0, 0], label: "?" }] }} />
 
 <SoapFilm frame="ramp" show3d={false} task={{ prompt: "Relax the film until the biggest change in a sweep is below $0.0001$.", on: "change", atMost: 0.0001 }} title="Let it settle" />
 

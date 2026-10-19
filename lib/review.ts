@@ -1,4 +1,5 @@
 import type { Card } from "./progress";
+import type { FigureSpec } from "@/components/lesson/Figure";
 
 /** One `<Exercise>` extracted from lesson MDX by scripts/gen.mjs (id = `<lesson>#<n>`). */
 export type Ex = {
@@ -7,6 +8,7 @@ export type Ex = {
   prompt: string;
   hint?: string;
   explain?: string;
+  figure?: FigureSpec;
 } & ({ kind: "number"; answer: number; tolerance?: number; unit?: string } | { kind: "choice"; choices: string[]; answer: number });
 
 /** Days until the next review, by Leitner box 1–5. */

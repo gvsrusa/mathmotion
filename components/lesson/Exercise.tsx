@@ -1,8 +1,13 @@
 "use client";
+import dynamic from "next/dynamic";
 import { useId, useState } from "react";
 import { useLesson } from "./LessonContext";
 import { MathText } from "./MathText";
 import { t } from "@/lib/i18n";
+import type { FigureSpec } from "./Figure";
+
+// Figures pull in mathjs for plots; load them only for exercises that have one.
+const Figure = dynamic(() => import("./Figure"), { ssr: false });
 
 /** "0.75", "3/4", "−1,5", "-2 1/2" → number (NaN if unreadable). */
 export function parseAnswer(raw: string): number {
@@ -32,6 +37,8 @@ type Props = {
   hint?: string;
   /** Shown after a correct answer: the "why". */
   explain?: string;
+  /** Static picture above the prompt (plots, points, shapes). */
+  figure?: FigureSpec;
   /** Called on every check (review mode grades the first one). */
   onResult?: (ok: boolean) => void;
 } & (
@@ -64,6 +71,7 @@ export function Exercise(props: Props) {
 
   return (
     <div className="my-4 rounded-xl border border-line bg-surface p-4" data-testid="exercise">
+      {props.figure && <Figure {...props.figure} />}
       <p className="font-medium" id={`${id}-q`}>
         <MathText>{props.prompt}</MathText>
       </p>

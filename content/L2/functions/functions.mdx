@@ -89,7 +89,7 @@ A **function** <M t="f: A \to B" /> is a subset <M t="f \subseteq A \times B" />
 
 <FunctionMachine machines={[{ rule: "x^2-1", name: "g", hidden: true }]} x={0} task={{ prompt: "Feed the mystery machine at least 4 different inputs, then guess its rule below.", on: "tested", atLeast: 4 }} />
 
-<Exercise kind="choice" prompt="The mystery machine above gives $0 \to -1$, $1 \to 0$, $2 \to 3$, $3 \to 8$. Which rule is it?" choices={["$2x - 1$", "$x^2 - 1$", "$x + 5$", "$3x - 1$"]} answer={1} hint="Try each rule on 3." explain="$3^2 - 1 = 8$, $2^2 - 1 = 3$, $1^2 - 1 = 0$, $0^2 - 1 = -1$." />
+<Exercise kind="choice" prompt="The mystery machine above gives $0 \to -1$, $1 \to 0$, $2 \to 3$, $3 \to 8$. Which rule is it?" choices={["$2x - 1$", "$x^2 - 1$", "$x + 5$", "$3x - 1$"]} answer={1} hint="Try each rule on 3." explain="$3^2 - 1 = 8$, $2^2 - 1 = 3$, $1^2 - 1 = 0$, $0^2 - 1 = -1$." figure={{ alt: "Four points plotted on axes: (0, −1), (1, 0), (2, 3) and (3, 8)", x: [-1, 4], y: [-2, 9], axes: true, shapes: [{pt: [0, -1]}, {pt: [1, 0]}, {pt: [2, 3]}, {pt: [3, 8]}] }} />
 
 <Exercise kind="number" prompt="If $h(x) = x^2$, what is $h(-3)$?" answer={9} hint="$(-3) \cdot (-3)$." explain="A negative times a negative is positive: $h(-3) = 9$." />
 

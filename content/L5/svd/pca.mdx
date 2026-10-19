@@ -95,7 +95,7 @@ The share of spread PC1 keeps is <M t="\lambda_1 / (\lambda_1 + \lambda_2)" />, 
 
 <Exercise kind="number" prompt="A covariance matrix is $C = \begin{pmatrix} 3 & 1 \\ 1 & 3 \end{pmatrix}$, with eigenvalues 4 and 2. What fraction of the spread does PC1 explain? (decimal)" answer={0.667} tolerance={0.01} hint="Explained share = $\lambda_1 / (\lambda_1 + \lambda_2)$." explain="$4 / (4 + 2) = 2/3 \approx 0.667$." />
 
-<Exercise kind="choice" prompt="The points $(1,2)$, $(3,4)$, $(5,6)$ lie on one line. How much of the spread does PC1 explain?" choices={["$50\\%$", "$75\\%$", "$100\\%$", "It depends on the units"]} answer={2} hint="If all points sit on one line, how far are they from that line?" explain="Their covariance matrix is $\begin{pmatrix} 4 & 4 \\ 4 & 4 \end{pmatrix}$ with eigenvalues 8 and 0, so PC1 explains $8/8 = 100\%$." />
+<Exercise kind="choice" prompt="The points $(1,2)$, $(3,4)$, $(5,6)$ lie on one line. How much of the spread does PC1 explain?" choices={["$50\\%$", "$75\\%$", "$100\\%$", "It depends on the units"]} answer={2} hint="If all points sit on one line, how far are they from that line?" explain="Their covariance matrix is $\begin{pmatrix} 4 & 4 \\ 4 & 4 \end{pmatrix}$ with eigenvalues 8 and 0, so PC1 explains $8/8 = 100\%$." figure={{ alt: "Three data points at (1, 2), (3, 4) and (5, 6)", x: [-1, 7], y: [-1, 7], axes: true, shapes: [{ pt: [1, 2] }, { pt: [3, 4] }, { pt: [5, 6] }] }} />
 
 <Exercise kind="choice" prompt="How is PC2 related to PC1?" choices={["Parallel to it", "Perpendicular to it", "At 45° to it", "No fixed relation"]} answer={1} hint="$C$ is symmetric. What does that say about its eigenvectors?" explain="Eigenvectors of a symmetric matrix for different eigenvalues are orthogonal, so PC2 ⟂ PC1." />
 

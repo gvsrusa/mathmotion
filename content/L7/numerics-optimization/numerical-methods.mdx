@@ -84,13 +84,13 @@ so near a simple root <M t="|e_{n+1}| \le C|e_n|^2" /> (digits double). At a dou
 
 <Try>
 
-<Exercise kind="number" prompt="Newton on $f(x) = x^2 - 2$ from $x_0 = 1$ gives $x_1 = 1.5$. What is $x_2$? (4 decimals)" answer={1.4167} tolerance={0.0005} hint="$x_2 = x_1 - \frac{x_1^2 - 2}{2x_1}$." explain="$1.5 - \frac{0.25}{3} = 1.41\overline{6}$; already within 0.0025 of $\sqrt2$." />
+<Exercise kind="number" prompt="Newton on $f(x) = x^2 - 2$ from $x_0 = 1$ gives $x_1 = 1.5$. What is $x_2$? (4 decimals)" answer={1.4167} tolerance={0.0005} hint="$x_2 = x_1 - \frac{x_1^2 - 2}{2x_1}$." explain="$1.5 - \frac{0.25}{3} = 1.41\overline{6}$; already within 0.0025 of $\sqrt2$." figure={{ alt: "The parabola y = x² − 2, the starting point above x₀ = 1, and its dashed tangent line meeting the x-axis at x₁ = 1.5", x: [-1, 3], y: [-3, 3], plot: ["x^2 - 2"], shapes: [{ seg: [[0.5, -2], [2, 1]], dashed: true, color: 1 }, { pt: [1, -1], label: "x₀" }, { pt: [1.5, 0], label: "x₁", color: 1 }] }} />
 
 <Exercise kind="number" prompt="Bisection starts with the bracket $[1, 2]$ (width 1). How many halvings until the width is below $0.001$?" answer={10} tolerance={0} hint="After $n$ steps the width is $2^{-n}$." explain="$2^{-9} \approx 0.00195$, $2^{-10} \approx 0.000977$: 10 halvings." />
 
 <NewtonZigZag task={{ prompt: "Step Newton's method until you have at least 10 correct digits of $\\sqrt2$.", on: "digits", atLeast: 10 }} title="Ten digits, fast" />
 
-<Exercise kind="choice" prompt="Newton on $f(x) = x^3 - 2x + 2$ from $x_0 = 0$ gives…" choices={["the root near $-1.77$", "the cycle $0, 1, 0, 1, \\dots$", "a division by zero", "the root $x = 1$"]} answer={1} hint="$f(0) = 2$, $f'(0) = -2$. Then try $x = 1$." explain="$x_1 = 0 - 2/(-2) = 1$, and $f(1) = 1$, $f'(1) = 1$, so $x_2 = 0$ again: a 2-cycle that never finds the root." />
+<Exercise kind="choice" prompt="Newton on $f(x) = x^3 - 2x + 2$ from $x_0 = 0$ gives…" choices={["the root near $-1.77$", "the cycle $0, 1, 0, 1, \\dots$", "a division by zero", "the root $x = 1$"]} answer={1} hint="$f(0) = 2$, $f'(0) = -2$. Then try $x = 1$." explain="$x_1 = 0 - 2/(-2) = 1$, and $f(1) = 1$, $f'(1) = 1$, so $x_2 = 0$ again: a 2-cycle that never finds the root." figure={{ alt: "The cubic y = x³ − 2x + 2 with the starting point x₀ = 0 marked on the curve", x: [-3, 3], y: [-2, 5], plot: ["x^3 - 2x + 2"], shapes: [{ pt: [0, 2], label: "x₀" }] }} />
 
 <EulerMethodSteps expr="y" exact="exp(x)" h={0.5} field={false} task={{ prompt: "Make RK4's error at $x = 2$ smaller than $0.0001$.", on: "rk4error", atMost: 0.0001 }} title="How small a step does RK4 need?" />
 

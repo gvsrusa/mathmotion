@@ -84,7 +84,7 @@ Here <M t="\operatorname{curl}\mathbf F = 2" /> everywhere, so the circulation i
 
 <Try>
 
-<Exercise kind="number" prompt="Use $\text{Area} = \tfrac12\oint (x\,dy - y\,dx)$ for the circle of radius 3. (decimal)" answer={28.274} tolerance={0.05} hint="The integral just computes the area." explain="$\pi \cdot 3^2 = 9\pi \approx 28.27$." />
+<Exercise kind="number" prompt="Use $\text{Area} = \tfrac12\oint (x\,dy - y\,dx)$ for the circle of radius 3. (decimal)" answer={28.274} tolerance={0.05} hint="The integral just computes the area." explain="$\pi \cdot 3^2 = 9\pi \approx 28.27$." figure={{ alt: "A circle of radius 3 centred at the origin, drawn on a grid, with an arrow showing the counter-clockwise direction around it", x: [-4, 4], y: [-4, 4], axes: true, shapes: [{ circle: [0, 0, 3], color: 1 }, { seg: [[2.818, -1.029], [2.818, 1.029]], arrow: true }] }} />
 
 <VectorField P="x^2 - y" Q="x + y^2" path={{ kind: "circle", c: [1, 0.5], r: 1 }} green flux particles={60} task={{ prompt: "Drag the circle's centre until no net water flows out: flux $= 0$.", on: "flux", target: 0, tolerance: 0.05 }} />
 

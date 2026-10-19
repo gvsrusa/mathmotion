@@ -81,13 +81,13 @@ Sets are determined by their elements (**extensionality**: <M t="A = B \iff \for
 
 <Try>
 
-<Exercise kind="number" prompt="In a class, 18 play football, 12 play chess and 5 do both. How many do at least one?" answer={25} hint="$|A \cup B| = |A| + |B| - |A \cap B|$." explain="$18 + 12 - 5 = 25$." />
+<Exercise kind="number" prompt="In a class, 18 play football, 12 play chess and 5 do both. How many do at least one?" answer={25} hint="$|A \cup B| = |A| + |B| - |A \cap B|$." explain="$18 + 12 - 5 = 25$." figure={{ alt: "Venn diagram of two overlapping circles, Football with 18 students and Chess with 12, with 5 in the overlap", x: [-4, 4], y: [-2.5, 3.2], shapes: [{ circle: [-1, 0, 2], color: 1 }, { circle: [1, 0, 2], color: 2 }, { text: "5", at: [0, 0] }, { text: "Football 18", at: [-2.2, 2.5], color: 1 }, { text: "Chess 12", at: [2.2, 2.5], color: 2 }] }} />
 
 <VennDiagram goal="A \ B" task={{ on: "match", prompt: "Shade exactly the hatched region. Its name appears on top when you get it.", target: 1 }} title="Match the hatching" />
 
 <VennDiagram sets={3} mode="build" expr="" goal="(A ∩ B) \ C" task={{ on: "match", prompt: "Write an expression for the hatched region.", target: 1 }} title="Name the region" />
 
-<Exercise kind="choice" prompt="Which set equals $(A \cup B)^c$?" choices={["$A^c \\cup B^c$", "$A^c \\cap B^c$", "$A \\cap B$", "$A \\setminus B$"]} answer={1} hint="Outside the union means outside both circles." explain="De Morgan: not (in A or in B) = not in A and not in B." />
+<Exercise kind="choice" prompt="Which set equals $(A \cup B)^c$?" choices={["$A^c \\cup B^c$", "$A^c \\cap B^c$", "$A \\cap B$", "$A \\setminus B$"]} answer={1} hint="Outside the union means outside both circles." explain="De Morgan: not (in A or in B) = not in A and not in B." figure={{ alt: "Venn diagram: two overlapping circles A and B inside a rectangle U", x: [-4.5, 4.5], y: [-3, 3], shapes: [{ poly: [[-4, -2.5], [4, -2.5], [4, 2.5], [-4, 2.5]], color: 5 }, { circle: [-0.9, 0, 1.8], color: 1 }, { circle: [0.9, 0, 1.8], color: 2 }, { text: "A", at: [-1.7, 0], color: 1 }, { text: "B", at: [1.7, 0], color: 2 }, { text: "U", at: [3.5, 2] }] }} />
 
 <Exercise kind="number" prompt="How many subsets does $\{a, b, c, d\}$ have (count $\emptyset$ and the whole set)?" answer={16} hint="Each element is either in or out." explain="$2^4 = 16$." />
 

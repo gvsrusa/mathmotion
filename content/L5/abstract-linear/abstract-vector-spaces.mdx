@@ -89,7 +89,7 @@ Everything you learned — span, independence, basis, dimension, linear maps —
 
 <Exercise kind="number" prompt="What is the dimension of the space of polynomials of degree at most 3?" answer={4} hint="Count the basis: $1, x, x^2, x^3$." explain="The basis $1, x, x^2, x^3$ has 4 members, so the dimension is 4." />
 
-<Exercise kind="choice" prompt="Is the set of functions with $f(0) = 1$ a vector space (with the usual addition)?" choices={["Yes", "No — the zero function is missing", "No — you cannot add functions", "Only if $f$ is a polynomial"]} answer={1} hint="Add two such functions. What is the sum at 0?" explain="If $f(0) = g(0) = 1$ then $(f+g)(0) = 2$, so the set is not closed under addition, and the zero function ($0$ at $0$) is not in it." />
+<Exercise kind="choice" prompt="Is the set of functions with $f(0) = 1$ a vector space (with the usual addition)?" choices={["Yes", "No — the zero function is missing", "No — you cannot add functions", "Only if $f$ is a polynomial"]} answer={1} hint="Add two such functions. What is the sum at 0?" explain="If $f(0) = g(0) = 1$ then $(f+g)(0) = 2$, so the set is not closed under addition, and the zero function ($0$ at $0$) is not in it." figure={{ alt: "Graphs of two functions with f(0) = 1, y = 1 + x and y = cos x, both passing through the point (0, 1)", x: [-3, 3], y: [-2, 3], axes: true, plot: ["1 + x", "cos(x)"], shapes: [{ pt: [0, 1], color: 4 }] }} />
 
 <Exercise kind="number" prompt="Write $p(x) = 3 - 2x + 5x^3$ in the basis $1, x, x^2, x^3$. What is the coordinate on $x^2$?" answer={0} hint="Which power of $x$ is missing?" explain="Coordinates $(3, -2, 0, 5)$: there is no $x^2$ term, so its coordinate is 0." />
 

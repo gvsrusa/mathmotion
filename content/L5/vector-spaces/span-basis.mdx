@@ -81,7 +81,7 @@ Let <M t="V" /> be a vector space over <M t="\mathbb{R}" />. A list <M t="v_1,\d
 
 <Exercise kind="choice" prompt="Are $(1, 2)$ and $(2, 4)$ linearly independent?" choices={["Yes — they span the plane", "No — the second is twice the first", "Only if we add a third vector"]} answer={1} hint="Is one a multiple of the other?" explain="$(2,4) = 2\,(1,2)$, so both lie on one line. Their span is that line, not the plane." />
 
-<Exercise kind="number" prompt="Write $(5, 1) = c_1(1, 1) + c_2(1, -1)$. What is $c_1$?" answer={3} tolerance={0.001} hint="Add the two equations $c_1 + c_2 = 5$ and $c_1 - c_2 = 1$." explain="Adding gives $2c_1 = 6$, so $c_1 = 3$ and $c_2 = 2$." />
+<Exercise kind="number" prompt="Write $(5, 1) = c_1(1, 1) + c_2(1, -1)$. What is $c_1$?" answer={3} tolerance={0.001} hint="Add the two equations $c_1 + c_2 = 5$ and $c_1 - c_2 = 1$." explain="Adding gives $2c_1 = 6$, so $c_1 = 3$ and $c_2 = 2$." figure={{ alt: "Basis arrows (1, 1) and (1, -1) from the origin, and the target arrow (5, 1)", x: [-1, 6.5], y: [-2, 2.5], axes: true, shapes: [{ seg: [[0, 0], [1, 1]], arrow: true, color: 1, label: "(1, 1)" }, { seg: [[0, 0], [1, -1]], arrow: true, color: 2, label: "(1, -1)" }, { seg: [[0, 0], [5, 1]], arrow: true, label: "(5, 1)" }] }} />
 
 <SpanGrid title="Hit the target" u={[1, 1]} v={[1, -1]} coeffs={[0, 0]} target={[2, 4]} task={{ prompt: "Reach $(2, 4)$ using $\\mathbf{u} = (1,1)$ and $\\mathbf{v} = (1,-1)$.", on: "dist", atMost: 0.05 }} />
 

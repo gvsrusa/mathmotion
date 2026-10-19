@@ -83,7 +83,7 @@ Euclid I.32 proves the angle sum from I.29, so it depends on the parallel postul
 
 <Try>
 
-<Exercise kind="number" prompt="Two angles of a triangle are 50° and 60°. What is the third?" answer={70} unit="°" hint="All three add to 180°." explain="$180 - 50 - 60 = 70$°." />
+<Exercise kind="number" prompt="Two angles of a triangle are 50° and 60°. What is the third?" answer={70} unit="°" hint="All three add to 180°." explain="$180 - 50 - 60 = 70$°." figure={{ alt: "A triangle with base angles 50° on the left and 60° on the right; the top angle is marked with a question mark", x: [-0.8, 4.8], y: [-0.6, 3.3], shapes: [{ poly: [[0, 0], [4, 0], [2.37, 2.824]], fill: true }, { text: "50°", at: [0.75, 0.3] }, { text: "60°", at: [3.45, 0.3] }, { text: "?", at: [2.37, 2.224] }] }} />
 
 <TriangleLab mode="congruence" A={[-6, -3]} B={[-1, -3]} C={[-4, 1]} task={{ prompt: "Drag the corners until your triangle is congruent to the ghost (sides 3, 4, 5).", on: "congruent", target: 1 }} />
 
@@ -91,6 +91,6 @@ Euclid I.32 proves the angle sum from I.29, so it depends on the parallel postul
 
 <TriangleLab mode="similar" A={[-6, -4]} B={[-3, -4]} C={[-6, -2]} k={1} task={{ prompt: "Scale the triangle so its area is 4 times the original.", on: "ratio", target: 4 }} />
 
-<Exercise kind="number" prompt="A 2 m pole casts a 3 m shadow. At the same moment a tree casts an 18 m shadow. How tall is the tree?" answer={12} unit="m" hint="Sun rays make similar triangles: height ÷ shadow is the same for both." explain="$\frac{h}{18} = \frac{2}{3}$, so $h = 12$ m." />
+<Exercise kind="number" prompt="A 2 m pole casts a 3 m shadow. At the same moment a tree casts an 18 m shadow. How tall is the tree?" answer={12} unit="m" hint="Sun rays make similar triangles: height ÷ shadow is the same for both." explain="$\frac{h}{18} = \frac{2}{3}$, so $h = 12$ m." figure={{ alt: "Two right triangles made by sun rays: a pole 2 m tall with a 3 m shadow, and a tree of unknown height with an 18 m shadow", x: [-0.6, 8.6], y: [-0.8, 4.6], shapes: [{ seg: [[0, 0], [0, 0.667]], color: 2 }, { seg: [[0, 0], [1, 0]], color: 1 }, { seg: [[0, 0.667], [1, 0]], dashed: true, color: 3 }, { text: "2 m", at: [-0.3, 1] }, { text: "3 m", at: [0.5, -0.4] }, { seg: [[2.4, 0], [2.4, 4]], color: 2 }, { seg: [[2.4, 0], [8.4, 0]], color: 1 }, { seg: [[2.4, 4], [8.4, 0]], dashed: true, color: 3 }, { text: "?", at: [2.1, 2] }, { text: "18 m", at: [5.4, -0.4] }] }} />
 
 </Try>

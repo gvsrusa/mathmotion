@@ -81,7 +81,7 @@ A map <M t="T: V \to W" /> is **linear** if <M t="T(u + v) = T(u) + T(v)" /> and
 
 <Try>
 
-<Exercise kind="number" prompt="Let $A = \begin{pmatrix} 2 & 1 \\ 0 & 1 \end{pmatrix}$ and $\mathbf{v} = (1, 2)$. What is the $x$-coordinate of $A\mathbf{v}$?" answer={4} hint="Take 1 copy of the first column plus 2 copies of the second." explain="$1\cdot(2,0) + 2\cdot(1,1) = (4, 2)$." />
+<Exercise kind="number" prompt="Let $A = \begin{pmatrix} 2 & 1 \\ 0 & 1 \end{pmatrix}$ and $\mathbf{v} = (1, 2)$. What is the $x$-coordinate of $A\mathbf{v}$?" answer={4} hint="Take 1 copy of the first column plus 2 copies of the second." explain="$1\cdot(2,0) + 2\cdot(1,1) = (4, 2)$." figure={{ alt: "Arrows from the origin: the columns of A, (2, 0) and (1, 1), and the vector v = (1, 2)", x: [-1, 3], y: [-1, 3], axes: true, shapes: [{ seg: [[0, 0], [2, 0]], arrow: true, color: 1, label: "col 1" }, { seg: [[0, 0], [1, 1]], arrow: true, color: 2, label: "col 2" }, { seg: [[0, 0], [1, 2]], arrow: true, label: "v" }] }} />
 
 <Exercise kind="choice" prompt="Which matrix rotates the plane 90° counter-clockwise?" choices={["$\\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}$", "$\\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$", "$\\begin{pmatrix} -1 & 0 \\\\ 0 & -1 \\end{pmatrix}$"]} answer={1} hint="Where must $\hat\imath = (1,0)$ go? Where must $\hat\jmath = (0,1)$ go?" explain="$\hat\imath \to (0,1)$ and $\hat\jmath \to (-1,0)$; those are the columns." />
 

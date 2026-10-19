@@ -78,7 +78,7 @@ A **Markov chain** moves between states with probabilities <M t="P_{ij}" /> that
 
 <Try>
 
-<Exercise kind="number" prompt="Start on a sunny day. What is the chance it rains two days later? (decimal)" answer={0.14} tolerance={0.001} hint="Compute $v_1 = (0.9, 0.1)$, then $v_2 = v_1 P$." explain="$v_2 = 0.9\cdot(0.9, 0.1) + 0.1\cdot(0.5, 0.5) = (0.86, 0.14)$." />
+<Exercise kind="number" prompt="Start on a sunny day. What is the chance it rains two days later? (decimal)" answer={0.14} tolerance={0.001} hint="Compute $v_1 = (0.9, 0.1)$, then $v_2 = v_1 P$." explain="$v_2 = 0.9\cdot(0.9, 0.1) + 0.1\cdot(0.5, 0.5) = (0.86, 0.14)$." figure={{ alt: "Two-state weather chain: Sunny stays sunny 0.9 and goes to Rainy 0.1; Rainy stays rainy 0.5 and goes to Sunny 0.5", x: [-4, 4], y: [-1.6, 2.4], shapes: [{ circle: [-2, 0.75, 0.75], color: 3 }, { circle: [2, 0.75, 0.75], color: 1 }, { seg: [[-1.6, 0.25], [1.6, 0.25]], arrow: true }, { seg: [[1.6, -0.25], [-1.6, -0.25]], arrow: true }, { pt: [-2, 0], color: 3 }, { pt: [2, 0], color: 1 }, { text: "0.9", at: [-2, 1.9] }, { text: "0.5", at: [2, 1.9] }, { text: "0.1", at: [0, 0.6] }, { text: "0.5", at: [0, -0.6] }, { text: "Sunny", at: [-2, -0.7] }, { text: "Rainy", at: [2, -0.7] }] }} />
 
 <Exercise kind="number" prompt="In the long run, what fraction of days are sunny? (decimal)" answer={0.8333} tolerance={0.005} hint="Use $\pi_S = b/(a+b)$ with $a = 0.1$, $b = 0.5$." explain="$\pi_S = 0.5/0.6 = 5/6 \approx 0.833$." />
 
@@ -86,6 +86,6 @@ A **Markov chain** moves between states with probabilities <M t="P_{ij}" /> that
 
 <MarkovChain view="graph" seed={21} task={{ on: "gap", prompt: "Hop at least 50 times until your visit shares are within 0.05 of π (total-variation gap ≤ 0.05).", atMost: 0.05 }} />
 
-<Exercise kind="choice" prompt="A chain with two states always swaps: A → B and B → A with probability 1. Starting in A, does the distribution settle?" choices={["Yes, on (½, ½)", "No — it alternates (1,0), (0,1), (1,0), …", "Yes, on (1, 0)"]} answer={1} hint="Is this chain aperiodic?" explain="The chain has period 2. $(\tfrac12, \tfrac12)$ is stationary, but $v_n$ never converges to it from A; only the long-run *time average* does." />
+<Exercise kind="choice" prompt="A chain with two states always swaps: A → B and B → A with probability 1. Starting in A, does the distribution settle?" choices={["Yes, on (½, ½)", "No — it alternates (1,0), (0,1), (1,0), …", "Yes, on (1, 0)"]} answer={1} hint="Is this chain aperiodic?" explain="The chain has period 2. $(\tfrac12, \tfrac12)$ is stationary, but $v_n$ never converges to it from A; only the long-run *time average* does." figure={{ alt: "Two states A and B with an arrow A to B and an arrow B to A, each with probability 1", x: [-3.5, 3.5], y: [-1.4, 1.4], shapes: [{ seg: [[-1.6, 0.25], [1.6, 0.25]], arrow: true }, { seg: [[1.6, -0.25], [-1.6, -0.25]], arrow: true }, { pt: [-2, 0] }, { pt: [2, 0] }, { text: "A", at: [-2.5, 0] }, { text: "B", at: [2.5, 0] }, { text: "1", at: [0, 0.6] }, { text: "1", at: [0, -0.6] }] }} />
 
 </Try>

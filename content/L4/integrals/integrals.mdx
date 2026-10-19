@@ -96,7 +96,7 @@ Here <M t="x_i" /> is any sample point inside the i-th strip — left, right or 
 
 <Try>
 
-<Exercise kind="number" prompt="Using 4 left rectangles under $y = x^2$ from 0 to 2, what total area do you get?" answer={1.75} tolerance={0.001} hint="$\Delta x = 0.5$; heights $f(0), f(0.5), f(1), f(1.5)$." explain="$(0 + 0.25 + 1 + 2.25)\times 0.5 = 1.75$ — an undershoot, since $x^2$ is rising." />
+<Exercise kind="number" prompt="Using 4 left rectangles under $y = x^2$ from 0 to 2, what total area do you get?" answer={1.75} tolerance={0.001} hint="$\Delta x = 0.5$; heights $f(0), f(0.5), f(1), f(1.5)$." explain="$(0 + 0.25 + 1 + 2.25)\times 0.5 = 1.75$ — an undershoot, since $x^2$ is rising." figure={{ alt: "The curve y = x² from 0 to 2 with four left-endpoint rectangles of width 0.5 underneath it", x: [-1.5, 3.5], y: [-0.5, 4.5], axes: true, plot: ["x^2"], shapes: [{ poly: [[0, 0], [0.5, 0], [0.5, 0], [0, 0]], fill: true, color: 1 }, { poly: [[0.5, 0], [1, 0], [1, 0.25], [0.5, 0.25]], fill: true, color: 1 }, { poly: [[1, 0], [1.5, 0], [1.5, 1], [1, 1]], fill: true, color: 1 }, { poly: [[1.5, 0], [2, 0], [2, 2.25], [1.5, 2.25]], fill: true, color: 1 }] }} />
 
 <RiemannSum expr="x^2" a={0} b={2} n={4} mode="left" task={{ prompt: "Get the error below 0.01. (Tip: left rectangles can't do it even with n = 100 — try another sample point.)", on: "error", atMost: 0.01 }} />
 
@@ -104,6 +104,6 @@ Here <M t="x_i" /> is any sample point inside the i-th strip — left, right or 
 
 <Exercise kind="number" prompt="What is the exact value of $\int_0^2 x^2\,dx$? (decimal is fine)" answer={2.6667} tolerance={0.001} hint="It is a fraction with denominator 3." explain="$\int_0^2 x^2\,dx = \frac{8}{3} \approx 2.6667$." />
 
-<Exercise kind="choice" prompt="Let $A(x)$ be the area under $y = t^2$ from $0$ to $x$. How fast is $A$ growing at $x = 2$?" choices={["$\\frac{8}{3}$", "$4$", "$2$", "$8$"]} answer={1} hint="Nudging $x$ adds a thin sliver whose height is the curve's height there." explain="The rate of change of the area is the height of the curve: $A'(2) = 2^2 = 4$. (That's the Fundamental Theorem of Calculus.)" />
+<Exercise kind="choice" prompt="Let $A(x)$ be the area under $y = t^2$ from $0$ to $x$. How fast is $A$ growing at $x = 2$?" choices={["$\\frac{8}{3}$", "$4$", "$2$", "$8$"]} answer={1} hint="Nudging $x$ adds a thin sliver whose height is the curve's height there." explain="The rate of change of the area is the height of the curve: $A'(2) = 2^2 = 4$. (That's the Fundamental Theorem of Calculus.)" figure={{ alt: "The curve y = t² with the area under it shaded from 0 to x = 2, and a thin extra sliver just to the right of x = 2", x: [-1.5, 3.7], y: [-0.5, 5.2], axes: true, plot: ["x^2"], shapes: [{ poly: [[0, 0], [0, 0], [0.067, 0.004], [0.133, 0.018], [0.2, 0.04], [0.267, 0.071], [0.333, 0.111], [0.4, 0.16], [0.467, 0.218], [0.533, 0.284], [0.6, 0.36], [0.667, 0.444], [0.733, 0.538], [0.8, 0.64], [0.867, 0.751], [0.933, 0.871], [1, 1], [1.067, 1.138], [1.133, 1.284], [1.2, 1.44], [1.267, 1.604], [1.333, 1.778], [1.4, 1.96], [1.467, 2.151], [1.533, 2.351], [1.6, 2.56], [1.667, 2.778], [1.733, 3.004], [1.8, 3.24], [1.867, 3.484], [1.933, 3.738], [2, 4], [2, 0]], fill: true, color: 1 }, { poly: [[2, 0], [2, 4], [2.038, 4.151], [2.075, 4.306], [2.113, 4.463], [2.15, 4.623], [2.15, 0]], fill: true, color: 2 }] }} />
 
 </Try>

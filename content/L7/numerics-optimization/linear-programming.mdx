@@ -78,11 +78,11 @@ Here: corners <M t="(0,0), (4,0), (4,3), (2,6), (0,6)" /> give profits <M t="0, 
 
 <Try>
 
-<Exercise kind="number" prompt="Maximise $3x + 5y$ with $x \le 4$, $2y \le 12$, $3x + 2y \le 18$, $x, y \ge 0$. What is the best profit?" answer={36} tolerance={0.001} hint="Check every corner: $(0,0), (4,0), (4,3), (2,6), (0,6)$." explain="Profits $0, 12, 27, 36, 30$: the best is $36$ at $(2, 6)$." />
+<Exercise kind="number" prompt="Maximise $3x + 5y$ with $x \le 4$, $2y \le 12$, $3x + 2y \le 18$, $x, y \ge 0$. What is the best profit?" answer={36} tolerance={0.001} hint="Check every corner: $(0,0), (4,0), (4,3), (2,6), (0,6)$." explain="Profits $0, 12, 27, 36, 30$: the best is $36$ at $(2, 6)$." figure={{ alt: "Shaded feasible region bounded by the axes and the lines x = 4, y = 6 and 3x + 2y = 18", x: [-1, 7], y: [-1, 7], axes: true, shapes: [{ poly: [[0, 0], [4, 0], [4, 3], [2, 6], [0, 6]], fill: true }] }} />
 
 <FeasiblePolygon objSliders={false} drag={false} task={{ prompt: "Slide the level $z$ up until the profit line just touches the best corner.", on: "hit", target: 1 }} title="Sweep to the optimum" />
 
-<Exercise kind="number" prompt="Maximise $x + y$ subject to $x + 2y \le 8$, $3x + y \le 9$, $x, y \ge 0$. What is the maximum?" answer={5} tolerance={0.001} hint="The interesting corner is where $x + 2y = 8$ meets $3x + y = 9$." explain="Solving gives $(2, 3)$. Corners $(0,0), (3,0), (2,3), (0,4)$ give $0, 3, 5, 4$: the maximum is 5." />
+<Exercise kind="number" prompt="Maximise $x + y$ subject to $x + 2y \le 8$, $3x + y \le 9$, $x, y \ge 0$. What is the maximum?" answer={5} tolerance={0.001} hint="The interesting corner is where $x + 2y = 8$ meets $3x + y = 9$." explain="Solving gives $(2, 3)$. Corners $(0,0), (3,0), (2,3), (0,4)$ give $0, 3, 5, 4$: the maximum is 5." figure={{ alt: "Shaded feasible region bounded by the axes and the lines x + 2y = 8 and 3x + y = 9", x: [-1, 5], y: [-1, 5], axes: true, shapes: [{ poly: [[0, 0], [3, 0], [2, 3], [0, 4]], fill: true }] }} />
 
 <Exercise kind="choice" prompt="In the factory problem, change the profit to $3x + 2y$. How many best plans are there?" choices={["exactly one", "exactly two", "infinitely many", "none"]} answer={2} hint="Compare the profit line with the edge $3x + 2y = 18$." explain="The profit line is parallel to the edge from $(4, 3)$ to $(2, 6)$, so every point on that edge earns 18." />
 

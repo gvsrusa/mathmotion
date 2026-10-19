@@ -79,7 +79,7 @@ A **simple random walk** adds independent ±1 steps. Its spread grows like the s
 
 <RandomWalk1D2D mode="1d" seed={13} task={{ on: "steps", prompt: "Run the walkers all the way to n = 400 and compare the rms distance with √n.", atLeast: 400 }} />
 
-<Exercise kind="number" prompt="A fair gambler starts with 3 dollars and stops at 0 or 10. What is the chance of reaching 10? (decimal)" answer={0.3} tolerance={0.001} hint="For a fair game the chance is $i/N$." explain="$3/10 = 0.3$." />
+<Exercise kind="number" prompt="A fair gambler starts with 3 dollars and stops at 0 or 10. What is the chance of reaching 10? (decimal)" answer={0.3} tolerance={0.001} hint="For a fair game the chance is $i/N$." explain="$3/10 = 0.3$." figure={{ alt: "A number line from 0 to 10 with the start marked at 3 and stopping points at 0 and 10", x: [-1, 11], y: [-0.9, 0.9], axes: true, shapes: [{ pt: [0, 0], color: 4 }, { pt: [10, 0], color: 2 }, { pt: [3, 0] }, { text: "start", at: [3, 0.55] }, { text: "stop", at: [0.6, 0.55], color: 4 }, { text: "stop", at: [10, 0.55], color: 2 }] }} />
 
 <RandomWalk1D2D mode="ruin" N={10} startMoney={3} seed={17} task={{ on: "finished", prompt: "Simulate until at least 250 of the 300 games are over, then compare the win share with 30%.", atLeast: 250 }} />
 

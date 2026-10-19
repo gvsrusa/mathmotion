@@ -93,7 +93,7 @@ The damped oscillation below has its two poles at <M t="s = \sigma \pm i\omega" 
 
 <LaplaceSpirals s={[-0.2, 3]} task={{ prompt: "Drag the pole so the spiral **halves every second** (half-life 1 s).", on: "halfLife", target: 1, tolerance: 0.05 }} title="Tune the fade" />
 
-<Exercise kind="choice" prompt="A system has poles at $s = 0.5 \pm 2i$. Left alone, its response…" choices={["dies away", "rings at a steady size forever", "grows without bound while oscillating", "stays at 0"]} answer={2} hint="Look at the sign of the real part σ." explain="$\sigma = 0.5 > 0$, so the response is $e^{0.5t}\cos 2t$: an oscillation whose size keeps growing. Unstable." />
+<Exercise kind="choice" prompt="A system has poles at $s = 0.5 \pm 2i$. Left alone, its response…" choices={["dies away", "rings at a steady size forever", "grows without bound while oscillating", "stays at 0"]} answer={2} hint="Look at the sign of the real part σ." explain="$\sigma = 0.5 > 0$, so the response is $e^{0.5t}\cos 2t$: an oscillation whose size keeps growing. Unstable." figure={{ alt: "The complex s-plane with two poles marked at 0.5 + 2i and 0.5 − 2i", x: [-3, 3], y: [-3, 3], axes: true, shapes: [{ pt: [0.5, 2], label: "0.5 + 2i" }, { pt: [0.5, -2], label: "0.5 − 2i" }] }} />
 
 <Exercise kind="number" prompt="Solve $y' + 3y = 0$, $y(0) = 2$ with Laplace: $Y(s) = \frac{2}{s + 3}$. What is $y(1)$? (2 decimals)" answer={0.1} tolerance={0.005} hint="$\frac{2}{s + 3}$ is the transform of $2e^{-3t}$." explain="$y(t) = 2e^{-3t}$, so $y(1) = 2e^{-3} \approx 0.0996$." />
 

@@ -83,7 +83,7 @@ If also <M t="\mu" />-strongly convex, convergence is linear: <M t="\|\mathbf x_
 
 <Try>
 
-<Exercise kind="number" prompt="$f(x, y) = x^2 + y^2$, start at $(2, 1)$, learning rate $\eta = 0.25$. What is $f$ after one step?" answer={1.25} tolerance={0.001} hint="$\nabla f = (2x, 2y) = (4, 2)$ at the start." explain="New point $(2 - 1,\ 1 - 0.5) = (1, 0.5)$, so $f = 1 + 0.25 = 1.25$ (down from 5)." />
+<Exercise kind="number" prompt="$f(x, y) = x^2 + y^2$, start at $(2, 1)$, learning rate $\eta = 0.25$. What is $f$ after one step?" answer={1.25} tolerance={0.001} hint="$\nabla f = (2x, 2y) = (4, 2)$ at the start." explain="New point $(2 - 1,\ 1 - 0.5) = (1, 0.5)$, so $f = 1 + 0.25 = 1.25$ (down from 5)." figure={{ alt: "Level circles of f = x² + y² around the origin, with the starting point (2, 1) marked", x: [-3, 3], y: [-3, 3], axes: true, shapes: [{ circle: [0, 0, 1], color: 1 }, { circle: [0, 0, 2], color: 1 }, { pt: [2, 1], label: "start" }] }} />
 
 <Exercise kind="number" prompt="For $f(x) = x^2$, gradient descent does $x \leftarrow (1 - 2\eta)x$. Above what learning rate does it blow up?" answer={1} tolerance={0.001} hint="It blows up when $|1 - 2\eta| > 1$." explain="$|1 - 2\eta| > 1$ with $\eta > 0$ means $\eta > 1$. At exactly $\eta = 1$ it bounces between $x$ and $-x$ forever." />
 

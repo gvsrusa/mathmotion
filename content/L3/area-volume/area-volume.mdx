@@ -83,14 +83,14 @@ For a cylinder <M t="B = \pi r^2" />, so <M t="V = \pi r^2 h" />; for a cone <M 
 
 <Try>
 
-<Exercise kind="number" prompt="A can is a cylinder with radius 2 cm and height 5 cm. What is its volume? (1 decimal)" answer={62.8} tolerance={0.1} unit="cm³" hint="$V = \pi r^2 h$." explain="$\pi \times 4 \times 5 = 20\pi \approx 62.8$ cm³." />
+<Exercise kind="number" prompt="A can is a cylinder with radius 2 cm and height 5 cm. What is its volume? (1 decimal)" answer={62.8} tolerance={0.1} unit="cm³" hint="$V = \pi r^2 h$." explain="$\pi \times 4 \times 5 = 20\pi \approx 62.8$ cm³." figure={{ alt: "Side view of a cylinder 5 cm tall, with a dashed radius of 2 cm across the base", x: [-3.5, 3.5], y: [-1, 6], shapes: [{ poly: [[-2, 0], [2, 0], [2, 5], [-2, 5]], fill: true }, { seg: [[0, 0], [2, 0]], dashed: true, color: 1 }, { text: "r = 2", at: [1, -0.45], color: 1 }, { text: "h = 5", at: [2.75, 2.5] }] }} />
 
-<Exercise kind="number" prompt="An ice-cream cone has radius 3 cm and height 4 cm. What is its volume? (1 decimal)" answer={37.7} tolerance={0.1} unit="cm³" hint="A cone is one third of its cylinder: $\tfrac13 \pi r^2 h$." explain="$\tfrac13 \pi \times 9 \times 4 = 12\pi \approx 37.7$ cm³." />
+<Exercise kind="number" prompt="An ice-cream cone has radius 3 cm and height 4 cm. What is its volume? (1 decimal)" answer={37.7} tolerance={0.1} unit="cm³" hint="A cone is one third of its cylinder: $\tfrac13 \pi r^2 h$." explain="$\tfrac13 \pi \times 9 \times 4 = 12\pi \approx 37.7$ cm³." figure={{ alt: "Side view of a cone with base radius 3 cm and dashed height 4 cm from the centre of the base to the tip", x: [-4, 4], y: [-1, 5], shapes: [{ poly: [[-3, 0], [3, 0], [0, 4]], fill: true }, { seg: [[0, 0], [0, 4]], dashed: true, color: 2 }, { seg: [[0, 0], [3, 0]], dashed: true, color: 1 }, { text: "h = 4", at: [-0.65, 1.6], color: 2 }, { text: "r = 3", at: [1.5, -0.45], color: 1 }] }} />
 
 <Exercise kind="choice" prompt="A straight stack of 20 coins is pushed into a leaning tower. Its volume…" choices={["gets bigger", "gets smaller", "stays the same", "depends on the lean"]} answer={2} hint="Did any coin change size, or go missing?" explain="Each slice keeps its area and height, so by Cavalieri the volume stays the same." />
 
 <CavalieriStack kind="cone" kinds={["cone"]} H={2} task={{ prompt: "Make a cone whose volume is $\\pi \\approx 3.14$.", on: "volume", target: 3.1416, tolerance: 0.01 }} />
 
-<Exercise kind="number" prompt="A square pyramid has a 6 m × 6 m base and is 5 m tall. What is its volume?" answer={60} tolerance={0.01} unit="m³" hint="$\tfrac13 \times \text{base area} \times \text{height}$." explain="$\tfrac13 \times 36 \times 5 = 60$ m³." />
+<Exercise kind="number" prompt="A square pyramid has a 6 m × 6 m base and is 5 m tall. What is its volume?" answer={60} tolerance={0.01} unit="m³" hint="$\tfrac13 \times \text{base area} \times \text{height}$." explain="$\tfrac13 \times 36 \times 5 = 60$ m³." figure={{ alt: "Side view of a square pyramid: base 6 m wide and a dashed height of 5 m up to the apex", x: [-4, 4], y: [-1, 6], shapes: [{ poly: [[-3, 0], [3, 0], [0, 5]], fill: true }, { seg: [[0, 0], [0, 5]], dashed: true, color: 2 }, { text: "5 m", at: [-0.55, 2], color: 2 }, { text: "6 m", at: [0, -0.45] }] }} />
 
 </Try>

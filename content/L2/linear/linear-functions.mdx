@@ -102,10 +102,10 @@ Positive <M t="m" /> climbs to the right, negative <M t="m" /> goes downhill, an
 
 <SlopeExplorer p={[0, 1]} q={[2, 2]} task={{ on: "b", prompt: "Move the line so it crosses the y-axis at $-2$.", target: -2 }} title="Shift the start" />
 
-<Exercise kind="number" prompt="What is the slope of the line through $(1, 2)$ and $(3, 8)$?" answer={3} hint="Rise = $8 - 2$. Run = $3 - 1$." explain="$m = \frac{8 - 2}{3 - 1} = \frac{6}{2} = 3$." />
+<Exercise kind="number" prompt="What is the slope of the line through $(1, 2)$ and $(3, 8)$?" answer={3} hint="Rise = $8 - 2$. Run = $3 - 1$." explain="$m = \frac{8 - 2}{3 - 1} = \frac{6}{2} = 3$." figure={{ alt: "Axes with the points (1, 2) and (3, 8) joined by a line", x: [-1, 5], y: [-1, 9], axes: true, shapes: [{seg: [[1, 2], [3, 8]], color: 1}, {pt: [1, 2], label: "(1, 2)"}, {pt: [3, 8], label: "(3, 8)"}] }} />
 
 <Exercise kind="number" prompt="A taxi charges $y = 2x + 3$ dollars for $x$ km. How much is a 5 km ride?" answer={13} unit="dollars" hint="Put $x = 5$ into the rule." explain="$2 \cdot 5 + 3 = 10 + 3 = 13$ dollars." />
 
-<Exercise kind="choice" prompt="What is the slope of a horizontal line?" choices={["$0$", "$1$", "undefined", "it depends on the line"]} answer={0} hint="How much does a flat line rise per step?" explain="A horizontal line has rise 0 for any run, so $m = \frac{0}{\text{run}} = 0$. (It is the vertical line whose slope is undefined.)" />
+<Exercise kind="choice" prompt="What is the slope of a horizontal line?" choices={["$0$", "$1$", "undefined", "it depends on the line"]} answer={0} hint="How much does a flat line rise per step?" explain="A horizontal line has rise 0 for any run, so $m = \frac{0}{\text{run}} = 0$. (It is the vertical line whose slope is undefined.)" figure={{ alt: "A horizontal line crossing the y-axis at 2", x: [-4, 4], y: [-1.5, 3.3], plot: ["2"] }} />
 
 </Try>

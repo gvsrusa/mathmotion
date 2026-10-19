@@ -89,7 +89,7 @@ For a circle of diameter 1, an inscribed regular <M t="n" />-gon has perimeter <
 
 <Exercise kind="number" prompt="A tree trunk measures 31.4 cm around. About how wide (diameter) is it?" answer={10} tolerance={0.05} unit="cm" hint="Undo the multiplication: $d = C \div \pi$." explain="$d = 31.4 \div \pi \approx 9.995$, so about 10 cm." />
 
-<Exercise kind="choice" prompt="A regular hexagon fits inside a circle of diameter 1. What is the hexagon's perimeter?" choices={["$2$", "$3$", "$\\pi$", "$4$"]} answer={1} hint="Each side of the hexagon equals the radius, $\tfrac{1}{2}$." explain="Six sides of length $\tfrac{1}{2}$: perimeter $3$ — a bit less than the circle's $\pi$." />
+<Exercise kind="choice" prompt="A regular hexagon fits inside a circle of diameter 1. What is the hexagon's perimeter?" choices={["$2$", "$3$", "$\\pi$", "$4$"]} answer={1} hint="Each side of the hexagon equals the radius, $\tfrac{1}{2}$." explain="Six sides of length $\tfrac{1}{2}$: perimeter $3$ — a bit less than the circle's $\pi$." figure={{ alt: "A regular hexagon with its six corners on a circle; a dashed diameter of the circle is labelled 1", x: [-3, 3], y: [-2.6, 2.6], shapes: [{ circle: [0, 0, 2], color: 1 }, { poly: [[2, 0], [1, 1.732], [-1, 1.732], [-2, 0], [-1, -1.732], [1, -1.732]], fill: true }, { seg: [[-2, 0], [2, 0]], dashed: true, color: 2 }, { text: "diameter 1", at: [0, 0.35], color: 2 }] }} />
 
 <CircleUnroll mode="squeeze" sides={6} task={{ prompt: "Add sides until the outside and inside perimeters differ by less than $0.01$.", on: "gap", atMost: 0.01 }} />
 

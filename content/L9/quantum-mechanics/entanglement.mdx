@@ -98,7 +98,7 @@ Every local hidden-variable model obeys <M t="|S| \le 2" />. Entangled qubits re
 
 <Try>
 
-<Exercise kind="number" prompt="Quantum coins with dials $60^\circ$ apart: what is the correlation $E = \cos(a - b)$? (decimal)" answer={0.5} tolerance={0.01} hint="$\cos 60^\circ$." explain="$E = \cos 60^\circ = 0.5$, so they agree with probability $(1 + 0.5)/2 = 75\%$." />
+<Exercise kind="number" prompt="Quantum coins with dials $60^\circ$ apart: what is the correlation $E = \cos(a - b)$? (decimal)" answer={0.5} tolerance={0.01} hint="$\cos 60^\circ$." explain="$E = \cos 60^\circ = 0.5$, so they agree with probability $(1 + 0.5)/2 = 75\%$." figure={{ alt: "Two measurement dials a and b drawn as arrows from a common centre, 60° apart", x: [-1.5, 1.5], y: [-0.5, 1.5], shapes: [{ seg: [[0, 0], [0, 1]], arrow: true, label: "a" }, { seg: [[0, 0], [0.866, 0.5]], arrow: true, color: 1, label: "b" }, { text: "60°", at: [0.2, 0.42] }] }} />
 
 <EntangledCoins angles={[0, 0, 0, 0]} task={{ prompt: "Starting from all dials at $0^\\circ$ (score exactly 2), set the four dials so the quantum score beats $2.8$.", on: "S", atLeast: 2.8 }} />
 

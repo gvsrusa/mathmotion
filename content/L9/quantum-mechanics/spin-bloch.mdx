@@ -98,7 +98,7 @@ This turns the Bloch arrow by angle α about <M t="\hat n" />. For example <M t=
 
 <Try>
 
-<Exercise kind="number" prompt="A qubit has $\theta = 60^\circ$. What is the probability of measuring 0? (decimal)" answer={0.75} tolerance={0.01} hint="$P(0) = \cos^2(\theta/2)$." explain="$\cos^2 30^\circ = (\sqrt3/2)^2 = 0.75$." />
+<Exercise kind="number" prompt="A qubit has $\theta = 60^\circ$. What is the probability of measuring 0? (decimal)" answer={0.75} tolerance={0.01} hint="$P(0) = \cos^2(\theta/2)$." explain="$\cos^2 30^\circ = (\sqrt3/2)^2 = 0.75$." figure={{ alt: "Cross-section of the Bloch sphere: a circle with |0⟩ at the top and |1⟩ at the bottom, and the state arrow tilted 60° away from the top", x: [-2, 2], y: [-1.6, 1.6], shapes: [{ circle: [0, 0, 1], color: 1 }, { seg: [[0, -1], [0, 1]], dashed: true, color: 1 }, { seg: [[0, 0], [0.866, 0.5]], arrow: true, label: "ψ" }, { text: "60°", at: [0.2, 0.42] }, { text: "|0⟩", at: [0, 1.3] }, { text: "|1⟩", at: [0, -1.3] }] }} />
 
 <BlochSphere theta={0} phi={0} gates={[]} measure={false} task={{ prompt: "Tilt the arrow so that $P(0) = 0.25$.", on: "p0", target: 0.25, tolerance: 0.01 }} />
 

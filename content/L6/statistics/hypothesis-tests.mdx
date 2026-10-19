@@ -91,7 +91,7 @@ A test of <M t="H_0: \theta \in \Theta_0" /> at level α is a rejection region <
 
 <Try>
 
-<Exercise kind="number" prompt="Observed $z = 2$. What is the two-sided p-value? (decimal)" answer={0.0455} tolerance={0.001} hint="Add both tails beyond ±2." explain="$2 \times (1 - \Phi(2)) = 2 \times 0.02275 \approx 0.0455$." />
+<Exercise kind="number" prompt="Observed $z = 2$. What is the two-sided p-value? (decimal)" answer={0.0455} tolerance={0.001} hint="Add both tails beyond ±2." explain="$2 \times (1 - \Phi(2)) = 2 \times 0.02275 \approx 0.0455$." figure={{ alt: "A bell-shaped standard normal curve with both tails beyond z = -2 and z = 2 shaded", x: [-4.5, 4.5], y: [-0.8, 3], axes: false, plot: ["2.5 exp(-x^2/2)"], shapes: [{ seg: [[-4.5, 0], [4.5, 0]], color: 5 }, { poly: [[2, 0], [2, 0.338], [2.313, 0.172], [2.625, 0.08], [2.938, 0.033], [3.25, 0.013], [3.563, 0.004], [3.875, 0.001], [4.188, 0], [4.5, 0], [4.5, 0]], fill: true, color: 4 }, { poly: [[-4.5, 0], [-4.5, 0], [-4.187, 0], [-3.875, 0.001], [-3.562, 0.004], [-3.25, 0.013], [-2.937, 0.033], [-2.625, 0.08], [-2.312, 0.173], [-2, 0.338], [-2, 0]], fill: true, color: 4 }, { seg: [[2, 0], [2, 0.338]], dashed: true, color: 4 }, { seg: [[-2, 0], [-2, 0.338]], dashed: true, color: 4 }, { text: "-2", at: [-2, -0.4] }, { text: "0", at: [0, -0.4] }, { text: "2", at: [2, -0.4] }] }} />
 
 <TailArea z={1} tail="two" alpha={0.05} tailButtons={false} task={{ on: "z", prompt: "Drag to the smallest positive z that just rejects $H_0$ at α = 0.05 (two-sided).", target: 1.96, tolerance: 0.03 }} />
 
@@ -99,6 +99,6 @@ A test of <M t="H_0: \theta \in \Theta_0" /> at level α is a rejection region <
 
 <TailArea z={0.5} tail="right" tailButtons={false} alpha={0.01} task={{ on: "p", prompt: "One-sided test: find a statistic whose right-tail p-value is below 0.01.", atMost: 0.01 }} />
 
-<Exercise kind="number" prompt="A one-sided (right) test gives $z = 1.645$. What is the p-value? (decimal)" answer={0.05} tolerance={0.001} hint="$1.645$ is the 95th percentile of $Z$." explain="$P(Z \ge 1.645) \approx 0.05$ — exactly the α = 0.05 cut-off for a one-sided test." />
+<Exercise kind="number" prompt="A one-sided (right) test gives $z = 1.645$. What is the p-value? (decimal)" answer={0.05} tolerance={0.001} hint="$1.645$ is the 95th percentile of $Z$." explain="$P(Z \ge 1.645) \approx 0.05$ — exactly the α = 0.05 cut-off for a one-sided test." figure={{ alt: "A bell-shaped standard normal curve with the right tail beyond z = 1.645 shaded", x: [-4.5, 4.5], y: [-0.8, 3], axes: false, plot: ["2.5 exp(-x^2/2)"], shapes: [{ seg: [[-4.5, 0], [4.5, 0]], color: 5 }, { poly: [[1.645, 0], [1.645, 0.646], [2.002, 0.337], [2.359, 0.155], [2.716, 0.063], [3.073, 0.022], [3.429, 0.007], [3.786, 0.002], [4.143, 0], [4.5, 0], [4.5, 0]], fill: true, color: 4 }, { seg: [[1.645, 0], [1.645, 0.646]], dashed: true, color: 4 }, { text: "0", at: [0, -0.4] }, { text: "1.645", at: [1.645, -0.4] }] }} />
 
 </Try>

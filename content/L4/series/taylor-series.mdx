@@ -108,7 +108,7 @@ For <M t="\sin" />, <M t="|f^{(N+1)}| \le 1" />, so <M t="|R_N(x)| \le \frac{|x|
 
 <SeriesBuilder mode="real" fn="sin" degree={1} task={{ prompt: "Raise the degree until the polynomial is within 0.01 of $\\sin 2$ (watch the readout at $x = 2$).", on: "error", fn: "sin", atMost: 0.01 }} />
 
-<Exercise kind="number" prompt="Use the degree-2 Taylor polynomial of $e^x$, $1 + x + \frac{x^2}{2}$, to estimate $e^{0.5}$." answer={1.625} tolerance={0.0005} hint="$1 + 0.5 + \frac{0.25}{2}$." explain="$1 + 0.5 + 0.125 = 1.625$. The true value is $e^{0.5} \approx 1.6487$ — close, from only three terms." />
+<Exercise kind="number" prompt="Use the degree-2 Taylor polynomial of $e^x$, $1 + x + \frac{x^2}{2}$, to estimate $e^{0.5}$." answer={1.625} tolerance={0.0005} hint="$1 + 0.5 + \frac{0.25}{2}$." explain="$1 + 0.5 + 0.125 = 1.625$. The true value is $e^{0.5} \approx 1.6487$ — close, from only three terms." figure={{ alt: "The curve y = e^x and its degree-2 Taylor polynomial 1 + x + x²/2, nearly touching near x = 0, with a dashed vertical line at x = 0.5", x: [-2.5, 2.5], y: [-0.5, 4.5], axes: true, plot: ["exp(x)", "1 + x + x^2/2"], shapes: [{ seg: [[0.5, 0], [0.5, 3.9]], dashed: true, color: 2, label: "x = 0.5" }] }} />
 
 <Exercise kind="number" prompt="What is the coefficient of $x^5$ in the Taylor series of $\sin x$? (decimal)" answer={0.008333} tolerance={0.00001} hint="Coefficient $= \frac{f^{(5)}(0)}{5!}$. The derivatives of $\sin$ cycle $\cos, -\sin, -\cos, \sin, \cos$." explain="$f^{(5)} = \cos$, so $f^{(5)}(0) = 1$ and the coefficient is $\frac{1}{5!} = \frac{1}{120} \approx 0.008333$." />
 

@@ -83,7 +83,7 @@ The answer depends on the host's **protocol**, not just on what you see. Standar
 
 <MontyHall seed={12} task={{ on: "played", prompt: "Play at least 3 full games yourself (pick, then stick or switch).", atLeast: 3 }} />
 
-<Exercise kind="choice" prompt="After the host opens a goat door (3 doors), what is the chance the car is behind your door?" choices={["$\\tfrac13$", "$\\tfrac12$", "$\\tfrac23$", "$1$"]} answer={0} hint="Could the host's action ever reveal anything about your door?" explain="He can always open a goat door, whatever you picked, so your door keeps its $\tfrac13$." />
+<Exercise kind="choice" prompt="After the host opens a goat door (3 doors), what is the chance the car is behind your door?" choices={["$\\tfrac13$", "$\\tfrac12$", "$\\tfrac23$", "$1$"]} answer={0} hint="Could the host's action ever reveal anything about your door?" explain="He can always open a goat door, whatever you picked, so your door keeps its $\tfrac13$." figure={{ alt: "Three doors: door 1 is your pick, door 3 is open and shows a goat, door 2 is still closed", x: [-1, 9], y: [-1.5, 4], shapes: [{ poly: [[0, 0], [2, 0], [2, 3], [0, 3]], fill: true }, { poly: [[3, 0], [5, 0], [5, 3], [3, 3]], fill: true, color: 1 }, { poly: [[6, 0], [8, 0], [8, 3], [6, 3]], color: 5 }, { text: "1", at: [1, 1.5] }, { text: "2", at: [4, 1.5] }, { text: "goat", at: [7, 1.5] }, { text: "your pick", at: [1, -0.6] }, { text: "opened", at: [7, -0.6] }] }} />
 
 <MontyHall seed={14} task={{ on: "sims", prompt: "Simulate at least 1000 games and compare the two bars with the dashed lines.", atLeast: 1000 }} />
 

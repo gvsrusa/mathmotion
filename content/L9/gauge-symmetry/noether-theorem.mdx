@@ -103,7 +103,7 @@ Break the symmetry and the matching quantity is free to change. Emmy Noether pro
 
 <Exercise kind="choice" prompt="A ball rolls in the oval bowl $V = \frac12(x^2 + 4y^2)$, which never changes in time. Which quantity is conserved?" choices={["Energy only", "Energy and angular momentum", "Momentum $p_x$ only", "Nothing"]} answer={0} hint="Is the oval round? Is it the same everywhere along $x$? Is it the same at every time?" explain="Only time-shift symmetry survives, so only energy is conserved." />
 
-<Exercise kind="number" prompt="A ball (mass 1) is at $(x, y) = (1.4, 0)$ with velocity $(v_x, v_y) = (0.2, 0.9)$. What is its angular momentum $L = x v_y - y v_x$?" answer={1.26} tolerance={0.01} hint="The $y v_x$ term is zero here." explain="$L = 1.4 \times 0.9 - 0 \times 0.2 = 1.26$." />
+<Exercise kind="number" prompt="A ball (mass 1) is at $(x, y) = (1.4, 0)$ with velocity $(v_x, v_y) = (0.2, 0.9)$. What is its angular momentum $L = x v_y - y v_x$?" answer={1.26} tolerance={0.01} hint="The $y v_x$ term is zero here." explain="$L = 1.4 \times 0.9 - 0 \times 0.2 = 1.26$." figure={{ alt: "The ball at (1.4, 0) with its velocity arrow (0.2, 0.9)", x: [-1, 3], y: [-1, 2], axes: true, shapes: [{ seg: [[1.4, 0], [1.6, 0.9]], arrow: true, label: "v" }, { pt: [1.4, 0], label: "ball" }] }} />
 
 <NoetherSymmetry world="free" task={{ on: "world", prompt: "Find the world where angular momentum is conserved but energy is **not**.", target: 4 }} />
 

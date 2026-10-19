@@ -86,7 +86,7 @@ Numbers come in families, each one inside the next:
 
 <SqrtDiagonal a={1} b={1} q={2} task={{ prompt: "Find a denominator $q$ (up to 30) whose best fraction is within 0.001 of $\\sqrt{2}$.", on: "error", atMost: 0.001 }} title="Fraction hunt" />
 
-<Exercise kind="number" prompt="A rectangle has sides 1 and 3. Its diagonal is $\sqrt{n}$. What is $n$?" answer={10} hint="Square each side and add, as the line above the picture does: $\sqrt{a^2 + b^2}$." explain="$1^2 + 3^2 = 1 + 9 = 10$, so the diagonal is $\sqrt{10} \approx 3.16$." />
+<Exercise kind="number" prompt="A rectangle has sides 1 and 3. Its diagonal is $\sqrt{n}$. What is $n$?" answer={10} hint="Square each side and add, as the line above the picture does: $\sqrt{a^2 + b^2}$." explain="$1^2 + 3^2 = 1 + 9 = 10$, so the diagonal is $\sqrt{10} \approx 3.16$." figure={{ alt: "A rectangle 3 wide and 1 tall with its diagonal drawn and labelled √n", x: [-0.7, 4.2], y: [-0.8, 1.7], shapes: [{poly: [[0, 0], [3, 0], [3, 1], [0, 1]]}, {seg: [[0, 0], [3, 1]], color: 1, label: "√n"}, {text: "3", at: [1.5, -0.4]}, {text: "1", at: [-0.35, 0.5]}] }} />
 
 <Exercise kind="choice" prompt="Is $0.333\ldots$ (3 repeating forever) rational?" choices={["Yes, it equals $\\frac{1}{3}$", "No, it never ends", "Only if you round it"]} answer={0} hint="Repeating decimals come from fractions." explain="A repeating decimal is always a fraction: $0.333\ldots = \frac{1}{3}$." />
 

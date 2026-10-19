@@ -87,10 +87,10 @@ Now try <M t="1/z" />: one hole at 0, and the loop collects <M t="2\pi i" /> eve
 
 <Exercise kind="number" prompt="Compute $\oint_{|z|=1} \frac{e^z}{z}\,dz$. Give its imaginary part." answer={6.2832} tolerance={0.01} hint="Cauchy's formula with $f = e^z$, $a = 0$." explain="$2\pi i \cdot e^0 = 2\pi i$, so the imaginary part is $2\pi \approx 6.2832$ (real part $0$)." />
 
-<Exercise kind="number" prompt="Compute $\frac{1}{2\pi i}\oint_{|z|=2} \frac{z^2}{z - 1}\,dz$." answer={1} tolerance={0.001} hint="$a = 1$ is inside $|z| = 2$." explain="It equals $f(1)$ with $f(z) = z^2$: the answer is $1$." />
+<Exercise kind="number" prompt="Compute $\frac{1}{2\pi i}\oint_{|z|=2} \frac{z^2}{z - 1}\,dz$." answer={1} tolerance={0.001} hint="$a = 1$ is inside $|z| = 2$." explain="It equals $f(1)$ with $f(z) = z^2$: the answer is $1$." figure={{ alt: "The circle |z| = 2, with the point z = 1 marked on the real axis", x: [-3, 3], y: [-3, 3], axes: true, shapes: [{ circle: [0, 0, 2] }, { pt: [1, 0], label: "1", color: 1 }] }} />
 
 <Exercise kind="number" prompt="Use the derivative formula: $\oint_{|z|=1} \frac{\cos z}{z^3}\,dz = 2\pi i \cdot \frac{f''(0)}{2!}$ with $f = \cos$. What is the imaginary part?" answer={-3.1416} tolerance={0.01} hint="$\cos''(0) = -1$." explain="$2\pi i \cdot \tfrac{-1}{2} = -\pi i$, imaginary part $-\pi \approx -3.1416$." />
 
-<Exercise kind="choice" prompt="What is $\oint_{|z|=1} \frac{dz}{z - 3}$?" choices={["$0$", "$2\\pi i$", "$-2\\pi i$", "$2\\pi i/3$"]} answer={0} hint="Is $3$ inside the unit circle?" explain="$\frac{1}{z-3}$ is holomorphic on and inside $|z| = 1$, so Cauchy's theorem gives $0$." />
+<Exercise kind="choice" prompt="What is $\oint_{|z|=1} \frac{dz}{z - 3}$?" choices={["$0$", "$2\\pi i$", "$-2\\pi i$", "$2\\pi i/3$"]} answer={0} hint="Is $3$ inside the unit circle?" explain="$\frac{1}{z-3}$ is holomorphic on and inside $|z| = 1$, so Cauchy's theorem gives $0$." figure={{ alt: "The unit circle |z| = 1, with the point z = 3 marked on the real axis", x: [-2, 4], y: [-2, 2], axes: true, shapes: [{ circle: [0, 0, 1] }, { pt: [3, 0], label: "3", color: 1 }] }} />
 
 </Try>

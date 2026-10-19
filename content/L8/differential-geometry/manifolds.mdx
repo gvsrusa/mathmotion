@@ -89,7 +89,7 @@ Velocities transform by the chain rule: <M t="\frac{ds}{d\theta} = -\frac{1}{t^2
 
 <ManifoldCharts tangent={false} task={{ prompt: "Move $p$ so that its north-chart coordinate is $t = 1$.", target: 1, tolerance: 0.02, on: "tN" }} />
 
-<Exercise kind="number" prompt="The point $p = (0.6, 0.8)$ is on the unit circle. What is its south-chart coordinate $s = x/(1+y)$?" answer={0.3333} tolerance={0.005} hint="$1 + 0.8 = 1.8$." explain="$s = 0.6/1.8 = 1/3$. Check: $t = 0.6/0.2 = 3$, and $s = 1/t$." />
+<Exercise kind="number" prompt="The point $p = (0.6, 0.8)$ is on the unit circle. What is its south-chart coordinate $s = x/(1+y)$?" answer={0.3333} tolerance={0.005} hint="$1 + 0.8 = 1.8$." explain="$s = 0.6/1.8 = 1/3$. Check: $t = 0.6/0.2 = 3$, and $s = 1/t$." figure={{ alt: "The unit circle with the point p = (0.6, 0.8) and the south pole S = (0, −1) marked", x: [-2, 2], y: [-1.6, 1.6], axes: true, shapes: [{ circle: [0, 0, 1] }, { pt: [0.6, 0.8], label: "p" }, { pt: [0, -1], label: "S", color: 1 }] }} />
 
 <Exercise kind="choice" prompt="What is the smallest number of charts in an atlas of the circle?" choices={["1", "2", "3", "Infinitely many"]} answer={1} hint="Could one chart cover a closed loop? Any chart misses at least one point." explain="Two suffice (north and south), and one cannot: a single chart would make the compact circle homeomorphic to an open subset of $\mathbb{R}$, which is never compact." />
 

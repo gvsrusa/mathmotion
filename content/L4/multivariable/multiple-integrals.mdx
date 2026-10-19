@@ -83,7 +83,7 @@ The last equality, swapping a double integral for two single ones, is **Fubini's
 
 <Exercise kind="number" prompt="What is $\iint_R 1\,dA$ over the rectangle $R = [0,2]\times[0,3]$?" answer={6} tolerance={0.001} hint="Columns of height 1: the volume equals the floor area." explain="Height 1 times area $2 \times 3 = 6$." />
 
-<Exercise kind="number" prompt="Compute $\int_0^2 \int_0^1 xy \, dx\, dy$." answer={1} tolerance={0.001} hint="Inner integral: $\int_0^1 x\,dx = \tfrac12$, so the slice area is $\tfrac{y}{2}$." explain="$\int_0^2 \tfrac{y}{2}\,dy = \tfrac{4}{4} = 1$." />
+<Exercise kind="number" prompt="Compute $\int_0^2 \int_0^1 xy \, dx\, dy$." answer={1} tolerance={0.001} hint="Inner integral: $\int_0^1 x\,dx = \tfrac12$, so the slice area is $\tfrac{y}{2}$." explain="$\int_0^2 \tfrac{y}{2}\,dy = \tfrac{4}{4} = 1$." figure={{ alt: "The region of integration: the rectangle with x from 0 to 1 and y from 0 to 2, shaded on a grid", x: [-1, 2.5], y: [-0.7, 2.8], axes: true, shapes: [{ poly: [[0, 0], [1, 0], [1, 2], [0, 2]], fill: true, color: 1 }] }} />
 
 <Surface3D expr="4 - x^2 - y^2" domain={{ x: [-1, 1], y: [-1, 1] }} point={[0, 0]} columns={{ n: 2 }} map={false} task={{ prompt: "Use enough columns that the error is below 0.01. The exact volume is $\\tfrac{40}{3} \\approx 13.333$.", on: "error", atMost: 0.01 }} />
 

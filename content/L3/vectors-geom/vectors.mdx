@@ -87,9 +87,9 @@ The **length** of <M t="\mathbf{u} = (u_1, u_2)" /> comes from Pythagoras on its
 
 <VectorAdd u={[1, 1]} v={[1, 0]} task={{ prompt: "Drag the tips so that $\\mathbf{u} + \\mathbf{v}$ is exactly 5 long (try a 3-4-5 triangle).", on: "sumLen", target: 5, tolerance: 0.001 }} />
 
-<Exercise kind="number" prompt="How long is the vector $(6, 8)$?" answer={10} tolerance={0.001} hint="$|\mathbf{u}| = \sqrt{u_1^2 + u_2^2}$." explain="$\sqrt{36 + 64} = \sqrt{100} = 10$." />
+<Exercise kind="number" prompt="How long is the vector $(6, 8)$?" answer={10} tolerance={0.001} hint="$|\mathbf{u}| = \sqrt{u_1^2 + u_2^2}$." explain="$\sqrt{36 + 64} = \sqrt{100} = 10$." figure={{ alt: "An arrow from the origin to the point (6, 8) on a grid, with its length marked with a question mark", x: [-1, 9], y: [-1, 9], axes: true, shapes: [{ seg: [[0, 0], [6, 8]], arrow: true, label: "?" }] }} />
 
-<Exercise kind="number" prompt="What is the second component (the $y$ part) of $(2, 3) + (4, -1)$?" answer={2} tolerance={0.001} hint="Add the matching parts." explain="$(2+4,\ 3 + (-1)) = (6, 2)$." />
+<Exercise kind="number" prompt="What is the second component (the $y$ part) of $(2, 3) + (4, -1)$?" answer={2} tolerance={0.001} hint="Add the matching parts." explain="$(2+4,\ 3 + (-1)) = (6, 2)$." figure={{ alt: "Two arrows from the origin on a grid: u to (2, 3) and v to (4, -1)", x: [-1, 6], y: [-2, 4], axes: true, shapes: [{ seg: [[0, 0], [2, 3]], arrow: true, color: 1, label: "u" }, { seg: [[0, 0], [4, -1]], arrow: true, color: 2, label: "v" }] }} />
 
 <VectorAdd scalar u={[2, 1]} k={1} task={{ prompt: "Pick $k$ so that $k\\mathbf{u}$ points the opposite way and is twice as long.", on: "k", target: -2 }} />
 

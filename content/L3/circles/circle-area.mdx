@@ -83,14 +83,14 @@ In modern terms the inscribed <M t="n" />-gon has area <M t="\tfrac{n}{2} r^2 \s
 
 <Try>
 
-<Exercise kind="number" prompt="A pizza has radius 15 cm. What is its area? (nearest whole cm²)" answer={707} tolerance={1} unit="cm²" hint="$A = \pi r^2$ with $r = 15$." explain="$\pi \times 225 \approx 706.9$ cm²." />
+<Exercise kind="number" prompt="A pizza has radius 15 cm. What is its area? (nearest whole cm²)" answer={707} tolerance={1} unit="cm²" hint="$A = \pi r^2$ with $r = 15$." explain="$\pi \times 225 \approx 706.9$ cm²." figure={{ alt: "A circle with one radius drawn from the centre, labelled 15 cm", x: [-2.5, 2.5], y: [-2, 2], shapes: [{ circle: [0, 0, 1.6], color: 3 }, { pt: [0, 0] }, { seg: [[0, 0], [1.6, 0]], color: 1 }, { text: "15 cm", at: [0.8, 0.3], color: 1 }] }} />
 
-<Exercise kind="choice" prompt="You double a circle's radius. Its area becomes…" choices={["$2\\times$ as big", "$3\\times$ as big", "$4\\times$ as big", "$\\pi\\times$ as big"]} answer={2} hint="Square the new radius: $(2r)^2$." explain="$\pi(2r)^2 = 4\pi r^2$: four times the area." />
+<Exercise kind="choice" prompt="You double a circle's radius. Its area becomes…" choices={["$2\\times$ as big", "$3\\times$ as big", "$4\\times$ as big", "$\\pi\\times$ as big"]} answer={2} hint="Square the new radius: $(2r)^2$." explain="$\pi(2r)^2 = 4\pi r^2$: four times the area." figure={{ alt: "Two circles side by side, one with radius r and one with radius 2r", x: [-1.8, 5], y: [-2.3, 2.3], shapes: [{ circle: [-0.5, 0, 1] }, { seg: [[-0.5, 0], [0.5, 0]], color: 1 }, { text: "r", at: [0, 0.3], color: 1 }, { circle: [2.8, 0, 2], color: 2 }, { seg: [[2.8, 0], [4.8, 0]], color: 1 }, { text: "2r", at: [3.8, 0.3], color: 1 }] }} />
 
 <Exercise kind="number" prompt="A round rug covers 50.27 m². What is its radius?" answer={4} tolerance={0.05} unit="m" hint="Undo each step: divide by $\pi$, then take the square root." explain="$r = \sqrt{50.27/\pi} = \sqrt{16.0} = 4$ m." />
 
 <CircleSlices slices={4} task={{ prompt: "Cut at least 32 slices and rearrange them into a nearly perfect rectangle.", on: "strip", atLeast: 32 }} />
 
-<Exercise kind="choice" prompt="Which has more pizza: one 12-inch pizza, or two 8-inch pizzas? (inches = diameter)" choices={["One 12-inch", "Two 8-inch", "They are equal"]} answer={0} hint="Use radii 6 and 4, and compare $\pi r^2$." explain="$36\pi \approx 113$ in² beats $2 \times 16\pi \approx 101$ in²." />
+<Exercise kind="choice" prompt="Which has more pizza: one 12-inch pizza, or two 8-inch pizzas? (inches = diameter)" choices={["One 12-inch", "Two 8-inch", "They are equal"]} answer={0} hint="Use radii 6 and 4, and compare $\pi r^2$." explain="$36\pi \approx 113$ in² beats $2 \times 16\pi \approx 101$ in²." figure={{ alt: "One circle 12 inches across next to two smaller circles each 8 inches across", x: [-3.4, 7.6], y: [-3.4, 3.4], shapes: [{ circle: [0, 0, 3], color: 3 }, { seg: [[-3, 0], [3, 0]], dashed: true }, { text: "12 in", at: [0, 0.4] }, { circle: [5.4, 1.4, 2], color: 3 }, { seg: [[3.4, 1.4], [7.4, 1.4]], dashed: true }, { text: "8 in", at: [5.4, 1.8] }, { circle: [5.4, -1.4, 2], color: 3 }, { seg: [[3.4, -1.4], [7.4, -1.4]], dashed: true }, { text: "8 in", at: [5.4, -1] }] }} />
 
 </Try>

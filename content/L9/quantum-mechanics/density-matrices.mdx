@@ -107,6 +107,6 @@ Purity <M t="\operatorname{tr}\rho^2 = \tfrac{1 + |\vec r|^2}{2}" /> is 1 exactl
 
 <BlochSphere mixed theta={90} phi={0} r={1} gates={[]} measure={false} task={{ prompt: "Use **Dephase** (or the slider) until the purity drops below $0.55$.", on: "purity", atMost: 0.55 }} />
 
-<Exercise kind="number" prompt="A qubit's Bloch vector has length $0.6$. What is the larger eigenvalue of $\rho$? (decimal)" answer={0.8} tolerance={0.001} hint="The eigenvalues are $(1 \pm |\vec r|)/2$." explain="$(1 + 0.6)/2 = 0.8$ (and the other is $0.2$)." />
+<Exercise kind="number" prompt="A qubit's Bloch vector has length $0.6$. What is the larger eigenvalue of $\rho$? (decimal)" answer={0.8} tolerance={0.001} hint="The eigenvalues are $(1 \pm |\vec r|)/2$." explain="$(1 + 0.6)/2 = 0.8$ (and the other is $0.2$)." figure={{ alt: "Cross-section of the Bloch sphere as a unit circle, with a Bloch vector of length 0.6 pointing up from the centre", x: [-2, 2], y: [-1.6, 1.6], shapes: [{ circle: [0, 0, 1], color: 1 }, { seg: [[0, 0], [0, 0.6]], arrow: true, label: "length 0.6" }] }} />
 
 </Try>
