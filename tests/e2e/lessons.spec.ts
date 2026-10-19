@@ -46,6 +46,7 @@ test("unit circle responds to keyboard within a frame", async ({ page }) => {
 
 test("number line drag + keys move the value", async ({ page }) => {
   await page.goto("/learn/L0/negatives/negative-numbers/");
+  await page.waitForLoadState("networkidle"); // key handlers attach on hydration
   const slider = page.locator('g[role="slider"]').first();
   await slider.focus();
   const v = Number(await slider.getAttribute("aria-valuenow"));

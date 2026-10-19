@@ -18,8 +18,8 @@ export type FigureSpec = {
   y?: P;
   /** Draw axes with unit ticks (default: on when there are plots). */
   axes?: boolean;
-  /** y = f(x) in the Plotter's syntax, e.g. "3 sin(2x)". */
-  plot?: string[];
+  /** y = f(x) in the Plotter's syntax, e.g. "3 sin(2x)"; colours cycle unless given (two halves of one curve share one). */
+  plot?: (string | { fn: string; color?: Style["color"] })[];
   shapes?: Shape[];
 };
 
@@ -79,9 +79,10 @@ export default function Figure({ alt, x = [-5, 5], y, axes, plot = [], shapes = 
           ))}
         </g>
       )}
-      {plot.map((e, i) => (
-        <path key={e} d={curve(e)} fill="none" stroke={col(i ? i : undefined)} strokeWidth={2} />
-      ))}
+      {plot.map((e, i) => {
+        const { fn, color = i || undefined } = typeof e === "string" ? { fn: e } : e;
+        return <path key={i} d={curve(fn)} fill="none" stroke={col(color)} strokeWidth={2} />;
+      })}
       {shapes.map((s, i) => {
         const c = col(s.color);
         const lbl = (p: P, text?: string) =>

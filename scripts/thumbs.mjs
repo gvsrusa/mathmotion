@@ -30,19 +30,40 @@ for (const theme of ["dark", "light"]) {
   for (const { url, id } of lessons) {
     try {
       await page.goto(`http://localhost:${PORT}${url}`, { waitUntil: "networkidle" });
-      // First direct child of the Hook prose that draws something and is not the mascot row.
-      const el = page.locator("#hook .prose-mm > *").filter({ has: page.locator("svg, canvas") }).filter({ hasNot: page.locator("p.rounded-xl") }).first();
-      await el.scrollIntoViewIfNeeded();
-      await page.waitForTimeout(1200); // lazy visuals mount on view, then settle
-      // Hide floating UI (mascot, header), then crop to the visual's largest drawing, skipping its controls.
+      // Lazy visuals mount on view: sweep the page once so every section has its drawings.
+      for (let y = 0; y < (await page.evaluate(() => document.body.scrollHeight)); y += 700) {
+        await page.evaluate((v) => scrollTo(0, v), y);
+        await page.waitForTimeout(150);
+      }
+      // Hide floating UI (mascot, header) so it never lands in a shot.
       await page.addStyleTag({ content: "header, body > div[class*='fixed'], [class*='fixed'] { visibility: hidden !important }" });
-      const big = await el.locator("svg, canvas").evaluateAll((ns) => {
-        const a = ns.map((n) => n.getBoundingClientRect()).map((r) => r.width * r.height);
-        return a.indexOf(Math.max(...a));
-      });
-      const draw = el.locator("svg, canvas").nth(big);
-      const box = await draw.boundingBox();
-      await (box && box.width > 160 && box.height > 90 ? draw : el).screenshot({ path: path.join(OUT, `${id}-${theme}.jpg`), type: "jpeg", quality: 72, animations: "disabled" });
+      // Visual blocks in lesson order (Hook first), skipping the mascot's speech row.
+      const blocks = await page.locator(".prose-mm > *").filter({ has: page.locator("svg, canvas") }).filter({ hasNot: page.locator("p.rounded-xl") }).all();
+      let shot = false;
+      for (const el of blocks.slice(0, 8)) {
+        await el.scrollIntoViewIfNeeded();
+        await page.waitForTimeout(1200); // let it settle
+        // Crop to the block's largest drawing, skipping its controls; too small to read → try the next block.
+        const big = await el.locator("svg, canvas").evaluateAll((ns) => {
+          const a = ns.map((n) => n.getBoundingClientRect()).map((r) => r.width * r.height);
+          return a.indexOf(Math.max(...a));
+        });
+        const draw = el.locator("svg, canvas").nth(big);
+        const box = await draw.boundingBox();
+        if (!box || box.width < 240 || box.height < 120) continue;
+        await draw.screenshot({ path: path.join(OUT, `${id}-${theme}.jpg`), type: "jpeg", quality: 72, animations: "disabled" });
+        shot = true;
+        break;
+      }
+      // HTML-only visuals (proof trees, steppers) draw no svg/canvas: shoot the top of the first visual frame instead.
+      if (!shot) {
+        const fig = page.locator(".prose-mm figure").first();
+        await fig.scrollIntoViewIfNeeded();
+        await page.waitForTimeout(1200);
+        const box = await fig.boundingBox();
+        if (!box) throw new Error("no visual found");
+        await page.screenshot({ path: path.join(OUT, `${id}-${theme}.jpg`), type: "jpeg", quality: 72, clip: { ...box, height: Math.min(box.height, 360) } });
+      }
     } catch (e) {
       failed.push(`${id}-${theme}: ${e.message.split("\n")[0]}`);
     }
