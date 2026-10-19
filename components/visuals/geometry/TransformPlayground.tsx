@@ -183,6 +183,7 @@ export function TransformPlayground({
             </g>
             <MovablePoint
               point={[base[0][0] + vec[0], base[0][1] + vec[1]]}
+              constrain={(p) => snap(p as V2)}
               onMove={(p) => {
                 const v = snap([p[0] - base[0][0], p[1] - base[0][1]]);
                 setVec(v);
@@ -199,7 +200,7 @@ export function TransformPlayground({
               {mode === "rotate" && <Line.Segment point1={center} point2={img[0]} color="var(--link-3)" style="dashed" weight={1.5} />}
               {mode === "dilate" && <Line.Segment point1={center} point2={img[0]} color="var(--link-3)" style="dashed" weight={1.5} />}
             </g>
-            <MovablePoint point={center} onMove={(p) => setCenter(snap(p as V2))} color="var(--link-3)" />
+            <MovablePoint point={center} constrain={(p) => snap(p as V2)} onMove={(p) => setCenter(snap(p as V2))} color="var(--link-3)" />
             <Text x={center[0]} y={center[1]} attach="sw" size={13} color="var(--link-3)">centre</Text>
           </>
         )}

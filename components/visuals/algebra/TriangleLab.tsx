@@ -187,7 +187,7 @@ export function TriangleLab({ mode = "angles", A: A0 = [-3, -2], B: B0 = [3, -2]
           );
         })}
         {P.map((V, i) => (
-          <MovablePoint key={i} point={V} color="var(--accent)" onMove={(v) => move(i, v)} />
+          <MovablePoint key={i} point={V} color="var(--accent)" constrain={(v) => clampP(v as Pt)} onMove={(v) => move(i, v)} />
         ))}
       </Plane>
     </Frame>

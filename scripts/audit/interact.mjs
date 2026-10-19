@@ -1,7 +1,7 @@
 // Real-browser sweep of every built lesson (serve out/ first: npx serve out -l 4500).
 //   PORT=4500 [ONLY=id1,id2] [JOBS=6] node scripts/audit/interact.mjs
 // Per lesson, with the Rigorous depth on (so every block renders):
-//  - every button / slider / select / checkbox inside each visual is operated; a control whose
+//  - every button / slider / select / checkbox / draggable point (arrow keys) in each visual is operated; a control whose
 //    visual looks and reads identical afterwards (twice: once more after the others moved) is "dead"
 //  - every <Exercise>: a wrong answer must NOT pass, the MDX's own answer key MUST pass
 //  - tasks already solved on load are flagged; page/console errors are collected
@@ -46,8 +46,14 @@ async function snapshot(fig) {
 }
 
 async function operate(page, el) {
-  const info = await el.evaluate((e) => ({ tag: e.tagName, type: e.getAttribute("type"), role: e.getAttribute("role"), disabled: e.disabled || e.getAttribute("aria-disabled") === "true" }));
+  const info = await el.evaluate((e) => ({ tag: e.tagName, type: e.getAttribute("type"), role: e.getAttribute("role"), handle: e.classList.contains("mafs-movable-point"), disabled: e.disabled || e.getAttribute("aria-disabled") === "true" }));
   if (info.disabled) return false;
+  if (info.handle) {
+    // draggable Mafs point: arrow keys must move it (catches snapping that rounds key steps away)
+    await el.focus();
+    for (const k of ["ArrowRight", "ArrowRight", "ArrowUp", "ArrowUp"]) await page.keyboard.press(k);
+    return true;
+  }
   if (info.tag === "SELECT") {
     const n = await el.evaluate((e) => e.options.length);
     if (n < 2) return false;
@@ -85,7 +91,7 @@ async function auditLesson(browser, l) {
     const figs = await page.locator("main figure").all();
     r.figures = figs.length;
     for (const [fi, fig] of figs.entries()) {
-      const ctrls = (await fig.locator('button, input[type="range"], [role="slider"], select, input[type="checkbox"]').all()).slice(0, 30);
+      const ctrls = (await fig.locator('button, input[type="range"], [role="slider"], select, input[type="checkbox"], .mafs-movable-point').all()).slice(0, 30);
       r.controls += ctrls.length;
       await fig.scrollIntoViewIfNeeded();
       const idle = await snapshot(fig);
@@ -95,6 +101,8 @@ async function auditLesson(browser, l) {
       for (const c of ctrls) {
         if (!(await c.isVisible())) continue;
         await fig.scrollIntoViewIfNeeded();
+        await c.focus().catch(() => {}); // the focus ring alone must not count as a change
+        await page.waitForTimeout(100);
         const before = await snapshot(fig);
         if (!(await operate(page, c).catch(() => false))) continue;
         await page.waitForTimeout(250);
@@ -102,6 +110,8 @@ async function auditLesson(browser, l) {
       }
       for (const c of suspects) {
         // second chance: "Reset"/"Clear" only act once something changed
+        await c.focus().catch(() => {});
+        await page.waitForTimeout(100);
         const before = await snapshot(fig);
         await operate(page, c).catch(() => {});
         await page.waitForTimeout(250);
