@@ -12,13 +12,14 @@ sources:
   - "L. K. Grover, A fast quantum mechanical algorithm for database search, Proc. 28th ACM STOC (1996) 212–219"
   - "Nielsen & Chuang, Quantum Computation and Quantum Information, ch. 6 (Cambridge, 2010)"
   - "C. H. Bennett, E. Bernstein, G. Brassard, U. Vazirani, Strengths and weaknesses of quantum computing, SIAM J. Comput. 26 (1997) 1510–1523"
+  - "C. Zalka, Grover's quantum searching algorithm is optimal, Phys. Rev. A 60 (1999) 2746"
   - "Wikipedia: Grover's algorithm (https://en.wikipedia.org/wiki/Grover%27s_algorithm)"
 realWorld: "Grover's square-root speed-up is why cryptographers recommend 256-bit keys for the quantum era: brute-forcing a 128-bit AES key would take 'only' about 2⁶⁴ Grover steps. It also speeds up any search or optimisation where you can check an answer but not find it."
 ---
 
 <Hook>
 
-<Dot pose="wave" say="16 cups, one hides a coin. Classically you lift about 8 on average. Grover needs 3 looks." />
+<Dot pose="wave" say="16 cups, one hides a coin. Lifting them one by one takes about 8 tries on average. Grover asks about all 16 at once, just 3 times — and then finds it 96% of the time." />
 
 <GroverBars qubits={4} sizable={false} title="Press ⏭ three times" />
 
@@ -43,13 +44,13 @@ Two moves make one iteration:
 1. **Oracle:** flip the sign of the marked amplitude (the Deutsch–Jozsa phase trick).
 2. **Diffusion:** replace every amplitude <M t="a" /> by <M t="2\bar a - a" /> — a mirror at the mean <M t="\bar a" />.
 
-With 2 qubits (<M t="N=4" />) one iteration is already perfect. Oracle = CZ; diffusion = H X CZ X H:
+With 2 qubits (<M t="N=4" />) one iteration is already perfect. Oracle = CZ; diffusion = H X CZ X H (this circuit builds the diffusion with an overall minus sign, so the answer shows up with amplitude −1 — a global sign that changes no probability):
 
 <QuantumCircuit preset="grover" title="2-qubit Grover: finds |11⟩ with certainty" />
 
 The marked bar, pushed far below the mean, is mirrored far above it; the rest drop a little.
 
-**Analogy:** a seesaw — push one child down and the mirror sends them high. *Where it breaks:* the total of the squared heights stays exactly 1, so every gain is paid for by the other bars.
+**Analogy:** a trampoline — the further below the mean line the marked bar is pushed, the higher it bounces above it. *Where it breaks:* the bounce isn't free. The squared heights always add up to exactly 1, so every bit the marked bar gains is taken from the other bars.
 
 <Depth level="student">
 

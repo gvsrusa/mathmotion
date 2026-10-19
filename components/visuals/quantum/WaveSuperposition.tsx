@@ -74,7 +74,7 @@ export function WaveSuperposition({ title = "Add two waves", mode = "free", term
 
   // geometry
   const W = 800;
-  const H = 470;
+  const H = 478;
   const X = (x: number) => 30 + ((x - x0) / (x1 - x0)) * (W - 60);
   const showWave = show !== "density";
   const showDens = show !== "wave";
@@ -161,14 +161,14 @@ export function WaveSuperposition({ title = "Add two waves", mode = "free", term
             </g>
             <path d={imD} fill="none" stroke="var(--link-2)" strokeWidth={lIm.on ? 4 : 2.2} {...lIm.props} />
             <path d={reD} fill="none" stroke="var(--link-1)" strokeWidth={lRe.on ? 4 : 2.6} {...lRe.props} />
-            <text x={X(x0) + 4} y={26} fontSize={24} fill="var(--link-1)">
+            <text x={X(x0) + 4} y={30} fontSize={30} fill="var(--link-1)">
               Re ψ
             </text>
-            <text x={X(x0) + 84} y={26} fontSize={24} fill="var(--link-2)">
+            <text x={X(x0) + 104} y={30} fontSize={30} fill="var(--link-2)">
               Im ψ
             </text>
             {parts && (
-              <text x={X(x0) + 164} y={26} fontSize={24} fill="var(--link-3)">
+              <text x={X(x0) + 204} y={30} fontSize={30} fill="var(--link-3)">
                 single terms
               </text>
             )}
@@ -178,13 +178,13 @@ export function WaveSuperposition({ title = "Add two waves", mode = "free", term
           <g>
             <line x1={X(x0)} x2={X(x1)} y1={baseD} y2={baseD} stroke="var(--line)" />
             <path d={dD} fill="var(--accent)" fillOpacity={lD.on ? 0.55 : 0.32} stroke="var(--accent)" strokeWidth={lD.on ? 4 : 2.5} {...lD.props} />
-            <text x={X(x1) - 4} y={showWave ? baseD - densPx - 8 : 28} fontSize={24} textAnchor="end" fill="var(--accent)">
+            <text x={X(x1) - 4} y={showWave ? baseD - densPx - 8 : 30} fontSize={30} textAnchor="end" fill="var(--accent)">
               |ψ|² — where the particle is likely
             </text>
             {box && Number.isFinite(mean) && (
               <g>
                 <line x1={X(mean)} x2={X(mean)} y1={baseD - 6} y2={baseD + 14} stroke="var(--link-3)" strokeWidth={4} />
-                <text x={X(mean)} y={baseD + 32} fontSize={20} textAnchor="middle" fill="var(--link-3)">
+                <text x={X(mean)} y={baseD + 34} fontSize={28} textAnchor="middle" fill="var(--link-3)">
                   ⟨x⟩
                 </text>
               </g>

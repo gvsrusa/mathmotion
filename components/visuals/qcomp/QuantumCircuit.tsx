@@ -23,6 +23,8 @@ export type QuantumCircuitProps = {
   steps?: number;
   /** gates offered in the palette */
   palette?: GateType[];
+  /** append a measurement (M) to every wire after the preset's last gate, so "new shot" shows single runs (default false) */
+  measure?: boolean;
   /** basis state watched by task on "prob", e.g. "11" */
   watch?: string;
   title?: string;
@@ -111,15 +113,17 @@ const fmtC = (re: number, im: number) => {
  * Qubit 0 is the top wire and the leftmost bit of each ket.
  * Links: "amp" (slot 1, amplitude bars), "prob" (slot 5, probability bars), "gate" (slot 3, the gates).
  */
-export function QuantumCircuit({ preset = "bell", qubits, oracle = "balanced-xor", locked = false, presets, steps = 8, palette = ALL, watch, title = "Quantum circuit", task }: QuantumCircuitProps) {
+export function QuantumCircuit({ preset = "bell", qubits, oracle = "balanced-xor", locked = false, presets, steps = 8, palette = ALL, measure = false, watch, title = "Quantum circuit", task }: QuantumCircuitProps) {
   const init = useMemo(() => {
     const p = presetCircuit(preset, oracle);
     const n = Math.max(1, Math.min(MAXQ, qubits ?? p.n));
-    return {
-      n,
-      gates: withIds(p.gates.filter((g) => g.q < n && (g.c ?? 0) < n)),
-    };
-  }, [preset, oracle, qubits]);
+    const gs = p.gates.filter((g) => g.q < n && (g.c ?? 0) < n);
+    if (measure) {
+      const col = Math.max(-1, ...gs.map((g) => g.col)) + 1;
+      for (let q = 0; q < n; q++) gs.push({ type: "M", col, q });
+    }
+    return { n, gates: withIds(gs) };
+  }, [preset, oracle, qubits, measure]);
   const [n, setN] = useState(init.n);
   const [gates, setGates] = useState<G[]>(init.gates);
   const [inputs, setInputs] = useState(0);
@@ -153,7 +157,8 @@ export function QuantumCircuit({ preset = "bell", qubits, oracle = "balanced-xor
   const cy = (q: number) => Y0 + q * RH + RH / 2;
 
   const inputBits = ketLabel(inputs, n);
-  const sim = useMemo(() => runCircuit(n, gates, inputs, seed), [n, gates, inputs, seed]);
+  // hash the shot counter: consecutive small seeds give correlated first draws (shots 1–6 all read 00)
+  const sim = useMemo(() => runCircuit(n, gates, inputs, Math.imul(seed, 2654435761)), [n, gates, inputs, seed]);
   const { state, measured } = sim;
   const P = useMemo(() => Array.from(state.re, (r, i) => r * r + state.im[i] * state.im[i]), [state]);
   const p1 = useMemo(() => Array.from({ length: n }, (_, k) => probOne(state, k)), [state, n]);
@@ -168,7 +173,8 @@ export function QuantumCircuit({ preset = "bell", qubits, oracle = "balanced-xor
   }, [P]);
   const hasM = gates.some((g) => g.type === "M");
 
-  const watchIdx = watch && watch.length === n ? parseInt(watch, 2) : 0;
+  // the watched state only makes sense with exactly watch.length qubits (otherwise the task can't be met)
+  const watchIdx = watch && watch.length === n ? parseInt(watch, 2) : watch ? -1 : 0;
   const value = task?.on === "gates" ? gates.length : task?.on === "p1" ? p1[0] : (P[watchIdx] ?? 0);
   const done = useTask(task, value);
 

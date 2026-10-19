@@ -3,7 +3,7 @@ id: shor-qft
 title: "Shor's Algorithm & the QFT"
 level: L9
 topic: quantum-computing
-summary: "Factoring hides a rhythm: aˣ mod N repeats with some period r. A quantum Fourier transform hears that rhythm in one go, and a 2000-year-old fraction trick reads it off."
+summary: "Factoring hides a rhythm: aˣ mod N repeats with some period r. A quantum Fourier transform hears that rhythm in one go, and an old fraction trick (continued fractions, built on Euclid's algorithm) reads it off."
 prerequisites: [grover, fourier-transform, fermat-rsa]
 next: [quantum-error-correction]
 tags: [quantum, flagship, history]
@@ -22,7 +22,7 @@ realWorld: "RSA and elliptic-curve cryptography — the padlock in your browser 
 
 <PeriodFinding N={15} a={7} choices={[15]} title="7, 4, 13, 1, 7, 4, 13, 1, …" />
 
-The remainders <M t="1, 7, 4, 13" /> repeat every **4** steps. That rhythm — the **period** — is enough to split 15 into <M t="3 \times 5" />. For a 2048-bit number no classical computer can find the period. A quantum one can.
+The remainders <M t="1, 7, 4, 13" /> repeat every **4** steps. That rhythm — the **period** — is enough to split 15 into <M t="3 \times 5" />. For a 2048-bit number, no known classical method finds the period in any reasonable time — estimates run to millions of years and more. A big enough quantum computer could do it in hours to days.
 
 </Hook>
 

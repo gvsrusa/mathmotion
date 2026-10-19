@@ -5,6 +5,7 @@ import { useMemo, useRef, useState } from "react";
 import { Button, Frame, PlayButton, Slider, fmt, useRaf } from "../shared";
 import { Curve, Legend, Plot, Pt, Rule, type R2 } from "./kit";
 import { dampingRegime, pendulumRHS, responseAmplitude, solveN, springRHS } from "@/lib/math/dynamics";
+import { pendulumPeriod } from "@/lib/math/physics";
 import { TaskBanner, useTask, type TaskSpec } from "@/components/lesson/Task";
 import { useLink } from "@/components/lesson/LessonContext";
 import { useAnnounce, useReducedMotion } from "@/components/ui/Providers";
@@ -136,7 +137,7 @@ export function SpringPendulum({ mode: mode0 = "spring", toggle = true, w0: w00 
             </>
           )}
           <p className="w-full font-mono text-sm tabular-nums" aria-live="polite">
-            t = {fmt(tt, 1)} s · <span style={{ color: "var(--link-1)" }}>{label} = {fmt(x)}</span> · <span style={{ color: "var(--link-2)" }}>v = {fmt(v)}</span> · <span style={{ color: "var(--link-3)" }}>{regime}</span> · period {fmt((2 * Math.PI) / w0)} s
+            t = {fmt(tt, 1)} s · <span style={{ color: "var(--link-1)" }}>{label} = {fmt(x)}</span> · <span style={{ color: "var(--link-2)" }}>v = {fmt(v)}</span> · <span style={{ color: "var(--link-3)" }}>{regime}</span> · {pend ? (zeta === 0 && F === 0 ? `period ${fmt(pendulumPeriod(x0, w0))} s (small swings ${fmt((2 * Math.PI) / w0)} s)` : `small-swing period ${fmt((2 * Math.PI) / w0)} s`) : `period ${fmt((2 * Math.PI) / w0)} s`}
             {showForce && <span style={{ color: "var(--link-4)" }}> · steady amplitude {fmt(amp)}</span>}
           </p>
         </>

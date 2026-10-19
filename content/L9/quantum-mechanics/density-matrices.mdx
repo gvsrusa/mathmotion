@@ -13,7 +13,7 @@ sources:
   - "M. A. Nielsen & I. L. Chuang, Quantum Computation and Quantum Information, §2.4 The density operator (Cambridge, 2010)"
   - "J. Preskill, Lecture Notes for Physics 229: Quantum Information and Computation, ch. 2 (Caltech, 1998)"
   - "J. von Neumann, Mathematische Grundlagen der Quantenmechanik (Springer, 1932)"
-realWorld: "Real qubits are never perfectly isolated: heat and stray fields slowly push their Bloch arrows inward (decoherence). Engineers quote T₁ and T₂ times — how fast the arrow shrinks — and every quantum-computer benchmark is a density-matrix measurement."
+realWorld: "Real qubits are never perfectly isolated: heat and stray fields slowly scramble their Bloch arrows (decoherence). Engineers quote T₁ (how fast an excited qubit relaxes back to |0⟩) and T₂ (how fast the sideways part of the arrow shrinks), and quantum-state tomography — the standard way to check a quantum computer's output — reconstructs exactly this density matrix."
 ---
 
 <Hook>
@@ -91,7 +91,7 @@ Purity <M t="\operatorname{tr}\rho^2 = \tfrac{1 + |\vec r|^2}{2}" /> is 1 exactl
 
 <Depth level="rigorous">
 
-**Definition.** A density operator on a Hilbert space <M t="\mathcal H" /> is a positive semidefinite, trace-one operator. These form a convex set whose extreme points are the pure states <M t="|\psi\rangle\langle\psi|" />; <M t="\operatorname{tr}\rho^2 = 1" /> iff <M t="\rho" /> is pure. For <M t="\dim\mathcal H = 2" />, positivity of <M t="\tfrac12(I + \vec r\cdot\vec\sigma)" /> (eigenvalues <M t="\tfrac{1\pm|\vec r|}{2}" />) is exactly <M t="|\vec r|\le 1" />, so the state space is the Bloch ball. Decompositions are not unique: <M t="\sum_i p_i|\psi_i\rangle\langle\psi_i| = \sum_j q_j|\phi_j\rangle\langle\phi_j|" /> iff the (weighted) vectors are related by an isometry (Schrödinger–HJW theorem). Every <M t="\rho_A" /> is the partial trace of a pure state on <M t="\mathcal H_A\otimes\mathcal H_B" /> (purification). Unitary evolution <M t="\rho\mapsto U\rho U^\dagger" /> rotates the ball and preserves <M t="|\vec r|" />; the von Neumann entropy <M t="S(\rho) = -\operatorname{tr}\rho\log_2\rho" /> ranges from 0 (pure) to 1 bit (<M t="I/2" />).
+**Definition.** A density operator on a Hilbert space <M t="\mathcal H" /> is a positive semidefinite, trace-one operator. These form a convex set whose extreme points are the pure states <M t="|\psi\rangle\langle\psi|" />; <M t="\operatorname{tr}\rho^2 = 1" /> iff <M t="\rho" /> is pure. For <M t="\dim\mathcal H = 2" />, positivity of <M t="\tfrac12(I + \vec r\cdot\vec\sigma)" /> (eigenvalues <M t="\tfrac{1\pm|\vec r|}{2}" />) is exactly <M t="|\vec r|\le 1" />, so the state space is the Bloch ball. Decompositions are not unique: <M t="\sum_i p_i|\psi_i\rangle\langle\psi_i| = \sum_j q_j|\phi_j\rangle\langle\phi_j|" /> iff the (weighted) vectors are related by an isometry (Schrödinger–HJW theorem). Every <M t="\rho_A" /> is the partial trace of a pure state on <M t="\mathcal H_A\otimes\mathcal H_B" /> (purification). Unitary evolution <M t="\rho\mapsto U\rho U^\dagger" /> rotates the ball and preserves <M t="|\vec r|" />; the von Neumann entropy <M t="S(\rho) = -\operatorname{tr}\rho\log_2\rho" /> is 0 exactly for pure states and at most <M t="\log_2 d" /> bits, reached by <M t="I/d" /> (for a qubit: 1 bit at <M t="I/2" />).
 
 </Depth>
 

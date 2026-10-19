@@ -17,23 +17,23 @@ realWorld: "Every quantum computer today — IBM's, Google's, IonQ's — is prog
 
 <Hook>
 
-<Dot pose="wave" say="Two coins. Flip them as often as you like — they ALWAYS agree. But neither one decided in advance." />
+<Dot pose="wave" say="Two qubits, like two magic coins. Look at them again and again — they ALWAYS agree. And experiments show neither one had its answer ready in advance." />
 
-<QuantumCircuit preset="bell" locked title="Two qubits, one shared state" />
+<QuantumCircuit preset="bell" locked measure title="Two qubits, one shared state" />
 
-Only two outcomes ever show up: **00** and **11**, half the time each. Never 01, never 10. That is a **Bell state**, and it takes just two gates to make. Let's learn the pieces.
+Press **🎲 new shot** a few times. Each shot is a fresh run that ends by looking at both qubits. Only two results ever show up: **00** and **11**, about half the time each. Never 01, never 10. That is a **Bell state**, and it takes just two gates to make. Let's learn the pieces.
 
 </Hook>
 
 <Play>
 
-One qubit starts as <M t="|0\rangle" />. Pick **H** and tap the wire. Then try **X**, **Z**, a second **H**…
+A qubit starts at 0, written <M t="|0\rangle" />. Pick **H** and tap the wire. Then try **X**, **Z**, a second **H**…
 
-<QuantumCircuit preset="empty" qubits={1} presets={false} title="One-qubit sandbox" />
+<QuantumCircuit preset="empty" qubits={1} presets={false} palette={["H", "X", "Y", "Z", "S", "T", "M"]} title="One-qubit sandbox" />
 
 <Dot pose="point" say="Watch the blue amplitude bar: it can go NEGATIVE. The orange probability bar never can." />
 
-The blue bar is an **amplitude**. The orange bar is its square — the chance you see that answer when you look.
+The blue bar is an **amplitude**. The orange bar is its square — the chance you see that answer when you look. **S** and **T** turn the little dial instead: amplitudes can be complex numbers too, and then only their size shows in the bar.
 
 </Play>
 
@@ -82,7 +82,7 @@ The Bell state is **entangled**: it cannot be written as <M t="(a|0\rangle+b|1\r
 
 <Depth level="rigorous">
 
-**Why unitary.** Measurement probabilities must sum to 1 for every state, so a gate must preserve the norm: <M t="\|U\psi\| = \|\psi\|" /> for all <M t="\psi \in \mathbb{C}^{2^n}" />. By the polarisation identity this is equivalent to preserving inner products, i.e. <M t="U^\dagger U = I" />. Every single-qubit unitary is <M t="e^{i\gamma}R_z(\phi)R_y(\theta)R_z(\lambda)" />, a rotation of the Bloch sphere up to a global phase. **Universality:** <M t="\{H, T, \mathrm{CNOT}\}" /> generates a dense subgroup of <M t="SU(2^n)" />; by Solovay–Kitaev any gate is approximated to error <M t="\varepsilon" /> with <M t="O(\log^{c}(1/\varepsilon))" /> of them. Gates are linear, so an unknown state cannot be copied (no-cloning theorem).
+**Why unitary.** Measurement probabilities must sum to 1 for every state, so a gate must preserve the norm: <M t="\|U\psi\| = \|\psi\|" /> for all <M t="\psi \in \mathbb{C}^{2^n}" />. By the polarisation identity this is equivalent to preserving inner products, i.e. <M t="U^\dagger U = I" />. Every single-qubit unitary is <M t="e^{i\gamma}R_z(\phi)R_y(\theta)R_z(\lambda)" />, a rotation of the Bloch sphere up to a global phase. **Universality:** circuits of <M t="H, T, \mathrm{CNOT}" /> are dense in <M t="U(2^n)" /> up to a global phase (H and T alone are dense in <M t="SU(2)" /> modulo phase); by Solovay–Kitaev any single-qubit gate is approximated to error <M t="\varepsilon" /> with <M t="O(\log^{c}(1/\varepsilon))" /> of them, <M t="c \approx 4" />. Gates are linear, so an unknown state cannot be copied (no-cloning theorem).
 
 </Depth>
 
@@ -96,7 +96,7 @@ The Bell state is **entangled**: it cannot be written as <M t="(a|0\rangle+b|1\r
 
 <Exercise kind="number" prompt="Start in $|0\rangle$, apply $X$, then $H$. What is the amplitude of $|1\rangle$? (decimal, keep the sign)" answer={-0.707} tolerance={0.01} hint="$X|0\rangle = |1\rangle$. The second column of $H$ is $\tfrac{1}{\sqrt2}(1, -1)$." explain="$H|1\rangle = \tfrac{1}{\sqrt2}(|0\rangle - |1\rangle)$, so the amplitude is $-1/\sqrt2 \approx -0.707$." />
 
-<QuantumCircuit preset="empty" qubits={2} watch="11" title="Build it" task={{ prompt: "Make the probability of reading **11** exactly 50%.", on: "prob", target: 0.5, tolerance: 0.01 }} />
+<QuantumCircuit preset="empty" qubits={2} presets={false} watch="11" title="Build it" task={{ prompt: "Make the probability of reading **11** exactly 50%.", on: "prob", target: 0.5, tolerance: 0.01 }} />
 
 <Exercise kind="number" prompt="How many amplitudes does a 10-qubit state have?" answer={1024} hint="Each extra qubit doubles the number of possible answers." explain="$2^{10} = 1024$ — which is why simulating 50 qubits on a laptop is hopeless." />
 

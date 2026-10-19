@@ -40,9 +40,9 @@ Think of the blob as a drop of ink in a swirling, incompressible liquid: it can 
 
 <See>
 
-Why does leapfrog keep the area? Each of its moves is a **shear**: a kick changes <M t="p" /> by an amount that depends only on <M t="q" />, and a drift changes <M t="q" /> by an amount that depends only on <M t="p" />. A shear slides layers past each other, like pushing a deck of cards, so it has area 1.
+Why does leapfrog keep the area? Each of its moves is a **shear**: a kick changes <M t="p" /> by an amount that depends only on <M t="q" />, and a drift changes <M t="q" /> by an amount that depends only on <M t="p" />. A shear slides layers past each other, like pushing a deck of cards, so it keeps area: its determinant is 1.
 
-<MatrixTransform matrix={[[1, 0], [-0.25, 1]]} compose={[[1, 0.5], [0, 1]]} editable={false} presets={false} title="Drift, then kick: two shears, det = 1" />
+<MatrixTransform matrix={[[1, 0], [-0.25, 1]]} compose={[[1, 0.5], [0, 1]]} editable={false} presets={false} title="Drift B, then kick A (across = q, up = p): det = 1" />
 
 Euler's step for the spring is the matrix <M t="\begin{pmatrix}1 & \Delta t\\ -\Delta t & 1\end{pmatrix}" />, with determinant <M t="1 + \Delta t^2" />. A tiny bit too big, every single step, so the area and the energy creep upward forever.
 
@@ -52,7 +52,7 @@ Euler's step for the spring is the matrix <M t="\begin{pmatrix}1 & \Delta t\\ -\
 
 <M display t="\omega(u, v) = \delta q_1\,\delta p_2 - \delta p_1\,\delta q_2 = \det\begin{pmatrix}\delta q_1 & \delta q_2\\ \delta p_1 & \delta p_2\end{pmatrix}." />
 
-A map is **symplectic** if it keeps <M t="\omega" />: in one degree of freedom, its Jacobian determinant is 1. For the spring <M t="H = \tfrac12 p^2 + \tfrac12\omega^2 q^2" />, the level <M t="H = E" /> is an ellipse with area <M t="2\pi E/\omega" />, and that area is the *action*, which stays put as the flow goes round.
+A map is **symplectic** if it keeps <M t="\omega" />: in one degree of freedom, its Jacobian determinant is 1. For the spring <M t="H = \tfrac12 p^2 + \tfrac12\Omega^2 q^2" /> (here <M t="\Omega" /> is its frequency, not the form <M t="\omega" />), the level <M t="H = E" /> is an ellipse with area <M t="2\pi E/\Omega" />, and that area is the *action*, which stays put as the flow goes round.
 
 </Depth>
 
@@ -87,13 +87,13 @@ The Hamiltonian flow <M t="\varphi_t" /> pulls <M t="\omega" /> back to itself: 
 
 <Try>
 
-<Exercise kind="number" prompt="One Euler step for the spring (with $\omega = 1$, $\Delta t = 0.1$) multiplies area by $1 + \Delta t^2 = 1.01$. By what factor has the area grown after 100 steps? (decimal)" answer={2.705} tolerance={0.01} hint="Multiply 1.01 by itself 100 times." explain="$1.01^{100} \approx 2.705$: the blob has nearly tripled, so a long simulation would be garbage." />
+<Exercise kind="number" prompt="One Euler step for the spring (with frequency $\Omega = 1$, $\Delta t = 0.1$) multiplies area by $1 + \Delta t^2 = 1.01$. By what factor has the area grown after 100 steps? (decimal)" answer={2.705} tolerance={0.01} hint="Multiply 1.01 by itself 100 times." explain="$1.01^{100} \approx 2.705$: the blob has nearly tripled, so a long simulation would be garbage." />
 
 <PhaseSpaceFlow system="oscillator" methodToggle toggle={false} scene={false} task={{ prompt: "Use the non-symplectic steps: grow the blob to at least $1.5\\times$ its starting area.", atLeast: 1.5, on: "area" }} />
 
 <Exercise kind="choice" prompt="What is the determinant of the shear $\begin{pmatrix}1 & 0.5\\ 0 & 1\end{pmatrix}$?" choices={["$0.5$", "$1$", "$1.5$", "$0$"]} answer={1} hint="For a triangular matrix, multiply the diagonal." explain="$1 \cdot 1 - 0.5 \cdot 0 = 1$: shears keep area, which is why leapfrog (built from shears) is symplectic." />
 
-<Exercise kind="number" prompt="For $H = \tfrac12 p^2 + \tfrac12 q^2$, the level $H = 1.5$ is a circle. What area does it enclose? (decimal)" answer={9.425} tolerance={0.01} hint="The area is $2\pi E/\omega$, or find the radius: $p^2 + q^2 = 3$." explain="Radius $\sqrt 3$, so the area is $3\pi \approx 9.425$, matching $2\pi E/\omega = 2\pi(1.5)/1$." />
+<Exercise kind="number" prompt="For $H = \tfrac12 p^2 + \tfrac12 q^2$, the level $H = 1.5$ is a circle. What area does it enclose? (decimal)" answer={9.425} tolerance={0.01} hint="The area is $2\pi E/\Omega$ (here $\Omega = 1$), or find the radius: $p^2 + q^2 = 3$." explain="Radius $\sqrt 3$, so the area is $3\pi \approx 9.425$, matching $2\pi E/\Omega = 2\pi(1.5)/1$." />
 
 <Exercise kind="choice" prompt="Over a very long run, what does a symplectic integrator do to the energy $H$?" choices={["Keeps it exactly constant", "Lets it wobble a little but never drift away", "Makes it grow steadily", "Makes it decay to zero"]} answer={1} hint="It exactly follows a slightly different Hamiltonian." explain="Leapfrog is the exact flow of a nearby $\tilde H$, so the true $H$ wobbles by $O(\Delta t^2)$ but has no long-term drift." />
 

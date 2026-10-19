@@ -44,7 +44,7 @@ Why? A short, sharp blip of sound is made from many pitches; a pure note must la
 
 The analogy "the measuring device kicks the particle" breaks here: the spread is there before anyone measures. It is a property of the state.
 
-In operator language: measuring <M t="x" /> then <M t="p" /> is not the same as <M t="p" /> then <M t="x" />. The difference is the **commutator**, <M t="[\hat x, \hat p] = \hat x\hat p - \hat p\hat x = i\hbar" />. Here is the two-level version: two observables with tilted axes.
+In operator language: applying <M t="\hat x" /> then <M t="\hat p" /> to a wave is not the same as <M t="\hat p" /> then <M t="\hat x" />. The difference is the **commutator**, <M t="[\hat x, \hat p] = \hat x\hat p - \hat p\hat x = i\hbar" />. Here is the two-level version: two observables with tilted axes.
 
 <MeasurementProjection second title="Measure A, then B, then A again" />
 
@@ -91,7 +91,7 @@ For any observables, <M t="\Delta A\,\Delta B \ge \tfrac12|\langle[A, B]\rangle|
 
 <Exercise kind="choice" prompt="Two observables commute: $[A, B] = 0$. What does Robertson's inequality allow?" choices={["Both can be known exactly at once", "Neither can ever be known exactly", "Their spreads must be equal", "$\\Delta A\\,\\Delta B \\ge \\hbar/2$"]} answer={0} hint="The right-hand side is $\tfrac12|\langle[A,B]\rangle|$." explain="The bound becomes $\Delta A\,\Delta B \ge 0$: commuting observables share eigenvectors, so a state can be sharp in both." />
 
-<WavePacket sigma={2} task={{ prompt: "Squeeze the packet until its momentum spread $\\Delta p$ is at least 1.", atLeast: 1, on: "dp" }} />
+<WavePacket sigma={2} task={{ prompt: "Squeeze the packet until its momentum spread $\\Delta p$ is at least 1.", atLeast: 0.999, on: "dp" }} />
 
 <WavePacket sigma={1.5} task={{ prompt: "Let the free packet run until $\\Delta x \\cdot \\Delta p$ has doubled to 1.", atLeast: 1, on: "dxdp" }} />
 

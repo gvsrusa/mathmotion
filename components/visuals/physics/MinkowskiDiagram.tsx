@@ -274,7 +274,7 @@ export function MinkowskiDiagram({ v: v0 = 0.6, slider = true, show = "both", dr
                     {k === 1 && (
                       <>
                         <line {...seg(fromRocket({ t: 1, x: 0 }), { t: g, x: 0 })} stroke="var(--link-2)" strokeDasharray="3 3" strokeWidth={1.5} />
-                        <text x={rx + 10} y={ry + 16} fill="var(--link-2)" {...txt} fontSize={12}>
+                        <text x={rx + 10} y={ry + 18} fill="var(--link-2)" {...txt} fontSize={15}>
                           τ = 1
                         </text>
                       </>
@@ -332,7 +332,7 @@ export function MinkowskiDiagram({ v: v0 = 0.6, slider = true, show = "both", dr
             <text x={rkX[0] - 6} y={rkX[1] - 8} fill="var(--accent)" {...txt}>
               x′
             </text>
-            <text x={X(3.9)} y={Y(4.25)} fill="var(--link-3)" {...txt} fontSize={12} textAnchor="end">
+            <text x={X(3.9)} y={Y(4.2)} fill="var(--link-3)" {...txt} fontSize={15} textAnchor="end">
               light
             </text>
           </g>

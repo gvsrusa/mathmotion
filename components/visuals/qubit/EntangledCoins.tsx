@@ -168,7 +168,7 @@ export function EntangledCoins({ model: m0 = "quantum", chsh: game = true, angle
           strokeDasharray={model === "quantum" ? undefined : "6 6"}
         />
         <circle cx={300} cy={115} r={14} fill="var(--surface)" stroke="var(--ink)" />
-        <text x={300} y={165} textAnchor="middle" fontSize={18} fill="var(--muted)">{model === "quantum" ? "Bell pair source" : "hidden arrow λ"}</text>
+        <text x={300} y={168} textAnchor="middle" fontSize={21} fill="var(--muted)">{model === "quantum" ? "Bell pair source" : "hidden arrow λ"}</text>
         <Coin cx={110} who="Alice" set1={a} set2={game ? a2 : null} used={aUsed} color={C(1)} val={last?.shot.A} sq={sq} link={L.a} />
         <Coin cx={490} who="Bob" set1={b} set2={game ? b2 : null} used={bUsed} color={C(2)} val={last?.shot.B} sq={sq} link={L.b} />
         {last && (
@@ -213,37 +213,41 @@ function ScoreBar({ S, seen, lim, sl }: { S: number; seen: number; lim: { on: bo
         {Number.isFinite(seen) ? <> · seen {fmt(Math.abs(seen), 2)}</> : <span className="text-muted"> · flip pairs to measure it</span>}
         {S > 2 + 1e-9 ? <span className="text-ok"> → beats every hidden-coin model</span> : null}
       </p>
-      <svg viewBox="0 0 500 50" className="w-full" aria-hidden>
+      <svg viewBox="0 0 500 56" className="w-full" aria-hidden>
         <rect x={10} y={8} width={480} height={16} rx={4} fill="var(--line)" opacity={0.4} />
         <rect x={10} y={8} width={X(Math.min(4, S)) - 10} height={16} rx={4} fill={C(5)} opacity={sl.on ? 1 : 0.85} {...sl.props} />
         {Number.isFinite(seen) && <line x1={X(Math.min(4, Math.abs(seen)))} x2={X(Math.min(4, Math.abs(seen)))} y1={4} y2={28} stroke="var(--ink)" strokeWidth={2.5} />}
         <g {...lim.props}>
           <line x1={X(2)} x2={X(2)} y1={2} y2={30} stroke={C(3)} strokeWidth={lim.on ? 5 : 3} />
-          <text x={X(2)} y={46} textAnchor="middle" fontSize={14} fill={C(3)}>2 classical</text>
+          <text x={X(2)} y={50} textAnchor="middle" fontSize={18} fill={C(3)}>2 classical</text>
         </g>
         <line x1={X(2 * Math.SQRT2)} x2={X(2 * Math.SQRT2)} y1={2} y2={30} stroke="var(--ink)" strokeDasharray="3 3" />
-        <text x={X(2 * Math.SQRT2) + 4} y={46} textAnchor="start" fontSize={14} fill="var(--ink)">2√2</text>
-        <text x={X(4)} y={46} textAnchor="end" fontSize={14} fill="var(--muted)">4</text>
+        <text x={X(2 * Math.SQRT2) + 4} y={50} textAnchor="start" fontSize={18} fill="var(--ink)">2√2</text>
+        <text x={X(4)} y={50} textAnchor="end" fontSize={18} fill="var(--muted)">4</text>
       </svg>
     </div>
   );
 }
 
 function CorrPlot({ model, diffs, El }: { model: Model; diffs: number[]; El: { on: boolean; props: object } }) {
-  const W = 600, H = 190, X = (d: number) => 40 + ((d + Math.PI) / (2 * Math.PI)) * (W - 60), Y = (e: number) => 20 + ((1 - e) / 2) * (H - 50);
+  // Labels are ≥ 20 user units so they stay ≥ 11 px when the 600-wide plot shrinks to a phone.
+  const W = 600, H = 262, X = (d: number) => 46 + ((d + Math.PI) / (2 * Math.PI)) * (W - 72), Y = (e: number) => 56 + ((1 - e) / 2) * (H - 116);
   const wrap = (d: number) => Math.atan2(Math.sin(d), Math.cos(d));
   const curve = (f: (d: number) => number) => Array.from({ length: 121 }, (_, i) => { const d = -Math.PI + (i / 120) * 2 * Math.PI; return `${i ? "L" : "M"}${X(d).toFixed(1)},${Y(f(d)).toFixed(1)}`; }).join(" ");
   const fq = Math.cos, fc = (d: number) => classicalE(d, 0);
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 w-full" aria-hidden>
+      <text x={8} y={20} fontSize={20} fill={C(4)}>— quantum: cos Δ</text>
+      <text x={W - 8} y={20} textAnchor="end" fontSize={20} fill={C(3)}>- - hidden coin: 1 − 2|Δ|/π</text>
       <line x1={X(-Math.PI)} x2={X(Math.PI)} y1={Y(0)} y2={Y(0)} stroke="var(--line)" />
       <line x1={X(0)} x2={X(0)} y1={Y(1)} y2={Y(-1)} stroke="var(--line)" />
       {[-180, -90, 0, 90, 180].map((d) => (
-        <text key={d} x={X(d * D)} y={H - 12} textAnchor="middle" fontSize={17} fill="var(--muted)">{d}°</text>
+        <text key={d} x={X(d * D)} y={H - 34} textAnchor="middle" fontSize={20} fill="var(--muted)">{d}°</text>
       ))}
-      <text x={34} y={Y(1) + 4} textAnchor="end" fontSize={17} fill="var(--muted)">+1</text>
-      <text x={34} y={Y(-1) + 4} textAnchor="end" fontSize={17} fill="var(--muted)">−1</text>
-      <text x={W - 20} y={Y(1) + 4} textAnchor="end" fontSize={17} fill="var(--muted)">E vs angle difference</text>
+      <text x={W / 2} y={H - 8} textAnchor="middle" fontSize={20} fill="var(--muted)">angle difference Δ between the dials</text>
+      <text x={38} y={Y(1) + 6} textAnchor="end" fontSize={20} fill="var(--muted)">+1</text>
+      <text x={38} y={Y(0) + 6} textAnchor="end" fontSize={20} fill="var(--muted)">E</text>
+      <text x={38} y={Y(-1) + 6} textAnchor="end" fontSize={20} fill="var(--muted)">−1</text>
       <g {...El.props}>
         <path d={curve(fq)} fill="none" stroke={C(4)} strokeWidth={model === "quantum" ? (El.on ? 5 : 3) : 1.5} strokeOpacity={model === "quantum" ? 1 : 0.4} />
         <path d={curve(fc)} fill="none" stroke={C(3)} strokeWidth={model === "classical" ? (El.on ? 5 : 3) : 1.5} strokeOpacity={model === "classical" ? 1 : 0.4} strokeDasharray="6 4" />
@@ -252,8 +256,6 @@ function CorrPlot({ model, diffs, El }: { model: Model; diffs: number[]; El: { o
         const w = wrap(d), e = model === "quantum" ? fq(w) : fc(w);
         return <circle key={i} cx={X(w)} cy={Y(e)} r={6} fill="var(--accent)" stroke="var(--bg)" strokeWidth={1.5} />;
       })}
-      <text x={X(-Math.PI) + 4} y={Y(1) + 4} fontSize={17} fill={C(4)}>— quantum cos Δ</text>
-      <text x={X(-Math.PI) + 4} y={Y(1) + 24} fontSize={17} fill={C(3)}>- - hidden coin 1 − 2|Δ|/π</text>
     </svg>
   );
 }

@@ -8,6 +8,7 @@ import { mulberry32 } from "@/lib/math/probability";
 import { TaskBanner, useTask, type TaskSpec } from "@/components/lesson/Task";
 import { useLink } from "@/components/lesson/LessonContext";
 import { useAnnounce } from "@/components/ui/Providers";
+import { useSvgScale } from "./useSvgScale";
 
 export type RepetitionCodeProps = {
   /** logical state to protect: "0" | "1" | "+" (default "+") */
@@ -55,6 +56,8 @@ export function RepetitionCode({ logical = "+", p: p0 = 0.1, chart = true, title
     trials: number;
   } | null>(null);
   const announce = useAnnounce();
+  const [qRef, qk] = useSvgScale(400);
+  const [cRef, ck] = useSvgScale(420);
   const L = {
     syn: useLink("syndrome"),
     pL: useLink("pL"),
@@ -98,6 +101,11 @@ export function RepetitionCode({ logical = "+", p: p0 = 0.1, chart = true, title
     announce(`Syndrome ${syn[0]}${syn[1]}: ${fix < 0 ? "no error detected" : `qubit ${fix} looks flipped`}.`);
   };
   const correct = () => {
+    // the decoder only knows the syndrome, so it has to be measured first
+    if (stage !== "measured") {
+      announce(stage === "corrected" ? "Already corrected. Tap a qubit to inject a new error." : "Measure the syndrome first — the code can only fix what the parity checks tell it.");
+      return;
+    }
     const after = flips.map((f, j) => (j === fix ? !f : f));
     const ok = after.every((f) => !f);
     setCorrected({ ok, injected: nFlips });
@@ -163,7 +171,7 @@ export function RepetitionCode({ logical = "+", p: p0 = 0.1, chart = true, title
       }
     >
       <TaskBanner task={task} done={done} />
-      <svg viewBox="0 0 400 200" className="w-full" role="group" aria-label="three data qubits with two parity checks">
+      <svg ref={qRef} viewBox="0 0 400 200" className="w-full" role="group" aria-label="three data qubits with two parity checks">
         <text x={200} y={18} textAnchor="middle" fontSize={16} fill="var(--ink)" className="font-mono">
           {ket}
         </text>
@@ -184,7 +192,7 @@ export function RepetitionCode({ logical = "+", p: p0 = 0.1, chart = true, title
                 stroke="var(--link-3)"
                 strokeWidth={L.syn.on ? 3 : 1.6}
               />
-              <text x={x} y={165} textAnchor="middle" fontSize={12} fill="var(--muted)" className="font-mono">
+              <text x={x} y={166} textAnchor="middle" fontSize={12 * qk} fill="var(--muted)" className="font-mono">
                 q{s}⊕q{s + 1}
               </text>
               <text x={x} y={182} textAnchor="middle" fontSize={16} fill="var(--link-3)" className="font-mono">
@@ -227,7 +235,7 @@ export function RepetitionCode({ logical = "+", p: p0 = 0.1, chart = true, title
                   {f ? "X ✗" : "ok"}
                 </text>
               </g>
-              <text x={x} y={58} textAnchor="middle" fontSize={12} fill="var(--muted)" className="font-mono" pointerEvents="none" aria-hidden>
+              <text x={x} y={58} textAnchor="middle" fontSize={12 * qk} fill="var(--muted)" className="font-mono" pointerEvents="none" aria-hidden>
                 q{i}
               </text>
             </g>
@@ -238,57 +246,59 @@ export function RepetitionCode({ logical = "+", p: p0 = 0.1, chart = true, title
         {corrected
           ? corrected.ok
             ? corrected.injected
-              ? `✓ Corrected: back to ${fmt(alpha, 2)}|000⟩ + … — α and β survived untouched.`
+              ? `✓ Corrected: back to ${ket} — α and β survived untouched.`
               : "Nothing was wrong, nothing was changed."
             : `✗ Logical error: ${corrected.injected} flips outvoted the good bit — the code now holds the wrong state.`
           : stage === "measured"
             ? fix < 0
               ? "Syndrome 00: no error detected."
               : `Syndrome ${syn.join("")} → flip qubit ${fix} back.`
-            : "Tap a qubit to flip it, then measure the syndrome."}
+            : nFlips
+              ? "Now press ① measure syndrome (the code can't see the errors until it does)."
+              : "Tap a qubit to flip it, then measure the syndrome."}
       </p>
       {chart && (
-        <svg viewBox="0 0 420 210" className="mt-2 w-full" role="img" aria-label={`error rate chart: bare qubit p = ${fmt(p, 2)} versus code ${fmt(pL, 4)}; curves cross at one half`}>
+        <svg ref={cRef} viewBox="0 0 420 210" className="mt-2 w-full" role="img" aria-label={`error rate chart: bare qubit p = ${fmt(p, 2)} versus code ${fmt(pL, 4)}; curves cross at one half`}>
           <line x1={40} x2={400} y1={170} y2={170} stroke="var(--line)" />
           <line x1={40} x2={40} y1={20} y2={170} stroke="var(--line)" />
           {[0, 0.2, 0.4, 0.6].map((t) => (
             <g key={t}>
-              <text x={cxp(t)} y={185} fontSize={11} textAnchor="middle" fill="var(--muted)" className="font-mono">
+              <text x={cxp(t)} y={185} fontSize={11 * ck} textAnchor="middle" fill="var(--muted)" className="font-mono">
                 {t}
               </text>
-              <text x={34} y={cyp(t) + 4} fontSize={11} textAnchor="end" fill="var(--muted)" className="font-mono">
+              <text x={34} y={cyp(t) + 4} fontSize={11 * ck} textAnchor="end" fill="var(--muted)" className="font-mono">
                 {t}
               </text>
             </g>
           ))}
-          <text x={400} y={200} fontSize={11} textAnchor="end" fill="var(--muted)">
+          <text x={400} y={202} fontSize={11 * ck} textAnchor="end" fill="var(--muted)">
             physical p
           </text>
           <line x1={cxp(0.5)} x2={cxp(0.5)} y1={20} y2={170} stroke="var(--muted)" strokeDasharray="2 3" />
-          <text x={cxp(0.5) - 4} y={162} fontSize={11} textAnchor="end" fill="var(--muted)">
+          <text x={cxp(0.5) - 4} y={162} fontSize={11 * ck} textAnchor="end" fill="var(--muted)">
             break-even ½
           </text>
           <g {...L.p.props}>
             <line x1={cxp(0)} y1={cyp(0)} x2={cxp(0.6)} y2={cyp(0.6)} stroke="var(--link-1)" strokeDasharray="6 4" strokeWidth={L.p.on ? 3 : 1.6} />
             <circle cx={cxp(p)} cy={cyp(p)} r={4} fill="var(--link-1)" />
-            <text x={cxp(0.3) - 6} y={cyp(0.3) - 8} fontSize={12} textAnchor="end" fill="var(--link-1)">
+            <text x={cxp(0.3) - 6} y={cyp(0.3) - 8} fontSize={12 * ck} textAnchor="end" fill="var(--link-1)">
               no code: p
             </text>
           </g>
           <g {...L.pL.props}>
             <polyline fill="none" stroke="var(--link-5)" strokeWidth={L.pL.on ? 3.5 : 2.2} points={curve.map(([x, y]) => `${cxp(x)},${cyp(y)}`).join(" ")} />
             <circle cx={cxp(p)} cy={cyp(pL)} r={5} fill="var(--link-5)" />
-            <text x={cxp(0.42) + 6} y={cyp(logicalErrorRate(0.42)) + 20} fontSize={12} fill="var(--link-5)">
+            <text x={cxp(0.36) + 6} y={cyp(logicalErrorRate(0.36)) + 20} fontSize={12 * ck} fill="var(--link-5)">
               code: 3p²−2p³
             </text>
           </g>
           {sim && <rect x={cxp(sim.p) - 4} y={cyp(sim.rate) - 4} width={8} height={8} fill="none" stroke="var(--link-2)" strokeWidth={2} />}
-          <text x={48} y={14} fontSize={12} fill="var(--ink)" className="font-mono">
+          <text x={48} y={14} fontSize={12 * ck} fill="var(--ink)" className="font-mono">
             p = {fmt(p, 2)} → logical {fmt(pL, 4)}
           </text>
           {sim && (
-            <text x={48} y={30} fontSize={12} fill="var(--link-2)" className="font-mono">
-              □ simulated {fmt(sim.rate, 4)} ({sim.trials} runs at p = {fmt(sim.p, 2)})
+            <text x={48} y={16 + 14 * ck} fontSize={12 * ck} fill="var(--link-2)" className="font-mono">
+              □ simulated {fmt(sim.rate, 4)} ({sim.trials} runs)
             </text>
           )}
         </svg>

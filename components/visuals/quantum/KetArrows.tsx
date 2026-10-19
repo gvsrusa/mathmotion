@@ -85,7 +85,7 @@ export function KetArrows({ title = "A ket is a list of arrows", mode = "ket", p
 
   // geometry
   const W = 800;
-  const H = inn ? 360 : 340;
+  const H = inn ? 372 : 350;
   const R = 95;
   const cy = 170;
   const dials = inn ? [110, 330] : [230, 570];
@@ -197,13 +197,13 @@ export function KetArrows({ title = "A ket is a list of arrows", mode = "ket", p
               <circle cx={cx} cy={cy} r={R} fill="none" stroke="var(--line)" />
               <line x1={cx - R - 8} x2={cx + R + 8} y1={cy} y2={cy} stroke="var(--line)" strokeDasharray="2 5" />
               <line x1={cx} x2={cx} y1={cy - R - 8} y2={cy + R + 8} stroke="var(--line)" strokeDasharray="2 5" />
-              <text x={cx} y={cy - R - 16} fontSize={28} textAnchor="middle" fill={col}>
+              <text x={cx} y={cy - R - 16} fontSize={34} textAnchor="middle" fill={col}>
                 {i === 0 ? "α (on |0⟩)" : "β (on |1⟩)"}
               </text>
-              <text x={cx + R + 4} y={cy - 6} fontSize={20} fill="var(--muted)">
+              <text x={cx + R + 4} y={cy - 6} fontSize={26} fill="var(--muted)">
                 Re
               </text>
-              <text x={cx + 6} y={cy - R + 18} fontSize={20} fill="var(--muted)">
+              <text x={cx + 6} y={cy - R + 24} fontSize={26} fill="var(--muted)">
                 Im
               </text>
               {mag > 0.05 && (
@@ -229,7 +229,7 @@ export function KetArrows({ title = "A ket is a list of arrows", mode = "ket", p
                 <g>
                   <rect x={cx - R} y={cy + R + 18} width={2 * R} height={14} rx={4} fill="var(--line)" opacity={0.4} />
                   <rect x={cx - R} y={cy + R + 18} width={2 * R * mag * mag} height={14} rx={4} fill={col} />
-                  <text x={cx} y={cy + R + 58} fontSize={24} textAnchor="middle" fill="var(--muted)">
+                  <text x={cx} y={cy + R + 62} fontSize={30} textAnchor="middle" fill="var(--muted)">
                     chance {fmt(mag * mag * 100, 0)}%
                   </text>
                 </g>
@@ -241,6 +241,9 @@ export function KetArrows({ title = "A ket is a list of arrows", mode = "ket", p
           <g {...lG.props}>
             <circle cx={dials[0] - R + 10} cy={cy + R - 4} r={lG.on ? 9 : 7} fill="none" stroke="var(--link-3)" strokeWidth={2} />
             <line x1={dials[0] - R + 10} y1={cy + R - 4} x2={dials[0] - R + 10 + 7 * Math.cos(g)} y2={cy + R - 4 - 7 * Math.sin(g)} stroke="var(--link-3)" strokeWidth={2} />
+            <text x={dials[0] - R + 22} y={cy + R + 4} fontSize={26} fill="var(--link-3)">
+              γ
+            </text>
           </g>
         )}
         {inn && (
@@ -248,7 +251,7 @@ export function KetArrows({ title = "A ket is a list of arrows", mode = "ket", p
             <circle cx={IPX} cy={cy} r={IR} fill="none" stroke="var(--line)" />
             <line x1={IPX - IR - 8} x2={IPX + IR + 8} y1={cy} y2={cy} stroke="var(--line)" strokeDasharray="2 5" />
             <line x1={IPX} x2={IPX} y1={cy - IR - 8} y2={cy + IR + 8} stroke="var(--line)" strokeDasharray="2 5" />
-            <text x={IPX} y={cy - IR - 16} fontSize={26} textAnchor="middle" fill="var(--accent)">
+            <text x={IPX} y={cy - IR - 16} fontSize={32} textAnchor="middle" fill="var(--accent)">
               ⟨φ|ψ⟩ = φ̄₀α + φ̄₁β
             </text>
             <Arrow x1={IPX} y1={cy} x2={IPX + t0.re * IR} y2={cy - t0.im * IR} color={colA} w={3} op={0.8} />
@@ -258,7 +261,7 @@ export function KetArrows({ title = "A ket is a list of arrows", mode = "ket", p
             </g>
             <rect x={IPX - IR} y={cy + IR + 22} width={2 * IR} height={14} rx={4} fill="var(--line)" opacity={0.4} />
             <rect x={IPX - IR} y={cy + IR + 22} width={2 * IR * overlap} height={14} rx={4} fill="var(--accent)" />
-            <text x={IPX} y={cy + IR + 62} fontSize={24} textAnchor="middle" fill="var(--muted)">
+            <text x={IPX} y={cy + IR + 66} fontSize={30} textAnchor="middle" fill="var(--muted)">
               overlap |⟨φ|ψ⟩|² = {fmt(overlap * 100, 0)}%
             </text>
           </g>

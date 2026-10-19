@@ -13,7 +13,7 @@ sources:
   - "C. W. Misner, K. S. Thorne, J. A. Wheeler, Gravitation (W. H. Freeman, 1973), ch. 25 (orbits in Schwarzschild)"
   - "J. B. Hartle, Gravity: An Introduction to Einstein's General Relativity (Addison-Wesley, 2003), ch. 9"
   - "Wikipedia: Schwarzschild geodesics (https://en.wikipedia.org/wiki/Schwarzschild_geodesics)"
-realWorld: "Your phone's GPS works only because engineers correct the satellites' clocks for curved spacetime: they tick about 38 microseconds a day faster than clocks on the ground, which would add roughly 10 km of position error per day. Astronomers also use the bending of light by galaxies (gravitational lensing) as a telescope to weigh dark matter."
+realWorld: "Your phone's GPS works only because engineers correct the satellites' clocks for curved spacetime: weaker gravity up there makes them tick about 45 microseconds a day faster, their speed slows them by about 7, and the net 38 microseconds a day would add roughly 10 km of position error per day. Astronomers also use the bending of light by galaxies (gravitational lensing) as a telescope to weigh dark matter."
 ---
 
 <Hook>
@@ -28,13 +28,13 @@ You have probably seen this picture. It is a good start. But look closer: what p
 
 <Play>
 
-Slide **sheet → map**. The sheet flattens into a map of space seen from above, and the orange path becomes what Einstein's theory predicts. The green dashed path is Newton's.
+Slide **sheet → map**. The sheet flattens into a map of space seen from above. The orange path is what Einstein's theory predicts. The green dashed path is Newton's.
 
 <RubberSheetGeodesics />
 
 <Dot pose="point" say="Launch the planet slower or closer. Watch the orange ellipse slowly turn around the mass." />
 
-Newton's ellipse closes on itself. Einstein's ellipse **precesses**: its closest point creeps forward each orbit. Mercury does exactly this, by 43 arcseconds per century more than Newton allows.
+Newton's ellipse closes on itself. Einstein's ellipse **precesses**: its closest point creeps forward each orbit. Mercury does exactly this, by 43 arcseconds per century more than Newton's gravity (even counting the pull of the other planets) can explain.
 
 </Play>
 
@@ -44,7 +44,7 @@ Now switch to **light rays**. In Einstein's picture light bends by about <M t="4
 
 <RubberSheetGeodesics mode="light" toggle={false} morph={1} title="Light rays passing a black hole" />
 
-Where does the extra half come from? The rubber sheet only curves *space*. Real gravity also curves *time*: clocks near a mass tick slower. That is where the analogy breaks for good.
+Where does the extra half come from? Gravity curves *time* (clocks near a mass tick slower), and that part alone gives Newton's answer. It also curves *space*, and that adds the other half. The rubber sheet cannot show curved time at all: that is where the analogy breaks for good.
 
 <Depth level="student">
 
@@ -52,7 +52,7 @@ Where does the extra half come from? The rubber sheet only curves *space*. Real 
 
 <M display t="ds^2 = -\left(1 - \frac{2M}{r}\right)dt^2 + \frac{dr^2}{1 - \frac{2M}{r}} + r^2\,d\varphi^2." />
 
-The factor in front of <M t="dt^2" /> slows clocks; the one in front of <M t="dr^2" /> stretches space. At <M t="r = 2M" /> (the yellow ring) the first factor hits zero: the event horizon. For the Sun, <M t="2GM/c^2 \approx 2.95" /> km, far inside the Sun itself.
+The factor in front of <M t="dt^2" /> slows clocks; the one in front of <M t="dr^2" /> stretches space. At <M t="r = 2M" /> (the yellow ring; raise the mass to see it) the first factor hits zero: the event horizon. For the Sun, <M t="2GM/c^2 \approx 2.95" /> km, far inside the Sun itself.
 
 </Depth>
 

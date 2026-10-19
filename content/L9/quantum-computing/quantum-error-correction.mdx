@@ -18,7 +18,7 @@ realWorld: "Today's qubits make an error roughly once every few hundred to few t
 
 <Hook>
 
-<Dot pose="oops" say="Cosmic rays, heat, a stray wobble — any of them can flip a qubit. And I'm not allowed to make a backup copy!" />
+<Dot pose="oops" say="Cosmic rays, heat, a stray wobble — any of them can flip a qubit. And the laws of physics won't let me make a backup copy of a qubit!" />
 
 <RepetitionCode chart={false} title="Three qubits guarding one" />
 
@@ -60,7 +60,7 @@ Both branches of the superposition give the same parities, so measuring them rev
 
 <M display t="H = \begin{pmatrix}1&1&0\\0&1&1\end{pmatrix}, \qquad \text{syndrome } s = H e \pmod 2," />
 
-where <M t="e \in \mathbb{F}_2^3" /> is the error pattern. Codewords differ in 3 places (distance 3), so any single error has a unique syndrome. Quantumly, <M t="s_1, s_2" /> are the eigenvalues of <M t="Z_0Z_1" /> and <M t="Z_1Z_2" />, measured with ancilla qubits.
+where <M t="e \in \mathbb{F}_2^3" /> is the error pattern. Codewords differ in 3 places (distance 3), so any single error has a unique syndrome. Quantumly, <M t="Z_0Z_1" /> and <M t="Z_1Z_2" /> are measured with ancilla qubits; their eigenvalues are <M t="(-1)^{s_1}" /> and <M t="(-1)^{s_2}" />.
 
 </Depth>
 

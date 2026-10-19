@@ -56,9 +56,9 @@ The analogy "a ket is just an arrow in space" breaks here: every component carri
 
 <Depth level="student">
 
-With <M t="\psi = (\alpha, \beta)" /> and <M t="\varphi = (\gamma, \delta)" />,
+With <M t="\psi = (\alpha, \beta)" /> and <M t="\varphi = (\varphi_0, \varphi_1)" />,
 
-<M display t="\langle \varphi | \psi \rangle = \bar\gamma\,\alpha + \bar\delta\,\beta, \qquad \langle \psi | \psi \rangle = |\alpha|^2 + |\beta|^2." />
+<M display t="\langle \varphi | \psi \rangle = \bar\varphi_0\,\alpha + \bar\varphi_1\,\beta, \qquad \langle \psi | \psi \rangle = |\alpha|^2 + |\beta|^2." />
 
 The conjugate is what makes <M t="\langle\psi|\psi\rangle" /> a real, non-negative length. Without it, <M t="(1, i)" /> would have "length squared" <M t="1 + i^2 = 0" />. The inner product is conjugate-symmetric, <M t="\langle\varphi|\psi\rangle = \overline{\langle\psi|\varphi\rangle}" />, so <M t="|\langle\varphi|\psi\rangle|^2" /> — the chance of finding a system prepared in ψ to be in φ — is the same both ways round.
 
@@ -66,7 +66,7 @@ The conjugate is what makes <M t="\langle\psi|\psi\rangle" /> a real, non-negati
 
 <Depth level="rigorous">
 
-**Hilbert space.** A complex inner-product space is a vector space <M t="V" /> over <M t="\mathbb{C}" /> with a map <M t="\langle\cdot|\cdot\rangle" /> that is linear in the second slot, conjugate-symmetric and positive definite; it is a Hilbert space when complete in the induced norm. A bra is the continuous linear functional <M t="\langle\varphi| : |\psi\rangle \mapsto \langle\varphi|\psi\rangle" />; by the Riesz representation theorem every continuous functional is of this form, so <M t="V^* \cong V" /> (antilinearly). Cauchy–Schwarz gives <M t="|\langle\varphi|\psi\rangle| \le \|\varphi\|\,\|\psi\|" />, so for unit vectors <M t="|\langle\varphi|\psi\rangle|^2 \in [0, 1]" />. Physical states are **rays**: <M t="\psi" /> and <M t="e^{i\gamma}\psi" /> give identical predictions, so the state space of a qubit is <M t="\mathbb{CP}^1" />, the Bloch sphere.
+**Hilbert space.** A complex inner-product space is a vector space <M t="V" /> over <M t="\mathbb{C}" /> with a map <M t="\langle\cdot|\cdot\rangle" /> that is linear in the second slot, conjugate-symmetric and positive definite; it is a Hilbert space when complete in the induced norm. A bra is the continuous linear functional <M t="\langle\varphi| : |\psi\rangle \mapsto \langle\varphi|\psi\rangle" />; in a Hilbert space the Riesz representation theorem says every continuous functional is of this form, so <M t="V^* \cong V" /> (antilinearly). Cauchy–Schwarz gives <M t="|\langle\varphi|\psi\rangle| \le \|\varphi\|\,\|\psi\|" />, so for unit vectors <M t="|\langle\varphi|\psi\rangle|^2 \in [0, 1]" />. Physical states are **rays**: <M t="\psi" /> and <M t="e^{i\gamma}\psi" /> give identical predictions, so the state space of a qubit is <M t="\mathbb{CP}^1" />, the Bloch sphere.
 
 </Depth>
 

@@ -7,6 +7,7 @@ import { classifyF, diffuse, djProbZero, groverOptimal, groverSuccess, meanOf, o
 import { TaskBanner, useTask, type TaskSpec } from "@/components/lesson/Task";
 import { useLink } from "@/components/lesson/LessonContext";
 import { useAnnounce, useReducedMotion } from "@/components/ui/Providers";
+import { useSvgScale } from "./useSvgScale";
 
 export type GroverBarsProps = {
   /** "grover" (default): amplitude amplification; "interference": Deutsch–Jozsa sign flips */
@@ -45,6 +46,8 @@ export function GroverBars({ mode = "grover", qubits = 4, marked: marked0 = [11]
   const [amps, setAmps] = useState<number[]>(() => uniform(N));
   const [phase, setPhase] = useState<Phase>("start");
   const [iters, setIters] = useState(0);
+  // an oracle flip is waiting to be paired with a diffusion (only oracle + diffuse counts as an iteration)
+  const [flipped, setFlipped] = useState(false);
   const [f, setF] = useState<number[]>(() => (f0 && f0.length === N ? [...f0].map((c) => (c === "1" ? 1 : 0)) : new Array(N).fill(0)));
   const [playing, setPlaying] = useState(false);
   const [anim, setAnim] = useState<{
@@ -53,6 +56,7 @@ export function GroverBars({ mode = "grover", qubits = 4, marked: marked0 = [11]
     t: number;
   } | null>(null);
   const reduced = useReducedMotion();
+  const [svgRef, fk] = useSvgScale(520);
   const announce = useAnnounce();
   const L = {
     marked: useLink("marked"),
@@ -82,6 +86,7 @@ export function GroverBars({ mode = "grover", qubits = 4, marked: marked0 = [11]
     animate(amps, to);
     setAmps(to);
     setPhase("oracle");
+    setFlipped(!flipped);
     announce(`Oracle: marked amplitude flipped to ${fmt(to[marked[0]], 3)}.`);
   };
   const diffusion = () => {
@@ -94,9 +99,12 @@ export function GroverBars({ mode = "grover", qubits = 4, marked: marked0 = [11]
     animate(amps, to);
     setAmps(to);
     setPhase("diffused");
-    setIters((k) => k + 1);
     const p = marked.reduce((s, m) => s + to[m] ** 2, 0);
-    announce(`Inversion about the mean. Iteration ${iters + 1}: P(marked) = ${Math.round(p * 100)}%.`);
+    if (flipped) {
+      setIters((k) => k + 1);
+      setFlipped(false);
+      announce(`Inversion about the mean. Iteration ${iters + 1}: P(marked) = ${Math.round(p * 100)}%.`);
+    } else announce(`Inversion about the mean without the oracle first — not a Grover iteration. P(marked) = ${Math.round(p * 100)}%.`);
   };
   const fullStep = () => {
     const a1 = oracleFlip(amps, marked);
@@ -104,6 +112,7 @@ export function GroverBars({ mode = "grover", qubits = 4, marked: marked0 = [11]
     animate(amps, a2);
     setAmps(a2);
     setPhase("diffused");
+    setFlipped(false);
     setIters((k) => k + 1);
     announce(`Iteration ${iters + 1}: P(marked) = ${Math.round(marked.reduce((s, m) => s + a2[m] ** 2, 0) * 100)}%.`);
   };
@@ -119,6 +128,7 @@ export function GroverBars({ mode = "grover", qubits = 4, marked: marked0 = [11]
     setAmps(uniform(NN));
     setPhase("start");
     setIters(0);
+    setFlipped(false);
     setPlaying(false);
     setMarked(m);
   };
@@ -143,10 +153,10 @@ export function GroverBars({ mode = "grover", qubits = 4, marked: marked0 = [11]
 
   // ---------- geometry
   const W = 520,
-    Hh = 250,
+    Hh = 240,
     mid = 120,
     scale = isG ? 100 : 90 * Math.sqrt(N); // Grover: amplitude 1 ↔ 100 px; interference: ±1/√N ↔ ±90 px
-  const left = 44,
+  const left = Math.round((isG ? 30 : 36) + 14 * fk),
     right = 10;
   const bw = (W - left - right) / N;
   const yOf = (a: number) => mid - a * scale;
@@ -156,6 +166,7 @@ export function GroverBars({ mode = "grover", qubits = 4, marked: marked0 = [11]
 
   // success curve strip
   const kMax = Math.max(4, optimal * 2 + 1);
+  const sb = 66 + 12 * fk; // baseline of the success strip (room for the title above, k labels below)
   const curve = useMemo(() => Array.from({ length: 81 }, (_, j) => (j / 80) * kMax).map((k) => [k, groverSuccess(N, k, marked.length)]), [N, kMax, marked.length]);
 
   return (
@@ -191,17 +202,17 @@ export function GroverBars({ mode = "grover", qubits = 4, marked: marked0 = [11]
       }
     >
       <TaskBanner task={task} done={done} />
-      <svg viewBox={`0 0 ${W} ${Hh}`} className="w-full" role="group" aria-label={isG ? "amplitude bars; tap a bar to mark it" : "sign bars; tap a bar to flip f"}>
+      <svg ref={svgRef} viewBox={`0 0 ${W} ${Hh}`} className="w-full" role="group" aria-label={isG ? "amplitude bars; tap a bar to mark it" : "sign bars; tap a bar to flip f"}>
         {(isG ? [1, 0.5, -0.5, -1] : [1 / Math.sqrt(N), -1 / Math.sqrt(N)]).map((a) => (
           <g key={a}>
             <line x1={left} x2={W - right} y1={yOf(a)} y2={yOf(a)} stroke="var(--line)" strokeOpacity={0.5} />
-            <text x={left - 4} y={yOf(a) + 3} fontSize={12} textAnchor="end" fill="var(--muted)" className="font-mono">
+            <text x={left - 4} y={yOf(a) + 4} fontSize={11 * fk} textAnchor="end" fill="var(--muted)" className="font-mono">
               {isG ? fmt(a) : a > 0 ? "+1/√N" : "−1/√N"}
             </text>
           </g>
         ))}
         <line x1={left} x2={W - right} y1={mid} y2={mid} stroke="var(--ink)" strokeWidth={1.2} />
-        <text x={left - 4} y={mid + 3} fontSize={12} textAnchor="end" fill="var(--muted)" className="font-mono">
+        <text x={left - 4} y={mid + 4} fontSize={11 * fk} textAnchor="end" fill="var(--muted)" className="font-mono">
           0
         </text>
         {shownAmps.map((a, i) => {
@@ -230,8 +241,8 @@ export function GroverBars({ mode = "grover", qubits = 4, marked: marked0 = [11]
             >
               <rect x={x} y={8} width={bw} height={Hh - 40} fill="transparent" stroke="transparent" strokeWidth={2} />
               <rect x={x + bw * 0.15} y={y} width={bw * 0.7} height={Math.max(0.5, h)} rx={2} fill={col} fillOpacity={lk.on ? 1 : 0.85} stroke={lk.on ? "var(--ink)" : "none"} />
-              {N <= 32 && (
-                <text x={x + bw / 2} y={Hh - 18} fontSize={N <= 16 ? 12 : 9} textAnchor="middle" fill={isM ? "var(--link-5)" : "var(--muted)"} className="font-mono">
+              {N <= 32 && (N <= 16 || fk < 1.2 || i % 2 === 0) && (
+                <text x={x + bw / 2} y={Hh - 8} fontSize={(N <= 16 ? 12 : 9) * (N <= 16 ? fk : Math.min(fk, 1.3))} textAnchor="middle" fill={isM ? "var(--link-5)" : "var(--muted)"} className="font-mono">
                   {i}
                 </text>
               )}
@@ -241,27 +252,27 @@ export function GroverBars({ mode = "grover", qubits = 4, marked: marked0 = [11]
         {showMean && (
           <g {...L.mean.props}>
             <line x1={left} x2={W - right} y1={meanY} y2={meanY} stroke="var(--link-3)" strokeWidth={L.mean.on ? 3.5 : 2} strokeDasharray="6 4" />
-            <text x={left + 4} y={meanY - 5} fontSize={13} fill="var(--link-3)" stroke="var(--surface)" strokeWidth={4} paintOrder="stroke" className="font-mono">
+            <text x={left + 4} y={meanY - 5} fontSize={13 * fk} fill="var(--link-3)" stroke="var(--surface)" strokeWidth={4} paintOrder="stroke" className="font-mono">
               mean {fmt(mean, 3)}
             </text>
           </g>
         )}
-        <text x={left} y={Hh - 4} fontSize={isG ? 13 : 11.5} fill="var(--muted)">
-          {isG ? `iteration ${iters} · best after ${optimal} · P(marked) = ${fmt(pMarked * 100, 1)}%` : `amplitude of |0…0⟩ after H⊗ⁿ = √N·mean = ${fmt(pZeroAmp, 3)} → P = ${fmt(p0 * 100, 1)}%`}
-        </text>
       </svg>
+      <p className="font-mono text-xs text-muted sm:text-sm">
+        {isG ? `iteration ${iters} · best after ${optimal} · P(marked) = ${fmt(pMarked * 100, 1)}%` : `amplitude of |0…0⟩ after H⊗ⁿ = √N·mean = ${fmt(pZeroAmp, 3)} → P = ${fmt(p0 * 100, 1)}%`}
+      </p>
       {isG ? (
-        <svg viewBox="0 0 520 90" className="mt-1 w-full" role="img" aria-label={`success probability versus iterations, peaking at ${optimal}`}>
-          <text x={6} y={12} fontSize={12} fill="var(--muted)">
+        <svg viewBox={`0 0 520 ${sb + 4 + 12 * fk}`} className="mt-1 w-full" role="img" aria-label={`success probability versus iterations, peaking at ${optimal}`}>
+          <text x={6} y={12 * fk} fontSize={12 * fk} fill="var(--muted)">
             P(marked) vs iterations k
           </text>
-          <line x1={34} x2={510} y1={78} y2={78} stroke="var(--line)" />
-          <polyline fill="none" stroke="var(--link-5)" strokeWidth={1.8} points={curve.map(([k, p]) => `${34 + (k / kMax) * 476},${78 - p * 60}`).join(" ")} />
+          <line x1={34} x2={510} y1={sb} y2={sb} stroke="var(--line)" />
+          <polyline fill="none" stroke="var(--link-5)" strokeWidth={1.8} points={curve.map(([k, p]) => `${34 + (k / kMax) * 476},${sb - p * 60}`).join(" ")} />
           {Array.from({ length: kMax + 1 }, (_, k) => (
             <g key={k}>
-              <circle cx={34 + (k / kMax) * 476} cy={78 - groverSuccess(N, k, marked.length) * 60} r={k === iters ? 5 : 2.5} fill={k === iters ? "var(--accent)" : "var(--link-5)"} />
+              <circle cx={34 + (k / kMax) * 476} cy={sb - groverSuccess(N, k, marked.length) * 60} r={k === iters ? 5 : 2.5} fill={k === iters ? "var(--accent)" : "var(--link-5)"} />
               {(kMax <= 14 || k % 2 === 0) && (
-                <text x={34 + (k / kMax) * 476} y={89} fontSize={11} textAnchor="middle" fill={k === optimal ? "var(--accent)" : "var(--muted)"} className="font-mono">
+                <text x={34 + (k / kMax) * 476} y={sb + 2 + 11 * fk} fontSize={11 * fk} textAnchor="middle" fill={k === optimal ? "var(--accent)" : "var(--muted)"} className="font-mono">
                   {k}
                 </text>
               )}

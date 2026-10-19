@@ -28,11 +28,11 @@ Fire electrons one at a time at two slits and they land in stripes, as if each e
 
 <Play>
 
-Each wave here is a complex wave: at every point an arrow that spins. Blue is its real part, green its imaginary part. The orange hill is <M t="|\psi|^2" /> — the chance of finding the particle there.
+Each wave here is a complex wave: at every point an arrow that spins. Blue is the real part of the total wave, green its imaginary part; the faint yellow lines are the single waves. The orange hill is <M t="|\psi|^2" /> — the chance of finding the particle there.
 
 <WaveSuperposition terms={[[2, 1, 0], [3, 0, 0]]} show="both" />
 
-With one wave, the orange density is flat: the particle could be anywhere. Now raise the second wave's size. Fringes appear. Twist its phase and the fringes slide.
+With one wave, the orange density is flat: the particle could be anywhere. Now raise the second wave's size (the **k = 3** slider; k says how tightly a wave is wound). Fringes appear. Twist its phase and the fringes slide.
 
 <Dot pose="point" say="Notice: twisting the FIRST wave's phase also slides the fringes. Only the difference counts." />
 
@@ -91,6 +91,6 @@ Probability density is <M t="|\psi|^2" />, not <M t="\psi" />: amplitudes add, t
 
 <WaveSuperposition terms={[[2, 1, 0], [3, 0.5, 0]]} show="density" task={{ prompt: "Make the brightest fringe reach $|\\psi|^2 = 4$.", atLeast: 3.95, on: "peak" }} />
 
-<WaveSuperposition mode="box" show="density" task={{ prompt: "Pause, then twist the phases until the particle is most likely on the right: $\\langle x\\rangle \\ge 0.65$.", atLeast: 0.65, on: "mean" }} />
+<WaveSuperposition mode="box" show="density" task={{ prompt: "With the clock stopped, twist the phases until the particle's average position sits on the right: $\\langle x\\rangle \\ge 0.65$.", atLeast: 0.65, on: "mean" }} />
 
 </Try>
