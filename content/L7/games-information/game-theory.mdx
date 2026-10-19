@@ -91,7 +91,7 @@ A pair of strategies <M t="(s_R^*, s_C^*)" /> is a **Nash equilibrium** if neith
 
 <Exercise kind="number" prompt="Matching pennies: at the mixed equilibrium, with what probability does Row play Heads?" answer={0.5} tolerance={0.001} hint="Any other probability can be exploited by Column." explain="$p^* = 1/2$: then Column earns 0 whatever it does, so it cannot exploit Row." />
 
-<PayoffMatrix game="chicken" picker={false} parts={["mixed"]} task={{ on: "q", prompt: "Chicken: slide $q$ to where Row's two lines cross (2 decimals).", target: 0.9, tolerance: 0.01 }} />
+<PayoffMatrix game="chicken" picker={false} parts={["mixed"]} snap={false} task={{ on: "q", prompt: "Chicken: slide $q$ to where Row's two lines cross (2 decimals).", target: 0.9, tolerance: 0.01 }} />
 
 <Exercise kind="number" prompt="Tit for tat (Row) against Always Defect (Column), 10 rounds of the prisoner's dilemma. What is Row's total?" answer={9} tolerance={0} hint="Round 1: Row cooperates (0). After that both defect (1 each round)." explain="$0 + 9 \cdot 1 = 9$, while Column gets $5 + 9 = 14$." />
 

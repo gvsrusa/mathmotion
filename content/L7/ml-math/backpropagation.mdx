@@ -87,7 +87,7 @@ Backprop computes this product right to left, reusing the shared prefix <M t="\p
 
 <Exercise kind="number" prompt="The sigmoid has derivative $\sigma'(z) = \sigma(z)(1 - \sigma(z))$. What is $\sigma'(0)$?" answer={0.25} tolerance={0.001} hint="$\sigma(0) = 1/2$." explain="$\tfrac12 \cdot \tfrac12 = 0.25$ — the steepest the sigmoid ever gets." />
 
-<BackpropGraph graph="neuron" picker={false} stage="done" task={{ on: "out", prompt: "Train the neuron: press **Gradient step** until the loss $L$ is below **0.05**.", atMost: 0.05 }} />
+<BackpropGraph graph="neuron" picker={false} stage="done" sliders={false} task={{ on: "out", prompt: "Train the neuron: press **Gradient step** until the loss $L$ is below **0.05**.", atMost: 0.05 }} />
 
 <Exercise kind="choice" prompt="In the gradient check, why does $h = 10^{-12}$ give a worse estimate than $h = 10^{-5}$?" choices={["The formula is wrong for small h", "Rounding errors in f(x+h) − f(x−h) dominate", "Backprop changes when h changes", "The sigmoid is not differentiable"]} answer={1} hint="Try it in the table: watch the difference column as h shrinks." explain="Subtracting two nearly equal numbers loses digits: the rounding error grows like $\varepsilon/h$." />
 

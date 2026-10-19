@@ -57,7 +57,7 @@ Here: corners <M t="(0,0), (4,0), (4,3), (2,6), (0,6)" /> give profits <M t="0, 
 
 <Depth level="rigorous">
 
-**Fundamental theorem of LP.** For <M t="\max\ \mathbf c^\top\mathbf x" /> subject to <M t="A\mathbf x \le \mathbf b" />, if the feasible polyhedron <M t="P" /> is non-empty and has a vertex, then either the objective is unbounded on <M t="P" /> or the maximum is attained at a vertex (a basic feasible solution). Proof sketch: write a bounded optimum as a convex combination of vertices (Minkowski–Weyl); a linear function on a convex combination is at most its largest vertex value. **Duality:** <M t="\max\{\mathbf c^\top\mathbf x : A\mathbf x \le \mathbf b, \mathbf x \ge 0\} = \min\{\mathbf b^\top\mathbf y : A^\top\mathbf y \ge \mathbf c, \mathbf y \ge 0\}" /> when either is finite; the <M t="y_i" /> are the *shadow prices* of each resource. LP is solvable in polynomial time (ellipsoid and interior-point methods).
+**Fundamental theorem of LP.** For <M t="\max\ \mathbf c^\top\mathbf x" /> subject to <M t="A\mathbf x \le \mathbf b" />, if the feasible polyhedron <M t="P" /> is non-empty and has a vertex, then either the objective is unbounded on <M t="P" /> or the maximum is attained at a vertex (a basic feasible solution). Proof sketch: by Minkowski–Weyl every point of <M t="P" /> is a convex combination of vertices plus a recession direction; if the objective is bounded, it cannot increase along any recession direction, and a linear function on a convex combination is at most its largest vertex value. **Duality:** <M t="\max\{\mathbf c^\top\mathbf x : A\mathbf x \le \mathbf b, \mathbf x \ge 0\} = \min\{\mathbf b^\top\mathbf y : A^\top\mathbf y \ge \mathbf c, \mathbf y \ge 0\}" /> when either is finite; the <M t="y_i" /> are the *shadow prices* of each resource. LP is solvable in polynomial time (ellipsoid and interior-point methods).
 
 </Depth>
 
@@ -68,7 +68,7 @@ Here: corners <M t="(0,0), (4,0), (4,3), (2,6), (0,6)" /> give profits <M t="0, 
 **A linear program** in two variables:
 
 <LinkedFormula
-  tex="\text{maximise } [[obj: z = px + qy]] \ \text{ subject to } \ [[region: a_ix + b_iy \le c_i,\ x, y \ge 0]] \ \Rightarrow\ \text{optimum at a } [[best: \text{vertex}]]"
+  tex="\begin{gathered}\text{maximise } [[obj: z = px + qy]] \\ \text{subject to } [[region: a_ix + b_iy \le c_i,\ x, y \ge 0]] \\ \Rightarrow\ \text{optimum at a } [[best: \text{vertex}]]\end{gathered}"
   links={{ obj: { c: 3, label: "objective line (level z)" }, region: { c: 2, label: "feasible region" }, best: { c: 5, label: "optimal vertex" } }}
 />
 
@@ -86,6 +86,6 @@ Here: corners <M t="(0,0), (4,0), (4,3), (2,6), (0,6)" /> give profits <M t="0, 
 
 <Exercise kind="choice" prompt="In the factory problem, change the profit to $3x + 2y$. How many best plans are there?" choices={["exactly one", "exactly two", "infinitely many", "none"]} answer={2} hint="Compare the profit line with the edge $3x + 2y = 18$." explain="The profit line is parallel to the edge from $(4, 3)$ to $(2, 6)$, so every point on that edge earns 18." />
 
-<FeasiblePolygon objective={[4, 3]} task={{ prompt: "Drag the line $3x + 2y \\le 18$ so the best profit $4x + 3y$ becomes exactly 30.", on: "best", target: 30, tolerance: 0.01 }} title="Buy more machine time?" />
+<FeasiblePolygon objective={[4, 3]} objSliders={false} task={{ prompt: "Drag the line $3x + 2y \\le 18$ so the best profit $4x + 3y$ becomes exactly 30.", on: "best", target: 30, tolerance: 0.01 }} title="Buy more machine time?" />
 
 </Try>

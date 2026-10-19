@@ -107,7 +107,7 @@ export function NewtonZigZag({ expr = "x^2 - 2", x0: xx0 = 1, bracket = [0, 2], 
           />
           <div className="w-full space-y-0.5 font-mono text-sm tabular-nums" aria-live="polite">
             <p>
-              step {kk}: <span style={{ color: "var(--link-3)" }}>x = {Number.isFinite(xk) ? xk.toFixed(10) : "—"}</span> <span className="text-muted">(error {Number.isFinite(err) ? err.toExponential(1) : "—"})</span>
+              step {kk}: <span style={{ color: "var(--link-3)" }}>x = {Number.isFinite(xk) ? xk.toFixed(10) : "—"}</span> <span className="text-muted">{Number.isFinite(err) ? `(error ${err.toExponential(1)} · ${digits} correct decimal${digits === 1 ? "" : "s"})` : "(no root found — not settling down)"}</span>
             </p>
             {compare && bs.length > 0 && (
               <p>

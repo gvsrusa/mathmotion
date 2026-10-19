@@ -165,10 +165,10 @@ function Cobweb({ r, web, xs, steps }: { r: number; web: [number, number][]; xs:
         <polyline points={curve} fill="none" stroke="var(--link-1)" strokeWidth={fL.on ? 5 : 2.5} {...fL.props} />
         <polyline points={web.map(([a, b]) => `${X(a)},${Y(b)}`).join(" ")} fill="none" stroke="var(--link-2)" strokeWidth={oL.on ? 3 : 1.4} strokeLinejoin="round" {...oL.props} />
         {web.length > 0 && <circle cx={X(web[web.length - 1][0])} cy={Y(web[web.length - 1][1])} r={4.5} fill="var(--link-5)" />}
-        <text x={X(0)} y={S - 6} fontSize={11} fill="var(--muted)">0</text>
-        <text x={X(1) - 6} y={S - 6} fontSize={11} fill="var(--muted)">1</text>
-        <text x={X(0.5) - 10} y={S - 6} fontSize={11} fill="var(--muted)">xₙ</text>
-        <text x={4} y={Y(0.5)} fontSize={11} fill="var(--muted)">xₙ₊₁</text>
+        <text x={X(0)} y={S - 5} fontSize={13} fill="var(--muted)">0</text>
+        <text x={X(1) - 7} y={S - 5} fontSize={13} fill="var(--muted)">1</text>
+        <text x={X(0.5)} y={S - 5} fontSize={14} textAnchor="middle" fill="var(--muted)">xₙ</text>
+        <text x={P - 6} y={Y(0.5)} fontSize={14} textAnchor="middle" transform={`rotate(-90 ${P - 6} ${Y(0.5)})`} fill="var(--muted)">xₙ₊₁</text>
       </svg>
       <svg viewBox={`0 0 ${TW} ${TH}`} className="w-full" role="img" aria-label="Time series of x n">
         <line x1={P} x2={TW - P} y1={ty(0)} y2={ty(0)} stroke="var(--line)" />
@@ -176,7 +176,7 @@ function Cobweb({ r, web, xs, steps }: { r: number; web: [number, number][]; xs:
         {xs.map((v, n) => (
           <circle key={n} cx={tx(n)} cy={ty(v)} r={2} fill="var(--link-2)" />
         ))}
-        <text x={TW - P} y={TH - 1} fontSize={10} textAnchor="end" fill="var(--muted)">n →</text>
+        <text x={TW - P} y={TH - 1} fontSize={12} textAnchor="end" fill="var(--muted)">year n →</text>
       </svg>
     </div>
   );

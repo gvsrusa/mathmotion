@@ -125,9 +125,9 @@ function Guess({ n, lo, hi, m, setM, log, found, bits, ask, half, reset }: { n: 
         <rect x={10} y={14} width={W - 20} height={18} rx={4} fill="var(--surface-2)" stroke="var(--line)" />
         <rect x={X(lo)} y={14} width={Math.max(3, X(hi + 1) - X(lo))} height={18} rx={4} fill="var(--link-2)" opacity={0.85} {...bL.props} />
         {!found && <line x1={X(m)} x2={X(m)} y1={6} y2={40} stroke="var(--link-5)" strokeWidth={3} />}
-        <text x={10} y={50} fontSize={11} fill="var(--muted)">1</text>
-        <text x={W - 10} y={50} fontSize={11} textAnchor="end" fill="var(--muted)">{n}</text>
-        <text x={Math.min(W - 60, Math.max(40, X((lo + hi) / 2)))} y={50} fontSize={11} textAnchor="middle" fill="var(--link-2)">
+        <text x={10} y={51} fontSize={13} fill="var(--muted)">1</text>
+        <text x={W - 10} y={51} fontSize={13} textAnchor="end" fill="var(--muted)">{n}</text>
+        <text x={Math.min(W - 60, Math.max(40, X((lo + hi) / 2)))} y={51} fontSize={13} textAnchor="middle" fill="var(--link-2)">
           {found ? `it's ${lo}!` : `${lo}…${hi}`}
         </text>
       </svg>
@@ -175,15 +175,15 @@ function Coin({ p, setP, H }: { p: number; setP: (v: number) => void; H: number 
         {[0, 0.5, 1].map((v) => (
           <g key={v}>
             <line x1={X(0)} x2={X(1)} y1={Y(v)} y2={Y(v)} stroke="var(--line)" />
-            <text x={X(0) - 4} y={Y(v) + 4} fontSize={10} textAnchor="end" fill="var(--muted)">{v}</text>
-            <text x={X(v)} y={Ht - 18} fontSize={10} textAnchor="middle" fill="var(--muted)">{v}</text>
+            <text x={X(0) - 4} y={Y(v) + 4} fontSize={12} textAnchor="end" fill="var(--muted)">{v}</text>
+            <text x={X(v)} y={Ht - 18} fontSize={12} textAnchor="middle" fill="var(--muted)">{v}</text>
           </g>
         ))}
         <polyline points={curve} fill="none" stroke="var(--link-5)" strokeWidth={hL.on ? 5 : 2.5} {...hL.props} />
         <line x1={X(p)} x2={X(p)} y1={Y(0)} y2={Y(H)} stroke="var(--link-1)" strokeWidth={pL.on ? 4 : 2} strokeDasharray="4 3" {...pL.props} />
         <circle cx={X(p)} cy={Y(H)} r={5} fill="var(--link-5)" />
-        <text x={X(0.5)} y={Ht - 4} fontSize={11} textAnchor="middle" fill="var(--link-1)">p = chance of heads</text>
-        <text x={4} y={10} fontSize={11} fill="var(--link-5)">H bits</text>
+        <text x={X(0.5)} y={Ht - 3} fontSize={12} textAnchor="middle" fill="var(--link-1)">p = chance of heads</text>
+        <text x={X(0) + 6} y={11} fontSize={12} fill="var(--link-5)">H bits</text>
       </svg>
       <div className="space-y-2 text-sm">
         <Slider label="p" value={p} min={0} max={1} step={0.01} onChange={setP} format={(v) => fmt(v)} color="var(--link-1)" />
@@ -223,7 +223,7 @@ function Huffman({ text, setText, freqs, huff, fixed, Htext, len }: { text: stri
     return { nodes, leaves: leaf, maxD };
   }, [huff]);
   const W = Math.max(300, layout.leaves * 46);
-  const H = 40 + layout.maxD * 52 + 40;
+  const H = 40 + layout.maxD * 52 + 44;
   const X = (x: number) => 23 + x * ((W - 46) / Math.max(1, layout.leaves - 1));
   const Y = (d: number) => 22 + d * 52;
   const pos = new Map(layout.nodes.map((v) => [v.n.id, v]));
@@ -253,7 +253,7 @@ function Huffman({ text, setText, freqs, huff, fixed, Htext, len }: { text: stri
                 return (
                   <g key={`${n.id}-${k}`}>
                     <line x1={X(a.x)} y1={Y(a.depth)} x2={X(b.x)} y2={Y(b.depth)} stroke="var(--line)" strokeWidth={2} />
-                    <text x={(X(a.x) + X(b.x)) / 2 + (k ? 6 : -6)} y={(Y(a.depth) + Y(b.depth)) / 2} fontSize={11} textAnchor={k ? "start" : "end"} fill="var(--link-3)">
+                    <text x={(X(a.x) + X(b.x)) / 2 + (k ? 6 : -6)} y={(Y(a.depth) + Y(b.depth)) / 2} fontSize={13} textAnchor={k ? "start" : "end"} fill="var(--link-3)">
                       {k}
                     </text>
                   </g>
@@ -263,13 +263,13 @@ function Huffman({ text, setText, freqs, huff, fixed, Htext, len }: { text: stri
             {layout.nodes.map(({ n, x, depth, code }) => (
               <g key={n.id}>
                 <circle cx={X(x)} cy={Y(depth)} r={14} fill="var(--surface)" stroke={n.sym !== undefined ? "var(--link-2)" : "var(--muted)"} strokeWidth={2} />
-                <text x={X(x)} y={Y(depth) + 4} fontSize={11} textAnchor="middle" fill="var(--ink)">
+                <text x={X(x)} y={Y(depth) + 5} fontSize={13} textAnchor="middle" fill="var(--ink)">
                   {n.sym !== undefined ? show(n.sym) : n.w}
                 </text>
                 {n.sym !== undefined && (
                   <>
-                    <text x={X(x)} y={Y(depth) + 28} fontSize={10} textAnchor="middle" fill="var(--muted)">×{n.w}</text>
-                    <text x={X(x)} y={Y(depth) + 40} fontSize={11} textAnchor="middle" fontFamily="monospace" fill="var(--link-3)" {...cL.props}>{code || "0"}</text>
+                    <text x={X(x)} y={Y(depth) + 29} fontSize={12} textAnchor="middle" fill="var(--muted)">×{n.w}</text>
+                    <text x={X(x)} y={Y(depth) + 43} fontSize={13} textAnchor="middle" fontFamily="monospace" fill="var(--link-3)" {...cL.props}>{code || "0"}</text>
                   </>
                 )}
               </g>

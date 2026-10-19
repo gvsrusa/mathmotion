@@ -28,6 +28,8 @@ export type BackpropGraphProps = {
   check?: boolean;
   /** Show the "gradient step" training button (neuron graph only; default true). */
   train?: boolean;
+  /** Show a slider for each input (default true; hide them when a task must be solved by training). */
+  sliders?: boolean;
   autoplay?: boolean;
   title?: string;
   /**
@@ -46,7 +48,7 @@ export type BackpropGraphProps = {
  * error; too small: rounding error). Neuron graph: "Gradient step" nudges w and b downhill (w ← w − η∂L/∂w).
  * Links: "value" (1 blue, forward values), "grad" (5 accent, gradients), "local" (3 yellow, local derivatives).
  */
-export function BackpropGraph({ graph: g0 = "classic", picker = true, stage: st0 = 0, check = true, train = true, autoplay = false, title = "Backprop: gradients flow backwards", task }: BackpropGraphProps) {
+export function BackpropGraph({ graph: g0 = "classic", picker = true, stage: st0 = 0, check = true, train = true, sliders = true, autoplay = false, title = "Backprop: gradients flow backwards", task }: BackpropGraphProps) {
   const announce = useAnnounce();
   const reduced = useReducedMotion();
   const [name, setName] = useState<GraphName>(g0);
@@ -127,7 +129,7 @@ export function BackpropGraph({ graph: g0 = "classic", picker = true, stage: st0
         <Button onClick={() => { setStage(total); setPlaying(false); }}>Show all</Button>
         {train && name === "neuron" && <Button onClick={trainStep}>Gradient step (η = {ETA})</Button>}
       </div>
-      {Object.keys(g.inputs).map((id) => (
+      {sliders && Object.keys(g.inputs).map((id) => (
         <Slider key={id} label={id} value={inputs[id]} min={RANGES[id]?.[0] ?? -3} max={RANGES[id]?.[1] ?? 3} step={0.1} onChange={(x) => setInputs((s) => ({ ...s, [id]: x }))} format={(x) => fmt(x, 2)} color="var(--link-1)" />
       ))}
     </>
@@ -151,6 +153,11 @@ export function BackpropGraph({ graph: g0 = "classic", picker = true, stage: st0
           {stage}/{total}
         </span>{" "}
         {stageText}
+        {fwdShown.has(g.output) && (
+          <span className="font-mono">
+            {" "}· <span style={{ color: "var(--link-5)" }}>{g.output} = {fmt(v[g.output], 4)}</span>
+          </span>
+        )}
         {name === "neuron" && steps > 0 && <span className="text-muted"> · {steps} training step{steps > 1 ? "s" : ""}</span>}
       </p>
       {check && <Check g={g} grad={grad} num={num} hExp={hExp} setHExp={setHExp} />}
@@ -188,7 +195,7 @@ function GraphSvg({
   };
   return (
     <div className="overflow-x-auto" tabIndex={0} role="group" aria-label="Computation graph">
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ minWidth: Math.round(W * 0.8) }} role="img" aria-label={`Computation graph of ${g.name}`}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ minWidth: Math.round(W * 0.9) }} role="img" aria-label={`Computation graph of ${g.name}`}>
         {g.nodes.flatMap((n) =>
           n.inputs.map((i) => {
             const a = pos(i);

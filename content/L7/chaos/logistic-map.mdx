@@ -22,7 +22,7 @@ realWorld: "Ecologists use the logistic map to explain why insect and fish popul
 
 <LogisticBifurcation r={3.2} show="bifurcation" title="One rule, every growth rate" />
 
-Each vertical slice is a whole population history. On the left, one value. Then the line **splits in two**, then four… then a cloud of chaos. One simple rule makes all of it.
+Each thin vertical slice shows where the population ends up, year after year, for one growth rate. On the left it settles on one value. Then the line **splits in two**, then four… then a cloud of chaos. One simple rule makes all of it.
 
 </Hook>
 
@@ -56,7 +56,7 @@ Analogy: a swing pushed harder each time first swings evenly, then hits two heig
 
 <Depth level="rigorous">
 
-**Period doubling and universality.** The 2-cycle is stable for <M t="3 < r < 1+\sqrt6" />; further doublings occur at <M t="r_n" /> accumulating at <M t="r_\infty \approx 3.5699456" />, with <M t="\lim (r_{n}-r_{n-1})/(r_{n+1}-r_n) = \delta = 4.669201\ldots" />. Feigenbaum showed <M t="\delta" /> is the same for every smooth unimodal map with a quadratic maximum: it is an eigenvalue of a renormalization operator. Beyond <M t="r_\infty" />, the Lyapunov exponent <M t="\lambda = \lim \tfrac1n\sum \ln|f'(x_k)|" /> is positive for most <M t="r" /> (e.g. <M t="\lambda = \ln 2" /> at <M t="r=4" />), interrupted by periodic windows such as period 3 near <M t="r = 3.83" />; by the Li–Yorke theorem, period 3 implies cycles of every period.
+**Period doubling and universality.** The 2-cycle is stable for <M t="3 < r < 1+\sqrt6" />; further doublings occur at <M t="r_n" /> accumulating at <M t="r_\infty \approx 3.5699456" />, with <M t="\lim (r_{n}-r_{n-1})/(r_{n+1}-r_n) = \delta = 4.669201\ldots" />. Feigenbaum showed <M t="\delta" /> is the same for every smooth unimodal map with a quadratic maximum: it is an eigenvalue of a renormalization operator. Beyond <M t="r_\infty" />, the Lyapunov exponent <M t="\lambda = \lim \tfrac1n\sum \ln|f'(x_k)|" /> is positive on a set of <M t="r" /> of positive measure (Jakobson; e.g. <M t="\lambda = \ln 2" /> at <M t="r=4" />), yet periodic windows such as period 3 near <M t="r = 3.83" /> are dense; by the Li–Yorke theorem, period 3 implies cycles of every period.
 
 </Depth>
 

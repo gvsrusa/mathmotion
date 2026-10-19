@@ -31,6 +31,8 @@ export type PayoffMatrixProps = {
   rowStrategy?: Strategy;
   colStrategy?: Strategy;
   rounds?: number;
+  /** Show the "Snap to mixed equilibrium" button (default true; hide it when a task asks for the crossing). */
+  snap?: boolean;
   title?: string;
   /**
    * Visual exercise. `on`: "cell" (selected cell: 0 top-left, 1 top-right, 2 bottom-left, 3 bottom-right), "nash"
@@ -58,6 +60,7 @@ export function PayoffMatrix({
   rowStrategy = "titForTat",
   colStrategy = "always1",
   rounds: n0 = 10,
+  snap = true,
   title = "Payoff matrix",
   task,
 }: PayoffMatrixProps) {
@@ -102,7 +105,7 @@ export function PayoffMatrix({
     `${game.name}. Rows: ${game.rows.join(" / ")}; columns: ${game.cols.join(" / ")}. Payoffs (Row, Column): ` +
     [0, 1].flatMap((i) => [0, 1].map((j) => `${game.rows[i]}–${game.cols[j]} (${game.payoff[i][j].join(", ")})`)).join("; ") +
     `. Pure Nash equilibria: ${nash.length ? nash.map(([i, j]) => `${game.rows[i]}–${game.cols[j]}`).join(", ") : "none"}.` +
-    (mixed ? ` Mixed equilibrium p = ${fmt(mixed.p, 3)}, q = ${fmt(mixed.q, 3)}.` : "");
+    (mixed && snap ? ` Mixed equilibrium p = ${fmt(mixed.p, 3)}, q = ${fmt(mixed.q, 3)}.` : "");
 
   return (
     <Frame title={title} desc={desc}>
@@ -128,6 +131,7 @@ export function PayoffMatrix({
           <div className="mt-2 grid items-center gap-x-5 gap-y-3 sm:grid-cols-2">
             <Slider label={`p = P(Row: ${game.rows[0]})`} value={p} min={0} max={1} step={0.01} onChange={setP} format={(v) => fmt(v)} color="var(--link-1)" />
             <Slider label={`q = P(Col: ${game.cols[0]})`} value={q} min={0} max={1} step={0.01} onChange={setQ} format={(v) => fmt(v)} color="var(--link-2)" />
+            {snap && (
             <div>
             <Button
               onClick={() => {
@@ -140,10 +144,11 @@ export function PayoffMatrix({
               Snap to mixed equilibrium
             </Button>
             </div>
+            )}
           </div>
           <p className="mt-2 text-sm">
             Expected payoffs: <span style={{ color: "var(--link-1)" }}>Row {fmt(eRow, 3)}</span>, <span style={{ color: "var(--link-2)" }}>Column {fmt(eCol, 3)}</span>.{" "}
-            {mixed ? (
+            {!snap ? null : mixed ? (
               <span className="text-muted">Mixed equilibrium at p = {fmt(mixed.p, 3)}, q = {fmt(mixed.q, 3)}.</span>
             ) : (
               <span className="text-muted">No fully mixed equilibrium in this game.</span>
@@ -204,19 +209,19 @@ function Matrix({ game: g, nash, cell, onCell }: { game: Game; nash: [number, nu
   }
   return (
     <svg viewBox={`0 0 ${MW} ${MH}`} className="mx-auto w-full max-w-lg" role="group" aria-label={`${g.name} payoff matrix. Select a cell to test it.`}>
-      <text x={X0 + CW} y={14} textAnchor="middle" fontSize={12} fill="var(--link-2)" {...cL.props}>
+      <text x={X0 + CW} y={14} textAnchor="middle" fontSize={14} fill="var(--link-2)" {...cL.props}>
         Column player
       </text>
-      <text x={14} y={Y0 + CH} textAnchor="middle" fontSize={12} fill="var(--link-1)" transform={`rotate(-90 14 ${Y0 + CH})`} {...rL.props}>
+      <text x={14} y={Y0 + CH} textAnchor="middle" fontSize={14} fill="var(--link-1)" transform={`rotate(-90 14 ${Y0 + CH})`} {...rL.props}>
         Row player
       </text>
       {[0, 1].map((j) => (
-        <text key={j} x={cx(j) + CW / 2} y={Y0 - 10} textAnchor="middle" fontSize={13} fill="var(--link-2)">
+        <text key={j} x={cx(j) + CW / 2} y={Y0 - 10} textAnchor="middle" fontSize={15} fill="var(--link-2)">
           {g.cols[j]}
         </text>
       ))}
       {[0, 1].map((i) => (
-        <text key={i} x={X0 - 8} y={cy(i) + CH / 2 + 4} textAnchor="end" fontSize={13} fill="var(--link-1)">
+        <text key={i} x={X0 - 8} y={cy(i) + CH / 2 + 4} textAnchor="end" fontSize={15} fill="var(--link-1)">
           {g.rows[i]}
         </text>
       ))}
@@ -248,7 +253,7 @@ function Matrix({ game: g, nash, cell, onCell }: { game: Game; nash: [number, nu
                 <tspan fill="var(--link-2)">{fmt(g.payoff[i][j][1])}</tspan>
               </text>
               {ne && (
-                <text x={cx(j) + CW - 12} y={cy(i) + 22} textAnchor="end" fontSize={11} fill="var(--link-5)">
+                <text x={cx(j) + CW - 12} y={cy(i) + 22} textAnchor="end" fontSize={13} fill="var(--link-5)">
                   ★ Nash
                 </text>
               )}
@@ -317,6 +322,10 @@ function MixChart({ game: g, who, other, mine }: { game: Game; who: "row" | "col
   const otherSym = who === "row" ? "q" : "p";
   const mixVal = pay(0, other) * mine + pay(1, other) * (1 - mine);
   return (
+    <div className="min-w-0">
+    <p className="text-sm" style={{ color }}>
+      {who === "row" ? "Row" : "Column"}&apos;s payoff for each move
+    </p>
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`${who === "row" ? "Row" : "Column"}'s payoff for each move against ${otherSym}: ${names[0]} ${fmt(pay(0, other), 2)}, ${names[1]} ${fmt(pay(1, other), 2)}`} {...l.props}>
       <text x={W / 2} y={H - 2} textAnchor="middle" fontSize={11} fill="var(--muted)">
         {otherSym} = P({who === "row" ? `Column plays ${g.cols[0]}` : `Row plays ${g.rows[0]}`}) →
@@ -332,10 +341,8 @@ function MixChart({ game: g, who, other, mine }: { game: Game; who: "row" | "col
       ))}
       <line x1={X(other)} x2={X(other)} y1={6} y2={H - P + 2} stroke="var(--muted)" strokeDasharray="2 3" />
       <circle cx={X(other)} cy={Y(mixVal)} r={4.5} fill="var(--link-5)" />
-      <text x={4} y={14} fontSize={11} fill={color}>
-        {who === "row" ? "Row" : "Column"}
-      </text>
     </svg>
+    </div>
   );
 }
 

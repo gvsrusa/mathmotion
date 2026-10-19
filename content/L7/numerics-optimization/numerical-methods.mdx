@@ -29,7 +29,7 @@ Press **Next step** four times. The first guess is 1. After four slides down tan
 
 <Play>
 
-This is the equation Newton himself used as an example: <M t="x^3 - 2x - 5 = 0" />. Drag the start point (tap the graph) and step. Some starts work beautifully; a start near a flat spot flings the next guess far away.
+This is the equation Newton himself used as an example: <M t="x^3 - 2x - 5 = 0" />. Move the **start x₀** slider (or tap the graph) and press **Next step**. Some starts work beautifully; a start near a flat spot flings the next guess far away.
 
 <NewtonZigZag expr="x^3 - 2*x - 5" x0={1.2} bracket={[2, 3]} view={{ x: [-3, 4], y: [-12, 20] }} title="Newton vs bisection" />
 
@@ -51,7 +51,7 @@ Analogy: finding the bottom of a dark valley by feeling the slope under your fee
 
 <Depth level="student">
 
-The same "use the slope, take a step" idea solves differential equations. Euler's method uses one slope per step; **RK4** samples four slopes (start, two midpoints, end) and averages them with weights 1, 2, 2, 1. Its error per unit of time shrinks like <M t="h^4" />:
+The same "use the slope, take a step" idea solves differential equations. Euler's method uses one slope per step; **RK4** samples four slopes (start, two midpoints, end) and averages them with weights 1, 2, 2, 1. Halve the step and its total error shrinks about 16 times (like <M t="h^4" />):
 
 <EulerMethodSteps expr="y" exact="exp(x)" h={0.5} field={false} title="Euler vs RK4 on dy/dx = y" />
 

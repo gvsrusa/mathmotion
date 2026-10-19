@@ -242,7 +242,7 @@ function SepChart({ sep, k, d }: { sep: number[]; k: number; d: number }) {
   const sL = useLink("sep");
   const W = 300;
   const H = 220;
-  const P = 30;
+  const P = 40;
   const lo = -11;
   const hi = 2;
   const X = (i: number) => P + (i / (sep.length - 1)) * (W - P - 8);
@@ -264,7 +264,7 @@ function SepChart({ sep, k, d }: { sep: number[]; k: number; d: number }) {
       </svg>
       <p className="text-sm">
         <span style={{ color: "var(--link-3)" }}>gap</span> = <span className="font-mono">{d < 1e-3 ? d.toExponential(1).replace("-", "−") : fmt(d, 3)}</span>
-        <span className="text-muted"> — a straight climb on this log scale means the gap multiplies by the same factor every second.</span>
+        <span className="text-muted"> — a straight climb on this log scale means the gap multiplies by the same factor in every equal stretch of time.</span>
       </p>
     </div>
   );

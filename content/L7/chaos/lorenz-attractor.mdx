@@ -18,9 +18,9 @@ realWorld: "Weather forecasts stop being useful after about two weeks because th
 
 <Hook>
 
-<Dot pose="wave" say="Two marbles start a millionth of a step apart. Same rules. Watch how long they stay together." />
+<Dot pose="wave" say="Two marbles start one millionth of a unit apart. Same rules. Watch how long they stay together." />
 
-<LorenzAttractor title="Two starts, one millionth apart" />
+<LorenzAttractor nudge={-6} title="Two starts, one millionth apart" />
 
 The orange and blue paths start almost on top of each other. For a while they trace the same loops. Then — suddenly — one goes left while the other goes right.
 
@@ -44,7 +44,7 @@ The yellow chart below measures the gap between the two runs on a **log scale**:
 
 <LorenzAttractor nudge={-8} title="The gap grows by the same factor again and again" />
 
-The gap climbs in a straight line, then levels off at the size of the butterfly. Straight on a log scale means **exponential growth**: the gap multiplies by about <M t="e" /> every 1.1 time units.
+After a quiet start, the gap climbs in a straight line, then levels off at the size of the butterfly. Straight on a log scale means **exponential growth**: the gap multiplies by about <M t="e" /> every 1.1 time units.
 
 Analogy: two leaves dropped side by side into a rapid. Where it breaks: a river is messy, but here the rules are exact and simple — no randomness at all, yet prediction still fails.
 
