@@ -204,8 +204,8 @@ function PlaneCurveView({
         </g>
       </svg>
       {plot && (
-        <svg viewBox={`0 -14 ${SW} ${PH + 14}`} className="mx-auto mt-2 block w-full max-w-xl" role="img" aria-label={`Curvature graph; κ = ${fmt(F.k, 3)} at t = ${fmt(t)}`}>
-          <text x={4} y={-2} fontSize={12} fill="var(--muted)" className="font-mono">κ(t)</text>
+        <svg viewBox={`0 -18 ${SW} ${PH + 18}`} className="mx-auto mt-2 block w-full max-w-xl" role="img" aria-label={`Curvature graph; κ = ${fmt(F.k, 3)} at t = ${fmt(t)}`}>
+          <text x={4} y={-3} fontSize={15} fill="var(--muted)" className="font-mono">κ(t)</text>
           <line x1={0} x2={SW} y1={ky(0)} y2={ky(0)} stroke="var(--line)" />
           <path
             d={ks.map((k, i) => `${i ? "L" : "M"}${kx(k[0]).toFixed(1)},${ky(k[1]).toFixed(1)}`).join("")}

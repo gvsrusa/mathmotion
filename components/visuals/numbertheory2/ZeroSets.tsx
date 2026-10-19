@@ -45,7 +45,9 @@ const N = 90;
  * Links: curve ids (default "f" slot 1, "g" slot 2, "h" slot 3), "meet" (slot 5, intersection dots).
  */
 export function ZeroSets({ curves: c0 = ["x^2 + y^2 - 4"], params: p0 = [], view = [-3, 3, -3, 3], presets, shade = true, links = ["f", "g", "h"], title, task }: ZeroSetsProps) {
-  const [preset, setPreset] = useState(-1);
+  // if the starting curves are one of the presets, select that preset (no duplicate "start" button)
+  const startPreset = presets ? presets.findIndex((p) => p.curves.join("|") === c0.join("|")) : -1;
+  const [preset, setPreset] = useState(startPreset);
   const curves = preset >= 0 && presets ? presets[preset].curves : c0;
   const params = preset >= 0 && presets ? (presets[preset].params ?? []) : p0;
   const [vals, setVals] = useState<Record<string, number>>(() => Object.fromEntries([...p0, ...(presets ?? []).flatMap((p) => p.params ?? [])].map((p) => [p.name, p.value])));
@@ -100,7 +102,7 @@ export function ZeroSets({ curves: c0 = ["x^2 + y^2 - 4"], params: p0 = [], view
             <Choice
               label="example"
               value={preset}
-              options={[{ id: -1, label: "start" }, ...presets.map((p, i) => ({ id: i, label: p.label }))]}
+              options={[...(startPreset >= 0 ? [] : [{ id: -1, label: "start" }]), ...presets.map((p, i) => ({ id: i, label: p.label }))]}
               onChange={(i) => {
                 setPreset(i);
                 announce(i >= 0 ? `Example ${presets[i].label}: ${presets[i].curves.join(", ")}` : "Starting curves");
@@ -145,7 +147,7 @@ export function ZeroSets({ curves: c0 = ["x^2 + y^2 - 4"], params: p0 = [], view
               width={VW / 30 + 0.5}
               height={VH / 30 + 0.5}
               fill={c.pos ? "var(--link-4)" : "var(--link-1)"}
-              fillOpacity={0.08}
+              fillOpacity={0.16}
             />
           ))}
         <Grid s={s} />

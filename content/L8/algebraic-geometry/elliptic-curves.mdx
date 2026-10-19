@@ -55,7 +55,7 @@ The number of dots stays close to <M t="p + 1" />. That is **Hasse's theorem**, 
 
 **Where the formula comes from.** Put the line <M t="y = \lambda x + \nu" /> into <M t="y^2 = x^3 + ax + b" />:
 
-<M display t="x^3 - \lambda^2 x^2 + (a - 2\lambda\nu)x + (b - \nu^2) = 0." />
+<M display t="\begin{aligned} x^3 - \lambda^2 x^2 &+ (a - 2\lambda\nu)x \\ &+ (b - \nu^2) = 0. \end{aligned}" />
 
 Its three roots are <M t="x_P, x_Q, x_{R}" />, and the sum of the roots of a monic cubic is minus the <M t="x^2" /> coefficient, so <M t="x_P + x_Q + x_R = \lambda^2" />. That gives <M t="x_{P+Q} = \lambda^2 - x_P - x_Q" /> with no square roots — which is exactly why the rule also works mod <M t="p" />.
 
@@ -80,7 +80,7 @@ For doubling use the tangent slope <M t="\lambda = (3x_P^2 + a)/(2y_P)" />. The 
 
 **Projective picture.** <M t="E" /> is the projective cubic <M t="Y^2Z = X^3 + aXZ^2 + bZ^3" /> with <M t="O = [0:1:0]" />; <M t="4a^3+27b^2 \neq 0" /> (discriminant <M t="\Delta = -16(4a^3 + 27b^2) \ne 0" />) means it is smooth. The rule "<M t="P + Q + R = O" /> iff <M t="P, Q, R" /> are collinear" defines a commutative group; associativity follows from the Cayley–Bacharach theorem for cubics, or from the bijection <M t="E \to \operatorname{Pic}^0(E)" />, <M t="P \mapsto [P - O]" /> (Silverman III.3).
 
-**Arithmetic.** *Mordell–Weil:* <M t="E(\mathbb{Q}) \cong \mathbb{Z}^r \oplus T" /> is finitely generated; *Mazur* lists the 15 possible torsion groups <M t="T" />. Over <M t="\mathbb{F}_p" />, *Hasse:* <M t="|\#E(\mathbb{F}_p) - (p + 1)| \le 2\sqrt{p}" />, and <M t="E(\mathbb{F}_p)" /> is cyclic or a product of two cyclic groups. ECC rests on the hardness of the discrete logarithm: given <M t="P" /> and <M t="kP" />, find <M t="k" />. The Birch and Swinnerton-Dyer conjecture predicts <M t="r" /> from the counts <M t="\#E(\mathbb{F}_p)" /> — a Millennium Prize problem.
+**Arithmetic.** *Mordell–Weil:* <M t="E(\mathbb{Q}) \cong \mathbb{Z}^r \oplus T" /> is finitely generated; *Mazur* lists the 15 possible torsion groups <M t="T" />. Over <M t="\mathbb{F}_p" />, *Hasse:* <M t="|\#E(\mathbb{F}_p) - (p + 1)| \le 2\sqrt{p}" />, and <M t="E(\mathbb{F}_p)" /> is cyclic or a product of two cyclic groups. ECC rests on the hardness of the discrete logarithm: given <M t="P" /> and <M t="kP" />, find <M t="k" />. The Birch and Swinnerton-Dyer conjecture predicts <M t="r" /> from the counts <M t="\#E(\mathbb{F}_p)" />: it is the order of vanishing at <M t="s = 1" /> of the <M t="L" />-function built from them — a Millennium Prize problem.
 
 </Depth>
 

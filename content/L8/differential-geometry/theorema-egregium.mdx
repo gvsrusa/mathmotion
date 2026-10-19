@@ -48,9 +48,9 @@ Compare a cylinder with a sphere. The cylinder is grey: <M t="K = 0" />, so it u
 
 <Depth level="student">
 
-**The Gauss map** sends each point of a surface to its unit normal, a point on the unit sphere (right panel of the pizza). For a sheet bent one way the normals line up along a thin arc: zero area. For a doubly curved patch they cover a region, and
+**The Gauss map** sends each point of a surface to its unit normal, a point on the unit sphere (the small sphere beside the pizza). For a sheet bent one way the normals line up along a thin arc: zero area. For a doubly curved patch they cover a region, and
 
-<M display t="K = \lim_{\text{patch} \to p} \frac{\text{area of the normals' image}}{\text{area of the patch}}." />
+<M display t="K = \lim_{\text{patch} \to p} \frac{\text{normals' area}}{\text{patch area}}." />
 
 **Measuring K from inside.** A flat ant can find <M t="K" /> without leaving the surface: walk out a distance <M t="r" /> in every direction and measure the circle's length <M t="C(r)" />. Then <M t="C(r) = 2\pi r - \tfrac{\pi}{3} K r^3 + \cdots" /> (Bertrand–Diguet–Puiseux, 1848). On the unit sphere <M t="C(r) = 2\pi \sin r" /> — shorter than flat.
 
@@ -75,7 +75,7 @@ Bending changes <M t="k_1" /> and <M t="k_2" /> but never their product.
 
 **Statement.** If <M t="\varphi : S \to \tilde S" /> is a local isometry of regular surfaces, then <M t="\tilde K(\varphi(p)) = K(p)" />. Proof idea (do Carmo §4-3): the Gauss equation writes <M t="EG - F^2" /> times <M t="K" /> as an expression in <M t="E, F, G" /> and their first and second derivatives only (Brioschi's formula); <M t="L, M, N" /> drop out. For an orthogonal parametrisation (<M t="F = 0" />):
 
-<M display t="K = -\frac{1}{2\sqrt{EG}}\left[\left(\frac{E_v}{\sqrt{EG}}\right)_{v} + \left(\frac{G_u}{\sqrt{EG}}\right)_{u}\right]." />
+<M display t="\begin{aligned} K = -\frac{1}{2\sqrt{EG}}\Bigg[ &\left(\frac{E_v}{\sqrt{EG}}\right)_{v} \\ &+ \left(\frac{G_u}{\sqrt{EG}}\right)_{u}\Bigg]. \end{aligned}" />
 
 **Consequences.** No open piece of a sphere (<M t="K = 1/R^2" />) is isometric to a piece of the plane (<M t="K = 0" />): every cartographic projection distorts distances. The mean curvature <M t="H" /> is *not* intrinsic — a flat sheet (<M t="H = 0" />) and a cylinder (<M t="H = \tfrac{1}{2R}" />) are isometric. The converse needs more: equal <M t="K" /> at corresponding points does not imply isometry in general, but surfaces of the same constant <M t="K" /> are locally isometric (Minding, 1839).
 

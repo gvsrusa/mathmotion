@@ -23,7 +23,7 @@ realWorld: "Proof assistants such as Lean, Coq/Rocq and Isabelle check proofs li
 
 <ProofChecker start="id" puzzles={["id", "mp", "orl"]} title="A referee for proofs" />
 
-Above the turnstile <M t="\vdash" /> is what you know; below it, what you must show. Each button is a **tactic**, a legal move. Pick a wrong one and the checker tells you why.
+Above the line with the turnstile <M t="\vdash" /> is what you know; to the right of <M t="\vdash" /> is what you must show. Each button is a **tactic**, a legal move. Pick a wrong one and the checker tells you why.
 
 </Hook>
 
@@ -41,7 +41,7 @@ Prove <M t="p \to (p \to q) \to q" />: if it rains, and rain makes the ground we
 
 <See>
 
-**Three views of one formula.** *Models:* the truth table shows <M t="p \land q \to q \land p" /> is true in every row — every possible world. *Proofs:* the tactics derive it by rules. *Types:* the finished term <M t="\lambda h.\ \langle h.2, h.1\rangle" /> is a program that swaps a pair.
+**Three views of one formula.** *Models:* the truth table shows <M t="p \land q \to q \land p" /> is true in every row — every possible world. *Proofs:* the tactics derive it by rules. *Types:* the finished proof term (in short, <M t="\lambda h.\ \langle h.2, h.1\rangle" />) is a program that swaps a pair.
 
 <ProofChecker start="swap" puzzles={["swap", "trans"]} />
 
@@ -59,7 +59,7 @@ Here <M t="+" /> is defined by recursion on the **right** argument: <M t="n + 0 
 
 <NameIt>
 
-**Soundness and completeness** (Gödel, 1929) tie proofs to models; **Curry–Howard** ties proofs to programs:
+**Soundness and completeness** (completeness: Gödel, 1929) tie proofs to models; **Curry–Howard** ties proofs to programs:
 
 <LinkedFormula
   tex="\begin{aligned} [[hyp: \Gamma]] \vdash [[goal: \varphi]] &\iff [[model: \Gamma \vDash \varphi]] \\ [[term: t]] : \varphi &\quad \text{(program } t \text{ of type } \varphi\text{)} \end{aligned}"
@@ -72,7 +72,7 @@ Propositions are types, proofs are programs: <M t="A \to B" /> is a function typ
 
 <Depth level="rigorous">
 
-**Model theory** (Enderton, ch. 2). A structure <M t="\mathfrak{M}" /> satisfies <M t="\varphi" /> (<M t="\mathfrak{M} \vDash \varphi" />); <M t="\Gamma \vDash \varphi" /> means every model of <M t="\Gamma" /> satisfies <M t="\varphi" />. For first-order logic, soundness and Gödel's completeness give <M t="\Gamma \vdash \varphi \iff \Gamma \vDash \varphi" />; compactness and Löwenheim–Skolem follow, producing non-standard models of Peano arithmetic and a countable model of ZFC — "worlds satisfying the axioms" that differ from the intended one. Incompleteness says no consistent, recursively axiomatised theory containing PA proves all truths of <M t="\mathbb{N}" />, so different models disagree on some sentences.
+**Model theory** (Enderton, ch. 2). A structure <M t="\mathfrak{M}" /> satisfies <M t="\varphi" /> (<M t="\mathfrak{M} \vDash \varphi" />); <M t="\Gamma \vDash \varphi" /> means every model of <M t="\Gamma" /> satisfies <M t="\varphi" />. For first-order logic, soundness and Gödel's completeness give <M t="\Gamma \vdash \varphi \iff \Gamma \vDash \varphi" />; compactness and Löwenheim–Skolem follow, producing non-standard models of Peano arithmetic and, if ZFC is consistent, a countable model of ZFC — "worlds satisfying the axioms" that differ from the intended one. Incompleteness says no consistent, recursively axiomatised theory containing PA proves all truths of <M t="\mathbb{N}" />, so different models disagree on some sentences.
 
 **Proof theory.** Gentzen's cut elimination normalises derivations; his 1936 consistency proof of PA uses transfinite induction up to <M t="\varepsilon_0 = \sup\{\omega, \omega^\omega, \omega^{\omega^\omega}, \dots\}" />, exactly what PA cannot prove.
 

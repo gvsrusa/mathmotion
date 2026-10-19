@@ -138,7 +138,7 @@ function CircleCharts({ angle, tangent, task }: { angle: number; tangent: boolea
       <TaskBanner task={task} done={done} />
       <svg viewBox="0 0 400 260" className="mx-auto block w-full max-w-xl select-none" style={{ touchAction: "pan-y" }} role="group" aria-label="The circle with two charts" onPointerDown={drag} onPointerMove={drag}>
         <line x1={0} x2={400} y1={lineY} y2={lineY} stroke="var(--muted)" strokeOpacity={0.6} />
-        <text x={4} y={lineY - 6} fontSize={11} fill="var(--muted)" className="font-mono">chart line y = 0</text>
+        <text x={4} y={lineY - 6} fontSize={14} fill="var(--muted)" className="font-mono">chart line</text>
         {/* chart domains: U_N = circle − N (blue, outer), U_S = circle − S (green, inner) */}
         <g {...(nL.props as React.SVGProps<SVGGElement>)} data-link-el="N">
           <path d={arc(C.r + 5, 90 + 9, 90 - 9 + 360)} fill="none" stroke="var(--link-1)" strokeWidth={nL.on ? 6 : 3.5} strokeLinecap="round" />
@@ -173,13 +173,13 @@ function CircleCharts({ angle, tangent, task }: { angle: number; tangent: boolea
       <svg viewBox={`0 0 ${GW} ${GH}`} className="mx-auto mt-1 block w-full max-w-xl" role="img" aria-label={`Transition map s = 1/t. ${desc}`}>
         <line x1={0} x2={GW} y1={GH / 2} y2={GH / 2} stroke="var(--line)" />
         <line y1={0} y2={GH} x1={GW / 2} x2={GW / 2} stroke="var(--line)" />
-        <text x={GW - 4} y={GH / 2 + 14} textAnchor="end" fontSize={11} fill="var(--link-1)" className="font-mono">t (north)</text>
-        <text x={GW / 2 - 5} y={12} textAnchor="end" fontSize={11} fill="var(--link-2)" className="font-mono">s (south)</text>
+        <text x={GW - 4} y={GH / 2 + 14} textAnchor="end" fontSize={14} fill="var(--link-1)" className="font-mono">t (north)</text>
+        <text x={GW / 2 - 5} y={14} textAnchor="end" fontSize={14} fill="var(--link-2)" className="font-mono">s (south)</text>
         <g {...(trL.props as React.SVGProps<SVGGElement>)} data-link-el="transition">
           <path d={branch(1)} fill="none" stroke="var(--link-3)" strokeWidth={trL.on ? 4.5 : 2.2} />
           <path d={branch(-1)} fill="none" stroke="var(--link-3)" strokeWidth={trL.on ? 4.5 : 2.2} />
         </g>
-        <text x={gx(0.55)} y={gy(1 / 0.55) + 2} fontSize={12} fill="var(--link-3)" className="font-mono">s = 1/t</text>
+        <text x={gx(0.55)} y={gy(1 / 0.55) + 2} fontSize={14} fill="var(--link-3)" className="font-mono">s = 1/t</text>
         {Number.isFinite(tN) && Number.isFinite(tS) && Math.abs(tN) > 0.15 && Math.abs(tN) < 4.4 && <circle cx={gx(tN)} cy={gy(tS)} r={6} fill="var(--accent)" stroke="var(--surface)" strokeWidth={2} />}
       </svg>
       <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3">
@@ -271,7 +271,7 @@ function SphereCharts({ lat: lat0, lon: lon0, task }: { lat: number; lon: number
         <Slider label="latitude" value={lat} min={-90} max={90} step={1} onChange={setLat} format={(v) => `${v}°`} />
         <Slider label="longitude" value={lon} min={-180} max={180} step={1} onChange={setLon} format={(v) => `${v}°`} />
         <p className="w-full font-mono text-sm text-muted" aria-live="polite">
-          {wN && wS ? `|w_N| · |w_S| = ${fmt(Math.hypot(...wN) * Math.hypot(...wS), 3)}: the transition is w ↦ w/|w|²` : "a pole is missing from one chart"}
+          {wN && wS ? `(north distance) × (south distance) = ${fmt(Math.hypot(...wN) * Math.hypot(...wS), 3)}: the transition is w ↦ w/|w|²` : "a pole is missing from one chart"}
         </p>
       </div>
       <p className="sr-only">{desc}</p>

@@ -29,11 +29,11 @@ Each point of the plane either makes the expression **zero** or it doesn't. Pain
 
 <Play>
 
-Drag the **probe**. The readout tells you the value of <M t="f(x,y) = x^2 + y^2 - r^2" /> there: positive outside, negative inside, zero exactly on the circle. Change <M t="r" /> and the circle grows.
+Drag the **probe** (the white dot). The readout tells you the value of <M t="f(x,y) = x^2 + y^2 - r^2" /> there: positive outside, negative inside, zero exactly on the circle. Change <M t="r" /> and the circle grows.
 
 <ZeroSets curves={["x^2 + y^2 - r^2"]} params={[{ name: "r", min: 0.2, max: 2.8, value: 2 }]} />
 
-<Dot pose="point" say="Look at the shading. The curve is the coastline between the pink sea (f > 0) and the blue sea (f < 0)." />
+<Dot pose="point" say="Look at the shading. The curve is the coastline between the pink sea outside (f > 0) and the blue sea inside (f < 0)." />
 
 **Analogy:** an equation is a stencil. Lay it on the plane and only the points that fit show through. *Where it breaks:* the stencil <M t="x^2 + y^2 + 1 = 0" /> lets nothing through on paper, yet over the complex numbers it is a perfectly good circle. Algebra sees more points than our eyes do.
 
@@ -65,7 +65,9 @@ Higher degree, more crossings. Two ellipses can meet four times (<M t="2 \times 
 
 The shape belongs to the equation, not to how you write it. <M t="V(xy)" /> is the union of the two axes, because <M t="xy = 0" /> exactly when <M t="x = 0" /> or <M t="y = 0" />. In general products become unions and systems become intersections:
 
-<M display t="V(fg) = V(f) \cup V(g), \qquad V(f, g) = V(f) \cap V(g)." />
+<M display t="V(fg) = V(f) \cup V(g)," />
+
+<M display t="V(f, g) = V(f) \cap V(g)." />
 
 Any polynomial combination <M t="af + bg" /> also vanishes on <M t="V(f,g)" />, so a variety really depends on the **ideal** <M t="\langle f, g \rangle" /> those combinations form.
 
@@ -75,10 +77,10 @@ Any polynomial combination <M t="af + bg" /> also vanishes on <M t="V(f,g)" />, 
 
 <NameIt>
 
-**Affine variety.** For polynomials <M t="f_1, \dots, f_s" /> with coefficients in a field <M t="k" />:
+**Affine variety.** For polynomials <M t="f_1, \dots, f_s" /> with coefficients in a field <M t="k" />, the variety is the set of points <M t="p \in k^2" /> where they all vanish:
 
 <LinkedFormula
-  tex="\begin{aligned} V([[f: f_1]], \dots, [[g: f_s]]) &= \{\, (x, y) \in k^2 : f_1 = \cdots = f_s = 0 \,\} \\ \#\big([[f: V(f)]] \cap [[g: V(g)]]\big) &\le [[meet: \deg f \cdot \deg g]] \end{aligned}"
+  tex="\begin{gathered} V(f_1, \dots, f_s) = \{\, p : \text{all } f_i(p) = 0 \,\} \\ \#\big([[f: V(f)]] \cap [[g: V(g)]]\big) \le [[meet: \deg f \cdot \deg g]] \end{gathered}"
   links={{ f: { c: 1, label: "first curve" }, g: { c: 2, label: "second curve" }, meet: { c: 5, label: "Bézout's bound — the orange dots" } }}
 />
 

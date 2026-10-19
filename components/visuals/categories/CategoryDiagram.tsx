@@ -334,11 +334,12 @@ export function CategoryDiagram({ mode = "compose", preset = "square", identitie
     const box = (x: number, y: number, w: number, h: number, lines: { t: string; c: string }[], cap: string) => (
       <g>
         <rect x={x} y={y} width={w} height={h} rx={8} fill="var(--surface-2)" stroke="var(--line)" />
-        <text x={x + 8} y={y + 15} fontSize={11} fill="var(--muted)" className="font-mono">
+        <text x={x + 8} y={y + 16} fontSize={14} fill="var(--muted)" className="font-mono">
           {cap}
         </text>
         {lines.map((l, i) => (
-          <text key={i} x={x + w / 2} y={y + 36 + i * 20} textAnchor="middle" fontSize={15} fill={l.c} className="font-mono">
+          // shrink long lists so they stay inside the box (monospace ≈ 0.6 em per character)
+          <text key={i} x={x + w / 2} y={y + 37 + i * 20} textAnchor="middle" fontSize={Math.min(15, (w - 12) / (l.t.length * 0.6))} fill={l.c} className="font-mono">
             {l.t}
           </text>
         ))}
@@ -348,28 +349,28 @@ export function CategoryDiagram({ mode = "compose", preset = "square", identitie
       <>
         <svg viewBox="0 0 400 310" className="mx-auto w-full max-w-md select-none" role="img" aria-label="Naturality square">
           <ArrowDefs id="nat" colors={["var(--link-1)", "var(--link-2)"]} />
-          {box(4, 10, 170, 50, [{ t: show(LISTS[li]), c: "var(--ink)" }], "List X")}
-          {box(226, 10, 170, 50, [{ t: show(sq.mapped), c: "var(--ink)" }], "List Y (map f)")}
-          {box(4, 222, 170, 50, [{ t: show(sq.eta), c: "var(--ink)" }], "List X (η)")}
-          {box(226, 222, 170, 78, [
+          {box(4, 10, 150, 50, [{ t: show(LISTS[li]), c: "var(--ink)" }], "List X")}
+          {box(206, 10, 190, 50, [{ t: show(sq.mapped), c: "var(--ink)" }], "List Y (map f)")}
+          {box(4, 222, 150, 50, [{ t: show(sq.eta), c: "var(--ink)" }], "List X (η)")}
+          {box(206, 222, 190, 78, [
             { t: show(sq.down), c: "var(--link-2)" },
             { t: show(sq.right), c: "var(--link-1)" },
-          ], "→↓ (green) vs ↓→ (blue)")}
+          ], "→↓ green · ↓→ blue")}
           <g {...Lmap.props}>
-            <line x1={178} x2={220} y1={35} y2={35} stroke="var(--link-1)" strokeWidth={Lmap.on ? 4 : 2.5} markerEnd="url(#nat-0)" />
-            <line x1={178} x2={220} y1={247} y2={247} stroke="var(--link-1)" strokeWidth={Lmap.on ? 4 : 2.5} markerEnd="url(#nat-0)" />
-            <text x={200} y={80} textAnchor="middle" fontSize={13} fill="var(--link-1)" className="font-mono">
+            <line x1={158} x2={200} y1={35} y2={35} stroke="var(--link-1)" strokeWidth={Lmap.on ? 4 : 2.5} markerEnd="url(#nat-0)" />
+            <line x1={158} x2={200} y1={247} y2={247} stroke="var(--link-1)" strokeWidth={Lmap.on ? 4 : 2.5} markerEnd="url(#nat-0)" />
+            <text x={190} y={80} textAnchor="middle" fontSize={14} fill="var(--link-1)" className="font-mono">
               map f: {LIST_MAPS[fm].label}
             </text>
           </g>
           <g {...Leta.props}>
-            <line x1={89} x2={89} y1={64} y2={216} stroke="var(--link-2)" strokeWidth={Leta.on ? 4 : 2.5} markerEnd="url(#nat-1)" />
-            <line x1={311} x2={311} y1={64} y2={216} stroke="var(--link-2)" strokeWidth={Leta.on ? 4 : 2.5} markerEnd="url(#nat-1)" />
-            <text x={200} y={196} textAnchor="middle" fontSize={13} fill="var(--link-2)" className="font-mono">
+            <line x1={79} x2={79} y1={64} y2={216} stroke="var(--link-2)" strokeWidth={Leta.on ? 4 : 2.5} markerEnd="url(#nat-1)" />
+            <line x1={301} x2={301} y1={64} y2={216} stroke="var(--link-2)" strokeWidth={Leta.on ? 4 : 2.5} markerEnd="url(#nat-1)" />
+            <text x={190} y={196} textAnchor="middle" fontSize={14} fill="var(--link-2)" className="font-mono">
               η = {LIST_COMPONENTS[eta].label}
             </text>
           </g>
-          <text x={200} y={150} textAnchor="middle" fontSize={40} fill={sq.commutes ? "var(--ok)" : "var(--bad)"}>
+          <text x={190} y={150} textAnchor="middle" fontSize={40} fill={sq.commutes ? "var(--ok)" : "var(--bad)"}>
             {sq.commutes ? "✓" : "✗"}
           </text>
         </svg>
@@ -423,7 +424,12 @@ export function CategoryDiagram({ mode = "compose", preset = "square", identitie
         ))}
         {["u", "v", "w"].map((a) => {
           const opts = arrOpts(a);
-          return opts.length ? (
+          // a single possible arrow is shown as text, not as a button that can do nothing
+          return opts.length === 1 ? (
+            <span key={a} className="font-mono text-sm">
+              <span className="text-muted">F({a}) =</span> {label(opts[0])} <span className="text-muted">(only arrow)</span>
+            </span>
+          ) : opts.length ? (
             <Choice key={a} label={`F(${a})`} value={FaFixed[a]} options={opts.map((t) => ({ id: t, label: label(t) }))} onChange={(t) => setFa((s) => ({ ...s, [a]: t }))} />
           ) : (
             <span key={a} className="font-mono text-sm text-bad">
@@ -439,7 +445,7 @@ export function CategoryDiagram({ mode = "compose", preset = "square", identitie
       <>
         <Choice label="η" value={eta} options={Object.entries(LIST_COMPONENTS).map(([id, c]) => ({ id, label: c.label }))} onChange={setEta} />
         <Choice label="f" value={fm} options={Object.entries(LIST_MAPS).map(([id, c]) => ({ id, label: c.label }))} onChange={setFm} />
-        <Choice label="list" value={li} options={LISTS.map((l, i) => ({ id: i, label: `[${l.join(",")}]` }))} onChange={setLi} />
+        <Choice label="list" value={li} options={LISTS.map((l, i) => ({ id: i, label: `[${l.join(",").replace(/-/g, "−")}]` }))} onChange={setLi} />
       </>
     );
 

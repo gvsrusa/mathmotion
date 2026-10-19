@@ -156,7 +156,8 @@ function Cauchy({ n0, m0, task }: { n0: number; m0: number; task?: NormBallsProp
   const fn = ramp(n), fm = ramp(m);
   const d2 = rampDistL2(n, m), dS = rampDistSup(n, m);
   const nL = useLink("fn"), mL = useLink("fm"), dL = useLink("diff");
-  const value = task?.on === "distSup" ? dS : task?.on === "n" ? n : d2;
+  // the dist2 task compares neighbours f_n, f_2n (else n = m would give 0 for free)
+  const value = task?.on === "distSup" ? dS : task?.on === "n" ? n : task?.on === "dist2" && m !== 2 * n ? Infinity : d2;
   const done = useTask(task, value);
   const area = (() => {
     const pts = Array.from({ length: 401 }, (_, i) => i / 400);
@@ -169,21 +170,22 @@ function Cauchy({ n0, m0, task }: { n0: number; m0: number; task?: NormBallsProp
       <svg viewBox={`0 0 ${W} ${H}`} className="mx-auto block w-full max-w-xl" role="img" aria-label={desc}>
         <line x1={PAD} x2={W - PAD} y1={sy(0, -0.15, 1.15)} y2={sy(0, -0.15, 1.15)} stroke="var(--line)" />
         <line x1={PAD} x2={W - PAD} y1={sy(1, -0.15, 1.15)} y2={sy(1, -0.15, 1.15)} stroke="var(--line)" strokeDasharray="2 4" />
-        {[0, 0.5, 1].map((t) => <text key={t} x={sx(t, 0, 1)} y={H - 8} fontSize={11} textAnchor="middle" fill="var(--muted)" className="font-mono">{t}</text>)}
+        {[0, 0.5, 1].map((t) => <text key={t} x={sx(t, 0, 1)} y={H - 8} fontSize={13} textAnchor="middle" fill="var(--muted)" className="font-mono">{t}</text>)}
         <path d={area} fill="var(--accent)" fillOpacity={dL.on ? 0.55 : 0.3} {...(dL.props as React.SVGProps<SVGPathElement>)} data-link-el="diff" />
         <path d={`M${sx(0, 0, 1)},${sy(0, -0.15, 1.15)}H${sx(0.5, 0, 1)}M${sx(0.5, 0, 1)},${sy(1, -0.15, 1.15)}H${sx(1, 0, 1)}`} stroke="var(--ink)" strokeWidth={1.5} strokeDasharray="4 4" fill="none" />
-        <text x={PAD} y={14} fontSize={11} fill="var(--muted)" className="font-mono">dashed: the limit, a jump (not continuous)</text>
+        <text x={PAD} y={14} fontSize={13} fill="var(--muted)" className="font-mono">dashed: the limit, a jump (not continuous)</text>
         <path d={curve(fn, 0, 1, -0.15, 1.15)} fill="none" stroke="var(--link-1)" strokeWidth={nL.on ? 5 : 2.5} {...(nL.props as React.SVGProps<SVGPathElement>)} data-link-el="fn" />
         <path d={curve(fm, 0, 1, -0.15, 1.15)} fill="none" stroke="var(--link-2)" strokeWidth={mL.on ? 5 : 2.5} {...(mL.props as React.SVGProps<SVGPathElement>)} data-link-el="fm" />
       </svg>
       <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3">
         <Slider label="n" value={n} min={1} max={60} step={1} onChange={setN} color="var(--link-1)" />
         <Slider label="m" value={m} min={1} max={120} step={1} onChange={setM} color="var(--link-2)" />
-        <Button onClick={() => { setN(30); setM(60); }}>n = 30, m = 60</Button>
+        {!task && <Button onClick={() => { setN(30); setM(60); }}>n = 30, m = 60</Button>}
         <p className="w-full font-mono text-sm" aria-live="polite">
           <span style={{ color: "var(--accent)" }}>‖fₙ − fₘ‖₂ = {fmt(d2, 4)}</span>
           <span className="text-muted"> · </span>
           <span style={{ color: "var(--link-4)" }}>‖fₙ − fₘ‖∞ = {fmt(dS, 3)}</span>
+          {task?.on === "dist2" && m !== 2 * n && <span className="text-muted"> · set m = 2n = {2 * n}</span>}
         </p>
       </div>
     </>
@@ -208,18 +210,18 @@ function Fourier({ w0, N0, task }: { w0: WaveName; N0: number; task?: NormBallsP
       <TaskBanner task={task} done={done} />
       <svg viewBox={`0 0 ${W} ${H}`} className="mx-auto block w-full max-w-xl" role="img" aria-label={desc}>
         <line x1={PAD} x2={W - PAD} y1={sy(0, -1.4, 1.4)} y2={sy(0, -1.4, 1.4)} stroke="var(--line)" />
-        {["−π", "0", "π"].map((t, i) => <text key={t} x={sx(a + i * Math.PI, a, b)} y={H - 8} fontSize={11} textAnchor="middle" fill="var(--muted)" className="font-mono">{t}</text>)}
+        {["−π", "0", "π"].map((t, i) => <text key={t} x={sx(a + i * Math.PI, a, b)} y={H - 8} fontSize={13} textAnchor="middle" fill="var(--muted)" className="font-mono">{t}</text>)}
         <path d={curve(f, a + 1e-6, b - 1e-6, -1.4, 1.4)} fill="none" stroke="var(--link-1)" strokeWidth={fL.on ? 5 : 2.2} {...(fL.props as React.SVGProps<SVGPathElement>)} data-link-el="f" />
         <path d={curve(S, a, b, -1.4, 1.4, 600)} fill="none" stroke="var(--accent)" strokeWidth={sL.on ? 5 : 2.5} {...(sL.props as React.SVGProps<SVGPathElement>)} data-link-el="SN" />
       </svg>
-      <svg viewBox="0 0 400 90" className="mx-auto mt-1 block w-full max-w-xl" role="img" aria-label={`Coefficient sizes for k = 1 to 15; the first ${N} are used`}>
-        <text x={4} y={12} fontSize={11} fill="var(--muted)" className="font-mono">|coefficient k|</text>
+      <svg viewBox="0 0 400 93" className="mx-auto mt-1 block w-full max-w-xl" role="img" aria-label={`Coefficient sizes for k = 1 to 15; the first ${N} are used`}>
+        <text x={4} y={12} fontSize={13} fill="var(--muted)" className="font-mono">|coefficient k|</text>
         {coefs.slice(1).map((v, i) => {
           const k = i + 1, hgt = Math.min(1, v / Math.max(...coefs)) * 60;
           return (
             <g key={k}>
               <rect x={20 + i * 24} y={78 - hgt} width={16} height={hgt} fill={k <= N ? "var(--link-3)" : "var(--line)"} fillOpacity={cL.on ? 1 : 0.85} {...(cL.props as React.SVGProps<SVGRectElement>)} data-link-el="coef" />
-              <text x={28 + i * 24} y={88} fontSize={9} textAnchor="middle" fill="var(--muted)" className="font-mono">{k}</text>
+              <text x={28 + i * 24} y={88} fontSize={12} textAnchor="middle" fill="var(--muted)" className="font-mono">{k}</text>
             </g>
           );
         })}

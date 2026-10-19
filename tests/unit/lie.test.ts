@@ -22,6 +22,10 @@ describe("SO(3)", () => {
     const aa = toAxisAngle(mul3(A, B));
     expect(aa.angle).toBeCloseTo((2 * Math.PI) / 3, 10);
     aa.axis.forEach((c) => expect(c).toBeCloseTo(1 / Math.sqrt(3), 10));
+    // "x first, then y" = Ry·Rx (the lie-groups exercise): 120° about (1, 1, −1)/√3
+    const ba = toAxisAngle(mul3(B, A));
+    expect(ba.angle).toBeCloseTo((2 * Math.PI) / 3, 10);
+    ba.axis.forEach((c, i) => expect(c).toBeCloseTo((i === 2 ? -1 : 1) / Math.sqrt(3), 10));
   });
   it("exp(θ[n]ₓ) = Rodrigues rotation; [Lx, Ly] = Lz", () => {
     const n: [number, number, number] = [0.6, 0, 0.8];

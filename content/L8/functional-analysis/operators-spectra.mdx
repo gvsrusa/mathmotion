@@ -99,7 +99,7 @@ In finite dimensions the spectrum is exactly the eigenvalues; in infinite dimens
 
 <OperatorSpectrum mode="shift" task={{ prompt: "Slide $\\lambda$ until the eigenvector $(1, \\lambda, \\lambda^2, \\dots)$ has norm² above 10.", atLeast: 10, on: "normsq" }} />
 
-<OperatorSpectrum mode="laplacian" task={{ prompt: "With $n = 12$ points, find the first mode $k$ whose eigenvalue misses $k^2$ by more than 1.", atLeast: 1, on: "gap" }} />
+<OperatorSpectrum mode="laplacian" task={{ prompt: "With $n = 12$ points, slide $k$ up from 2 and stop at the first mode whose eigenvalue misses $k^2$ by at least 1.", atLeast: 1, on: "gap" }} />
 
 <Exercise kind="choice" prompt="Which number is in the spectrum of the left shift on $\ell^2$ but is **not** an eigenvalue?" choices={["$0$", "$0.5$", "$1$", "$2$"]} answer={2} hint="The eigenvector $(1, \lambda, \lambda^2, \dots)$ must have finite length." explain="For $|\lambda| = 1$ that vector has infinite length, so 1 is not an eigenvalue — yet the spectrum is closed, so it contains the whole closed disc, including 1. And 2 is outside $|\lambda| \le \|S\| = 1$." />
 

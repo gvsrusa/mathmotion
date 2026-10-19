@@ -45,7 +45,7 @@ Which ordinary primes split? Exactly those that are a **sum of two squares**: if
 
 <GaussianLattice mode="squares" n={25} title="Who is a sum of two squares?" />
 
-Try 3, 7, 21: no dots. Try 5, 13, 25, 65: lots. Odd primes on the circle always leave 1 when divided by 4.
+Try 3, 7, 21: no dots. Try 5, 13, 25, 65: lots. Every odd prime that gets dots leaves remainder 1 when divided by 4.
 
 <Depth level="student">
 
@@ -57,10 +57,10 @@ Try 3, 7, 21: no dots. Try 5, 13, 25, 65: lots. Odd primes on the circle always 
 
 <NameIt>
 
-**Splitting of primes in ℤ[i]** (Fermat, Gauss). For a rational prime <M t="p" />:
+**Splitting of primes in ℤ[i]** (Fermat, Gauss). For a rational prime <M t="p" />, "<M t="p" /> factors" means <M t="p = (a + bi)(a - bi)" /> for some whole numbers <M t="a, b" />:
 
 <LinkedFormula
-  tex="\begin{aligned} [[norm: N(a + bi)]] &= a^2 + b^2 \\ p = (a + bi)(a - bi) &\iff p = a^2 + b^2 \\ &\iff p = 2 \ \text{or}\ p \equiv 1 \!\!\pmod 4 \end{aligned}"
+  tex="\begin{aligned} [[norm: N(a + bi)]] &= a^2 + b^2 \\ p \text{ factors} &\iff p = a^2 + b^2 \\ &\iff p = 2 \ \text{or} \\ &\qquad\ \ p \equiv 1 \ (\mathrm{mod}\ 4) \end{aligned}"
   links={{ norm: { c: 3, label: "norm — the dashed circle" } }}
 />
 

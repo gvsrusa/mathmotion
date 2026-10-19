@@ -14,7 +14,7 @@ sources:
   - "Wikipedia: Plate trick (https://en.wikipedia.org/wiki/Plate_trick)"
   - "Wikipedia: Rotation group SO(3) (https://en.wikipedia.org/wiki/3D_rotation_group)"
   - "H. Rauch et al., Verification of coherent spinor rotation of fermions, Phys. Lett. A 54 (1975) 425"
-realWorld: "Spacecraft, drones, VR headsets and game engines store orientations as unit quaternions — points of SU(2) — because they compose cleanly and interpolate smoothly without gimbal lock. Electrons are spin-½: neutron-interferometer experiments (1975) saw a particle's wave flip sign after a 360° turn, exactly the SU(2) belt trick."
+realWorld: "Spacecraft, drones, VR headsets and game engines store orientations as unit quaternions — points of SU(2) — because they compose cleanly and interpolate smoothly without gimbal lock. Electrons and neutrons are spin-½: neutron-interferometer experiments (1975) saw a neutron's wave flip sign after a 360° turn, exactly the SU(2) belt trick."
 ---
 
 <Hook>
@@ -84,9 +84,9 @@ Its double cover <M t="SU(2)" /> sends <M t="q" /> and <M t="-q" /> to the same 
 
 <RotationGroup mode="axis" modes={false} task={{ prompt: "Find an angle with $\\operatorname{tr} R = 0$.", target: 0, tolerance: 0.02, on: "trace" }} />
 
-<Exercise kind="number" prompt="Turning $90^\circ$ about the $x$-axis and then $90^\circ$ about the $y$-axis equals one rotation. By how many degrees?" answer={120} tolerance={0.5} hint="Use $\operatorname{tr} R = 1 + 2\cos\theta$; the product matrix has trace 0." explain="The product is a signed permutation matrix with trace 0, so $\cos\theta = -\tfrac12$ and $\theta = 120^\circ$ (about $(1,1,1)/\sqrt3$)." />
+<Exercise kind="number" prompt="Turning $90^\circ$ about the $x$-axis and then $90^\circ$ about the $y$-axis equals one rotation. By how many degrees?" answer={120} tolerance={0.5} hint="Use $\operatorname{tr} R = 1 + 2\cos\theta$; the product matrix has trace 0." explain="The product is a signed permutation matrix with trace 0, so $\cos\theta = -\tfrac12$ and $\theta = 120^\circ$ (about the axis $(1,1,-1)/\sqrt3$)." />
 
-<RotationGroup mode="belt" modes={false} task={{ prompt: "Turn the box $720^\circ$, then untangle the ribbon completely.", target: 1, tolerance: 0.001, on: "untwist" }} />
+<RotationGroup mode="belt" modes={false} task={{ prompt: "Turn the box $720^\\circ$, then untangle the ribbon completely.", target: 1, tolerance: 0.001, on: "untwist" }} />
 
 <Exercise kind="number" prompt="The SU(2) element for a turn by $\theta$ has real part $\cos(\theta/2)$. What is it for a full $360^\circ$ turn?" answer={-1} tolerance={0.001} hint="Half of 360° is 180°." explain="$\cos 180^\circ = -1$: the box looks unchanged, but the quaternion has flipped sign." />
 

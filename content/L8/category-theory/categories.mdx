@@ -29,7 +29,7 @@ Following <M t="f" /> then <M t="g" /> gets you from <M t="A" /> to <M t="D" />.
 
 <Play>
 
-Switch the category. In **two diagonals** the routes land on different arrows <M t="d" /> and <M t="e" />. Turn on **identity loops**: following an identity changes nothing. In **one object** every arrow is a rotation of a triangle.
+This one starts on **two diagonals**: the two routes land on different arrows <M t="d" /> and <M t="e" />. Now switch the category. Turn on **identity loops**: following an identity changes nothing. In **one object** every arrow is a rotation of a triangle.
 
 <CategoryDiagram preset="square-x" />
 
@@ -45,7 +45,7 @@ A **functor** is a map between categories that keeps the arrows' shape: if <M t=
 
 <CategoryDiagram mode="functor" />
 
-A **natural transformation** compares two functors, one arrow per object, so that every square commutes. For lists, "reverse" is natural: reverse then add 1 to each entry equals add 1 then reverse. "Sort" is not — try <M t="x \mapsto -x" />.
+A **natural transformation** compares two functors, one arrow per object, so that every square commutes. For lists, "reverse" is natural: reverse then add 1 to each entry equals add 1 then reverse. "Sort" is not: below, with <M t="x \mapsto -x" /> the two routes give different lists. Try the other maps too.
 
 <CategoryDiagram mode="natural" eta="sort" f="neg" />
 
