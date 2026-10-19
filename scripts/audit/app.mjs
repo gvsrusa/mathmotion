@@ -56,7 +56,7 @@ async function sweepControls(p, scope = "main") {
     }
     await p.waitForTimeout(200);
     if ((await snap()) === before) await p.waitForTimeout(1200); // async renders (workers)
-    if ((await snap()) === before) dead.push((await c.evaluate((e) => (e.getAttribute("aria-label") || e.textContent || "").trim().slice(0, 30))) || tag);
+    if ((await snap()) === before && (await c.getAttribute("aria-pressed").catch(() => null)) !== "true") dead.push((await c.evaluate((e) => (e.getAttribute("aria-label") || e.textContent || "").trim().slice(0, 30))) || tag);
   }
   return { n: ctrls.length, dead };
 }
@@ -227,14 +227,21 @@ await check("playground: typed expressions plot (plotter, surface, field, explai
 });
 await check("gallery: every visual demo mounts without errors", async (p) => {
   await go(p, "/components/");
-  const sections = await p.locator("main section[id]").all();
-  for (const s of sections) await s.evaluate((e) => e.scrollIntoView());
+  const visit = () => p.evaluate(async () => {
+    for (const s of document.querySelectorAll("main section[id]")) {
+      s.scrollIntoView();
+      await new Promise((r) => setTimeout(r, 60));
+    }
+  });
+  await visit();
   await p.waitForTimeout(1500);
-  for (const s of sections) await s.evaluate((e) => e.scrollIntoView());
-  const empty = [];
-  for (const s of sections) if (!(await s.locator("pre").count())) empty.push(await s.getAttribute("id"));
-  ok(sections.length >= 200 && !empty.length, `${sections.length} sections, not mounted: ${empty.slice(0, 5).join(", ")}`);
-  return `${sections.length} demos mounted`;
+  await visit();
+  const [n, empty] = await p.evaluate(() => {
+    const ss = [...document.querySelectorAll("main section[id]")];
+    return [ss.length, ss.filter((s) => !s.querySelector("pre")).map((s) => s.id)];
+  });
+  ok(n >= 200 && !empty.length, `${n} sections, not mounted: ${empty.slice(0, 5).join(", ")}`);
+  return `${n} demos mounted`;
 });
 
 // ---------- offline ----------

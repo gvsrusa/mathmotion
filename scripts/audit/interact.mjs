@@ -115,7 +115,8 @@ async function auditLesson(browser, l) {
         const before = await snapshot(fig);
         await operate(page, c).catch(() => {});
         await page.waitForTimeout(250);
-        if ((await snapshot(fig)) === before) r.dead.push(`fig${fi + 1}: ${await label(c)}`);
+        // an already-selected option (aria-pressed stays true) rightly does nothing when pressed again
+        if ((await snapshot(fig)) === before && (await c.getAttribute("aria-pressed").catch(() => null)) !== "true") r.dead.push(`fig${fi + 1}: ${await label(c)}`);
       }
     }
 

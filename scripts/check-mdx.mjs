@@ -50,6 +50,9 @@ for (const file of files) {
   for (const s of ["Hook", "Play", "See", "NameIt", "Try"]) if (!src.includes(`<${s}>`)) errs.push(`missing <${s}>`);
   const tasks = (src.match(/<Exercise\b/g) ?? []).length + (src.match(/task=\{\{/g) ?? []).length + (src.match(/<DotGroups[^>]*\bflash\b/g) ?? []).length;
   if (tasks < 3) errs.push(`needs ≥3 exercises/tasks (found ${tasks})`);
+  // inside JS expressions ({{ prompt: "…" }}) strings are JS: "\circ" silently becomes "circ"
+  for (const [, k, v] of src.matchAll(/\b(prompt|hint|explain|label|title|say|caption)\s*:\s*"((?:[^"\\\n]|\\.)*)"/g))
+    if (/(^|[^\\])\\[a-zA-Z]/.test(v)) errs.push(`single backslash in JS string ${k}: "${v.slice(0, 40)}" (write \\\\)`);
   if (/\b(obviously|trivially|clearly)\b/i.test(src)) errs.push('banned word ("obviously"/"trivially"/"clearly")');
   if (errs.length) {
     failed++;
