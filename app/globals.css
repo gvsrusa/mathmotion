@@ -113,6 +113,15 @@ body {
 .prose-mm p { max-width: 60ch; line-height: 1.65; }
 .prose-mm p + p { margin-top: 0.75rem; }
 
+/* Lesson blocks rise into place as they scroll in. CSS scroll-driven, so no JS; transform only,
+   so text contrast never dips mid-animation. Browsers without view() timelines just skip it. */
+@supports (animation-timeline: view()) {
+  @keyframes rise { from { transform: translateY(1.5rem) scale(0.98); } }
+  .prose-mm > div { animation: rise linear backwards; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+  [data-motion="reduce"] .prose-mm > div { animation: none; }
+  @media (prefers-reduced-motion: reduce) { :root:not([data-motion="full"]) .prose-mm > div { animation: none; } }
+}
+
 input[type="range"] { accent-color: var(--accent); }
 
 /* Lesson-complete burst (CompleteButton); hidden when motion is reduced. */
