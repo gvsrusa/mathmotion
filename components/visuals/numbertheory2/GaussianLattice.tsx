@@ -16,7 +16,7 @@ export type GaussianLatticeProps = {
   R?: number;
   /** Initially selected point [a, b] (primes mode). */
   z?: [number, number];
-  /** Initial n (squares mode). */
+  /** Initial n (squares mode). The n slider stops below (R + 1)², so every lattice point on the circle is drawn. */
   n?: number;
   /** Highlight the Gaussian primes. */
   showPrimes?: boolean;
@@ -26,6 +26,8 @@ export type GaussianLatticeProps = {
 };
 
 const VW = 400;
+const sq = (v: number) => (v < 0 ? `(−${-v})²` : `${v}²`);
+const sup = (e: number) => String(e).replace(/\d/g, (d) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(d)]);
 
 /**
  * The Gaussian integers ℤ[i] as a square lattice. Gaussian primes glow orange (the pattern has the
@@ -111,7 +113,7 @@ export function GaussianLattice({ mode = "primes", R: R0 = 8, z = [5, 0], n: n0 
               label="n"
               value={n}
               min={1}
-              max={2 * R * R > 100 ? 100 : 2 * R * R}
+              max={Math.min(100, (R + 1) ** 2 - 1)}
               onChange={(v) => {
                 setN(v);
                 announce(`${v}: ${r2(v)} lattice points.`);
@@ -124,7 +126,7 @@ export function GaussianLattice({ mode = "primes", R: R0 = 8, z = [5, 0], n: n0 
                 <p>
                   <span style={{ color: "var(--link-1)" }}>z = {gToString(sel)}</span> ·{" "}
                   <span style={{ color: "var(--link-3)" }}>
-                    N(z) = {sel[0]}² + {sel[1]}² = {N}
+                    N(z) = {sq(sel[0])} + {sq(sel[1])} = {N}
                   </span>
                 </p>
                 <p>
@@ -154,7 +156,7 @@ export function GaussianLattice({ mode = "primes", R: R0 = 8, z = [5, 0], n: n0 
                   {onCircle.length ? `e.g. ${n} = ${Math.abs(onCircle[0][0])}² + ${Math.abs(onCircle[0][1])}²` : `${n} is not a sum of two squares`}
                 </p>
                 <p className="text-muted">
-                  {n} = {nFac.map(([p, e]) => `${p}${e > 1 ? `^${e}` : ""}${p % 4 === 3 ? "₃" : ""}`).join(" · ") || "1"} ·{" "}
+                  {n} = {nFac.map(([p, e]) => `${p}${e > 1 ? sup(e) : ""}`).join(" · ") || "1"} ·{" "}
                   {sumOk ? "every prime ≡ 3 (mod 4) has an even power ✓" : "a prime ≡ 3 (mod 4) has an odd power ✗"}
                 </p>
               </>

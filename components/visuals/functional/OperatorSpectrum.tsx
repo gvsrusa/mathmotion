@@ -139,7 +139,7 @@ function MatrixMode({ m0, task }: { m0: number[][]; task?: OperatorSpectrumProps
         <path d={pth(img)} fill="var(--accent)" fillOpacity={0.12} stroke="var(--accent)" strokeWidth={iL.on ? 5 : 2.5} {...(iL.props as React.SVGProps<SVGPathElement>)} data-link-el="image" />
         {arrowEl(X(0), Y(0), X(v[0]), Y(v[1]), "var(--link-1)")}
         {arrowEl(X(0), Y(0), X(Av[0]), Y(Av[1]), "var(--accent)", 3)}
-        <text x={6} y={14} fontSize={11} fill="var(--muted)" className="font-mono">x ↦ Ax</text>
+        <text x={6} y={14} fontSize={13} fill="var(--muted)" className="font-mono">x ↦ Ax</text>
         </g>
         {/* complex plane */}
         <rect x={200} y={0} width={200} height={200} fill="none" stroke="var(--line)" />
@@ -151,7 +151,7 @@ function MatrixMode({ m0, task }: { m0: number[][]; task?: OperatorSpectrumProps
         {ls.map((l, i) => (
           <circle key={i} cx={CX(l[0])} cy={CY(l[1])} r={eL.on ? 8 : 6} fill="var(--link-3)" stroke="var(--surface)" strokeWidth={2} {...(eL.props as React.SVGProps<SVGCircleElement>)} data-link-el="eig" />
         ))}
-        <text x={206} y={14} fontSize={11} fill="var(--muted)" className="font-mono">spectrum in ℂ</text>
+        <text x={206} y={14} fontSize={13} fill="var(--muted)" className="font-mono">spectrum in ℂ</text>
       </svg>
       <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3">
         <div className="flex flex-wrap gap-2" role="group" aria-label="Preset matrix">
@@ -182,9 +182,12 @@ function ShiftMode({ l0, task }: { l0: number; task?: OperatorSpectrumProps["tas
   const [lam, setLam] = useState(l0);
   const nsq = geomNormSq(lam);
   const sL = useLink("spectrum");
-  const value = task?.on === "normsq" ? nsq : lam;
+  // an infinite norm² means (1, λ, λ², …) is not in ℓ², so it is not an eigenvector: never counts
+  const value = task?.on === "normsq" ? (Number.isFinite(nsq) ? nsq : -1) : lam;
   const done = useTask(task, value);
+  // x keeps every entry (shifting right never drops one), so ‖Sx‖ = ‖x‖; only the first N are drawn
   const norm = Math.sqrt(x.reduce((s, v) => s + v * v, 0));
+  const shown = Array.from({ length: N }, (_, i) => x[i] ?? 0);
   const bars = (vals: number[], y0: number, color: string, h = 40) =>
     vals.map((v, i) => (
       <rect key={i} x={14 + i * 26} y={v >= 0 ? y0 - Math.min(1.2, v) * h : y0} width={18} height={Math.min(1.2, Math.abs(v)) * h} fill={color} fillOpacity={0.85} />
@@ -196,11 +199,11 @@ function ShiftMode({ l0, task }: { l0: number; task?: OperatorSpectrumProps["tas
       <TaskBanner task={task} done={done} />
       <div className="grid items-center gap-3 md:grid-cols-[3fr_2fr]">
         <svg viewBox="0 0 380 210" className="mx-auto block w-full max-w-xl" role="img" aria-label={desc}>
-          <text x={4} y={12} fontSize={11} fill="var(--muted)" className="font-mono">x = (x₀, x₁, x₂, …)  ‖x‖ = {fmt(norm, 3)}</text>
+          <text x={4} y={12} fontSize={13} fill="var(--muted)" className="font-mono">x = (x₀, x₁, x₂, …)  ‖x‖ = {fmt(norm, 3)}{x.slice(N).some((v) => v !== 0) ? " (more →)" : ""}</text>
           <line x1={10} x2={375} y1={70} y2={70} stroke="var(--line)" />
-          {bars(x, 70, "var(--link-1)")}
-          {x.map((_, i) => <text key={i} x={23 + i * 26} y={84} fontSize={9} textAnchor="middle" fill="var(--muted)" className="font-mono">{i}</text>)}
-          <text x={4} y={108} fontSize={11} fill="var(--muted)" className="font-mono">(1, λ, λ², …): S* shifts it to λ·itself</text>
+          {bars(shown, 70, "var(--link-1)")}
+          {shown.map((_, i) => <text key={i} x={23 + i * 26} y={84} fontSize={12} textAnchor="middle" fill="var(--muted)" className="font-mono">{i}</text>)}
+          <text x={4} y={108} fontSize={13} fill="var(--muted)" className="font-mono">(1, λ, λ², …): S* shifts it to λ·itself</text>
           <line x1={10} x2={375} y1={170} y2={170} stroke="var(--line)" />
           {bars(geo, 170, Math.abs(lam) < 1 ? "var(--accent)" : "var(--bad)")}
         </svg>
@@ -215,8 +218,8 @@ function ShiftMode({ l0, task }: { l0: number; task?: OperatorSpectrumProps["tas
         </svg>
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3">
-        <Button onClick={() => setX((v) => [0, ...v.slice(0, N - 1)])}>S: shift right →</Button>
-        <Button onClick={() => setX((v) => [...v.slice(1), 0])}>S*: shift left ←</Button>
+        <Button onClick={() => setX((v) => [0, ...v])}>S: shift right →</Button>
+        <Button onClick={() => setX((v) => v.slice(1))}>S*: shift left ←</Button>
         <Button onClick={() => setX(Array.from({ length: N }, (_, i) => (i < 4 ? [1, 0.8, 0.5, 0.3][i] : 0)))}>↺ reset</Button>
         <Slider label="λ" value={lam} min={-1.2} max={1.2} step={0.02} onChange={setLam} format={(v) => fmt(v)} color="var(--accent)" />
         <p className="w-full font-mono text-sm" aria-live="polite">
@@ -255,7 +258,7 @@ function LaplacianMode({ n0, k0, task }: { n0: number; k0: number; task?: Operat
         <circle cx={px(Math.PI)} cy={py(0)} r={4} fill="var(--ink)" />
       </svg>
       <svg viewBox={`0 0 ${W} 135`} className="mx-auto mt-1 block w-full max-w-xl" role="img" aria-label={desc}>
-        <text x={4} y={12} fontSize={11} fill="var(--muted)" className="font-mono">eigenvalues λ₁ … λ{sub(KM)} (dots) vs k² (curve)</text>
+        <text x={4} y={12} fontSize={13} fill="var(--muted)" className="font-mono">eigenvalues λ₁ … λ{sub(KM)} (dots) vs k² (curve)</text>
         <line x1={14} x2={W - 6} y1={120} y2={120} stroke="var(--line)" />
         <path d={Array.from({ length: 101 }, (_, i) => { const j = 0.5 + (i / 100) * KM; return `${i ? "L" : "M"}${ex(j).toFixed(1)},${ey(Math.min(lamMax, j * j)).toFixed(1)}`; }).join("")} fill="none" stroke="var(--link-1)" strokeWidth={kL.on ? 4 : 1.8} {...(kL.props as React.SVGProps<SVGPathElement>)} data-link-el="k2" />
         <g {...(sL.props as React.SVGProps<SVGGElement>)} data-link-el="spectrum">
@@ -288,18 +291,18 @@ function CompactMode({ task }: { task?: OperatorSpectrumProps["task"] }) {
     <>
       <TaskBanner task={task} done={done} />
       <svg viewBox="0 0 380 190" className="mx-auto block w-full max-w-xl" role="img" aria-label={desc}>
-        <text x={4} y={12} fontSize={11} fill="var(--muted)" className="font-mono">length of T·eₖ for k = 1 … {N}</text>
+        <text x={4} y={12} fontSize={13} fill="var(--muted)" className="font-mono">length of T·eₖ for k = 1 … {N}</text>
         <line x1={10} x2={375} y1={110} y2={110} stroke="var(--line)" />
         {vals.map((v, i) => <rect key={i} x={14 + i * 26} y={110 - v * 85} width={18} height={v * 85} fill={i + 1 === k ? "var(--accent)" : "var(--link-1)"} fillOpacity={0.85} />)}
-        {vals.map((_, i) => <text key={i} x={23 + i * 26} y={123} fontSize={9} textAnchor="middle" fill="var(--muted)" className="font-mono">{i + 1}</text>)}
-        <text x={4} y={148} fontSize={11} fill="var(--muted)" className="font-mono">spectrum on [0, 1]</text>
+        {vals.map((_, i) => <text key={i} x={23 + i * 26} y={123} fontSize={12} textAnchor="middle" fill="var(--muted)" className="font-mono">{i + 1}</text>)}
+        <text x={4} y={148} fontSize={13} fill="var(--muted)" className="font-mono">spectrum on [0, 1]</text>
         <line x1={20} x2={360} y1={170} y2={170} stroke="var(--line)" />
         <g {...(sL.props as React.SVGProps<SVGGElement>)} data-link-el="spectrum">
           {(op === "diag" ? Array.from({ length: 60 }, (_, i) => 1 / (i + 1)) : [1]).map((l, i) => <circle key={i} cx={20 + l * 340} cy={170} r={op === "id" ? 7 : 3.5} fill="var(--link-2)" fillOpacity={0.9} />)}
           {op === "diag" && <circle cx={20} cy={170} r={4} fill="none" stroke="var(--ink)" strokeWidth={1.5} />}
         </g>
-        <text x={20} y={186} fontSize={9} textAnchor="middle" fill="var(--muted)" className="font-mono">0</text>
-        <text x={360} y={186} fontSize={9} textAnchor="middle" fill="var(--muted)" className="font-mono">1</text>
+        <text x={20} y={186} fontSize={12} textAnchor="middle" fill="var(--muted)" className="font-mono">0</text>
+        <text x={360} y={186} fontSize={12} textAnchor="middle" fill="var(--muted)" className="font-mono">1</text>
       </svg>
       <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3">
         <div className="flex flex-wrap gap-2" role="group" aria-label="Operator">

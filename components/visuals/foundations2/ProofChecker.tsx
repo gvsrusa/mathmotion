@@ -123,7 +123,7 @@ export function ProofChecker({ puzzles, start, showTerm = true, showModels = tru
                 key={tacName(t)}
                 type="button"
                 onClick={() => run(t)}
-                className="rounded-lg border border-line px-2.5 py-1 font-mono text-sm hover:border-accent"
+                className="min-h-11 rounded-lg border border-line px-2.5 py-1 font-mono text-sm hover:border-accent"
               >
                 {tacName(t)}
               </button>

@@ -170,10 +170,10 @@ export function BanachTarski({ depth: d0 = 5, assembled = false, title, task }: 
         </text>
         {panel(100, 308, 0.4, ["a", "A"], { piece: "A", t: T1, c: [2 * L0, 0] }, 1)}
         {panel(300, 308, 0.4, ["b", "B"], { piece: "B", t: T2, c: [0, -2 * L0] }, 2)}
-        <text x={100} y={400} textAnchor="middle" fontSize={13} fill={t1 >= 1 ? "var(--ok)" : "var(--muted)"} className="font-mono">
+        <text x={100} y={400} textAnchor="middle" fontSize={15} fill={t1 >= 1 ? "var(--ok)" : "var(--muted)"} className="font-mono">
           {t1 >= 1 ? "= F₂ ✓" : t1 > 0 ? "sliding…" : "press play"}
         </text>
-        <text x={300} y={400} textAnchor="middle" fontSize={13} fill={t2 >= 1 ? "var(--ok)" : "var(--muted)"} className="font-mono">
+        <text x={300} y={400} textAnchor="middle" fontSize={15} fill={t2 >= 1 ? "var(--ok)" : "var(--muted)"} className="font-mono">
           {t2 >= 1 ? "= F₂ ✓" : t2 > 0 ? "sliding…" : "waiting"}
         </text>
       </svg>

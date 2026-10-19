@@ -220,7 +220,7 @@ export function PrimeStaircase({ xmax: X0 = 100, explicit = false, zeros: z0 = 0
         <svg viewBox={`0 0 ${VW} 60`} className="mx-auto w-full max-w-xl select-none" role="img" aria-label={`Wave contributed by the zero at height ${ZETA_ZEROS[nz - 1].toFixed(2)}`}>
           <line x1={PAD} x2={VW - 8} y1={30} y2={30} stroke="var(--line)" />
           <path d={strip} fill="none" stroke="var(--link-3)" strokeWidth={1.5} {...L.zeros.props} />
-          <text x={PAD} y={12} fontSize={12} fill="var(--muted)" className="font-mono">
+          <text x={PAD} y={13} fontSize={13} fill="var(--muted)" className="font-mono">
             wave of zero #{nz}: ρ = ½ + {ZETA_ZEROS[nz - 1].toFixed(3)}i
           </text>
         </svg>

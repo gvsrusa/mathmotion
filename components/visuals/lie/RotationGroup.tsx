@@ -58,7 +58,7 @@ function Axes({ c, L = 1.5 }: { c: Cam; L?: number }) {
       {([[L, 0, 0, "x"], [0, L, 0, "y"], [0, 0, L, "z"]] as [number, number, number, string][]).map(([x, y, z, n]) => (
         <g key={n}>
           <Curve3 c={c} pts={[[0, 0, 0], [x, y, z]]} color="var(--line)" width={1.2} />
-          <Label3 c={c} at={[x * 1.08, y * 1.08, z * 1.08]} color="var(--muted)" size={12}>{n}</Label3>
+          <Label3 c={c} at={[x * 1.08, y * 1.08, z * 1.08]} color="var(--muted)" size={14}>{n}</Label3>
         </g>
       ))}
     </g>
@@ -78,7 +78,7 @@ const Mat = ({ M, name }: { M: number[][]; name?: string }) => (
  * The rotation group SO(3) and its double cover SU(2). Axis mode: an axis (yellow) and angle θ give
  * a rotation matrix R (trace 1 + 2cos θ); the coloured box shows the result over a dashed ghost of the
  * start. Commute mode: A = 90° about x, B = 90° about y; "A then B" (BA) and "B then A" (AB) end in
- * different poses — rotations do not commute; BA is 120° about (1, 1, 1)/√3. Belt mode: a box tied to
+ * different poses — rotations do not commute; BA is 120° about (1, 1, −1)/√3. Belt mode: a box tied to
  * a wall by a ribbon; turn it 360° and the ribbon is twisted (SU(2) element q = −1), turn 720° (q = +1)
  * and the two sliders untangle it without moving the box — π₁(SO(3)) = ℤ/2. Exp mode: X = [ω]ₓ ∈ so(3)
  * generates the one-parameter group exp(tX); a point travels a circle with velocity Xp = ω × p.
@@ -142,7 +142,7 @@ export function RotationGroup({ title, mode: mode0 = "axis", modes = true, axis 
           <Box c={cam} R={R} />
         </g>
         <Curve3 c={cam} pts={[[-n[0] * 1.6, -n[1] * 1.6, -n[2] * 1.6], [n[0] * 1.6, n[1] * 1.6, n[2] * 1.6]]} color="var(--link-3)" width={axL.on ? 5 : 2.5} link="axis" />
-        <Label3 c={cam} at={[n[0] * 1.75, n[1] * 1.75, n[2] * 1.75]} color="var(--link-3)">n</Label3>
+        <Label3 c={cam} at={[n[0] * 1.75, n[1] * 1.75, n[2] * 1.75]} color="var(--link-3)" size={15}>n</Label3>
       </>
     );
     controls = (
@@ -216,7 +216,7 @@ export function RotationGroup({ title, mode: mode0 = "axis", modes = true, axis 
     scene = (
       <>
         <path d={facePath(cam, [[-1.75, -0.9, -0.9], [-1.75, 0.9, -0.9], [-1.75, 0.9, 0.9], [-1.75, -0.9, 0.9]])} fill="var(--muted)" fillOpacity={0.25} stroke="var(--muted)" />
-        <Label3 c={cam} at={[-1.75, 0, 1.05]} color="var(--muted)" size={12}>wall</Label3>
+        <Label3 c={cam} at={[-1.75, 0, 1.05]} color="var(--muted)" size={14}>wall</Label3>
         {quads.map((qd, i) => (
           <path key={i} d={qd.d} fill={qd.up ? "var(--link-4)" : "var(--link-1)"} fillOpacity={0.8} stroke="var(--surface)" strokeWidth={0.5} />
         ))}
@@ -227,8 +227,16 @@ export function RotationGroup({ title, mode: mode0 = "axis", modes = true, axis 
       <>
         <PlayButton playing={playing} onToggle={() => { if (belt >= 720) { setBelt(0); setLam(0); setMu(0); } setPlaying((p) => !p); }} />
         <Slider label="turn box" value={Math.round(belt)} min={0} max={720} step={5} onChange={(v) => { setPlaying(false); setBelt(v); if (v < 720) { setLam(0); setMu(0); } if (v === 360) announce("One full turn: the ribbon has a twist that will not come out"); }} format={(v) => `${v}°`} />
-        <Slider label="untangle 1" value={beltOn ? lam : 0} min={0} max={1} step={0.01} onChange={(v) => { if (beltOn) setLam(v); }} format={(v) => (beltOn ? fmt(v) : "—")} />
-        <Slider label="untangle 2" value={beltOn && lam >= 0.999 ? mu : 0} min={0} max={1} step={0.01} onChange={(v) => { if (beltOn && lam >= 0.999) { setMu(v); if (v === 1) announce("Untangled! Two full turns are the same as none"); } }} format={(v) => (beltOn && lam >= 0.999 ? fmt(v) : "—")} />
+        {beltOn ? (
+          <Slider label="untangle 1" value={lam} min={0} max={1} step={0.01} onChange={setLam} format={(v) => fmt(v)} />
+        ) : (
+          <span className="text-sm text-muted">untangle 1: turn the box to 720° first</span>
+        )}
+        {beltOn && lam >= 0.999 ? (
+          <Slider label="untangle 2" value={mu} min={0} max={1} step={0.01} onChange={(v) => { setMu(v); if (v === 1) announce("Untangled! Two full turns are the same as none"); }} format={(v) => fmt(v)} />
+        ) : (
+          <span className="text-sm text-muted">untangle 2: finish untangle 1 first</span>
+        )}
       </>
     );
     readout = (

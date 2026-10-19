@@ -28,7 +28,7 @@ At every point a curve has one circle that hugs it better than any other. Where 
 
 <Play>
 
-Pick a curve and slide the point along it (or drag on the picture). The yellow graph underneath shows how sharp the bend is.
+Pick a curve, then drag the **t** slider to move the point along it (or drag on the picture). The yellow graph underneath shows how sharp the bend is.
 
 <OsculatingCircle preset="ellipse" />
 
@@ -40,7 +40,7 @@ Think of driving: the circle is the path you would follow if you froze the steer
 
 <See>
 
-The **curvature** <M t="\kappa" /> is one over the kissing circle's radius: a circle of radius 2 has <M t="\kappa = \tfrac12" />, a straight line has <M t="\kappa = 0" />. It is also how fast the tangent arrow <M t="T" /> turns per unit length.
+The **curvature** <M t="\kappa" /> is one over the kissing circle's radius: a circle of radius 2 has <M t="\kappa = \tfrac12" />, a straight line has <M t="\kappa = 0" />. For a flat curve <M t="\kappa" /> also gets a sign: + where the curve turns left, − where it turns right. It is also how fast the tangent arrow <M t="T" /> turns per unit length.
 
 A curve in space can also twist out of its plane. The **Frenet frame** <M t="T, N, B" /> rides along it: <M t="\kappa" /> measures bending, the torsion <M t="\tau" /> measures twisting.
 
@@ -64,7 +64,9 @@ Red regions (<M t="K > 0" />) curve the same way in every direction, like a bowl
 
 **Surfaces.** For <M t="X(u,v)" /> with unit normal <M t="n" />, the first fundamental form is <M t="E = X_u\cdot X_u,\ F = X_u\cdot X_v,\ G = X_v \cdot X_v" />, the second <M t="L = X_{uu}\cdot n,\ M = X_{uv}\cdot n,\ N = X_{vv}\cdot n" />. Then
 
-<M display t="K = \frac{LN - M^2}{EG - F^2}, \qquad H = \frac{EN - 2FM + GL}{2(EG - F^2)}" />
+<M display t="K = \frac{LN - M^2}{EG - F^2}," />
+
+<M display t="H = \frac{EN - 2FM + GL}{2(EG - F^2)}" />
 
 and <M t="k_{1,2} = H \pm \sqrt{H^2 - K}" />. Euler's theorem: the normal curvature in the direction at angle <M t="\theta" /> from the first principal direction is <M t="k_1\cos^2\theta + k_2\sin^2\theta" /> (do Carmo §3-2). Equivalently <M t="K" /> is the Jacobian determinant of the Gauss map <M t="n : S \to S^2" />.
 
@@ -77,7 +79,7 @@ and <M t="k_{1,2} = H \pm \sqrt{H^2 - K}" />. Euler's theorem: the normal curvat
 **Curvature of a curve.** The kissing (osculating) circle has radius <M t="R" />, and
 
 <LinkedFormula
-  tex="[[kappa: \kappa]] = \frac{1}{[[radius: R]]} = \frac{x'y'' - y'x''}{\left(x'^2 + y'^2\right)^{3/2}}"
+  tex="\begin{aligned} [[kappa: \kappa]] &= \frac{x'y'' - y'x''}{\left(x'^2 + y'^2\right)^{3/2}} \\ [[radius: R]] &= \frac{1}{|\kappa|} \end{aligned}"
   links={{ kappa: { c: 3, label: "κ — curvature (yellow graph)" }, radius: { c: 4, label: "R — radius of the kissing circle" } }}
 />
 
@@ -87,7 +89,7 @@ and <M t="k_{1,2} = H \pm \sqrt{H^2 - K}" />. Euler's theorem: the normal curvat
 
 <LinkedFormula
   tex="[[K: K]] = [[k1: k_1]] \cdot [[k2: k_2]]"
-  links={{ K: { c: 5, label: "K — Gaussian curvature" }, k1: { c: 2, label: "k₁ — most-bent direction" }, k2: { c: 4, label: "k₂ — least-bent direction" } }}
+  links={{ K: { c: 5, label: "K — Gaussian curvature" }, k1: { c: 2, label: "k₁ — largest curvature of a slice" }, k2: { c: 4, label: "k₂ — smallest curvature of a slice" } }}
 />
 
 <ParametricSurface3D preset="torus" presets={false} title="Torus: bowl outside, saddle inside" />
@@ -106,6 +108,6 @@ and <M t="k_{1,2} = H \pm \sqrt{H^2 - K}" />. Euler's theorem: the normal curvat
 
 <Exercise kind="choice" prompt="On a horse saddle (or a Pringle), what is the sign of the Gaussian curvature at the centre?" choices={["Positive", "Zero", "Negative"]} answer={2} hint="One direction curves up, the other curves down." explain="$k_1 > 0$ and $k_2 < 0$, so $K = k_1 k_2 < 0$." />
 
-<ParametricSurface3D preset="torus" presets={false} sizeSlider={false} task={{ prompt: "Move the probe to a bowl-like part of the torus: make $K \\ge 0.3$.", atLeast: 0.3, on: "K" }} />
+<ParametricSurface3D preset="torus" presets={false} sizeSlider={false} task={{ prompt: "Use the **u** slider to move the probe to a bowl-like part of the torus: make $K \\ge 0.3$.", atLeast: 0.3, on: "K" }} />
 
 </Try>

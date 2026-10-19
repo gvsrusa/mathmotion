@@ -66,7 +66,7 @@ With 50 zeros the yellow curve already jumps near every prime up to 100. With in
 
 <PrimeStaircase xmax={100} explicit zeros={20} curves={["li", "xlog"]} title="Hover a symbol" />
 
-Here <M t="\sim" /> means the ratio tends to 1, <M t="\mu" /> is the Möbius function, and the sum runs over the non-trivial zeros <M t="\rho" /> of <M t="\zeta" />, paired with their conjugates.
+Here <M t="\sim" /> means the ratio tends to 1, <M t="\mu" /> is the Möbius function, and <M t="\sum_\rho" /> runs over the non-trivial zeros <M t="\rho" /> of <M t="\zeta" />, paired with their conjugates. The pink **R(x)** button draws Riemann's <M t="R(x) = \sum_{n} \frac{\mu(n)}{n} \operatorname{li}(x^{1/n})" />: roughly the formula with every zero wave left out.
 
 <Depth level="rigorous">
 
@@ -80,9 +80,9 @@ Here <M t="\sim" /> means the ratio tends to 1, <M t="\mu" /> is the Möbius fun
 
 <Exercise kind="number" prompt="How many primes are there up to $100$? That is, $\pi(100) = ?$" answer={25} hint="Read the height of the staircase at $x = 100$." explain="$2, 3, 5, 7, 11, \dots, 89, 97$: there are $25$." />
 
-<Exercise kind="number" prompt="Estimate $\pi(1000)$ by $x/\ln x$ at $x = 1000$. (one decimal)" answer={144.8} tolerance={0.2} hint="$\ln 1000 \approx 6.9078$." explain="$1000 / 6.9078 \approx 144.8$. The truth is $168$; $\operatorname{Li}(1000) \approx 176.6$ is closer in relative terms as $x$ grows." />
+<Exercise kind="number" prompt="Estimate $\pi(1000)$ by $x/\ln x$ at $x = 1000$. (one decimal)" answer={144.8} tolerance={0.2} hint="$\ln 1000 \approx 6.9078$." explain="$1000 / 6.9078 \approx 144.8$. The truth is $168$; $\operatorname{Li}(1000) \approx 176.6$ is much closer, and stays relatively closer as $x$ grows." />
 
-<PrimeStaircase xmax={1000} curves={["li"]} x={302.5} task={{ on: "pi", prompt: "Move the probe to a spot where $\\pi(x) = 100$ (the 100th prime is just below it).", target: 100 }} />
+<PrimeStaircase xmax={1000} curves={["li"]} x={302.5} task={{ on: "pi", prompt: "Slide $x$ until the staircase height is $\\pi(x) = 100$: you have just passed the 100th prime.", target: 100 }} />
 
 <PrimeStaircase xmax={100} explicit zeros={0} curves={[]} task={{ on: "zeros", prompt: "Add at least $30$ zeta zeros and watch the curve lock onto the steps.", atLeast: 30 }} />
 

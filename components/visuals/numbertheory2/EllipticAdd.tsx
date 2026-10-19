@@ -5,18 +5,7 @@ import { useMemo, useState } from "react";
 import { Frame, Slider, Button, PlayButton, useRaf, fmt } from "../shared";
 import { Grid, scale } from "../limits/plot";
 import { Handle, Choice } from "./svgkit";
-import {
-  ecAddDetail,
-  ecAddMod,
-  ecDiscriminant,
-  ecMultiplesMod,
-  ecPointsMod,
-  ecRhs,
-  ecSmoothMod,
-  marchingSquares,
-  mod,
-  type ECPoint,
-} from "@/lib/math/algebraicgeo";
+import { ecAddDetail, ecAddMod, ecDiscriminant, ecMultiplesMod, ecPointsMod, ecRhs, ecSmoothMod, marchingSquares, mod, type ECPoint } from "@/lib/math/algebraicgeo";
 import { TaskBanner, useTask, type TaskSpec } from "@/components/lesson/Task";
 import { useLink } from "@/components/lesson/LessonContext";
 import { useAnnounce, useReducedMotion } from "@/components/ui/Providers";
@@ -45,6 +34,9 @@ const PRIMES = [5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67
 const VW = 400;
 const VH = 400;
 type Pt = { x: number; s: 1 | -1 };
+const sub = (n: number) => String(n).replace(/\d/g, (d) => "₀₁₂₃₄₅₆₇₈₉"[Number(d)]);
+/** Dark outline behind point labels so they stay readable where they cross the curve. */
+const halo = { stroke: "var(--surface)", strokeWidth: 4, paintOrder: "stroke" } as const;
 
 /**
  * The group law on an elliptic curve y² = x³ + ax + b. Real mode: drag P and Q along the curve; the
@@ -76,7 +68,10 @@ export function EllipticAdd({ a: a0 = -1, b: b0 = 1, mode = "both", px = -1, qx 
   const Lt = useLink("third");
   const Ls = useLink("sum");
 
-  const box = { x: [-3, 3] as [number, number], y: [-4, 4] as [number, number] };
+  const box = {
+    x: [-3, 3] as [number, number],
+    y: [-4, 4] as [number, number],
+  };
   const s = scale(box, VW, VH);
   const curvePath = useMemo(
     () =>
@@ -159,8 +154,7 @@ export function EllipticAdd({ a: a0 = -1, b: b0 = 1, mode = "both", px = -1, qx 
   const mult = useMemo(() => (pickOk && smoothP ? ecMultiplesMod(ai, p, pickOk) : []), [pickOk, ai, p, smoothP]);
   const order = pickOk ? mult.length : NaN;
 
-  const value =
-    task?.on === "count" ? count : task?.on === "order" ? order : task?.on === "multiple" ? k : task?.on === "p" ? p : det.sum ? det.sum[0] : NaN;
+  const value = task?.on === "count" ? count : task?.on === "order" ? order : task?.on === "multiple" ? k : task?.on === "p" ? p : det.sum ? det.sum[0] : NaN;
   const done = useTask(task, value);
 
   const ptStr = (X: ECPoint) => (X ? `(${fmt(X[0])}, ${fmt(X[1])})` : "O");
@@ -171,7 +165,12 @@ export function EllipticAdd({ a: a0 = -1, b: b0 = 1, mode = "both", px = -1, qx 
     }
     const m = det.slope;
     const c = PP![1] - m * PP![0];
-    return { x1: s.sx(-3), y1: s.sy(m * -3 + c), x2: s.sx(3), y2: s.sy(m * 3 + c) };
+    return {
+      x1: s.sx(-3),
+      y1: s.sy(m * -3 + c),
+      x2: s.sx(3),
+      y2: s.sy(m * 3 + c),
+    };
   };
 
   const real = (
@@ -190,7 +189,7 @@ export function EllipticAdd({ a: a0 = -1, b: b0 = 1, mode = "both", px = -1, qx 
               M ? (
                 <g key={i}>
                   <circle cx={s.sx(M[0])} cy={s.sy(M[1])} r={4} fill="var(--link-5)" fillOpacity={0.6} />
-                  <text x={s.sx(M[0]) + 6} y={s.sy(M[1]) - 6} fontSize={13} fill="var(--accent)" className="font-mono">
+                  <text x={s.sx(M[0]) + 6} y={s.sy(M[1]) - 6} fontSize={13} fill="var(--accent)" className="font-mono" {...halo}>
                     {i + 1}P
                   </text>
                 </g>
@@ -198,13 +197,18 @@ export function EllipticAdd({ a: a0 = -1, b: b0 = 1, mode = "both", px = -1, qx 
             )}
           {st >= 1 && PP && <line {...lineEnds()} stroke="var(--link-3)" strokeWidth={Ll.on ? 4 : 2.5} strokeDasharray={det.slope === null ? "6 5" : undefined} {...Ll.props} />}
           {st >= 2 && det.third && (
-            <circle cx={s.sx(det.third[0])} cy={s.sy(det.third[1])} r={Lt.on ? 9 : 7} fill="none" stroke="var(--link-4)" strokeWidth={3} {...Lt.props} />
+            <g {...Lt.props}>
+              <circle cx={s.sx(det.third[0])} cy={s.sy(det.third[1])} r={Lt.on ? 9 : 7} fill="none" stroke="var(--link-4)" strokeWidth={3} />
+              <text x={s.sx(det.third[0]) + 10} y={s.sy(det.third[1]) - 10} fontSize={15} fill="var(--link-4)" className="font-mono" aria-hidden {...halo}>
+                R*
+              </text>
+            </g>
           )}
           {st >= 3 && det.sum && det.third && (
             <>
               <line x1={s.sx(det.third[0])} y1={s.sy(det.third[1])} x2={s.sx(det.sum[0])} y2={s.sy(det.sum[1])} stroke="var(--link-4)" strokeDasharray="4 4" strokeWidth={2} />
               <circle cx={s.sx(det.sum[0])} cy={s.sy(det.sum[1])} r={Ls.on ? 10 : 8} fill="var(--accent)" stroke="var(--surface)" strokeWidth={2} {...Ls.props} />
-              <text x={s.sx(det.sum[0]) + 10} y={s.sy(det.sum[1]) + 18} fontSize={15} fill="var(--accent)" className="font-mono">
+              <text x={s.sx(det.sum[0]) + 10} y={s.sy(det.sum[1]) + 18} fontSize={15} fill="var(--accent)" className="font-mono" {...halo}>
                 {dbl ? "2P" : "P+Q"}
               </text>
             </>
@@ -261,7 +265,7 @@ export function EllipticAdd({ a: a0 = -1, b: b0 = 1, mode = "both", px = -1, qx 
     <svg viewBox={`0 0 ${VW} ${VW}`} className="mx-auto w-full max-w-md select-none" role="group" aria-label={`Points of the curve over the field with ${p} elements`}>
       <rect x={20} y={20} width={p * C} height={p * C} fill="none" stroke="var(--line)" />
       {[0, Math.floor(p / 2), p - 1].map((t) => (
-        <g key={t} aria-hidden fontSize={12} fill="var(--muted)" className="font-mono">
+        <g key={t} aria-hidden fontSize={14} fill="var(--muted)" className="font-mono">
           <text x={20 + (t + 0.5) * C} y={20 + p * C + 14} textAnchor="middle">
             {t}
           </text>
@@ -315,7 +319,7 @@ export function EllipticAdd({ a: a0 = -1, b: b0 = 1, mode = "both", px = -1, qx 
 
   return (
     <Frame
-      title={title ?? (view === "real" ? "Chord-and-tangent addition" : `The same curve over 𝔽${p}`)}
+      title={title ?? (view === "real" ? "Chord-and-tangent addition" : `The same curve over 𝔽${sub(p)}`)}
       desc={
         view === "real"
           ? `y² = x³ + ${fmt(a)}x + ${fmt(b)}. P = ${ptStr(PP)}, Q = ${ptStr(QQ)}, P + Q = ${ptStr(det.sum)}.`
@@ -334,8 +338,13 @@ export function EllipticAdd({ a: a0 = -1, b: b0 = 1, mode = "both", px = -1, qx 
               onChange={setView}
             />
           )}
-          <Slider label="a" value={a} min={-4} max={4} step={view === "real" ? 0.1 : 1} onChange={(v) => setA(view === "real" ? v : Math.round(v))} format={(v) => fmt(v, 1)} />
-          <Slider label="b" value={b} min={-4} max={4} step={view === "real" ? 0.1 : 1} onChange={(v) => setB(view === "real" ? v : Math.round(v))} format={(v) => fmt(v, 1)} />
+          {/* a "count" task is about one fixed curve: changing a, b would let #E be hit with another curve */}
+          {task?.on !== "count" && (
+            <>
+              <Slider label="a" value={a} min={-4} max={4} step={view === "real" ? 0.1 : 1} onChange={(v) => setA(view === "real" ? v : Math.round(v))} format={(v) => fmt(v, 1)} />
+              <Slider label="b" value={b} min={-4} max={4} step={view === "real" ? 0.1 : 1} onChange={(v) => setB(view === "real" ? v : Math.round(v))} format={(v) => fmt(v, 1)} />
+            </>
+          )}
           {view === "real" ? (
             <>
               <Button pressed={dbl} onClick={() => setDbl((d) => !d)}>
@@ -368,13 +377,15 @@ export function EllipticAdd({ a: a0 = -1, b: b0 = 1, mode = "both", px = -1, qx 
                   <span className="text-bad">4a³ + 27b² ≡ 0 (mod {p}): singular, pick other a, b</span>
                 ) : (
                   <>
-                    <span className="text-accent">#E = {pts.length} + 1 (for O) = {count}</span>
+                    <span className="text-accent">
+                      #E = {pts.length} + 1 (for O) = {count}
+                    </span>
                     <span className="text-muted">
                       {" "}
                       · p + 1 = {p + 1} · Hasse: |{count} − {p + 1}| = {Math.abs(count - p - 1)} ≤ 2√{p} ≈ {fmt(2 * Math.sqrt(p), 1)}
                     </span>
                     <span className="block text-muted">
-                      y² ≡ x³ {mod(ai, p) ? `+ ${mod(ai, p)}x ` : ""}+ {mod(bi, p)} (mod {p}).{" "}
+                      y² ≡ x³ {mod(ai, p) ? `+ ${mod(ai, p) === 1 ? "" : mod(ai, p)}x ` : ""}+ {mod(bi, p)} (mod {p}).{" "}
                       {pickOk ? (
                         <>
                           P = ({pickOk[0]}, {pickOk[1]}) has <span className="text-accent">order {order}</span> (which divides {count}).
@@ -400,7 +411,8 @@ export function EllipticAdd({ a: a0 = -1, b: b0 = 1, mode = "both", px = -1, qx 
               )}
               {pickOk && smoothP && (
                 <span className="font-mono text-sm text-muted">
-                  P + P = {(() => {
+                  P + P ={" "}
+                  {(() => {
                     const D = ecAddMod(ai, p, pickOk, pickOk);
                     return D ? `(${D[0]}, ${D[1]})` : "O";
                   })()}

@@ -79,7 +79,7 @@ export function OrdinalStaircase({ mode = "stairs", a: a0 = 0, b: b0 = 1, c: c0 
   for (const [i, s] of sticks.entries()) {
     if (!(s.limit || (i < 3 && !s.o.slice(1).some(Boolean)) || s.h >= 0.99)) continue;
     const last = labelled[labelled.length - 1];
-    const need = 6 + 3.8 * (ordToString(s.o).length + (last ? ordToString(last.o).length : 0));
+    const need = 6 + 4.3 * (ordToString(s.o).length + (last ? ordToString(last.o).length : 0));
     if (!last || X(s.x) - X(last.x) > need) labelled.push(s);
     else if (s.limit && !last.limit) labelled[labelled.length - 1] = s;
   }
@@ -104,7 +104,7 @@ export function OrdinalStaircase({ mode = "stairs", a: a0 = 0, b: b0 = 1, c: c0 
         );
       })}
       {labelled.map((s, i) => (
-        <text key={i} x={X(s.x)} y={base + 18} textAnchor="middle" fontSize={s.limit ? 14 : 12} fill={s.limit ? "var(--accent)" : "var(--muted)"} className="font-mono">
+        <text key={i} x={X(s.x)} y={base + 18} textAnchor="middle" fontSize={14} fill={s.limit ? "var(--accent)" : "var(--muted)"} className="font-mono">
           {labelFor(s.o)}
         </text>
       ))}
@@ -136,7 +136,7 @@ export function OrdinalStaircase({ mode = "stairs", a: a0 = 0, b: b0 = 1, c: c0 
           <line key={`t${k}`} x1={sx(x)} x2={sx(x)} y1={rows.top} y2={rows.top - 40 * 2 ** -k * 1.4 - 4} stroke="var(--link-1)" strokeWidth={Math.max(0.8, 2.5 * 2 ** (-k / 2))} {...Lsucc.props} />
         ))}
         <line x1={sx(extraX)} x2={sx(extraX)} y1={rows.top} y2={rows.top - 52} stroke="var(--accent)" strokeWidth={3} {...Llim.props} />
-        <text x={sx(extraX)} y={rows.top + 16} textAnchor="middle" fontSize={13} fill="var(--accent)" className="font-mono">
+        <text x={sx(extraX)} y={rows.top + 16} textAnchor="middle" fontSize={14} fill="var(--accent)" className="font-mono">
           {front ? "new 0" : "ω"}
         </text>
         {/* bottom row: ω */}
@@ -144,7 +144,7 @@ export function OrdinalStaircase({ mode = "stairs", a: a0 = 0, b: b0 = 1, c: c0 
           <g key={`b${k}`}>
             <line x1={sx(x)} x2={sx(x)} y1={rows.bottom + 30} y2={rows.bottom + 30 - 40 * 2 ** -k * 1.4 - 4} stroke="var(--link-1)" strokeWidth={Math.max(0.8, 2.5 * 2 ** (-k / 2))} />
             {k < 4 && (
-              <text x={sx(x)} y={rows.bottom + 46} textAnchor="middle" fontSize={12} fill="var(--muted)" className="font-mono">
+              <text x={sx(x)} y={rows.bottom + 46} textAnchor="middle" fontSize={14} fill="var(--muted)" className="font-mono">
                 {k}
               </text>
             )}
@@ -157,7 +157,7 @@ export function OrdinalStaircase({ mode = "stairs", a: a0 = 0, b: b0 = 1, c: c0 
             <line key={k} x1={sx(x)} y1={rows.top + 4} x2={pos(k + 1)} y2={rows.bottom - 16} stroke="var(--link-2)" strokeWidth={Lcard.on ? 2.5 : 1.4} />
           ))}
         </g>
-        <text x={VW - 8} y={VH + 12} textAnchor="end" fontSize={13} fill="var(--muted)" className="font-mono">
+        <text x={VW - 8} y={VH + 12} textAnchor="end" fontSize={14} fill="var(--muted)" className="font-mono">
           {front ? (ordinalEqual ? "1 + ω = ω: same order type" : "") : "ω + 1 ≠ ω as orders, but |ω + 1| = |ω| = ℵ₀"}
         </text>
       </svg>
@@ -188,7 +188,7 @@ export function OrdinalStaircase({ mode = "stairs", a: a0 = 0, b: b0 = 1, c: c0 
       const cw = (w - pad * (k + 1)) / k;
       for (let j = 0; j < k; j++) out.push(...box(j, x + pad + j * (cw + pad), y + pad + 14, cw, h - pad * 2 - 14, depth + 1));
       out.push(
-        <text key={`l${x}-${y}`} x={x + 5} y={y + 13} fontSize={11} fill="var(--muted)" className="font-mono">
+        <text key={`l${x}-${y}`} x={x + 5} y={y + 13} fontSize={Math.min(14, Math.max(10, w * 0.25))} fill="var(--muted)" className="font-mono">
           {k}
         </text>,
       );
