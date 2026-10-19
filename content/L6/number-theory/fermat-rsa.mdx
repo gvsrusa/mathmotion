@@ -50,7 +50,7 @@ Analogy: a padlock. Where it breaks: our primes are tiny — anyone can factor 5
 
 <Depth level="student">
 
-**Fast powers.** To get <M t="4^{13} \bmod 497" />, write <M t="13 = 8 + 4 + 1" /> and square repeatedly: <M t="4^1 = 4" />, <M t="4^2 = 16" />, <M t="4^4 = 256" />, <M t="4^8 = 256^2 \bmod 497 = 429" />. Then <M t="4^{13} = 429 \cdot 256 \cdot 4 \bmod 497 = 445" />. Four squarings instead of twelve multiplications; a 2048-bit exponent needs only about 2048 squarings.
+**Fast powers.** To get <M t="4^{13} \bmod 497" />, write <M t="13 = 8 + 4 + 1" /> and square repeatedly: <M t="4^1 = 4" />, <M t="4^2 = 16" />, <M t="4^4 = 256" />, <M t="4^8 = 256^2 \bmod 497 = 429" />. Then <M t="4^{13} = 429 \cdot 256 \cdot 4 \bmod 497 = 445" />. Three squarings and two multiplications instead of twelve multiplications; a 2048-bit exponent needs only about 2048 squarings.
 
 </Depth>
 
@@ -69,7 +69,7 @@ Analogy: a padlock. Where it breaks: our primes are tiny — anyone can factor 5
 
 <Depth level="rigorous">
 
-**Proof of Fermat.** For <M t="p \nmid a" />, the map <M t="x \mapsto ax" /> permutes the nonzero residues <M t="1, \dots, p-1" /> (it is injective because <M t="a" /> is invertible mod <M t="p" />). Multiplying all of them: <M t="a^{p-1}(p-1)! \equiv (p-1)!" />, and <M t="(p-1)!" /> is invertible, so <M t="a^{p-1} \equiv 1" />. The same argument on the units of <M t="\mathbb{Z}/n\mathbb{Z}" /> gives **Euler's theorem** <M t="a^{\varphi(n)} \equiv 1" /> when <M t="\gcd(a,n) = 1" />. **RSA correctness** for every <M t="m" />: by the Chinese remainder theorem it suffices to check mod <M t="p" /> and mod <M t="q" />; mod <M t="p" />, either <M t="p \mid m" /> (both sides 0) or <M t="m^{ed} = m (m^{p-1})^{k(q-1)} \equiv m" />. Computing <M t="d" /> needs <M t="\varphi(n)" />, which is as hard as factoring <M t="n" />. The converse of Fermat fails: Carmichael numbers such as <M t="561 = 3\cdot 11\cdot 17" /> satisfy <M t="a^{560} \equiv 1" /> for all <M t="a" /> coprime to 561.
+**Proof of Fermat.** For <M t="p \nmid a" />, the map <M t="x \mapsto ax" /> permutes the nonzero residues <M t="1, \dots, p-1" /> (it is injective because <M t="a" /> is invertible mod <M t="p" />). Multiplying all of them: <M t="a^{p-1}(p-1)! \equiv (p-1)!" />, and <M t="(p-1)!" /> is invertible, so <M t="a^{p-1} \equiv 1" />. The same argument on the units of <M t="\mathbb{Z}/n\mathbb{Z}" /> gives **Euler's theorem** <M t="a^{\varphi(n)} \equiv 1" /> when <M t="\gcd(a,n) = 1" />. **RSA correctness** for every <M t="m" />: by the Chinese remainder theorem it suffices to check mod <M t="p" /> and mod <M t="q" />; mod <M t="p" />, either <M t="p \mid m" /> (both sides 0) or <M t="m^{ed} = m (m^{p-1})^{k(q-1)} \equiv m" />. Knowing <M t="\varphi(n)" /> (or <M t="d" />) lets anyone factor <M t="n" />, so finding the private key is as hard as factoring. The converse of Fermat fails: Carmichael numbers such as <M t="561 = 3\cdot 11\cdot 17" /> satisfy <M t="a^{560} \equiv 1" /> for all <M t="a" /> coprime to 561.
 
 </Depth>
 
@@ -83,7 +83,7 @@ Analogy: a padlock. Where it breaks: our primes are tiny — anyone can factor 5
 
 <Exercise kind="number" prompt="Using Fermat's little theorem, find $3^{22} \bmod 11$." answer={9} hint="$3^{10} \equiv 1 \pmod{11}$, and $22 = 2 \cdot 10 + 2$." explain="$3^{22} = (3^{10})^2 \cdot 3^2 \equiv 1 \cdot 9 = 9$." />
 
-<RSAPadlock mode="fermat" a={2} n={9} task={{ on: "liar", prompt: "Find a **liar**: a composite $n$ and base $1 < a < n-1$ with $a^{n-1} \equiv 1 \pmod n$. (Try $n = 15$.)", target: 1 }} />
+<RSAPadlock mode="fermat" a={2} n={9} task={{ on: "liar", prompt: "Find a **liar**: a composite $n$ and base $1 < a < n-1$ with $a^{n-1} \\equiv 1 \\pmod n$. (Try $n = 15$.)", target: 1 }} />
 
 <Exercise kind="number" prompt="Toy RSA with $n = 33$, $e = 3$: lock the message $m = 2$. What is $c$?" answer={8} hint="$c = m^e \bmod n$." explain="$2^3 = 8 < 33$, so $c = 8$." />
 

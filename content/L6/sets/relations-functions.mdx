@@ -42,7 +42,7 @@ A **relation** from <M t="X" /> to <M t="Y" /> is any set of arrows (pairs <M t=
 - **surjective** (onto): every <M t="y" /> is hit;
 - **bijective**: both — a perfect pairing.
 
-A relation can also live inside one set. Then we ask other questions: does everything relate to itself (**reflexive**)? Does every arrow come back (**symmetric**)? Do two-step trips have a shortcut (**transitive**)?
+A relation can also live inside one set. Then we ask other questions: does everything relate to itself (**reflexive**)? Does every arrow come back (**symmetric**)? Do two-step trips have a shortcut (**transitive**)? Try it: tap 3, then 4, and watch which badges break.
 
 <ArrowDiagram mode="relation" domain={["1", "2", "3", "4", "5"]} arrows={[[0, 0], [1, 1], [2, 2], [3, 3], [4, 4], [0, 1], [1, 0]]} title="A relation on one set" />
 
@@ -71,7 +71,7 @@ For finite sets, an injection <M t="X \to Y" /> needs <M t="|X| \le |Y|" />, a s
 
 <Depth level="rigorous">
 
-Formally a relation is a subset <M t="R \subseteq X \times Y" />; a function is a relation that is **total** and **single-valued**. <M t="f" /> is injective iff it has a left inverse, surjective iff it has a right inverse (for arbitrary sets this uses the axiom of choice), bijective iff it has a two-sided inverse. An equivalence relation <M t="\sim" /> on <M t="X" /> corresponds exactly to a **partition** of <M t="X" />: the classes <M t="[x] = \{y : y \sim x\}" /> are non-empty, cover <M t="X" />, and are pairwise disjoint (or equal); conversely every partition defines "same block". The quotient map <M t="X \to X/{\sim}" /> is surjective.
+Formally a relation is a subset <M t="R \subseteq X \times Y" />; a function is a relation that is **total** and **single-valued**. <M t="f" /> is injective iff it has a left inverse (for non-empty <M t="X" />), surjective iff it has a right inverse (for arbitrary sets this uses the axiom of choice), bijective iff it has a two-sided inverse. An equivalence relation <M t="\sim" /> on <M t="X" /> corresponds exactly to a **partition** of <M t="X" />: the classes <M t="[x] = \{y : y \sim x\}" /> are non-empty, cover <M t="X" />, and are pairwise disjoint (or equal); conversely every partition defines "same block". The quotient map <M t="X \to X/{\sim}" /> is surjective.
 
 </Depth>
 

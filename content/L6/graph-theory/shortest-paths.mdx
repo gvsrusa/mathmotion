@@ -28,7 +28,7 @@ Imagine pouring water in at **Home**. It flows along every road at the same spee
 
 <Play>
 
-Your turn. Select a start node, drag the weights (select an edge, then use the slider or press + and −), and run **Dijkstra** or **BFS**.
+Your turn. Click a node to make it the start, change the weights (click an edge, then use the slider, or press + and − on a focused edge), and run **Dijkstra** or **BFS**.
 
 <GraphNetwork preset="grid" algorithms={["bfs", "dijkstra", "mst"]} presets={["grid", "city", "petersen", "empty"]} source="A" target="L" title="Network lab" />
 
@@ -48,7 +48,7 @@ Analogy: the wavefront of water. Where it breaks: a **negative** weight would le
 
 <Depth level="student">
 
-**Why settling is safe.** When the closest unsettled node <M t="u" /> is settled with distance <M t="d(u)" />, any other route to <M t="u" /> must leave the settled region through some unsettled node <M t="x" /> with <M t="d(x) \ge d(u)" />, and the remaining edges cost <M t="\ge 0" />. So no route can beat <M t="d(u)" />. A different question — the cheapest set of roads connecting **everyone** — is the minimum spanning tree: **Kruskal** takes edges cheapest-first, skipping any that close a loop.
+**Why settling is safe.** When the closest unsettled node <M t="u" /> is settled with distance <M t="d(u)" />, any other route to <M t="u" /> must leave the settled region at some first unsettled node <M t="x" />. The part of the route up to <M t="x" /> costs at least <M t="x" />'s tentative distance, which is at least <M t="d(u)" /> because <M t="u" /> was the closest; the rest of the route costs <M t="\ge 0" />. So no route can beat <M t="d(u)" />. A different question — the cheapest set of roads connecting **everyone** — is the minimum spanning tree: **Kruskal** takes edges cheapest-first, skipping any that close a loop.
 
 </Depth>
 
@@ -59,7 +59,7 @@ Analogy: the wavefront of water. Where it breaks: a **negative** weight would le
 The shortest distance <M t="d(v)" /> from the start satisfies the **Bellman equation**: the best way into <M t="v" /> is the best neighbour plus the last step.
 
 <LinkedFormula
-  tex="\begin{gathered} [[dist: d(v)]] = \min_{u \to v} \big( [[dist: d(u)]] + [[E: w(u,v)]] \big) \\ d(s) = 0 \end{gathered}"
+  tex="\begin{gathered} [[dist: d(v)]] = \min_{u \to v} \big( [[dist: d(u)]] + [[E: w(u,v)]] \big) \\ \text{for } v \ne s, \qquad d(s) = 0 \end{gathered}"
   links={{ dist: { c: 3, label: "d — distance labels (yellow)" }, E: { c: 1, label: "w(u,v) — edge weights (pipes)" } }}
 />
 
@@ -77,7 +77,7 @@ The shortest distance <M t="d(v)" /> from the start satisfies the **Bellman equa
 
 <Exercise kind="number" prompt="In the city network, what is the shortest time from Home (A) to School (G)?" answer={13} unit="min" hint="Run Dijkstra in the first picture; look at G's label." explain="A→C (2) → B (1) → D (5) → F (2) → G (3): $2+1+5+2+3 = 13$." />
 
-<GraphNetwork preset="city" algorithms={["dijkstra"]} source="A" target="G" force={false} task={{ on: "dist", prompt: "Select a road and change its weight so the fastest Home→School trip takes **10 minutes or less**.", atMost: 10 }} />
+<GraphNetwork preset="city" algorithms={["dijkstra"]} source="A" target="G" force={false} title="A faster way to school" task={{ on: "dist", prompt: "Select a road and change its weight so the fastest Home→School trip takes **10 minutes or less**.", atMost: 10 }} />
 
 <Exercise kind="number" prompt="Kruskal's minimum spanning tree of the city network has 6 edges. What is its total weight?" answer={15} hint="Take 1, 2, 2, 2, 3 … skipping anything that closes a loop." explain="B–C 1, A–C 2, D–E 2, D–F 2, F–G 3, then B–D 5 joins the two halves: $1+2+2+2+3+5 = 15$." />
 

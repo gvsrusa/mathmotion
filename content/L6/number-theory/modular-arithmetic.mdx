@@ -83,7 +83,7 @@ Congruence mod <M t="n" /> is an equivalence relation compatible with <M t="+" /
 
 <Exercise kind="choice" prompt="Today is Monday. What day is it 100 days from now?" choices={["Tuesday", "Wednesday", "Thursday", "Monday"]} answer={1} hint="Weeks wrap every 7 days: find $100 \bmod 7$." explain="$100 = 14 \cdot 7 + 2$, so two days after Monday: Wednesday." />
 
-<ModClock mode="mul" n={12} a={7} b={1} nSlider={false} task={{ on: "b", prompt: "Keep $a = 7$. Find the number of hops $b$ that lands on **1**, so $7b \equiv 1 \pmod{12}$.", target: 7 }} />
+<ModClock mode="mul" n={12} a={7} b={1} nSlider={false} task={{ on: "b", prompt: "Keep $a = 7$. Find the **smallest** number of hops $b$ that lands on **1**, so $7b \\equiv 1 \\pmod{12}$.", target: 7 }} />
 
 <Exercise kind="number" prompt="Which hour between 0 and 11 is $-3 \bmod 12$?" answer={9} hint="Go back three hours from 0." explain="$-3 + 12 = 9$." />
 

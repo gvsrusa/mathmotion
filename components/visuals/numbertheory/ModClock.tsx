@@ -76,7 +76,9 @@ export function ModClock({ mode = "add", n: n0 = 12, a: a0 = 9, b: b0 = 5, k: k0
   };
 
   const ang = (h: number) => -Math.PI / 2 + (2 * Math.PI * mod(h, n)) / n;
-  const pt = (h: number, r = RC) => [C + r * Math.cos(ang(h)), C + r * Math.sin(ang(h))] as const;
+  // rounded so server and browser render identical attributes (no hydration mismatch from last-digit trig noise)
+  const r2 = (v: number) => Math.round(v * 100) / 100;
+  const pt = (h: number, r = RC) => [r2(C + r * Math.cos(ang(h))), r2(C + r * Math.sin(ang(h)))] as const;
   const showLabels = n <= 30;
 
   // hops so far (animated)
@@ -94,6 +96,8 @@ export function ModClock({ mode = "add", n: n0 = 12, a: a0 = 9, b: b0 = 5, k: k0
     const rr = RC - 16 - (i % 3) * 7;
     arcs.push(<path key={i} d={`M${x0},${y0} A${rr},${rr} 0 ${big} ${sweep} ${x1},${y1}`} fill="none" stroke="var(--link-2)" strokeWidth={lb.on ? 4 : 2.5} strokeOpacity={0.8} />);
   }
+  // hours the hops have landed on so far (mul mode marks them, so "which hours get visited" is visible)
+  const landed = Array.from({ length: Math.min(shown, hops) }, (_, i) => mod(startAt + hopSize * (i + 1), n));
   const handH = shown >= hops ? mode === "mul" ? a * b : a + b : pos + hopSize * frac;
   const [hx, hy] = pt(handH, RC - 30);
 
@@ -143,7 +147,7 @@ export function ModClock({ mode = "add", n: n0 = 12, a: a0 = 9, b: b0 = 5, k: k0
             <g key={h}>
               <line x1={x} y1={y} x2={pt(h, RC - 8)[0]} y2={pt(h, RC - 8)[1]} stroke="var(--ink)" strokeWidth={2} />
               {showLabels && (
-                <text x={tx} y={ty + 4} fontSize={n > 16 ? 10 : 13} textAnchor="middle" fill={isR ? "var(--accent)" : isA ? "var(--link-1)" : "var(--ink)"} fontWeight={isR || isA ? 700 : 400}>
+                <text x={tx} y={ty + 4} fontSize={n > 16 ? 11 : 13} textAnchor="middle" fill={isR ? "var(--accent)" : isA ? "var(--link-1)" : "var(--ink)"} fontWeight={isR || isA ? 700 : 400}>
                   {h}
                 </text>
               )}
@@ -151,6 +155,7 @@ export function ModClock({ mode = "add", n: n0 = 12, a: a0 = 9, b: b0 = 5, k: k0
           );
         })}
         <g {...lb.props}>{arcs}</g>
+        {mode === "mul" && landed.map((h, i) => <circle key={i} cx={pt(h, RC)[0]} cy={pt(h, RC)[1]} r={5} fill="var(--link-2)" />)}
         {mode === "add" && <circle cx={pt(a, RC)[0]} cy={pt(a, RC)[1]} r={la.on ? 9 : 7} fill="var(--link-1)" {...la.props} />}
         <line x1={C} y1={C} x2={hx} y2={hy} stroke="var(--accent)" strokeWidth={4} strokeLinecap="round" />
         <circle cx={C} cy={C} r={5} fill="var(--accent)" />
@@ -222,6 +227,12 @@ export function ModClock({ mode = "add", n: n0 = 12, a: a0 = 9, b: b0 = 5, k: k0
         </p>
       )}
       {body}
+      {mode === "mul" && hops > 0 && (
+        <p className="mt-1 text-center font-mono text-sm tabular-nums text-muted">
+          hops land on: {landed.slice(0, 24).join(" → ")}
+          {landed.length > 24 ? " → …" : ""}
+        </p>
+      )}
     </Frame>
   );
 }

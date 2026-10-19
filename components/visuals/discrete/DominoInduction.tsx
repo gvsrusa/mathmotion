@@ -83,6 +83,9 @@ export function DominoInduction({ n: n0 = 10, base: base0 = true, broken: broken
   const shift = DH + 10 - gap + DW; // a moved-away domino is out of reach
   const W = 60 + n * gap + shift;
   const ground = 120;
+  // labels scale with the row so they stay ≥ ~11 px when the SVG shrinks to a phone's width
+  const fs = Math.max(14, Math.round(W * 0.036));
+  const VH = ground + 2 * fs + 14;
   const angleOf = (i: number) => {
     if (t < 0 || i >= reach) return 0;
     const lean = i === n - 1 || i === reach - 1 ? 80 : (Math.asin(Math.min(1, (gap - DW) / DH)) * 180) / Math.PI;
@@ -112,9 +115,9 @@ export function DominoInduction({ n: n0 = 10, base: base0 = true, broken: broken
       }
     >
       <TaskBanner task={task} done={done} />
-      <svg viewBox={`0 0 ${W} 160`} className="w-full" role="group" aria-label="Row of dominoes">
+      <svg viewBox={`0 0 ${W} ${VH}`} className="mx-auto w-full max-w-lg" role="group" aria-label="Row of dominoes">
         <line x1={10} x2={W - 10} y1={ground} y2={ground} stroke="var(--line)" strokeWidth={2} />
-        <text x={W - 14} y={ground - 6} textAnchor="end" fontSize={16} fill="var(--muted)">…</text>
+        <text x={W - 14} y={ground - 6} textAnchor="end" fontSize={fs} fill="var(--muted)">…</text>
         {Array.from({ length: n }, (_, i) => {
           const a = angleOf(i);
           const x = xOf(i);
@@ -152,16 +155,16 @@ export function DominoInduction({ n: n0 = 10, base: base0 = true, broken: broken
                 stroke={glow ? "var(--ink)" : first ? "var(--link-1)" : stepHere ? "var(--link-2)" : "var(--ink)"}
                 strokeWidth={glow ? 3 : 1.5}
               />
-              <text x={x + DW / 2} y={ground + 18} textAnchor="middle" fontSize={14} fill="var(--muted)" className="font-mono">{i + 1}</text>
+              <text x={x + DW / 2} y={ground + fs + 4} textAnchor="middle" fontSize={fs} fill="var(--muted)" className="font-mono">{i + 1}</text>
               {isFallen && (!running || reduced) && (
-                <text x={x + DW / 2} y={ground + 34} textAnchor="middle" fontSize={13} fill="var(--accent)">✓</text>
+                <text x={x + DW / 2} y={ground + 2 * fs + 8} textAnchor="middle" fontSize={fs} fill="var(--accent)">✓</text>
               )}
             </g>
           );
         })}
-        {!base && <text x={30} y={28} fontSize={15} fill="var(--bad)">No base case: nobody pushes domino 1.</text>}
+        {!base && <text x={30} y={fs + 6} fontSize={fs} fill="var(--bad)">No base case: nobody pushes domino 1.</text>}
         {base && broken && fallen === reach && t >= 0 && (
-          <text x={Math.min(W - 200, xOf(broken) - 20)} y={28} fontSize={15} fill="var(--bad)">step {broken} → {broken + 1} fails</text>
+          <text x={Math.min(W - fs * 11, xOf(broken) - 20)} y={fs + 6} fontSize={fs} fill="var(--bad)">step {broken} → {broken + 1} fails</text>
         )}
       </svg>
       <p className="mt-1 text-center text-sm">

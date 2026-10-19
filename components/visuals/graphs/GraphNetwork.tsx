@@ -31,7 +31,7 @@ import { useLink } from "@/components/lesson/LessonContext";
 import { useAnnounce, useReducedMotion } from "@/components/ui/Providers";
 
 type Tool = "move" | "node" | "edge" | "delete" | "paint" | "walk";
-type TaskOn = "eulerKind" | "odd" | "nodes" | "edges" | "tree" | "colors" | "dist" | "mst" | "finished" | "walk" | "components";
+type TaskOn = "eulerKind" | "eulerAdded" | "odd" | "nodes" | "edges" | "tree" | "spanningTree" | "colors" | "dist" | "mst" | "finished" | "walk" | "components";
 
 export type GraphNetworkProps = {
   /** starting graph: konigsberg, k5, petersen, tree, grid, map, envelope, city (weighted), empty */
@@ -60,12 +60,15 @@ export type GraphNetworkProps = {
   backdrop?: "konigsberg" | "none";
   /** offer the d3-force "tidy layout" button (default: when editable) */
   force?: boolean;
+  /** draw node names (e.g. "Home", "School") above the nodes that have one — default true */
+  nodeLabels?: boolean;
   /** start the chosen algorithm playing */
   autoplay?: boolean;
   title?: string;
   /**
-   * on: "eulerKind" (0 none, 1 path, 2 circuit) · "odd" (# odd-degree vertices) · "nodes" · "edges" ·
-   * "tree" (1 when the graph is a tree) · "components" · "colors" (colours used by your hand colouring, NaN until
+   * on: "eulerKind" (0 none, 1 path, 2 circuit) · "eulerAdded" (like eulerKind, but 0 unless the graph has more
+   * edges than it started with — for "add a bridge" tasks that deleting must not solve) · "odd" (# odd-degree vertices) · "nodes" · "edges" ·
+   * "tree" (1 when the graph is a tree) · "spanningTree" (1 when it is a tree that still has every starting node) · "components" · "colors" (colours used by your hand colouring, NaN until
    * every node is coloured and no edge joins equal colours) · "dist" (shortest distance source → target) ·
    * "mst" (minimum spanning tree weight) · "finished" (1 when an algorithm animation reached its last step) ·
    * "walk" (edges in your walk so far, each used once).
@@ -156,18 +159,22 @@ function geometry(g: Graph): Geo[] {
 }
 
 /** Stylised Königsberg: the Pregel river with the Kneiphof island; the east land sits between two branches. */
-function KonigsbergMap() {
+function KonigsbergMap({ banks }: { banks: boolean }) {
   return (
     <g aria-hidden>
       <path d="M0,95 L240,95 L400,58 L400,102 L262,135 L262,165 L400,198 L400,242 L240,205 L0,205 Z" fill="var(--link-1)" fillOpacity={0.22} />
       <ellipse cx={140} cy={150} rx={78} ry={30} fill="var(--surface)" stroke="var(--line)" />
-      <text x={20} y={30} fontSize={11} fill="var(--muted)">
-        north bank
-      </text>
-      <text x={20} y={285} fontSize={11} fill="var(--muted)">
-        south bank
-      </text>
-      <text x={60} y={127} fontSize={10} fill="var(--muted)">
+      {banks && (
+        <>
+          <text x={20} y={30} fontSize={12} fill="var(--muted)">
+            north bank
+          </text>
+          <text x={20} y={285} fontSize={12} fill="var(--muted)">
+            south bank
+          </text>
+        </>
+      )}
+      <text x={8} y={114} fontSize={12} fill="var(--muted)">
         river Pregel
       </text>
     </g>
@@ -201,6 +208,7 @@ export function GraphNetwork({
   backdrop = "none",
   force,
   autoplay = false,
+  nodeLabels = true,
   title,
   task,
 }: GraphNetworkProps) {
@@ -217,6 +225,8 @@ export function GraphNetwork({
   };
   const [presetId, setPresetId] = useState<PresetId>(preset);
   const [g, setG] = useState<Graph>(() => build(preset));
+  // the graph this figure started with (for "eulerAdded" / "spanningTree" tasks)
+  const [g0, setG0] = useState<Graph>(g);
   const [tool, setTool] = useState<Tool>(tools.includes("walk") && !editable ? "walk" : tools.includes("paint") && !editable ? "paint" : "move");
   const [sel, setSel] = useState<{ kind: "node"; id: string } | { kind: "edge"; i: number } | null>(source ? { kind: "node", id: source } : null);
   const [src, setSrc] = useState<string | undefined>(source);
@@ -359,7 +369,9 @@ export function GraphNetwork({
   // ---------- editing ----------
   const loadPreset = (p: PresetId) => {
     setPresetId(p);
-    setG(build(p));
+    const ng = build(p);
+    setG(ng);
+    setG0(ng);
     setSel(null);
     setSrc(undefined);
     setPending(null);
@@ -532,6 +544,8 @@ export function GraphNetwork({
     switch (task?.on) {
       case "eulerKind":
         return euler.kind === "circuit" ? 2 : euler.kind === "path" ? 1 : 0;
+      case "eulerAdded":
+        return g.edges.length <= g0.edges.length ? 0 : euler.kind === "circuit" ? 2 : euler.kind === "path" ? 1 : 0;
       case "odd":
         return euler.odd.length;
       case "nodes":
@@ -540,6 +554,8 @@ export function GraphNetwork({
         return g.edges.length;
       case "tree":
         return isTree(g) ? 1 : 0;
+      case "spanningTree":
+        return isTree(g) && g0.nodes.every((n) => g.nodes.some((m) => m.id === n.id)) ? 1 : 0;
       case "components":
         return nComp;
       case "colors":
@@ -656,7 +672,7 @@ export function GraphNetwork({
                     setBrush(i);
                     setTool("paint");
                   }}
-                  className="h-7 w-7 rounded-full border-2 aria-pressed:border-[var(--ink)]"
+                  className="h-11 w-11 rounded-full border-2 aria-pressed:border-[var(--ink)]"
                   style={{
                     background: c,
                     borderColor: brush === i ? "var(--ink)" : "var(--line)",
@@ -751,7 +767,7 @@ export function GraphNetwork({
                 : algorithms.includes("euler")
                   ? euler.reason
                   : editable
-                    ? "Click a node to make it the start; click an edge to change its weight."
+                    ? `Click a node to make it the start${showW ? "; click an edge to change its weight" : ""}.`
                     : ""}
       </p>
       <svg
@@ -766,7 +782,7 @@ export function GraphNetwork({
         onPointerCancel={onUp}
       >
         <rect data-bg="1" x={0} y={0} width={W} height={H} fill="transparent" />
-        {showMap && <KonigsbergMap />}
+        {showMap && <KonigsbergMap banks={!nodeLabels || !g.nodes.some((n) => n.label)} />}
         <defs>
           <filter id={`${uid}-glow`}>
             <feGaussianBlur stdDeviation="2.5" />
@@ -859,15 +875,15 @@ export function GraphNetwork({
               {showW && (
                 <g pointerEvents="none">
                   <rect
-                    x={G.lx - 9}
-                    y={G.ly - 8}
-                    width={18}
-                    height={16}
+                    x={G.lx - 12}
+                    y={G.ly - 10}
+                    width={24}
+                    height={20}
                     rx={4}
                     fill="var(--surface)"
                     stroke={selEdge === i ? "var(--accent)" : "var(--line)"}
                   />
-                  <text x={G.lx} y={G.ly + 4} fontSize={11} textAnchor="middle" fill="var(--ink)" className="font-mono">
+                  <text x={G.lx} y={G.ly + 5} fontSize={14} textAnchor="middle" fill="var(--ink)" className="font-mono">
                     {weightOf(e)}
                   </text>
                 </g>
@@ -875,8 +891,8 @@ export function GraphNetwork({
               {(frame.edgeLabels?.[i] || inWalk >= 0) && (
                 <text
                   x={G.lx}
-                  y={G.ly - (showW ? 12 : 5)}
-                  fontSize={11}
+                  y={G.ly - (showW ? 14 : 5)}
+                  fontSize={14}
                   textAnchor="middle"
                   fill="var(--accent)"
                   stroke="var(--surface)"
@@ -955,8 +971,8 @@ export function GraphNetwork({
                 <text
                   aria-hidden
                   x={n.x}
-                  y={n.y + R + 13 > H - 2 ? n.y - R - 6 : n.y + R + 13}
-                  fontSize={11}
+                  y={n.y + R + 16 > H - 2 ? n.y - R - 6 : n.y + R + 16}
+                  fontSize={14}
                   textAnchor="middle"
                   fill={algo === "dijkstra" ? "var(--link-3)" : "var(--ink)"}
                   stroke="var(--surface)"
@@ -968,6 +984,23 @@ export function GraphNetwork({
                   {...lDist.props}
                 >
                   {label}
+                </text>
+              )}
+              {nodeLabels && n.label && (
+                <text
+                  aria-hidden
+                  x={Math.max(40, Math.min(W - 40, n.x))}
+                  y={n.y - R - 7}
+                  fontSize={14}
+                  textAnchor="middle"
+                  fill="var(--ink)"
+                  stroke="var(--surface)"
+                  strokeWidth={3}
+                  paintOrder="stroke"
+                  pointerEvents="none"
+                  fontWeight={600}
+                >
+                  {n.label}
                 </text>
               )}
             </g>

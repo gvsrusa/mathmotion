@@ -40,7 +40,7 @@ Try deleting one edge: the tree falls into two pieces. Try adding one: you creat
 
 Count: the 10-node tree has **9** edges. Every tree with <M t="n" /> vertices has exactly <M t="n-1" /> edges. Remove the loops from any connected graph and the leftover tree — a **spanning tree** — still reaches everyone.
 
-Now colouring. Press **Colour**: the greedy method takes the busiest node first and gives each node the first colour its neighbours don't use.
+Now colouring. Watch **Colour** run below (press play to see it again): the greedy method takes the busiest node first and gives each node the first colour its neighbours don't use.
 
 <GraphNetwork preset="map" editable={false} algorithms={["color"]} algorithm="color" autoplay title="Greedy colouring, step by step" />
 
@@ -81,11 +81,11 @@ A **tree** is a connected graph with no cycles. A **proper colouring** gives adj
 
 <Exercise kind="number" prompt="A tree has 12 vertices. How many edges does it have?" answer={11} hint="Every tree has one edge fewer than vertices." explain="$|E| = |V| - 1 = 11$." />
 
-<GraphNetwork preset="k5" editable={true} algorithms={[]} force={false} task={{ on: "tree", prompt: "Use **delete** to remove edges until $K_5$ is a tree: still connected, no loops.", target: 1 }} />
+<GraphNetwork preset="k5" editable={true} algorithms={[]} force={false} title="Prune K₅ to a tree" task={{ on: "spanningTree", prompt: "Use **delete** to remove edges (keep all 5 nodes) until $K_5$ is a tree: still connected, no loops.", target: 1 }} />
 
 <Exercise kind="number" prompt="How many edges did you have to delete from $K_5$ (10 edges) to get a tree?" answer={6} hint="A tree on 5 vertices has 4 edges." explain="$10 - 4 = 6$ edges removed." />
 
-<GraphNetwork preset="map" editable={false} tools={["paint"]} algorithms={[]} task={{ on: "colors", prompt: "Colour every country with **at most 4** colours so no neighbours match.", atMost: 4 }} />
+<GraphNetwork preset="map" editable={false} tools={["paint"]} algorithms={[]} title="Four colours at most" task={{ on: "colors", prompt: "Colour every country with **at most 4** colours so no neighbours match.", atMost: 4 }} />
 
 <Exercise kind="choice" prompt="What is the chromatic number of any tree with at least one edge?" choices={["1", "2", "3", "It depends on the tree"]} answer={1} hint="Colour by the parity of the distance from the root." explain="Neighbours sit on consecutive levels, so alternating two colours by level always works, and one colour cannot (there is an edge)." />
 

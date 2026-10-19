@@ -100,7 +100,7 @@ export function CantorDiagonal({ rows = 6, seed = 7, solved = false, title = "Ca
       desc={`${n} sequences listed. Diagonal digits ${diag.join("")}. Your sequence ${mine.map((d) => d ?? "?").join("")}: differs from ${differs} of ${n} rows${differs === n ? " — it is missing from the list" : ""}.`}
       controls={
         <>
-          <Button onClick={build}>▶ Build it</Button>
+          {task?.on !== "differs" && <Button onClick={build}>▶ Build it</Button>}
           <Button onClick={() => { setMine(new Array(n).fill(null)); setAuto(false); }}>clear</Button>
           {differs === n && n < MAXR && <Button onClick={add}>＋ Add it to the list</Button>}
         </>
@@ -111,7 +111,7 @@ export function CantorDiagonal({ rows = 6, seed = 7, solved = false, title = "Ca
         <svg viewBox={`0 0 ${W} ${H}`} className="mx-auto w-full" style={{ maxWidth: W * 1.25 }} role="group" aria-label="Sequences and the diagonal">
           {list.map((row, r) => (
             <g key={r}>
-              <text x={8} y={y(r) + 19} fontSize={12} fill="var(--muted)" className="font-mono">s{r + 1}</text>
+              <text x={8} y={y(r) + 19} fontSize={13} fill="var(--muted)" className="font-mono">s{r + 1}</text>
               {row.slice(0, cols).map((d, j) => {
                 const onDiag = j === r;
                 return (
@@ -127,7 +127,7 @@ export function CantorDiagonal({ rows = 6, seed = 7, solved = false, title = "Ca
           ))}
           <text x={50} y={y(n) + 18} fontSize={13} fill="var(--muted)">⋮</text>
           {/* the new sequence */}
-          <text x={8} y={y(n + 1) + 19} fontSize={12} fill="var(--link-2)" className="font-mono">new</text>
+          <text x={8} y={y(n + 1) + 19} fontSize={13} fill="var(--link-2)" className="font-mono">new</text>
           {mine.map((d, j) => (
             <g
               key={j}

@@ -21,6 +21,8 @@ export type BeadArrangementsProps = {
   controls?: boolean;
   /** list every arrangement (when there are at most 120) */
   list?: boolean;
+  /** puzzle mode: keep the count and the not-yet-built arrangements hidden until all are found (default false) */
+  hideUnfound?: boolean;
   title?: string;
   /** on: "count" = number of arrangements for the current n, k, order; "found" = different arrangements you built; "k" / "n" = slider values */
   task?: TaskSpec & { on?: "count" | "found" | "k" | "n" };
@@ -44,16 +46,19 @@ function Bead({ i, size = 28, faded = false }: { i: number; size?: number; faded
  * appears as a product. Switch "order matters" off and the arrangements that use the same beads
  * collapse into one handful — k! of them each — giving C(n,k) = n!/(k!(n−k)!). With `list` every
  * arrangement is shown (grouped by handful) and the ones you built are ticked.
- * Props: n, k, order, repeat, controls, list, task { on: "count" | "found" | "k" | "n" }.
+ * `hideUnfound` turns it into a puzzle: only the arrangements you built are listed and the count stays
+ * hidden until you have found them all.
+ * Props: n, k, order, repeat, controls, list, hideUnfound, task { on: "count" | "found" | "k" | "n" }.
  * Links: "n" (1), "k" (2), "kfact" (3, the k! orderings of one handful), "count" (5).
  */
-export function BeadArrangements({ n: n0 = 4, k: k0 = 2, order: o0 = true, repeat: r0 = false, controls = true, list = true, title = "Arranging beads", task }: BeadArrangementsProps) {
+export function BeadArrangements({ n: n0 = 4, k: k0 = 2, order: o0 = true, repeat: r0 = false, controls = true, list = true, hideUnfound = false, title = "Arranging beads", task }: BeadArrangementsProps) {
   const [n, setN] = useState(Math.max(2, Math.min(7, n0)));
   const [k, setK] = useState(Math.max(1, Math.min(n0, k0)));
   const [order, setOrder] = useState(o0);
   const [repeat, setRepeat] = useState(r0 && o0);
   const [slots, setSlots] = useState<number[]>([]);
   const [found, setFound] = useState<string[]>([]);
+  const [lastNew, setLastNew] = useState(false);
   const announce = useAnnounce();
   const L = { n: useLink("n"), k: useLink("k"), kf: useLink("kfact"), count: useLink("count") };
 
@@ -73,13 +78,16 @@ export function BeadArrangements({ n: n0 = 4, k: k0 = 2, order: o0 = true, repea
     setFound([]);
   };
   const tap = (b: number) => {
-    if (slots.length >= k || (!rep && slots.includes(b))) return;
-    const s = [...slots, b];
+    // a finished string stays on show; the next bead starts a new one
+    const base = slots.length >= k ? [] : slots;
+    if (!rep && base.includes(b)) return;
+    const s = [...base, b];
     setSlots(s);
     if (s.length === k) {
       const key = keyOf(s);
       const isNew = !found.includes(key);
       if (isNew) setFound([...found, key]);
+      setLastNew(isNew);
       const name = order ? s.map((i) => NAMES[i]).join("") : `{${[...s].sort().map((i) => NAMES[i]).join(", ")}}`;
       announce(`${name}: ${isNew ? `new! ${found.length + 1} of ${count} found` : "you already had that one"}.`);
     }
@@ -103,7 +111,8 @@ export function BeadArrangements({ n: n0 = 4, k: k0 = 2, order: o0 = true, repea
     </>
   ) : (
     <>
-      {perm(n, k)} ÷ <span {...L.kf.props} style={{ color: "var(--link-3)", textDecoration: L.kf.on ? "underline" : undefined }}>{k}! = {factorial(k)}</span>
+      {perm(n, k)} ÷ <span {...L.kf.props} style={{ color: "var(--link-3)", textDecoration: L.kf.on ? "underline" : undefined }}>{k}!</span> = {perm(n, k)} ÷{" "}
+      <span style={{ color: "var(--link-3)" }}>{factorial(k)}</span>
     </>
   );
 
@@ -125,14 +134,14 @@ export function BeadArrangements({ n: n0 = 4, k: k0 = 2, order: o0 = true, repea
       <TaskBanner task={task} done={done} />
       <div className="mb-3 flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Bead pool" {...L.n.props}>
         {Array.from({ length: n }, (_, b) => {
-          const used = !rep && slots.includes(b);
+          const used = !rep && slots.length < k && slots.includes(b);
           return (
             <button
               key={b}
               type="button"
               onClick={() => tap(b)}
-              disabled={used || slots.length >= k}
-              aria-label={`bead ${NAMES[b]}${used ? " (used)" : ""}`}
+              disabled={used}
+              aria-label={`bead ${NAMES[b]}${used ? " (used)" : slots.length >= k ? " (starts a new string)" : ""}`}
               className="rounded-full border-2 p-0.5 disabled:opacity-30"
               style={{ borderColor: L.n.on ? "var(--link-1)" : "transparent" }}
             >
@@ -144,40 +153,65 @@ export function BeadArrangements({ n: n0 = 4, k: k0 = 2, order: o0 = true, repea
       <div className="mb-2 flex flex-wrap items-end justify-center gap-2" {...L.k.props}>
         {Array.from({ length: k }, (_, i) => (
           <div key={i} className="flex flex-col items-center gap-1">
-            <button
-              type="button"
-              aria-label={slots[i] !== undefined ? `slot ${i + 1}: bead ${NAMES[slots[i]]}. Press to remove beads from here on.` : `slot ${i + 1}: empty`}
-              onClick={() => slots[i] !== undefined && setSlots(slots.slice(0, i))}
-              className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-dashed"
-              style={{ borderColor: L.k.on ? "var(--link-2)" : "var(--line)" }}
-            >
-              {slots[i] !== undefined && <Bead i={slots[i]} size={34} />}
-            </button>
+            {slots[i] !== undefined ? (
+              <button
+                type="button"
+                aria-label={`slot ${i + 1}: bead ${NAMES[slots[i]]}. Press to take it and the beads after it off.`}
+                onClick={() => setSlots(slots.slice(0, i))}
+                className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-dashed"
+                style={{ borderColor: L.k.on ? "var(--link-2)" : "var(--line)" }}
+              >
+                <Bead i={slots[i]} size={34} />
+              </button>
+            ) : (
+              // empty slots are not buttons: beads always fill the next free slot
+              <div
+                role="img"
+                aria-label={`slot ${i + 1}: empty${i === slots.length ? " (the next bead goes here)" : ""}`}
+                className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-dashed"
+                style={{ borderColor: L.k.on ? "var(--link-2)" : i === slots.length ? "var(--muted)" : "var(--line)" }}
+              />
+            )}
             {order && <span className="font-mono text-xs text-muted" title="choices for this slot">{optionsAt(i)}</span>}
           </div>
         ))}
         {slots.length > 0 && <Button onClick={() => setSlots([])}>empty string</Button>}
       </div>
+      <p className="mb-2 text-center text-sm text-muted" aria-hidden>
+        {slots.length >= k
+          ? `${lastNew ? "New one!" : order ? "You already made that string." : "You already have that handful."} Tap any bead to start again.`
+          : slots.length > 0
+            ? `Tap a bead for slot ${slots.length + 1}. Tap a filled slot to take beads off.`
+            : "Tap a bead: it goes into slot 1."}
+      </p>
+      {hideUnfound && found.length < count ? (
+        <p className="mb-2 text-center font-mono text-base">
+          found <span className="font-bold text-accent">{found.length}</span> so far — how many are there?
+        </p>
+      ) : (
       <p className="mb-2 text-center font-mono text-base">
+        {hideUnfound && <span className="mr-2 text-ok">All found!</span>}
         {formula} = <span className="font-bold text-accent" {...L.count.props} style={{ outline: L.count.on ? "2px solid var(--accent)" : undefined }}>{count}</span>
         <span className="ml-3 text-sm text-muted">· built {found.length}</span>
       </p>
+      )}
       {list && groups && (
         <div className="max-h-72 overflow-y-auto rounded-lg border border-line p-2" tabIndex={0} role="region" aria-label={`${title}: all arrangements`}>
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-1.5">
             {groups.map((g) => {
               const got = order ? g.perms.map((p) => found.includes(p.join(""))) : [found.includes(g.key)];
+              if (hideUnfound && !got.some(Boolean)) return null;
               return (
                 <li key={g.key} className={`flex flex-wrap items-center gap-1 rounded-md border px-1.5 py-1 ${L.kf.on && !order ? "border-[var(--link-3)]" : "border-line"}`}>
-                  {(order ? g.perms : [g.perms[0]]).map((p, j) => (
+                  {(order ? g.perms : [g.perms[0]]).map((p, j) => (hideUnfound && !got[j] ? null : (
                     <span key={j} className={`flex items-center rounded ${got[j] ? "bg-ok/15 ring-1 ring-ok" : ""}`} title={p.map((i) => NAMES[i]).join("")}>
                       {p.map((b, t) => (
                         <Bead key={t} i={b} size={k > 3 ? 14 : 18} />
                       ))}
                     </span>
-                  ))}
+                  )))}
                   {!order && k > 1 && (
-                    <span className="text-[10px]" style={{ color: "var(--link-3)" }}>
+                    <span className="text-xs" style={{ color: "var(--link-3)" }}>
                       = {factorial(k)} orders
                     </span>
                   )}
@@ -188,7 +222,7 @@ export function BeadArrangements({ n: n0 = 4, k: k0 = 2, order: o0 = true, repea
           </ul>
         </div>
       )}
-      {list && !groups && <p className="text-center text-sm text-muted">Too many to list — the formula still counts them.</p>}
+      {list && !groups && <p className="text-center text-sm text-muted">{rep ? "With repeats the list is not drawn" : "Too many to list"} — the formula still counts them.</p>}
     </Frame>
   );
 }
