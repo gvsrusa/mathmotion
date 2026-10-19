@@ -31,7 +31,8 @@ export function MontyHall({ doors: d0 = 3, doorSlider = false, seed = 3, title =
   const [n, setN] = useState(Math.max(3, Math.min(10, d0)));
   const rng = useRef(makeRng(seed + 101));
   const newGame = (k: number): Game => ({ car: rng.current.int(k), pick: -1, open: new Array(k).fill(false), phase: "pick", final: -1, switched: false });
-  const [g, setG] = useState<Game>(() => ({ car: (seed * 7) % n, pick: -1, open: new Array(n).fill(false), phase: "pick", final: -1, switched: false }));
+  // the first car position comes from its own seeded stream (refs are not read during render)
+  const [g, setG] = useState<Game>(() => ({ car: makeRng(seed + 57).int(n), pick: -1, open: new Array(n).fill(false), phase: "pick", final: -1, switched: false }));
   const [tally, setTally] = useState({ stick: [0, 0], swap: [0, 0] }); // [played, won]
   const announce = useAnnounce();
   const lStick = useLink("stick");
@@ -92,11 +93,11 @@ export function MontyHall({ doors: d0 = 3, doorSlider = false, seed = 3, title =
 
   const bar = (y: number, label: string, rate: number, theory: number, color: string, link: ReturnType<typeof useLink>) => (
     <g {...link.props}>
-      <text x={10} y={y + 15} fontSize={13} fill={color}>{label}</text>
+      <text x={10} y={y + 15} fontSize={14.5} fill={color}>{label}</text>
       <rect x={80} y={y} width={300} height={20} fill="none" stroke="var(--line)" />
       <rect x={80} y={y} width={300 * (Number.isFinite(rate) ? rate : 0)} height={20} fill={color} fillOpacity={link.on ? 1 : 0.7} />
       <line x1={80 + 300 * theory} x2={80 + 300 * theory} y1={y - 4} y2={y + 24} stroke="var(--ink)" strokeDasharray="3 2" />
-      <text x={386} y={y + 15} fontSize={13} fill="var(--ink)" className="font-mono">{pct(rate, 0)}</text>
+      <text x={384} y={y + 15} fontSize={14.5} fill="var(--ink)" className="font-mono">{pct(rate, 0)}</text>
     </g>
   );
 
@@ -154,10 +155,10 @@ export function MontyHall({ doors: d0 = 3, doorSlider = false, seed = 3, title =
                     <rect x={-DW * 0.22} y={-26} width={DW * 0.44} height={14} rx={5} fill="var(--accent)" />
                     <circle cx={-DW * 0.22} cy={4} r={Math.max(3, DW * 0.07)} fill="var(--ink)" />
                     <circle cx={DW * 0.22} cy={4} r={Math.max(3, DW * 0.07)} fill="var(--ink)" />
-                    <text y={30} fontSize={13} fill="var(--accent)" textAnchor="middle">car</text>
+                    <text y={30} fontSize={14.5} fill="var(--accent)" textAnchor="middle">car</text>
                   </g>
                 ) : (
-                  <text x={x + DW / 2} y={112} fontSize={Math.min(14, DW / 3)} fill="var(--muted)" textAnchor="middle">goat</text>
+                  <text x={x + DW / 2} y={112} fontSize={Math.min(15, DW / 2.1)} fill="var(--muted)" textAnchor="middle">goat</text>
                 )
               ) : (
                 <>
@@ -165,11 +166,11 @@ export function MontyHall({ doors: d0 = 3, doorSlider = false, seed = 3, title =
                   <circle cx={x + DW - 9} cy={90} r={2.5} fill="var(--muted)" />
                 </>
               )}
-              {picked && <text x={x + DW / 2} y={166} fontSize={12.5} fill="var(--accent)" textAnchor="middle">you</text>}
+              {picked && <text x={x + DW / 2} y={168} fontSize={14.5} fill="var(--accent)" textAnchor="middle">you</text>}
             </g>
           );
         })}
-        <text x={10} y={200} fontSize={13} fill="var(--muted)">simulated win rate (dashed = theory {`1/${n}`} and {`${n - 1}/${n}`})</text>
+        <text x={10} y={200} fontSize={14.5} fill="var(--muted)">simulated win rate (dashed = theory {`1/${n}`} and {`${n - 1}/${n}`})</text>
         {bar(214, "stick", stRate, 1 / n, "var(--link-1)", lStick)}
         {bar(250, "switch", swRate, (n - 1) / n, "var(--link-5)", lSwitch)}
       </svg>

@@ -14,6 +14,8 @@ export type RegressionSpringsProps = {
   points?: P[];
   /** draw each residual's square (area = residual²) */
   squares?: boolean;
+  /** show the preset and ± point buttons (default true; hide them when a task must be solved by dragging) */
+  presets?: boolean;
   seed?: number;
   title?: string;
   /** on: "r", "r2", "slope", "sse" (sum of squared residuals) */
@@ -50,7 +52,7 @@ function spring(x: number, y0: number, y1: number) {
  *  energy grows like stretch², so the line settles where the sum of squared residuals is smallest — the regression
  *  line. Drag points (or Tab to one and use arrow keys; Shift = bigger steps) and watch the line get pulled to its new
  *  balance. Readout: ŷ = a + bx, r, R², SSE. Links: "line" (5), "resid" (3, springs), "points" (1), "sq" (4, squares). */
-export function RegressionSprings({ points = PRESETS.trend, squares: sq0 = false, seed = 4, title = "Springs pull the best-fit line", task }: RegressionSpringsProps) {
+export function RegressionSprings({ points = PRESETS.trend, squares: sq0 = false, presets = true, seed = 4, title = "Springs pull the best-fit line", task }: RegressionSpringsProps) {
   const [pts, setPts] = useState<P[]>(points);
   const [squares, setSquares] = useState(sq0);
   const [drag, setDrag] = useState(-1);
@@ -64,19 +66,36 @@ export function RegressionSprings({ points = PRESETS.trend, squares: sq0 = false
   const lPts = useLink("points");
   const lSq = useLink("sq");
   const fit = leastSquares(pts);
-  // animated line: centre height c (at x = 5) and slope m, a damped spring toward the least-squares fit
+  // The line is a rigid stick (height c at x = 5, slope m) pulled by real springs: spring i pulls with force
+  // k·e_i, where e_i = y_i − ŷ(x_i) is its stretch. Total force Σe_i moves c; total torque Σe_i(x_i − 5) turns m
+  // (the stick's moment of inertia is matched to the points' spread). Friction damps it, so it comes to rest where
+  // both vanish — exactly the least-squares normal equations. The fit is only used to detect "at rest".
   const target = { m: fit.slope, c: fit.intercept + 5 * fit.slope };
   const [ln, setLn] = useState({ m: target.m, c: target.c, vm: 0, vc: 0 });
   const off = Math.abs(ln.m - target.m) + Math.abs(ln.c - target.c) + Math.abs(ln.vm) + Math.abs(ln.vc);
   useRaf(off > 1e-4, (dt) => {
     setLn((s) => {
-      const w = 9;
-      const z = 0.3;
+      const k = 81 / pts.length; // spring stiffness per point (≈ 9 rad/s for the whole stick)
+      const fr = 5.4; // friction
+      const spread = pts.reduce((a, [x]) => a + (x - 5) ** 2, 0) / pts.length;
+      const inertia = Math.max(0.25, spread);
       let { m, c, vm, vc } = s;
-      for (let k = 0; k < 4; k++) {
-        const h = dt / 4;
-        vm += (-w * w * (m - target.m) - 2 * z * w * vm) * h;
-        vc += (-w * w * (c - target.c) - 2 * z * w * vc) * h;
+      if (pts.every(([x]) => x === pts[0][0])) {
+        // all points in one column: no torque can fix the slope, so it is simply level (as in the fit)
+        m = target.m;
+        vm = 0;
+      }
+      for (let j = 0; j < 8; j++) {
+        const h = Math.min(dt, 0.05) / 8;
+        let force = 0,
+          torque = 0;
+        for (const [x, y] of pts) {
+          const e = y - (c + m * (x - 5));
+          force += k * e;
+          torque += k * e * (x - 5);
+        }
+        vc += (force - fr * vc) * h;
+        vm += (torque / inertia - fr * vm) * h;
         m += vm * h;
         c += vc * h;
       }
@@ -110,11 +129,15 @@ export function RegressionSprings({ points = PRESETS.trend, squares: sq0 = false
       controls={
         <>
           <div className="flex flex-wrap gap-2">
-            {Object.keys(PRESETS).map((k) => (
+            {presets && Object.keys(PRESETS).map((k) => (
               <Button key={k} onClick={() => update(PRESETS[k])}>{k}</Button>
             ))}
-            <Button onClick={() => pts.length < 14 && update([...pts, [clamp(rng.current.next() * 10), clamp(rng.current.next() * 10)]])}>+ point</Button>
-            <Button onClick={() => pts.length > 2 && update(pts.slice(0, -1))}>− point</Button>
+            {presets && (
+              <>
+                <Button onClick={() => pts.length < 14 && update([...pts, [clamp(rng.current.next() * 10), clamp(rng.current.next() * 10)]])}>+ point</Button>
+                <Button onClick={() => pts.length > 2 && update(pts.slice(0, -1))}>− point</Button>
+              </>
+            )}
             <Button onClick={nudge}>Nudge the line</Button>
             <Button pressed={squares} onClick={() => setSquares(!squares)}>Show squares</Button>
           </div>
@@ -144,8 +167,8 @@ export function RegressionSprings({ points = PRESETS.trend, squares: sq0 = false
           <g key={t}>
             <line x1={sx(t)} x2={sx(t)} y1={T} y2={B} stroke="var(--line)" strokeWidth={0.6} />
             <line x1={L} x2={R} y1={sy(t)} y2={sy(t)} stroke="var(--line)" strokeWidth={0.6} />
-            <text x={sx(t)} y={B + 16} fontSize={12.5} fill="var(--muted)" textAnchor="middle" className="font-mono">{t}</text>
-            <text x={L - 6} y={sy(t) + 4} fontSize={12.5} fill="var(--muted)" textAnchor="end" className="font-mono">{t}</text>
+            <text x={sx(t)} y={B + 16} fontSize={14} fill="var(--muted)" textAnchor="middle" className="font-mono">{t}</text>
+            <text x={L - 6} y={sy(t) + 4} fontSize={14} fill="var(--muted)" textAnchor="end" className="font-mono">{t}</text>
           </g>
         ))}
         <g clipPath={`url(#${clipId})`}>

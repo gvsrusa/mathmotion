@@ -263,7 +263,7 @@ export function StateMachine({ preset = "even1s", input: in0, editable = true, p
         {P[m.start] && (
           <g {...lStart.props}>
             <line x1={P[m.start][0] - R - 30} y1={P[m.start][1] - 30} x2={P[m.start][0] - R * 0.75} y2={P[m.start][1] - R * 0.6} stroke="var(--link-1)" strokeWidth={lStart.on ? 4 : 2.2} markerEnd={`url(#${uid}a)`} />
-            <text x={P[m.start][0] - R - 30} y={P[m.start][1] - 36} fontSize={11} fill="var(--link-1)" textAnchor="middle">
+            <text x={P[m.start][0] - R - 30} y={P[m.start][1] - 37} fontSize={14} fill="var(--link-1)" textAnchor="middle">
               start
             </text>
           </g>
@@ -275,7 +275,7 @@ export function StateMachine({ preset = "even1s", input: in0, editable = true, p
             <g key={s.id} {...(s.accept ? lAcc.props : {})}>
               <circle cx={x} cy={y} r={R} fill={lit ? "var(--accent)" : "var(--surface)"} stroke={s.accept ? "var(--link-5)" : "var(--ink)"} strokeWidth={s.accept && lAcc.on ? 4 : 2} />
               {s.accept && <circle cx={x} cy={y} r={R - 5} fill="none" stroke={lit ? "var(--surface)" : "var(--link-5)"} strokeWidth={s.accept && lAcc.on ? 3 : 1.5} />}
-              <text x={x} y={y + 5} fontSize={s.id.length > 3 ? 12 : 15} textAnchor="middle" fill={lit ? "var(--surface)" : "var(--ink)"} className="font-mono">
+              <text x={x} y={y + 5} fontSize={s.id.length > 3 ? 14 : 16} textAnchor="middle" fill={lit ? "var(--surface)" : "var(--ink)"} className="font-mono">
                 {s.id}
               </text>
             </g>
@@ -292,7 +292,7 @@ export function StateMachine({ preset = "even1s", input: in0, editable = true, p
             </g>
           ))}
           {input.length === 0 && (
-            <text x={10} y={320} fontSize={12} fill="var(--muted)">
+            <text x={10} y={320} fontSize={14} fill="var(--muted)">
               (empty string ε)
             </text>
           )}
@@ -302,7 +302,7 @@ export function StateMachine({ preset = "even1s", input: in0, editable = true, p
             {accepted ? "ACCEPT ✓" : "REJECT ✗"}
           </text>
         )}
-        <text x={W - 10} y={50} fontSize={13} textAnchor="end" fill="var(--muted)">
+        <text x={W - 10} y={50} fontSize={14} textAnchor="end" fill="var(--muted)">
           read {pos}/{input.length}
         </text>
       </svg>

@@ -22,7 +22,7 @@ realWorld: "Polls of 1000 people, quality checks on a few bottles per batch, and
 
 <CLTSim population="exponential" n={5} seed={3} title="Average 5 waiting times, many times" />
 
-Press **+1000**. The top shape is lopsided, but the green pile of averages below is nearly a symmetric bell.
+Press **+1000**. The top shape is lopsided, but the green pile of averages below is already much closer to a symmetric bell.
 
 </Hook>
 
@@ -32,7 +32,7 @@ Pick the weirdest population you can find. Start at sample size **n = 1** (each 
 
 <CLTSim population="skewed" n={1} seed={7} title="Try every population" />
 
-<Dot pose="point" say="At n = 1 the pile copies the population. By n = 10 or so, every population gives a bell." />
+<Dot pose="point" say="At n = 1 the pile copies the population. By n = 30, every population here gives a pile very close to a bell." />
 
 </Play>
 
@@ -42,7 +42,7 @@ Two things happen as <M t="n" /> grows. The bell is centred on the population me
 
 <CLTSim population="bimodal" n={2} seed={11} title="Two humps → three → one bell" />
 
-The width of the bell is the **standard error** <M t="\sigma/\sqrt n" /> (yellow bracket). Four times the sample size, half the wobble.
+How wide the bell spreads is the **standard error** <M t="\sigma/\sqrt n" />: the yellow bracket marks one standard error on each side of <M t="\mu" />. Four times the sample size, half the wobble.
 
 Analogy: averaging is like many people guessing a jar's sweets — their errors cancel. Where it breaks: if the errors share a bias (everyone guesses low), averaging cancels nothing.
 

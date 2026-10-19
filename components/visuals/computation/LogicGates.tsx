@@ -294,7 +294,7 @@ export function LogicGates({ preset = "halfAdder", inputs, outputs, palette = GA
           const v = !!vals[n];
           return (
             <g key={n} {...l.props}>
-              <text x={IN_X - 2} y={inY[i] - 23} fontSize={14} textAnchor="middle" fill={LINK_IN[i]}>
+              <text x={IN_X - 2} y={inY[i] - 24} fontSize={18} textAnchor="middle" fill={LINK_IN[i]}>
                 {n}
               </text>
               <g
@@ -307,7 +307,7 @@ export function LogicGates({ preset = "halfAdder", inputs, outputs, palette = GA
                 className="cursor-pointer outline-none [&:focus-visible>rect]:stroke-[var(--accent)]"
               >
                 <rect x={IN_X - 22} y={inY[i] - 18} width={40} height={36} rx={8} fill={v ? "var(--accent)" : "var(--surface)"} stroke={LINK_IN[i]} strokeWidth={l.on ? 4 : 2} />
-                <text x={IN_X - 2} y={inY[i] + 6} fontSize={17} textAnchor="middle" fill={v ? "var(--surface)" : "var(--ink)"} className="font-mono">
+                <text x={IN_X - 2} y={inY[i] + 7} fontSize={20} textAnchor="middle" fill={v ? "var(--surface)" : "var(--ink)"} className="font-mono">
                   {v ? 1 : 0}
                 </text>
               </g>
@@ -349,7 +349,7 @@ export function LogicGates({ preset = "halfAdder", inputs, outputs, palette = GA
                 <line x1={x + 16} x2={x + 34} y1={y} y2={y} stroke="var(--ink)" strokeWidth={1.5} />
                 <path transform={`translate(${x} ${y})`} d={BODY[g.type]} fill={v ? "color-mix(in srgb, var(--accent) 22%, var(--surface))" : "var(--surface)"} stroke={isSel ? "var(--accent)" : "var(--ink)"} strokeWidth={isSel ? 3 : 1.8} />
                 {BUBBLE[g.type] && <circle cx={x + BUBBLE[g.type]!} cy={y} r={4.5} fill="var(--surface)" stroke={isSel ? "var(--accent)" : "var(--ink)"} strokeWidth={1.8} />}
-                <text x={x - 4} y={y + 34} fontSize={10.5} textAnchor="middle" fill="var(--muted)" className="font-mono">
+                <text x={x - 4} y={y + 38} fontSize={17} textAnchor="middle" fill="var(--muted)" className="font-mono">
                   {g.type}
                 </text>
               </g>
@@ -382,7 +382,7 @@ export function LogicGates({ preset = "halfAdder", inputs, outputs, palette = GA
           const v = !!live[`out:${o.name}`];
           return (
             <g key={o.name} {...l.props}>
-              <text x={OUT_X} y={outY[i] - 24} fontSize={14} textAnchor="middle" fill={LINK_OUT[i]}>
+              <text x={OUT_X} y={outY[i] - 25} fontSize={18} textAnchor="middle" fill={LINK_OUT[i]}>
                 {o.name}
               </text>
               <g
@@ -394,7 +394,7 @@ export function LogicGates({ preset = "halfAdder", inputs, outputs, palette = GA
                 className={editable ? "cursor-pointer outline-none [&:focus-visible>circle]:stroke-[var(--accent)]" : ""}
               >
                 <circle cx={OUT_X} cy={outY[i]} r={18} fill={v ? LINK_OUT[i] : "var(--surface)"} stroke={LINK_OUT[i]} strokeWidth={l.on ? 4.5 : 2} />
-                <text x={OUT_X} y={outY[i] + 6} fontSize={17} textAnchor="middle" fill={v ? "var(--surface)" : "var(--ink)"} className="font-mono">
+                <text x={OUT_X} y={outY[i] + 7} fontSize={20} textAnchor="middle" fill={v ? "var(--surface)" : "var(--ink)"} className="font-mono">
                   {v ? 1 : 0}
                 </text>
               </g>

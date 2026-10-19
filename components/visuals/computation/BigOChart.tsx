@@ -54,7 +54,7 @@ export function BigOChart({ show = ["logn", "n", "nlogn", "n2", "2n"], nMax: nm 
   const value = !task?.on || task.on === "n" ? n : task.on === "log" ? (log ? 1 : 0) : GROWTH.find((g) => g.id === task.on)!.f(n);
   const done = useTask(task, value);
 
-  const X0 = 46,
+  const X0 = 56,
     X1 = 392,
     Y0 = 230,
     Y1 = 14;
@@ -120,17 +120,17 @@ export function BigOChart({ show = ["logn", "n", "nlogn", "n2", "2n"], nMax: nm 
         {ticks.map((tk) => (
           <g key={tk.label}>
             <line x1={X0} x2={X1} y1={y(tk.v)} y2={y(tk.v)} stroke="var(--line)" strokeWidth={0.6} />
-            <text x={X0 - 4} y={y(tk.v) + 3.5} fontSize={9.5} textAnchor="end" fill="var(--muted)" className="font-mono">
+            <text x={X0 - 4} y={y(tk.v) + 4.5} fontSize={13} textAnchor="end" fill="var(--muted)" className="font-mono">
               {tk.label}
             </text>
           </g>
         ))}
         {[1, Math.round(nMax / 4), Math.round(nMax / 2), Math.round((3 * nMax) / 4), nMax].map((m) => (
-          <text key={m} x={x(m)} y={Y0 + 13} fontSize={10} textAnchor="middle" fill="var(--muted)" className="font-mono">
+          <text key={m} x={x(m)} y={Y0 + 15} fontSize={13} textAnchor="middle" fill="var(--muted)" className="font-mono">
             {m}
           </text>
         ))}
-        <text x={X1} y={Y0 + 22} fontSize={10} textAnchor="end" fill="var(--muted)">n</text>
+        <text x={X0 - 10} y={Y0 + 15} fontSize={13} textAnchor="end" fill="var(--muted)">n →</text>
         <g clipPath={`url(#${clip})`}>
           {visible.map((g) => {
             const l = links[g.id];

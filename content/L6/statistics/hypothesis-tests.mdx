@@ -22,7 +22,7 @@ realWorld: "Drug trials, website A/B tests, quality control on a production line
 
 <TailArea z={2} title="How surprising is 60 heads?" />
 
-If the coin were fair, 60 heads sits **2 standard deviations** above the expected 50. The orange tails show how often a fair coin does something at least that extreme: under 5% of the time.
+If the coin were fair, 60 heads sits **2 standard deviations** above the expected 50. The orange tails show how often a fair coin does something at least that extreme (60 or more heads, or 40 or fewer): only about 5% of the time.
 
 </Hook>
 
@@ -57,6 +57,8 @@ For 100 flips under <M t="H_0: p = 0.5" />, heads has mean 50 and sd <M t="\sqrt
 <M display t="z = \frac{60 - 50}{5} = 2" />
 
 <M display t="p = P(|Z| \ge 2) \approx 0.0455" />
+
+The bell curve is an approximation. Counting the exact binomial chances of 60 or more heads, or 40 or fewer, gives about 0.057. So this coin sits right on the 5% borderline.
 
 Two errors are possible. **Type I**: rejecting a true <M t="H_0" /> (chance α). **Type II**: missing a real effect (chance β); **power** = 1 − β grows with sample size.
 

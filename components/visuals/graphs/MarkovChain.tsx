@@ -277,7 +277,7 @@ export function MarkovChain({ states = ["Sunny", "Rainy"], P: P0 = DEFAULT_P, st
             {pos.map((q, i) => (
               <g key={i}>
                 <circle cx={q.x} cy={q.y} r={RN} fill="var(--surface)" stroke={cur === i ? "var(--accent)" : "var(--ink)"} strokeWidth={cur === i ? 3 : 2} />
-                <text x={q.x} y={q.y + 4} fontSize={states[i].length > 6 ? 11 : 13} textAnchor="middle" fill="var(--ink)">
+                <text x={q.x} y={q.y + 5} fontSize={states[i].length > 6 ? 12 : 14.5} textAnchor="middle" fill="var(--ink)">
                   {states[i]}
                 </text>
               </g>
@@ -285,13 +285,13 @@ export function MarkovChain({ states = ["Sunny", "Rainy"], P: P0 = DEFAULT_P, st
             <circle cx={tokenAt.x + (hop ? 0 : RN * 0.72)} cy={tokenAt.y - (hop ? 0 : RN * 0.72)} r={7} fill="var(--accent)" stroke="var(--surface)" strokeWidth={2} />
           </svg>
           <svg viewBox={`0 0 ${W} ${n * (barH + 8) + 24}`} className="w-full" role="img" aria-label="Distribution bars">
-            <text x={4} y={12} fontSize={12} fill="var(--link-2)">
-              ■ exact after {steps} hops
+            <text x={4} y={13} fontSize={14} fill="var(--link-2)">
+              ■ exact chance
             </text>
-            <text x={165} y={12} fontSize={12} fill="var(--link-1)">
+            <text x={140} y={13} fontSize={14} fill="var(--link-1)">
               □ visit share
             </text>
-            <text x={268} y={12} fontSize={12} fill="var(--accent)">
+            <text x={262} y={13} fontSize={14} fill="var(--accent)">
               | stationary π
             </text>
             {states.slice(0, n).map((s, i) => {
@@ -300,14 +300,14 @@ export function MarkovChain({ states = ["Sunny", "Rainy"], P: P0 = DEFAULT_P, st
               const bw = BW - x0 + 20;
               return (
                 <g key={s}>
-                  <text x={4} y={y + 19} fontSize={13} fill="var(--ink)">
+                  <text x={4} y={y + 19} fontSize={14} fill="var(--ink)">
                     {s}
                   </text>
                   <rect x={x0} y={y} width={bw} height={barH} fill="none" stroke="var(--line)" />
                   <rect x={x0} y={y + 3} width={bw * exact[i]} height={barH - 6} fill="var(--link-2)" fillOpacity={lv.on ? 0.95 : 0.6} {...lv.props} />
                   <rect x={x0} y={y + 1} width={bw * freq[i]} height={barH - 2} fill="none" stroke="var(--link-1)" strokeWidth={2} />
                   <line x1={x0 + bw * pi[i]} x2={x0 + bw * pi[i]} y1={y - 3} y2={y + barH + 3} stroke="var(--accent)" strokeWidth={lpi.on ? 5 : 3} {...lpi.props} />
-                  <text x={x0 + 4} y={y + 19} fontSize={13} fill="var(--ink)" stroke="var(--surface)" strokeWidth={3} paintOrder="stroke" className="font-mono">
+                  <text x={x0 + 4} y={y + 19} fontSize={14} fill="var(--ink)" stroke="var(--surface)" strokeWidth={3} paintOrder="stroke" className="font-mono">
                     {pct(exact[i])} · π {pct(pi[i])}
                   </text>
                 </g>

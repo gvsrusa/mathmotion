@@ -104,26 +104,26 @@ export function BayesArea({ prior: p0 = 0.01, sens: s0 = 0.9, falsePos: f0 = 0.0
         </g>
         {/* dashed lines: "evidence" row */}
         <line x1={X + w} x2={X + S} y1={Y + hFp} y2={Y + hFp} stroke="var(--link-4)" strokeDasharray="3 3" />
-        <text x={X} y={Y - 10} fontSize={13} fill="var(--link-1)">{hName} ← {pct(prior, prior < 0.1 ? 1 : 0)}</text>
-        <text x={X + S} y={Y - 10} fontSize={13} fill="var(--muted)" textAnchor="end">not {hName}</text>
-        <text x={X + S + 6} y={Y + Math.min(hFp, S - 6) / 2 + 4} fontSize={12.5} fill="var(--link-4)" transform={`rotate(90 ${X + S + 6} ${Y + Math.min(hFp, S - 6) / 2 + 4})`} textAnchor="middle">
+        <text x={X} y={Y - 10} fontSize={14.5} fill="var(--link-1)">{hName} ← {pct(prior, prior < 0.1 ? 1 : 0)}</text>
+        <text x={X + S} y={Y - 10} fontSize={14.5} fill="var(--muted)" textAnchor="end">not {hName}</text>
+        <text x={X + S + 6} y={Y + Math.min(hFp, S - 6) / 2 + 4} fontSize={14} fill="var(--link-4)" transform={`rotate(90 ${X + S + 6} ${Y + Math.min(hFp, S - 6) / 2 + 4})`} textAnchor="middle">
           {eName}
         </text>
-        <text x={X + S / 2} y={Y + S + 18} fontSize={13} fill="var(--muted)" textAnchor="middle">area = probability · whole square = 1</text>
+        <text x={X + S / 2} y={Y + S + 18} fontSize={14.5} fill="var(--muted)" textAnchor="middle">area = probability · whole square = 1</text>
         {/* zoom callout for a thin strip */}
         {prior < 0.08 && (
           <g>
             <line x1={X + w} y1={Y + Math.min(hTp, S) / 2} x2={X + 40} y2={Y + S - 40} stroke="var(--link-5)" strokeWidth={1} />
-            <text x={X + 44} y={Y + S - 36} fontSize={12.5} fill="var(--link-5)">the {hName} &amp; {eName} sliver</text>
+            <text x={X + 44} y={Y + S - 36} fontSize={14} fill="var(--link-5)">the {hName} &amp; {eName} sliver</text>
           </g>
         )}
         {/* positives only, rescaled */}
         <g {...lPost.props}>
-          <text x={BX + BW / 2} y={Y - 10} fontSize={13} fill="var(--muted)" textAnchor="middle">only {eName}</text>
+          <text x={BX + BW / 2} y={Y - 10} fontSize={14.5} fill="var(--muted)" textAnchor="middle">only {eName}</text>
           <rect x={BX} y={Y} width={BW} height={S} fill="none" stroke="var(--link-3)" strokeWidth={lPost.on ? 3.5 : 1.5} />
           <rect x={BX} y={Y} width={BW} height={S - hPost} fill="var(--link-4)" fillOpacity={0.6} />
           <rect x={BX} y={Y + S - hPost} width={BW} height={hPost} fill="var(--link-5)" fillOpacity={0.85} />
-          <text x={BX + BW / 2} y={Y + S + 18} fontSize={13} fill="var(--link-3)" textAnchor="middle" className="font-mono font-bold">{pct(post)}</text>
+          <text x={BX + BW / 2} y={Y + S + 18} fontSize={14.5} fill="var(--link-3)" textAnchor="middle" className="font-mono font-bold">{pct(post)}</text>
         </g>
         <path d={`M${X + S + 14},${Y + S / 2} L${BX - 6},${Y + S / 2}`} stroke="var(--muted)" markerEnd={`url(#${arrowId})`} />
         <defs>
