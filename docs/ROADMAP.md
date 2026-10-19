@@ -3,6 +3,11 @@
 _Last updated: 2026-10-18 (1.0.0). Source spec: `~/Desktop/math-visual-website-prompt.md` (the original
 brief; §8 defines Phases 1–4)._
 
+## Quality audit (2026-10-18, after 1.1.0)
+Every lesson and feature reviewed in a real browser and fixed: see `docs/audit/SUMMARY.md`
+(215 lessons: 17 good, 198 fixed, 0 open). Re-run the sweeps any time with
+`scripts/audit/{interact,app,readability,links}.mjs`.
+
 ## Status at a glance
 
 | Phase | Scope | Status |

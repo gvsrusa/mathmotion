@@ -1,5 +1,10 @@
 # Phase 1 — automated sweep results (2026-10-18)
 
+**Final re-sweep after all fixes (Phase 4):** 215 lessons, 6690 controls incl. arrow keys on every
+draggable point — 0 dead, 698/698 keys accepted, 0 wrong answers accepted, 0 errors, 0 pre-solved
+tasks. Playwright + axe 529/529; app sweep 28/28; 0 broken links. The tables below are the
+*before* state.
+
 Scripts: `scripts/audit/interact.mjs`, `readability.mjs`, `links.mjs` (re-runnable; see headers).
 Raw data: `docs/audit/automated.json`.
 
