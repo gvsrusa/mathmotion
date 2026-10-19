@@ -219,7 +219,7 @@ export function ContourIntegral({ preset = "two", expr, mode = "integral", loop 
               <g key={k} {...lk.pole.props} strokeLinecap="round">
                 <path d={`M${x - dd},${y - dd}L${x + dd},${y + dd}M${x - dd},${y + dd}L${x + dd},${y - dd}`} stroke="var(--surface)" strokeWidth={6} />
                 <path d={`M${x - dd},${y - dd}L${x + dd},${y + dd}M${x - dd},${y + dd}L${x + dd},${y - dd}`} stroke="var(--link-4)" strokeWidth={3} />
-                <HaloText x={x + 9} y={y - 9} fontSize={13}>{`n=${wind[k]}`}</HaloText>
+                <HaloText x={x + 9} y={y - 9} fontSize={14.5}>{`n=${wind[k]}`}</HaloText>
               </g>
             );
           })}

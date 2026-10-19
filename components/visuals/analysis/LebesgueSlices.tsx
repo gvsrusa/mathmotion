@@ -7,6 +7,7 @@ import { enumerateRationals, lebesgueSum, rationalCoverLength, riemannSum, simps
 import { TaskBanner, useTask, type TaskSpec } from "@/components/lesson/Task";
 import { useLink } from "@/components/lesson/LessonContext";
 import { useAnnounce } from "@/components/ui/Providers";
+import { useMinFont } from "./useMinFont";
 
 type Preset = "wave" | "peak" | "spiky" | "dirichlet";
 const FNS: Record<Exclude<Preset, "dirichlet">, { f: (x: number) => number; label: string }> = {
@@ -54,6 +55,7 @@ export function LebesgueSlices({ preset = "wave", mode: m0 = "lebesgue", n: n0 =
   const [eps, setEps] = useState(0.2);
   const announce = useAnnounce();
   const lk = { dx: useLink("dx"), dy: useLink("dy"), E: useLink("E"), f: useLink("f") };
+  const [svgRef, fs] = useMinFont(W, 17);
   const dir = pre === "dirichlet";
   const f = dir ? null : FNS[pre].f;
 
@@ -76,7 +78,7 @@ export function LebesgueSlices({ preset = "wave", mode: m0 = "lebesgue", n: n0 =
       title={title}
       desc={
         dir
-          ? `Dirichlet's function on [0, 1]. Riemann: every strip has upper value 1 and lower value 0, so upper sum 1 and lower sum 0 for any ${n} strips. Lebesgue: the rationals are covered by intervals of total length ${fmt(coverLen, 4)} < ε = ${fmt(eps, 3)}, so they have measure 0 and the integral is 0.`
+          ? `Dirichlet's function on [0, 1]. Riemann: every strip has upper value 1 and lower value 0, so upper sum 1 and lower sum 0 for any number of strips (${n} shown). Lebesgue: the rationals are covered by intervals of total length ${fmt(coverLen, 4)} < ε = ${fmt(eps, 3)}, so they have measure 0 and the integral is 0.`
           : `f = ${LABEL[pre]} on [0, 1], ∫f = ${fmt(exact, 5)}. ${mode === "riemann" ? `Riemann sum with ${n} strips: ${fmt(rs, 5)}.` : `Lebesgue layer sum with ${n} layers: ${fmt(ls, 5)}. Level set {f > ${fmt(y, 2)}} has measure ${fmt(E.measure, 4)} in ${E.pieces.length} piece(s).`}`
       }
       controls={
@@ -94,7 +96,7 @@ export function LebesgueSlices({ preset = "wave", mode: m0 = "lebesgue", n: n0 =
             <Button onClick={() => { setMode("riemann"); announce("Riemann: vertical strips"); }} pressed={mode === "riemann"}>Riemann: slice x ↕</Button>
             <Button onClick={() => { setMode("lebesgue"); announce("Lebesgue: horizontal layers"); }} pressed={mode === "lebesgue"}>Lebesgue: slice y ↔</Button>
           </div>
-          <Slider label={mode === "riemann" ? "strips" : "layers"} value={n} min={1} max={60} onChange={setN} color={mode === "riemann" ? "var(--link-1)" : "var(--link-3)"} />
+          {!(dir && mode === "lebesgue") && <Slider label={mode === "riemann" ? "strips" : "layers"} value={n} min={1} max={60} onChange={setN} color={mode === "riemann" ? "var(--link-1)" : "var(--link-3)"} />}
           {mode === "lebesgue" && !dir && <Slider label="level y" value={y} min={0} max={1} step={0.01} onChange={setY} format={(v) => fmt(v, 2)} color="var(--link-4)" />}
           {dir && mode === "lebesgue" && <Slider label="ε" value={eps} min={0.01} max={0.5} step={0.01} onChange={setEps} format={(v) => fmt(v, 2)} color="var(--link-4)" />}
           <p className="w-full font-mono text-sm tabular-nums" aria-live="polite">
@@ -122,12 +124,12 @@ export function LebesgueSlices({ preset = "wave", mode: m0 = "lebesgue", n: n0 =
       }
     >
       <TaskBanner task={task} done={done} />
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-xl border border-line" role="img" aria-label={`${LABEL[pre]} on [0, 1] sliced ${mode === "riemann" ? "vertically" : "horizontally"}`}>
+      <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className="w-full rounded-xl border border-line" role="img" aria-label={`${LABEL[pre]} on [0, 1] sliced ${mode === "riemann" ? "vertically" : "horizontally"}`}>
         {[0, 0.5, 1].map((v) => (
           <g key={v}>
             <line x1={X(0)} x2={X(1)} y1={Y(v)} y2={Y(v)} stroke="var(--line)" strokeOpacity={0.7} />
-            <text x={6} y={Y(v) + 5} fontSize={17} fill="var(--muted)" className="font-mono">{fmt(v, 1)}</text>
-            <text x={X(v)} y={H - 8} fontSize={17} textAnchor="middle" fill="var(--muted)" className="font-mono">{fmt(v, 1)}</text>
+            <text x={6} y={Y(v) + 5} fontSize={fs} fill="var(--muted)" className="font-mono">{fmt(v, 1)}</text>
+            <text x={X(v)} y={H - 8} fontSize={fs} textAnchor="middle" fill="var(--muted)" className="font-mono">{fmt(v, 1)}</text>
           </g>
         ))}
         {!dir && mode === "riemann" && (
@@ -158,7 +160,7 @@ export function LebesgueSlices({ preset = "wave", mode: m0 = "lebesgue", n: n0 =
                 <line x1={X(q)} x2={X(q)} y1={Y(y)} y2={Y(0) + 8} stroke="var(--link-4)" strokeOpacity={0.5} strokeDasharray="2 3" />
               </g>
             ))}
-            <text x={X(1) - 2} y={Y(y) - 6} fontSize={17} textAnchor="end" fill="var(--link-4)">y = {fmt(y, 2)}</text>
+            <text x={X(1) - 2} y={Y(y) - 6} fontSize={fs} textAnchor="end" fill="var(--link-4)">y = {fmt(y, 2)}</text>
           </g>
         )}
         {dir && (
@@ -178,8 +180,8 @@ export function LebesgueSlices({ preset = "wave", mode: m0 = "lebesgue", n: n0 =
                 </g>
               );
             })}
-            <text x={X(1)} y={Y(1) - 10} fontSize={17} textAnchor="end" fill="var(--accent)">1 on rationals</text>
-            <text x={X(1)} y={Y(0) - 8} fontSize={17} textAnchor="end" fill="var(--accent)">0 on irrationals</text>
+            <text x={X(1)} y={Y(1) - 10} fontSize={fs} textAnchor="end" fill="var(--accent)">1 on rationals</text>
+            <text x={X(1)} y={Y(0) - 8} fontSize={fs} textAnchor="end" fill="var(--accent)">0 on irrationals</text>
           </g>
         )}
       </svg>

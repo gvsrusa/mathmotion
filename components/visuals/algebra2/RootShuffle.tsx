@@ -218,11 +218,11 @@ export function RootShuffle({ poly = "x3-2", polys, chain = true, title = "Shuff
               {QUINTIC_BRANCH.map((b, k) => (
                 <g key={k}>
                   <circle cx={b[0] * 30} cy={-b[1] * 30} r={2.5} fill="var(--link-4)" />
-                  <text x={b[0] * 30 + 4} y={-b[1] * 30 - 4} fontSize={8} fill="var(--link-4)">{`b${k + 1}`}</text>
+                  <text x={b[0] * 30 + 4} y={-b[1] * 30 - 4} fontSize={9.5} fill="var(--link-4)">{`b${k + 1}`}</text>
                 </g>
               ))}
               <circle cx={-30} cy={0} r={2.5} fill="var(--ink)" />
-              <text x={-34} y={10} fontSize={8} textAnchor="middle" fill="var(--ink)">
+              <text x={-34} y={11} fontSize={9.5} textAnchor="middle" fill="var(--ink)">
                 c=−1
               </text>
               {anim && (

@@ -9,6 +9,7 @@ import { cabs, csub, correctedPartialSum, criticalZeros, dirichletPartialSums, e
 import { TaskBanner, useTask, type TaskSpec } from "@/components/lesson/Task";
 import { useLink } from "@/components/lesson/LessonContext";
 import { useAnnounce } from "@/components/ui/Providers";
+import { useMinFont } from "../analysis/useMinFont";
 
 type Mode = "line" | "strip" | "sums";
 const PW = 600;
@@ -102,7 +103,7 @@ export function ZetaStrip({ mode: m0 = "line", T: T0 = 50, t: t0 = 14.1, sigma: 
 function LineView({ T, t, setT, zeros }: { T: number; t: number; setT: (v: number) => void; zeros: number[] }) {
   const [abs, setAbs] = useState(false);
   const lk = { crit: useLink("crit"), zero: useLink("zero") };
-  const svg = useRef<SVGSVGElement>(null);
+  const [svg, fs] = useMinFont(PW, 17);
   const samples = useMemo(() => Array.from({ length: 1201 }, (_, k) => {
     const tt = (T * k) / 1200;
     return [tt, hardyZ(tt)] as const;
@@ -145,15 +146,15 @@ function LineView({ T, t, setT, zeros }: { T: number; t: number; setT: (v: numbe
           {ticks.map((k) => (
             <g key={k}>
               <line x1={X(k)} x2={X(k)} y1={16} y2={PH - 24} stroke="var(--line)" strokeOpacity={0.6} />
-              <text x={X(k)} y={PH - 6} fontSize={17} textAnchor="middle" fill="var(--muted)" className="font-mono">{k}</text>
+              <text x={X(k)} y={PH - 6} fontSize={fs} textAnchor={X(k) > PW - 30 ? "end" : "middle"} fill="var(--muted)" className="font-mono">{k}</text>
             </g>
           ))}
           {[yMin, yMax].map((v) => (
-            <text key={v} x={4} y={Y(v) + 5} fontSize={17} fill="var(--muted)" className="font-mono">{fmt(v)}</text>
+            <text key={v} x={4} y={v === yMax ? Y(v) + fs * 0.8 : Y(v) - 4} fontSize={fs} fill="var(--muted)" className="font-mono">{fmt(v)}</text>
           ))}
           <path d={d} fill="none" stroke="var(--accent)" strokeWidth={lk.crit.on ? 3.5 : 2} {...lk.crit.props} />
           {zeros.map((g) => (
-            <circle key={g} cx={X(g)} cy={Y(0)} r={lk.zero.on ? 7 : 5} fill="var(--link-2)" stroke="var(--surface)" strokeWidth={2} {...lk.zero.props} />
+            <circle key={g} cx={X(g)} cy={Y(0)} r={(lk.zero.on ? 1.4 : 1) * Math.max(5, fs * 0.36)} fill="var(--link-2)" stroke="var(--surface)" strokeWidth={2} {...lk.zero.props} />
           ))}
           <line x1={X(t)} x2={X(t)} y1={16} y2={PH - 24} stroke="var(--ink)" strokeDasharray="4 4" />
           <g
@@ -164,7 +165,7 @@ function LineView({ T, t, setT, zeros }: { T: number; t: number; setT: (v: numbe
             aria-valuemax={T}
             aria-valuenow={Number(t.toFixed(3))}
             onKeyDown={(e) => {
-              const st = e.shiftKey ? 1 : 0.05;
+              const st = e.shiftKey ? 0.5 : 0.01;
               if (e.key === "ArrowRight" || e.key === "ArrowUp") setT(t + st);
               else if (e.key === "ArrowLeft" || e.key === "ArrowDown") setT(t - st);
               else return;
@@ -174,8 +175,8 @@ function LineView({ T, t, setT, zeros }: { T: number; t: number; setT: (v: numbe
           >
             <circle cx={X(t)} cy={Y(abs ? Math.abs(hardyZ(t)) : hardyZ(t))} r={7} fill="var(--ink)" stroke="var(--surface)" strokeWidth={2} />
           </g>
-          <text x={PW - 12} y={22} fontSize={18} textAnchor="end" fill="var(--accent)">{abs ? "|ζ(½ + it)|" : "Z(t)"}</text>
-          <text x={PW - 12} y={PH - 30} fontSize={17} textAnchor="end" fill="var(--muted)">t →</text>
+          <text x={PW - 12} y={6 + fs} fontSize={fs + 1} textAnchor="end" fill="var(--accent)">{abs ? "|ζ(½ + it)|" : "Z(t)"}</text>
+          <text x={PW - 12} y={PH - 30} fontSize={fs} textAnchor="end" fill="var(--muted)">t →</text>
         </svg>
         <div className="mt-2">
           <Button onClick={() => setAbs(!abs)} pressed={abs}>Show |ζ| instead of Z</Button>
@@ -197,6 +198,7 @@ function LineView({ T, t, setT, zeros }: { T: number; t: number; setT: (v: numbe
 
 function StripView({ T, s, setS, zeros }: { T: number; s: Complex; setS: (v: Complex) => void; zeros: number[] }) {
   const lk = { crit: useLink("crit"), zero: useLink("zero"), pole: useLink("pole") };
+  const [svgRef, fs] = useMinFont(PW, 17);
   // horizontal axis = t = Im s, vertical axis = σ = Re s
   const box: Box = { x: [0, T], y: [-2, 3] };
   const H = 380;
@@ -216,6 +218,7 @@ function StripView({ T, s, setS, zeros }: { T: number; s: Complex; setS: (v: Com
       H={H}
       res={300}
       maxWidth={760}
+      svgRef={svgRef}
       label="Domain colouring of ζ(s): Im s runs left to right from 0, Re s runs bottom to top from −2 to 3. Drag the probe or use arrow keys."
       onPointerDown={(e) => {
         drag.current = true;
@@ -235,9 +238,9 @@ function StripView({ T, s, setS, zeros }: { T: number; s: Complex; setS: (v: Com
       <g {...lk.pole.props}>
         <circle cx={S.X(0) + 4} cy={S.Y(1)} r={lk.pole.on ? 9 : 6} fill="none" stroke="var(--link-4)" strokeWidth={3} />
       </g>
-      <HaloText x={8} y={S.Y(1) - 8} fontSize={17}>Re s = 1 (pole at s = 1)</HaloText>
-      <HaloText x={PW - 8} y={S.Y(0.5) - 8} fontSize={17} textAnchor="end">critical line Re s = ½</HaloText>
-      <HaloText x={PW - 8} y={H - 8} fontSize={17} textAnchor="end">{`Im s → ${T}`}</HaloText>
+      <HaloText x={8} y={S.Y(1) - 8} fontSize={fs}>Re s = 1 (pole at s = 1)</HaloText>
+      <HaloText x={PW - 8} y={S.Y(0.5) - 8} fontSize={fs} textAnchor="end">critical line Re s = ½</HaloText>
+      <HaloText x={PW - 8} y={H - 8} fontSize={fs} textAnchor="end">{`Im s → ${T}`}</HaloText>
       <ZHandle at={c(s.im, s.re)} X={S.X} Y={S.Y} label="Probe s (left/right = Im s, up/down = Re s)" r={7} step={0.1} onMove={(w) => setS(c(w.im, w.re))} onDragStart={() => (drag.current = true)} />
     </ComplexStage>
   );
@@ -250,10 +253,13 @@ function SumsView({ s, N }: { s: Complex; N: number }) {
   const sums = useMemo(() => dirichletPartialSums(s, N), [s.re, s.im, N]); // eslint-disable-line react-hooks/exhaustive-deps
   const prods = useMemo(() => eulerProducts(s, Math.max(2, N)).map((e) => e.value), [s.re, s.im, N]); // eslint-disable-line react-hooks/exhaustive-deps
   const corr = useMemo(() => (corrected && s.re < 1 ? Array.from({ length: Math.min(N, 200) }, (_, k) => correctedPartialSum(s, k + 1)) : []), [corrected, s.re, s.im, N]); // eslint-disable-line react-hooks/exhaustive-deps
+  // s = 1 is the pole: ζ is infinite there, so centre the view on the partial sums instead
+  const pole = !Number.isFinite(z.re) || !Number.isFinite(z.im);
+  const ctr = pole ? sums[sums.length - 1] : z;
   // fit the view to the paths (capped: for σ ≤ 1 they wander off)
-  const far = Math.max(...sums.map((p) => cabs(csub(p, z))), ...prods.map((p) => cabs(csub(p, z))), ...corr.map((p) => cabs(csub(p, z))));
+  const far = Math.max(...sums.map((p) => cabs(csub(p, ctr))), ...prods.map((p) => cabs(csub(p, ctr))), ...corr.map((p) => cabs(csub(p, ctr))));
   const R = Math.min(8, Math.max(0.4, 1.1 * (Number.isFinite(far) ? far : 8)));
-  const box: Box = { x: [z.re - R, z.re + R], y: [z.im - R, z.im + R] };
+  const box: Box = { x: [ctr.re - R, ctr.re + R], y: [ctr.im - R, ctr.im + R] };
   const S = boxScale(box, 360, 360);
   const pl = (pts: Complex[]) => pts.filter((p) => cabs(p) < 1e3).map((p, k) => `${k ? "L" : "M"}${S.X(p.re).toFixed(1)},${S.Y(p.im).toFixed(1)}`).join("");
   const last = sums[sums.length - 1];
@@ -274,7 +280,7 @@ function SumsView({ s, N }: { s: Complex; N: number }) {
           {corr.length > 0 && <path d={pl(corr)} fill="none" stroke="var(--link-2)" strokeWidth={1.8} />}
           <circle cx={S.X(last.re)} cy={S.Y(last.im)} r={5} fill="var(--link-1)" />
           <circle cx={S.X(lastP.re)} cy={S.Y(lastP.im)} r={5} fill="var(--link-3)" />
-          <circle cx={S.X(z.re)} cy={S.Y(z.im)} r={7} fill="none" stroke="var(--accent)" strokeWidth={3} {...lk.crit.props} />
+          {!pole && <circle cx={S.X(z.re)} cy={S.Y(z.im)} r={7} fill="none" stroke="var(--accent)" strokeWidth={3} {...lk.crit.props} />}
         </g>
         <text x={8} y={20} fontSize={17} fill="var(--accent)">○ ζ(s)</text>
       </svg>
@@ -285,7 +291,7 @@ function SumsView({ s, N }: { s: Complex; N: number }) {
         <dd style={{ color: "var(--link-3)" }}>{fmtC(lastP, 4)}</dd>
         <dt className="text-muted">ζ(s) (true value)</dt>
         <dd className="text-accent">{fmtC(z, 4)}</dd>
-        <dd className="pt-1 font-sans text-muted">{s.re > 1 ? "Re s > 1: both close in on ζ(s)." : "Re s ≤ 1: the plain sum and product do not converge here."}</dd>
+        <dd className="pt-1 font-sans text-muted">{pole ? "s = 1 is the pole: ζ is infinite here, and the sum grows without bound." : s.re > 1 ? "Re s > 1: both close in on ζ(s)." : "Re s ≤ 1: the plain sum and product do not converge here."}</dd>
         {s.re < 1 && (
           <dd>
             <Button onClick={() => setCorrected(!corrected)} pressed={corrected}>

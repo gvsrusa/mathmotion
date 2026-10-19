@@ -1,6 +1,6 @@
 "use client";
 // Shared bits for the abstract-algebra visuals (not a visual itself: no @visual marker).
-import { memo } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 
 export type CellStyle = { fill?: string; opacity?: number; ring?: string; text?: string; bold?: boolean; dim?: boolean };
 
@@ -38,8 +38,20 @@ export const OpTable = memo(function OpTable({
   const W = (m + 1) * C;
   const H = (n + 1) * C;
   const fs = Math.min(14, (C - 4) / Math.max(1.6, longest * 0.62));
+  // never let entries shrink below ~11 px: big tables (GF(16), ℤ/16) scroll sideways on phones instead
+  const minW = Math.round(((W + 2) * 11) / fs);
+  const box = useRef<HTMLDivElement>(null);
+  const [scrolls, setScrolls] = useState(false);
+  useEffect(() => {
+    const el = box.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => setScrolls(el.scrollWidth > el.clientWidth + 1));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [minW]);
   return (
-    <svg viewBox={`-1 -1 ${W + 2} ${H + 2}`} className="mx-auto w-full select-none" style={{ maxWidth }} role="img" aria-label={ariaLabel}>
+    <div ref={box} className="overflow-x-auto" tabIndex={scrolls ? 0 : undefined} aria-label={scrolls ? `${ariaLabel} (scrolls sideways)` : undefined} role={scrolls ? "group" : undefined}>
+    <svg viewBox={`-1 -1 ${W + 2} ${H + 2}`} className="mx-auto w-full select-none" style={{ maxWidth: Math.max(maxWidth, minW), minWidth: minW }} role="img" aria-label={ariaLabel}>
       <rect x={0} y={0} width={C} height={C} fill="var(--surface-2)" />
       <text x={C / 2} y={C / 2} dy="0.35em" textAnchor="middle" fontSize={fs + 2} fill="var(--accent)" fontWeight={700}>
         {op}
@@ -121,6 +133,7 @@ export const OpTable = memo(function OpTable({
         }),
       )}
     </svg>
+    </div>
   );
 });
 
