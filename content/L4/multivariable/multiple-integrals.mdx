@@ -20,7 +20,7 @@ realWorld: "Engineers integrate over areas and volumes to find the weight of a d
 
 <Dot pose="wave" say="Rectangles under a curve gave area. What do boxes under a surface give?" />
 
-<Surface3D expr="4 - x^2 - y^2" domain={{ x: [-1, 1], y: [-1, 1] }} columns={{ n: 3 }} map={false} title="A sandpile built from columns" />
+<Surface3D expr="4 - x^2 - y^2" domain={{ x: [-1, 1], y: [-1, 1] }} point={[0, 0]} columns={{ n: 3 }} map={false} title="A sandpile built from columns" />
 
 Each column stands on one square of the floor. Its height is the surface's height above the middle of that square. Add their volumes and you get close to the volume under the surface.
 
@@ -30,7 +30,7 @@ Each column stands on one square of the floor. Its height is the surface's heigh
 
 Slide **n × n**. The columns get thinner and the jagged staircase melts into the smooth dome. Watch <M t="\sum f\,\Delta A" /> settle toward the exact volume.
 
-<Surface3D expr="4 - x^2 - y^2" domain={{ x: [-1, 1], y: [-1, 1] }} columns={{ n: 4 }} title="More columns, better volume" />
+<Surface3D expr="4 - x^2 - y^2" domain={{ x: [-1, 1], y: [-1, 1] }} point={[0, 0]} columns={{ n: 4 }} title="More columns, better volume" />
 
 <Dot pose="point" say="Same trick as 1D Riemann sums, just with floor tiles instead of strips: volume ≈ Σ height × tile area." />
 
@@ -63,11 +63,11 @@ You never need a million columns. Slice the solid instead. Freeze <M t="y" />: t
 **Double integral.** Over a region <M t="R" /> of the floor,
 
 <LinkedFormula
-  tex="\begin{gathered} \iint_R [[z: f(x,y)]]\,dA = \lim_{n\to\infty} [[volume: \sum_{i,j} f(x_i^*, y_j^*)\,\Delta A]] \\[0.6em] = \int_c^d \!\!\int_a^b f(x,y)\,dx\,dy \end{gathered}"
+  tex="\begin{gathered} \iint_R [[z: f(x,y)]]\,dA \\[0.4em] = \lim_{n\to\infty} [[volume: \sum_{i,j} f(x_i^*, y_j^*)\,\Delta A]] \\[0.6em] = \int_c^d \!\!\int_a^b f(x,y)\,dx\,dy \end{gathered}"
   links={{ z: { c: 3, label: "f(x, y) — the height of each column" }, volume: { c: 1, label: "Σ f ΔA — the columns' total volume" } }}
 />
 
-<Surface3D expr="4 - x^2 - y^2" domain={{ x: [-1, 1], y: [-1, 1] }} columns={{ n: 6 }} title="Hover the formula's parts" />
+<Surface3D expr="4 - x^2 - y^2" domain={{ x: [-1, 1], y: [-1, 1] }} point={[0, 0]} columns={{ n: 6 }} title="Hover the formula's parts" />
 
 The last equality, swapping a double integral for two single ones, is **Fubini's theorem**.
 
@@ -85,7 +85,7 @@ The last equality, swapping a double integral for two single ones, is **Fubini's
 
 <Exercise kind="number" prompt="Compute $\int_0^2 \int_0^1 xy \, dx\, dy$." answer={1} tolerance={0.001} hint="Inner integral: $\int_0^1 x\,dx = \tfrac12$, so the slice area is $\tfrac{y}{2}$." explain="$\int_0^2 \tfrac{y}{2}\,dy = \tfrac{4}{4} = 1$." />
 
-<Surface3D expr="4 - x^2 - y^2" domain={{ x: [-1, 1], y: [-1, 1] }} columns={{ n: 2 }} map={false} task={{ prompt: "Use enough columns that the error is below 0.01. The exact volume is $\\tfrac{40}{3} \\approx 13.333$.", on: "error", atMost: 0.01 }} />
+<Surface3D expr="4 - x^2 - y^2" domain={{ x: [-1, 1], y: [-1, 1] }} point={[0, 0]} columns={{ n: 2 }} map={false} task={{ prompt: "Use enough columns that the error is below 0.01. The exact volume is $\\tfrac{40}{3} \\approx 13.333$.", on: "error", atMost: 0.01 }} />
 
 <Exercise kind="choice" prompt="For a function that is continuous on $[0,1]\times[0,2]$, how do $\int_0^2\!\int_0^1 f\,dx\,dy$ and $\int_0^1\!\int_0^2 f\,dy\,dx$ compare?" choices={["Always equal", "Equal only if $f$ is symmetric", "The first is always bigger", "They can't both exist"]} answer={0} hint="Slicing a loaf across or along gives the same amount of bread." explain="Fubini's theorem: for continuous $f$ on a rectangle the order of integration does not matter." />
 

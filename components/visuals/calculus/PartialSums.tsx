@@ -135,7 +135,7 @@ export function PartialSums({
     >
       <TaskBanner task={task} done={done} />
       <svg viewBox={`0 0 ${W} 320`} className="w-full" role="img" aria-label="Bars of the terms above, partial sums below">
-        <text x={4} y={20} fontSize={11} fill="var(--link-1)" className="font-mono">
+        <text x={4} y={20} fontSize={12} fill="var(--link-1)" className="font-mono">
           terms aₙ = {LABEL[kind]}
           {kind === "p" ? `, p = ${fmt(p)}` : kind === "geometric" ? `, r = ${fmt(r)}` : ""}
         </text>
@@ -145,19 +145,19 @@ export function PartialSums({
             <rect key={i} x={X(i) - bw / 2} y={Math.min(T(v), T(0))} width={bw} height={Math.max(0.5, Math.abs(T(v) - T(0)))} fill="var(--link-1)" fillOpacity={lt.on ? 0.95 : 0.7} />
           ))}
         </g>
-        <text x={4} y={165} fontSize={11} fill="var(--link-2)" className="font-mono">
+        <text x={4} y={165} fontSize={12} fill="var(--link-2)" className="font-mono">
           partial sums S_N
         </text>
         <line x1={30} x2={W - 6} y1={SY(0)} y2={SY(0)} stroke="var(--line)" />
         {[sLo, sHi].map((v) => (
-          <text key={v} x={28} y={SY(v) + 4} textAnchor="end" fontSize={9} fill="var(--muted)" className="font-mono">
+          <text key={v} x={28} y={SY(v) + 4} textAnchor="end" fontSize={11} fill="var(--muted)" className="font-mono">
             {fmt(v, 1)}
           </text>
         ))}
         {finite && limit >= sLo && limit <= sHi && (
           <g {...(ll.props as React.SVGProps<SVGGElement>)}>
             <line x1={30} x2={W - 6} y1={SY(limit)} y2={SY(limit)} stroke="var(--accent)" strokeDasharray="6 4" strokeWidth={ll.on ? 3 : 1.5} />
-            <text x={W - 8} y={SY(limit) - 5} textAnchor="end" fontSize={11} fill="var(--accent)" className="font-mono">
+            <text x={W - 8} y={SY(limit) - 5} textAnchor="end" fontSize={12} fill="var(--accent)" className="font-mono">
               {fmt(limit, 3)}
             </text>
           </g>
@@ -167,7 +167,7 @@ export function PartialSums({
           {N <= 60 && sums.slice(0, N).map((v, i) => <circle key={i} cx={X(i)} cy={SY(v)} r={2.4} fill="var(--link-2)" />)}
           <circle cx={X(N - 1)} cy={SY(S)} r={5} fill="var(--link-2)" stroke="var(--surface)" strokeWidth={2} />
         </g>
-        <text x={W - 6} y={318} textAnchor="end" fontSize={10} fill="var(--muted)" className="font-mono">
+        <text x={W - 6} y={318} textAnchor="end" fontSize={11.5} fill="var(--muted)" className="font-mono">
           n = 1 … {N}
         </text>
       </svg>

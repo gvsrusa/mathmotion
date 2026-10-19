@@ -11,7 +11,7 @@ import { useLink } from "@/components/lesson/LessonContext";
 import { useAnnounce } from "@/components/ui/Providers";
 
 export type SeriesBuilderProps =
-  | { mode: "complex"; theta?: number; terms?: number; autoplay?: boolean; title?: string; task?: TaskSpec }
+  | { mode: "complex"; theta?: number; terms?: number; autoplay?: boolean; title?: string; task?: TaskSpec & { on?: "terms" | "error"; theta?: number } }
   | { mode: "real"; fn?: "sin" | "cos" | "exp"; degree?: number; title?: string; task?: TaskSpec & { on?: "degree" | "error"; fn?: "sin" | "cos" | "exp" } };
 
 export function SeriesBuilder(props: SeriesBuilderProps) {
@@ -20,14 +20,22 @@ export function SeriesBuilder(props: SeriesBuilderProps) {
 
 const STEP_COLORS = ["var(--link-1)", "var(--link-2)", "var(--link-4)", "var(--link-3)"];
 
-/** Σ (iθ)ⁿ/n! drawn as arrows laid tip-to-tail; they spiral in to e^{iθ}. Links: "terms", "sum", "target". */
-function ComplexSeries({ theta: theta0 = Math.PI, terms: n0 = 1, autoplay = false, title = "Building e^{iθ} term by term", task }: Extract<SeriesBuilderProps, { mode: "complex" }>) {
+/** Σ (iθ)ⁿ/n! drawn as arrows laid tip-to-tail; they spiral in to e^{iθ}. Links: "terms", "sum", "target".
+ *  task `on`: "terms" (default) = number of terms; "error" = gap |S − e^{iθ}| between the partial sum
+ *  and its target. Optional `task.theta` requires θ to be at that value (±0.005) for the task to count. */
+function ComplexSeries({ theta: theta0 = Math.PI, terms: n0 = 1, autoplay = false, title = "Building e^(iθ) term by term", task }: Extract<SeriesBuilderProps, { mode: "complex" }>) {
   const [theta, setTheta] = useState(theta0);
   const [n, setN] = useState(n0);
   const [playing, setPlaying] = useState(autoplay);
   const acc = useRef(0);
   const announce = useAnnounce();
-  const done = useTask(task, n);
+  const z = c(0, theta);
+  const sums = useMemo(() => expPartialSums(z, n), [theta, n]); // eslint-disable-line react-hooks/exhaustive-deps
+  const S = sums[sums.length - 1];
+  const target = expI(theta);
+  const gap = Math.hypot(S.re - target.re, S.im - target.im);
+  const thetaOk = task?.theta === undefined || Math.abs(theta - task.theta) <= 0.005;
+  const done = useTask(task, !thetaOk ? NaN : task?.on === "error" ? gap : n);
   const termsL = useLink("terms");
   const sumL = useLink("sum");
   const targetL = useLink("target");
@@ -40,22 +48,29 @@ function ComplexSeries({ theta: theta0 = Math.PI, terms: n0 = 1, autoplay = fals
     else setN(n + 1);
   });
 
-  const z = c(0, theta);
   const terms = useMemo(() => expTerms(z, n), [theta, n]); // eslint-disable-line react-hooks/exhaustive-deps
-  const sums = useMemo(() => expPartialSums(z, n), [theta, n]); // eslint-disable-line react-hooks/exhaustive-deps
-  const S = sums[sums.length - 1];
-  const target = expI(theta);
   const setTerms = (k: number) => {
     setN(k);
     const s = expPartialSums(z, k).at(-1)!;
     announce(`${k} terms. Partial sum ${fmt(s.re, 3)} plus ${fmt(s.im, 3)} i.`);
   };
-  const R = Math.max(1.6, theta * 1.15);
+  // Fit the view to every partial sum up to 20 terms for this θ, so no arrow runs off-screen
+  // and the view does not jump while terms are added.
+  const box = useMemo(() => {
+    const all = expPartialSums(c(0, theta), 20);
+    const b = { x0: -1.2, x1: 1.2, y0: -1.2, y1: 1.2 };
+    for (const s of all) {
+      b.x0 = Math.min(b.x0, s.re); b.x1 = Math.max(b.x1, s.re);
+      b.y0 = Math.min(b.y0, s.im); b.y1 = Math.max(b.y1, s.im);
+    }
+    const pad = 0.12 * Math.max(b.x1 - b.x0, b.y1 - b.y0);
+    return { x: [b.x0 - pad, b.x1 + pad] as [number, number], y: [b.y0 - pad, b.y1 + pad] as [number, number] };
+  }, [theta]);
 
   return (
     <Frame
       title={title}
-      desc={`Each arrow is the next term (iθ)^n / n!. Laid tip to tail they curl around and land on e^{iθ} = ${fmt(target.re)} + ${fmt(target.im)}i.`}
+      desc={`Each arrow is the next term (iθ)^n / n!. Laid tip to tail they curl around and land on e^(iθ) = ${fmt(target.re)} + ${fmt(target.im)}i.`}
       controls={
         <>
           <PlayButton
@@ -73,13 +88,13 @@ function ComplexSeries({ theta: theta0 = Math.PI, terms: n0 = 1, autoplay = fals
             <span style={{ color: "var(--accent)" }}>
               S = {fmt(S.re, 4)} {S.im < 0 ? "−" : "+"} {fmt(Math.abs(S.im), 4)}i
             </span>
-            <span className="text-muted"> · target {fmt(target.re, 4)} {target.im < 0 ? "−" : "+"} {fmt(Math.abs(target.im), 4)}i</span>
+            <span className="text-muted"> · target {fmt(target.re, 4)} {target.im < 0 ? "−" : "+"} {fmt(Math.abs(target.im), 4)}i · gap {fmt(gap, 4)}</span>
           </p>
         </>
       }
     >
       <TaskBanner task={task} done={done} />
-      <Plane view={{ x: [-R - 0.5, R + 0.5], y: [-R * 0.8, R * 1.1] }} height={360} square>
+      <Plane view={box} height={360} square>
         <Circle center={[0, 0]} radius={1} color="var(--muted)" fillOpacity={0} strokeStyle="dashed" />
         {terms.map((t, i) => {
           const tail = i === 0 ? c(0) : sums[i - 1];

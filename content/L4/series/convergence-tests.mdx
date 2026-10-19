@@ -33,7 +33,7 @@ Now try other series. Some settle on a dashed orange line, their **limit**. Othe
 
 <PartialSums n={30} title="Five series: which ones settle?" />
 
-<Dot pose="point" say="Try ½ + ¼ + ⅛ + … (geometric, r = 0.5): it settles on 2. Then try the alternating one: it zig-zags in on 0.693." />
+<Dot pose="point" say="Try 1 + ½ + ¼ + ⅛ + … (geometric, r = 0.5): it settles on 2. Then try the alternating one: it zig-zags in on 0.693." />
 
 The readout also shows the **ratio** of each term to the one before. Keep an eye on it.
 
@@ -53,7 +53,7 @@ So terms shrinking to zero is **needed**, but not **enough**. The exponent matte
 
 <PartialSums kind="p" kinds={["p"]} p={1.2} n={120} title="p-series: Σ 1/nᵖ" />
 
-The analogy: walking toward a wall with ever-shorter steps. If the steps shrink fast enough, you never reach the wall. Where it breaks: in the harmonic series the "wall" is not there at all. You walk forever.
+The analogy: walking toward a wall, each step shorter than the last. If each step is half the one before, you get closer and closer but never pass the wall: the total distance is finite. Where it breaks: shorter steps alone don't build a wall. With the harmonic steps there is no wall at all, and you walk forever.
 
 **The ratio test.** If each term is at most a fixed fraction <M t="L < 1" /> of the one before, the series behaves like a geometric series and settles. With factorials the ratio goes to 0, so it settles very fast.
 
@@ -74,7 +74,7 @@ The analogy: walking toward a wall with ever-shorter steps. If the steps shrink 
 **Convergence.** A series converges to <M t="S" /> when its partial sums get as close to <M t="S" /> as you like:
 
 <LinkedFormula
-  tex="\sum_{n=1}^{\infty} [[term: a_n]] = [[limit: S]] \quad\text{means}\quad [[sum: S_N]] = \sum_{n=1}^{N} a_n \;\to\; S"
+  tex="\begin{gathered} \sum_{n=1}^{\infty} [[term: a_n]] = [[limit: S]] \\[0.4em] \text{means}\quad [[sum: S_N]] = \sum_{n=1}^{N} a_n \;\to\; S \end{gathered}"
   links={{ term: { c: 1, label: "aₙ — one term (a bar)" }, sum: { c: 2, label: "S_N — the partial sum (green)" }, limit: { c: 5, label: "S — the limit (dashed line)" } }}
 />
 

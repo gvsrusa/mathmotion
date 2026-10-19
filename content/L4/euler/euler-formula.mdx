@@ -17,7 +17,7 @@ realWorld: "Every AC power grid, radio, Wi-Fi signal, MRI scan and quantum compu
 
 <Hook>
 
-<Dot pose="wave" say="Watch these arrows. Each one is smaller than the last… where do they stop?" />
+<Dot pose="wave" say="Watch these arrows. Each one turns a quarter-turn left. They grow at first, then shrink fast… where do they stop?" />
 
 <SeriesBuilder mode="complex" autoplay terms={1} title="An infinite sum of arrows" />
 
@@ -55,15 +55,15 @@ Why would <M t="e" /> know anything about circles? Because of its recipe. <M t="
 
 <M display t="e^{x} = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \frac{x^4}{4!} + \cdots" />
 
-Put in <M t="x = i\theta" />. Every power of <M t="i" /> turns 90° more (<M t="i, -1, -i, 1, \dots" />), so each term is an arrow turned a quarter-turn from the one before, and shrinking fast.
+Put in <M t="x = i\theta" />. Every power of <M t="i" /> turns 90° more (<M t="i, -1, -i, 1, \dots" />), so each term is an arrow turned a quarter-turn from the one before. At first the arrows grow, but the <M t="n!" /> underneath soon wins and they shrink fast.
 
-<SeriesBuilder mode="complex" terms={3} title="Add the terms of e^{iθ} one at a time" />
+<SeriesBuilder mode="complex" terms={3} title="Add the terms of e^(iθ) one at a time" />
 
 <Depth level="student">
 
 Split the sum into even and odd terms. The even terms are real and form the series for <M t="\cos\theta" />; the odd terms all carry an <M t="i" /> and form the series for <M t="\sin\theta" />:
 
-<M display t="e^{i\theta} = \underbrace{\left(1 - \frac{\theta^2}{2!} + \frac{\theta^4}{4!} - \cdots\right)}_{\cos\theta} + i\underbrace{\left(\theta - \frac{\theta^3}{3!} + \frac{\theta^5}{5!} - \cdots\right)}_{\sin\theta}" />
+<M display t="\begin{aligned} e^{i\theta} &= \underbrace{\left(1 - \frac{\theta^2}{2!} + \frac{\theta^4}{4!} - \cdots\right)}_{\cos\theta} \\ &\quad + i\underbrace{\left(\theta - \frac{\theta^3}{3!} + \frac{\theta^5}{5!} - \cdots\right)}_{\sin\theta} \end{aligned}" />
 
 </Depth>
 
@@ -102,7 +102,7 @@ At <M t="\theta = \pi" /> this gives **Euler's identity** <M t="e^{i\pi} = -1" /
 
 <Exercise kind="number" prompt="What is the real part of $e^{i\pi/3}$? (decimal)" answer={0.5} tolerance={0.01} hint="The real part is $\cos\theta$. 60° is π/3." explain="$\cos 60^\circ = 0.5$." />
 
-<SeriesBuilder mode="complex" terms={2} task={{ prompt: "Add terms until the partial sum is within a hair of −1 (use at least 9 terms).", atLeast: 9 }} />
+<SeriesBuilder mode="complex" terms={2} task={{ prompt: "Keep θ = π and add terms until the gap between the partial sum S and −1 is less than 0.01.", on: "error", theta: 3.14159265, atMost: 0.01 }} />
 
 <Exercise kind="choice" prompt="What is $e^{2\pi i}$?" choices={["$0$", "$-1$", "$1$", "$2\\pi$"]} answer={2} hint="A full turn brings the point back to where it started." explain="One full lap: $\cos 2\pi + i \sin 2\pi = 1$." />
 
