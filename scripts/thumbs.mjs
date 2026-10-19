@@ -18,6 +18,8 @@ const server = spawn("npx", ["serve", "out", "-l", String(PORT)], { stdio: "igno
 await new Promise((r) => setTimeout(r, 2500));
 const browser = await chromium.launch();
 const failed = [];
+const pick = new Map(); // lesson id → chosen block index
+const SPARSE = 2300; // bytes; a 320px JPEG this small is mostly empty background
 
 for (const theme of ["dark", "light"]) {
   // deviceScaleFactor 0.5 → a 640×360 CSS box lands as a 320×180 image.
@@ -39,8 +41,12 @@ for (const theme of ["dark", "light"]) {
       await page.addStyleTag({ content: "header, body > div[class*='fixed'], [class*='fixed'] { visibility: hidden !important }" });
       // Visual blocks in lesson order (Hook first), skipping the mascot's speech row.
       const blocks = await page.locator(".prose-mm > *").filter({ has: page.locator("svg, canvas") }).filter({ hasNot: page.locator("p.rounded-xl") }).all();
-      let shot = false;
-      for (const el of blocks.slice(0, 8)) {
+      // Dark pass picks the block, light pass reuses it so both themes show the same picture.
+      // Keep the first readable drawing unless it is near-blank (tiny JPEG); then take the most detailed of the next few.
+      let best = null;
+      const chosen = pick.get(id);
+      for (const [i, el] of blocks.slice(0, 8).entries()) {
+        if (chosen !== undefined && i !== chosen) continue;
         await el.scrollIntoViewIfNeeded();
         await page.waitForTimeout(1200); // let it settle
         // Crop to the block's largest drawing, skipping its controls; too small to read → try the next block.
@@ -51,10 +57,15 @@ for (const theme of ["dark", "light"]) {
         const draw = el.locator("svg, canvas").nth(big);
         const box = await draw.boundingBox();
         if (!box || box.width < 240 || box.height < 120) continue;
-        await draw.screenshot({ path: path.join(OUT, `${id}-${theme}.jpg`), type: "jpeg", quality: 72, animations: "disabled" });
-        shot = true;
-        break;
+        const buf = await draw.screenshot({ type: "jpeg", quality: 72, animations: "disabled" });
+        if (!best || buf.length > best.buf.length) best = { i, buf };
+        if (chosen !== undefined || best.buf.length >= SPARSE || i >= best.i + 3) break;
       }
+      if (best) {
+        fs.writeFileSync(path.join(OUT, `${id}-${theme}.jpg`), best.buf);
+        pick.set(id, best.i);
+      }
+      const shot = !!best;
       // HTML-only visuals (proof trees, steppers) draw no svg/canvas: shoot the top of the first visual frame instead.
       if (!shot) {
         const fig = page.locator(".prose-mm figure").first();
