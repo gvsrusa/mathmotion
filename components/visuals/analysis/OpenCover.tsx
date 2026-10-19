@@ -7,6 +7,7 @@ import { coverMembers, gapLength, greedySubcover, uncovered, type CoverKind, typ
 import { TaskBanner, useTask, type TaskSpec } from "@/components/lesson/Task";
 import { useLink } from "@/components/lesson/LessonContext";
 import { useAnnounce } from "@/components/ui/Providers";
+import { useMinFont } from "./useMinFont";
 
 const W = 600;
 const LO = -0.12;
@@ -48,6 +49,7 @@ export function OpenCover({ cover: cover0 = "shrink", closed: closed0 = false, e
   const [greedy, setGreedy] = useState(false);
   const announce = useAnnounce();
   const lk = { cover: useLink("cover"), gap: useLink("gap"), sub: useLink("sub"), set: useLink("set") };
+  const [svgRef, fs] = useMinFont(W, 17);
 
   const members = useMemo(() => coverMembers(kind, keep, closed, eps), [kind, keep, closed, eps]);
   const gaps = useMemo(() => uncovered(members, 0, 1, closed), [members, closed]);
@@ -119,8 +121,8 @@ export function OpenCover({ cover: cover0 = "shrink", closed: closed0 = false, e
       }
     >
       <TaskBanner task={task} done={done} />
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-xl border border-line" role="img" aria-label={`${rows} open intervals stacked above the ${closed ? "closed" : "open"} unit interval`}>
-        <text x={20} y={22} fontSize={17} fill="var(--muted)">
+      <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className="w-full rounded-xl border border-line" role="img" aria-label={`${rows} open intervals stacked above the ${closed ? "closed" : "open"} unit interval`}>
+        <text x={20} y={22} fontSize={fs} fill="var(--muted)">
           {greedy ? "greedy subcover (left to right)" : `first ${keep} members of the cover`}
         </text>
         <g {...(greedy ? lk.sub.props : lk.cover.props)}>{shown.map((iv, i) => bar(iv, i, greedy ? "var(--accent)" : "var(--link-1)", greedy ? lk.sub.on : lk.cover.on))}</g>
@@ -138,7 +140,7 @@ export function OpenCover({ cover: cover0 = "shrink", closed: closed0 = false, e
             </g>
           ))}
         {[0, 0.25, 0.5, 0.75, 1].map((v) => (
-          <text key={v} x={X(v)} y={baseY + 26} fontSize={17} textAnchor="middle" fill="var(--muted)" className="font-mono">{fmt(v, 2)}</text>
+          <text key={v} x={X(v)} y={baseY + 8 + fs} fontSize={fs} textAnchor="middle" fill="var(--muted)" className="font-mono">{fmt(v, 2)}</text>
         ))}
       </svg>
     </Frame>

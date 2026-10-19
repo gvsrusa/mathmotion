@@ -7,10 +7,13 @@ import { SEQUENCES, firstUniformN, supDistance, type SeqPreset } from "@/lib/mat
 import { TaskBanner, useTask, type TaskSpec } from "@/components/lesson/Task";
 import { useLink } from "@/components/lesson/LessonContext";
 import { useAnnounce } from "@/components/ui/Providers";
+import { useMinFont } from "./useMinFont";
 
 const W = 600;
 const H = 300;
 const NMAX = 60;
+const SUB = "₀₁₂₃₄₅₆₇₈₉";
+const sub = (k: number) => String(k).split("").map((d) => SUB[Number(d)]).join("");
 const VIEW: Record<SeqPreset, [number, number]> = { pow: [-0.15, 1.2], powc: [-0.15, 1.2], bump: [-0.15, 0.6], sinn: [-1.1, 1.1], taylor: [-1, 8] };
 
 export type EpsilonTubeProps = {
@@ -41,6 +44,7 @@ export function EpsilonTube({ preset = "pow", n: n0 = 5, eps: eps0 = 0.1, switch
   const acc = useRef(0);
   const announce = useAnnounce();
   const lk = { f: useLink("f"), fn: useLink("fn"), eps: useLink("eps"), sup: useLink("sup") };
+  const [svgRef, fs] = useMinFont(W, 17);
   const fam = SEQUENCES[pre];
   const [a, b] = fam.domain;
   const [y0, y1] = VIEW[pre];
@@ -99,7 +103,7 @@ export function EpsilonTube({ preset = "pow", n: n0 = 5, eps: eps0 = 0.1, switch
 
   // sup-norm strip chart
   const CW = W;
-  const CH = 110;
+  const CH = Math.round(92 + fs);
   const smax = Math.max(eps * 1.5, ...sups.slice(0, 6)) * 1.05;
   const cx = (k: number) => 30 + ((CW - 50) * (k - 1)) / (NMAX - 1);
   const cy = (v: number) => CH - 18 - ((CH - 44) * Math.min(v, smax)) / smax;
@@ -122,9 +126,19 @@ export function EpsilonTube({ preset = "pow", n: n0 = 5, eps: eps0 = 0.1, switch
           <Slider label="n" value={n} min={1} max={NMAX} onChange={(v) => { setN(v); setPlaying(false); }} color="var(--link-1)" />
           <Slider label="ε" value={Number(Math.log10(eps).toFixed(3))} min={-2} max={0} step={0.01} onChange={(v) => setEps(10 ** v)} format={(v) => fmt(10 ** v, 3)} color="var(--link-3)" />
           <PlayButton playing={playing} onToggle={() => setPlaying(!playing)} />
-          <Button onClick={() => announce(N === null ? `No N up to ${NMAX}: the sup never drops below ε = ${fmt(eps, 3)}.` : `N = ${N}: from there on sup |f_n − f| < ${fmt(eps, 3)}.`)}>Find N(ε)</Button>
+          {!task && (
+            <Button
+              onClick={() => {
+                setPlaying(false);
+                if (N !== null) setN(N);
+                announce(N === null ? `No N up to ${NMAX}: the sup never drops below ε = ${fmt(eps, 3)}.` : `n = N = ${N}: from here on sup |f_n − f| < ${fmt(eps, 3)}.`);
+              }}
+            >
+              Jump to N(ε)
+            </Button>
+          )}
           <p className="w-full font-mono text-sm tabular-nums" aria-live="polite">
-            <span style={{ color: "var(--link-4)" }} {...lk.sup.props}>sup|f_{n} − f| = {fmt(sup, 4)}</span>
+            <span style={{ color: "var(--link-4)" }} {...lk.sup.props}>sup|f{sub(n)} − f| = {fmt(sup, 4)}</span>
             <span className="text-muted"> vs </span>
             <span style={{ color: "var(--link-3)" }} {...lk.eps.props}>ε = {fmt(eps, 3)}</span>
             <span className={inside ? "text-ok" : "text-bad"}>{inside ? " · inside the tube ✓" : " · escapes"}</span>
@@ -135,7 +149,7 @@ export function EpsilonTube({ preset = "pow", n: n0 = 5, eps: eps0 = 0.1, switch
       }
     >
       <TaskBanner task={task} done={done} />
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-xl border border-line" role="img" aria-label={`Graph of f_${n} and the ε-tube around the limit on [${fmt(a, 2)}, ${fmt(b, 2)}]`}>
+      <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className="w-full rounded-xl border border-line" role="img" aria-label={`Graph of f_${n} and the ε-tube around the limit on [${fmt(a, 2)}, ${fmt(b, 2)}]`}>
         <defs>
           <clipPath id="et-clip">
             <rect x={0} y={0} width={W} height={H} />
@@ -146,7 +160,7 @@ export function EpsilonTube({ preset = "pow", n: n0 = 5, eps: eps0 = 0.1, switch
           {ticks.map((t) => (
             <g key={t}>
               <line x1={sx(t)} x2={sx(t)} y1={10} y2={H - 20} stroke="var(--line)" strokeOpacity={0.6} />
-              <text x={sx(t)} y={H - 4} fontSize={17} textAnchor="middle" fill="var(--muted)" className="font-mono">{pre === "sinn" ? ["0", "π", "2π"][ticks.indexOf(t)] : fmt(t, 2)}</text>
+              <text x={sx(t)} y={H - 4} fontSize={fs} textAnchor="middle" fill="var(--muted)" className="font-mono">{pre === "sinn" ? ["0", "π", "2π"][ticks.indexOf(t)] : fmt(t, 2)}</text>
             </g>
           ))}
           <polygon points={[...tubeTop, ...tubeBot].join(" ")} fill="var(--link-3)" fillOpacity={lk.eps.on ? 0.32 : 0.16} stroke="none" {...lk.eps.props} />
@@ -162,20 +176,20 @@ export function EpsilonTube({ preset = "pow", n: n0 = 5, eps: eps0 = 0.1, switch
             <line x1={sx(at)} x2={sx(at)} y1={clampY(fAt)} y2={clampY(fnAt)} stroke="var(--link-4)" strokeWidth={lk.sup.on ? 5 : 3} />
             <circle cx={sx(at)} cy={clampY(fnAt)} r={4} fill="var(--link-4)" />
           </g>
-          <text x={W - 12} y={22} fontSize={18} textAnchor="end" fill="var(--link-1)">f_{n}</text>
+          <text x={W - 12} y={8 + fs} fontSize={fs + 1} textAnchor="end" fill="var(--link-1)">f{sub(n)}</text>
         </g>
       </svg>
       <svg viewBox={`0 0 ${CW} ${CH}`} className="mt-2 w-full rounded-xl border border-line" role="img" aria-label={`sup |f_n − f| for n = 1 to ${NMAX}`}>
         <line x1={30} x2={CW - 20} y1={cy(0)} y2={cy(0)} stroke="var(--muted)" />
         <line x1={30} x2={CW - 20} y1={cy(eps)} y2={cy(eps)} stroke="var(--link-3)" strokeDasharray="5 4" strokeWidth={1.5} />
-        <text x={CW - 22} y={cy(eps) - 4} fontSize={17} textAnchor="end" fill="var(--link-3)">ε</text>
+        <text x={CW - 22} y={cy(eps) - 4} fontSize={fs} textAnchor="end" fill="var(--link-3)">ε</text>
         {sups.map((v, k) => (
           <rect key={k} x={cx(k + 1) - 3} y={cy(v)} width={6} height={Math.max(1, cy(0) - cy(v))} fill={k + 1 === n ? "var(--link-4)" : v < eps ? "var(--ok)" : "var(--muted)"} fillOpacity={k + 1 === n ? 1 : 0.6} />
         ))}
         {N !== null && <line x1={cx(N) - 5} x2={cx(N) - 5} y1={8} y2={cy(0)} stroke="var(--ink)" strokeDasharray="3 3" />}
-        <text x={34} y={16} fontSize={17} fill="var(--muted)">sup |f_n − f| for n = 1 … {NMAX}</text>
-        <text x={cx(1)} y={CH - 3} fontSize={16} fill="var(--muted)" textAnchor="middle">1</text>
-        <text x={cx(NMAX)} y={CH - 3} fontSize={16} fill="var(--muted)" textAnchor="middle">{NMAX}</text>
+        <text x={34} y={3 + fs * 0.8} fontSize={fs} fill="var(--muted)">sup |fₙ − f| for n = 1 … {NMAX}</text>
+        <text x={cx(1)} y={CH - 2} fontSize={fs - 1} fill="var(--muted)" textAnchor="middle">1</text>
+        <text x={cx(NMAX)} y={CH - 2} fontSize={fs - 1} fill="var(--muted)" textAnchor="middle">{NMAX}</text>
       </svg>
     </Frame>
   );

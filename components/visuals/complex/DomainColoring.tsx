@@ -226,9 +226,9 @@ function ColorWheel() {
     <figure className="w-40 shrink-0 text-center text-xs text-muted" aria-label="Colour key">
       <svg viewBox="0 0 120 120" className="mx-auto w-28" aria-hidden>
         {segs}
-        <text x={113} y={64} fontSize={11} fill="var(--ink)" textAnchor="end">+</text>
-        <text x={7} y={64} fontSize={11} fill="var(--ink)">−</text>
-        <text x={60} y={22} fontSize={11} fill="var(--ink)" textAnchor="middle">i</text>
+        <text x={113} y={64} fontSize={12.5} fill="var(--ink)" textAnchor="end">+</text>
+        <text x={7} y={64} fontSize={12.5} fill="var(--ink)">−</text>
+        <text x={60} y={22} fontSize={12.5} fill="var(--ink)" textAnchor="middle">i</text>
       </svg>
       <div className="mx-auto mt-1 h-3 w-28 rounded" style={{ background: "linear-gradient(90deg, #000, #f00 50%, #fff)" }} aria-hidden />
       <figcaption className="mt-1 leading-snug">

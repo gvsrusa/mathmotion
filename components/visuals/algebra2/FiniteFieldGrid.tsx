@@ -84,6 +84,7 @@ export function FiniteFieldGrid({ field = "8", fields = ["5", "7", "4", "8", "9"
       desc={`${F.name}${modText(F)}, ${F.q} elements. g = ${lab(G)} has order ${order || "undefined"}${primitive ? ", a generator" : ""}.${isField ? "" : " Not a field: 2 times 2 is 0."}`}
       controls={
         <>
+          {fields.length > 1 && (
           <Choice
             label="Field"
             value={key}
@@ -95,6 +96,7 @@ export function FiniteFieldGrid({ field = "8", fields = ["5", "7", "4", "8", "9"
             }}
             options={fields.map((k) => ({ id: k, label: k === "Z4" ? "ℤ/4" : getField(k).name }))}
           />
+          )}
           <Choice
             label="Table"
             value={op}
