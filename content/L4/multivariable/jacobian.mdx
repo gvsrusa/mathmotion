@@ -22,7 +22,7 @@ realWorld: "Map projections of the Earth distort areas (Greenland looks huge), a
 
 <GridWarp preset="polar" morph={0.5} title="Graph paper rolled into a disk" />
 
-Slide **morph t** from 0 to 1. Rows of the grid become circles, columns become spokes. The pink square changes size depending on where it sits.
+Slide **morph t** from 0 to 1. Each column of the grid (one radius <M t="r" />) bends into a circle, and each row (one angle <M t="\theta" />) becomes a spoke. The pink square changes size depending on where it sits.
 
 </Hook>
 
@@ -63,7 +63,7 @@ For polar coordinates <M t="x = r\cos\theta,\ y = r\sin\theta" />, the stretch f
 **Jacobian matrix and change of variables.** For a map <M t="(u,v) \mapsto (x,y)" />:
 
 <LinkedFormula
-  tex="\begin{gathered} J = \begin{pmatrix} [[du: x_u]] & [[dv: x_v]] \\ [[du: y_u]] & [[dv: y_v]] \end{pmatrix} \\[0.6em] \iint_{R} f\,dx\,dy = \iint_{S} f\big(x(u,v), y(u,v)\big)\, [[J: \left|\det J\right|]]\, [[dA: du\,dv]] \end{gathered}"
+  tex="\begin{gathered} J = \begin{pmatrix} [[du: x_u]] & [[dv: x_v]] \\ [[du: y_u]] & [[dv: y_v]] \end{pmatrix} \\[0.6em] \iint_{R} f\,dx\,dy \\[0.4em] = \iint_{S} f\big(x(u,v), y(u,v)\big) \\[0.2em] \times\, [[J: \left|\det J\right|]]\, [[dA: du\,dv]] \end{gathered}"
   links={{ du: { c: 1, label: "first column — where a step in u goes" }, dv: { c: 2, label: "second column — where a step in v goes" }, J: { c: 5, label: "|det J| — local area stretch" }, dA: { c: 4, label: "du dv — the tiny square" } }}
 />
 

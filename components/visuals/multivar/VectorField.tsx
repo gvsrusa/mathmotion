@@ -649,8 +649,8 @@ export function VectorField({
               onKeyDown={arrowKeys(0.1, (dx, dy) => moveProbe([probe[0] + dx, probe[1] + dy]))}
             />
           )}
-          <text x={W - 6} y={H - 6} textAnchor="end" fontSize={12} fill="var(--muted)" fontStyle="italic">x →</text>
-          <text x={6} y={14} fontSize={12} fill="var(--muted)" fontStyle="italic">↑ y</text>
+          <text x={W - 6} y={H - 6} textAnchor="end" fontSize={15} fill="var(--muted)" fontStyle="italic">x →</text>
+          <text x={6} y={17} fontSize={15} fill="var(--muted)" fontStyle="italic">↑ y</text>
         </svg>
         <canvas ref={trail} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" />
         <canvas ref={fx} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" />

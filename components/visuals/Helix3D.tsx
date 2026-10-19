@@ -14,14 +14,17 @@ const T_MAX = TURNS * Math.PI * 2;
 const X = (t: number) => (t / T_MAX) * LEN - LEN / 2;
 
 type ViewName = "angled" | "end" | "side" | "top";
+// The real part (cos) runs along −z and the imaginary part (sin) along +y, so that every camera
+// below shows the complex plane the right way round: end-on, +real is to the right and +imaginary
+// is up (counter-clockwise turning stays counter-clockwise); from above, +real is up.
 const CAMERAS: Record<ViewName, [number, number, number]> = {
-  angled: [6, 3.2, 7],
-  end: [14, 0, 0.001], // looking down the time axis: a circle
-  side: [0, 0, 14], // from the side: sine wave
-  top: [0, 14, 0.001], // from above: cosine wave
+  angled: [5, 2.8, 6.2],
+  end: [10, 0, 0.001], // looking back down the time axis: a circle
+  side: [0, 0, 12], // from the side: sine wave (time runs left → right)
+  top: [0, 12, 0.001], // from above: cosine wave
 };
 const VIEW_TEXT: Record<ViewName, string> = {
-  angled: "A helix: e^{iθ} spinning while time moves forward.",
+  angled: "A helix: e^(iθ) spinning while time moves forward.",
   end: "End-on, time disappears: you see the unit circle.",
   side: "From the side you see only the height: sin θ.",
   top: "From above you see only the left-right part: cos θ.",
@@ -52,12 +55,12 @@ function Scene({ theta }: { theta: number }) {
     const pts: [number, number, number][] = [];
     for (let i = 0; i <= 400; i++) {
       const t = (i / 400) * T_MAX;
-      pts.push([X(t), Math.sin(t), Math.cos(t)]);
+      pts.push([X(t), Math.sin(t), -Math.cos(t)]);
     }
     return pts;
   }, []);
   const traced = helix.slice(0, Math.max(2, Math.round((theta / T_MAX) * 400)));
-  const p: [number, number, number] = [X(theta), Math.sin(theta), Math.cos(theta)];
+  const p: [number, number, number] = [X(theta), Math.sin(theta), -Math.cos(theta)];
   const ink = "#ffffff";
   return (
     <>
@@ -82,7 +85,7 @@ function Scene({ theta }: { theta: number }) {
 export type Helix3DProps = { title?: string; autoplay?: boolean };
 
 /** e^{iθ} through time: a helix whose end view is the circle and side views are sin and cos. */
-export function Helix3D({ title = "e^{iθ} as a spiral through time", autoplay = true }: Helix3DProps) {
+export function Helix3D({ title = "e^(iθ) as a spiral through time", autoplay = true }: Helix3DProps) {
   const [gl, setGl] = useState<boolean | null>(null);
   const [theta, setTheta] = useState(0);
   const [view, setView] = useState<ViewName>("angled");

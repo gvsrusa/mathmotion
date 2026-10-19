@@ -1,7 +1,7 @@
 "use client";
 // @visual view
 // @height 560
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Circle, Line, Plot, Point, Polyline, Vector } from "mafs";
 import { Button, Frame, PlayButton, Slider, fmt, useRaf } from "../shared";
 import { type View } from "../Plane";
@@ -41,7 +41,7 @@ export type ParametricPenProps = {
   t?: number;
   view?: View;
   title?: string;
-  /** task on: "t"; "length" (arc length drawn so far); "speed" (|velocity| now); "a" (Lissajous a) */
+  /** task on: "t"; "length" (arc length drawn so far); "speed" (|velocity| now; only counts for t > 0, so the start doesn't solve it); "a" (Lissajous a) */
   task?: TaskSpec & { on: "t" | "length" | "speed" | "a" };
 };
 
@@ -84,7 +84,7 @@ export function ParametricPen({
   const total = tr.len[tr.len.length - 1];
   const pos: [number, number] = [curve.x(tt), curve.y(tt)];
   const vel = velocity(curve.x, curve.y, tt);
-  const done = useTask(task, task?.on === "length" ? s : task?.on === "speed" ? vel.speed : task?.on === "a" ? a : tt);
+  const done = useTask(task, task?.on === "length" ? s : task?.on === "speed" ? (tt > 0.01 ? vel.speed : NaN) : task?.on === "a" ? a : tt);
   const L = { curve: useLink("curve"), v: useLink("v"), s: useLink("s"), x: useLink("x"), y: useLink("y") };
   const vw = view ?? VIEWS[preset];
   const maxSpeed = useMemo(() => {
@@ -95,6 +95,18 @@ export function ParametricPen({
   // the fastest moment draws an arrow 1/4 of the view wide (so arrows compare honestly)
   const k = ((vw.x[1] - vw.x[0]) * 0.25) / maxSpeed;
   const drawn = tr.pts.filter((_, i) => tr.ts[i] <= tt);
+  // Height follows the view's aspect ratio (1 unit = 1 unit), so wide curves like the cycloid
+  // fill a phone-width plane instead of floating in empty space.
+  const box = useRef<HTMLDivElement>(null);
+  const [boxW, setBoxW] = useState(0);
+  useEffect(() => {
+    const el = box.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(([e]) => setBoxW(e.contentRect.width));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const plotH = boxW ? Math.round(Math.min(340, Math.max(200, (boxW * (vw.y[1] - vw.y[0])) / (vw.x[1] - vw.x[0])))) : 340;
 
   return (
     <Frame
@@ -154,7 +166,8 @@ export function ParametricPen({
       }
     >
       <TaskBanner task={task} done={done} />
-      <Plane view={vw} square height={340}>
+      <div ref={box}>
+      <Plane view={vw} square height={plotH}>
         <Plot.Parametric xy={(u) => [curve.x(u), curve.y(u)]} domain={[0, curve.t1]} color="var(--muted)" opacity={0.35} weight={1.5} />
         {drawn.length > 1 && (
           <g {...(L.curve.props as React.SVGProps<SVGGElement>)}>
@@ -180,6 +193,7 @@ export function ParametricPen({
         </g>
         <Point x={pos[0]} y={pos[1]} color="var(--accent)" />
       </Plane>
+      </div>
     </Frame>
   );
 }

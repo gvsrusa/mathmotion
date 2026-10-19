@@ -24,7 +24,7 @@ realWorld: "Every font on your screen is drawn with parametric Bézier curves. R
 
 <ParametricPen preset="lissajous" title="Press play: a pen with two orders" />
 
-Left–right follows one wave, up–down follows another. Mixed together they make a knot. Try the other buttons: a heart, a spiral, a rolling wheel.
+Left–right follows one wave, up–down follows another. Mixed together they weave a looping pattern. Try the other buttons: a heart, a spiral, a rolling wheel.
 
 </Hook>
 
@@ -42,7 +42,7 @@ Drag <M t="t" />. The blue shadow on the floor is <M t="x(t)" />; the pink shado
 
 <See>
 
-**The analogy:** an Etch A Sketch with two knobs, one for left–right and one for up–down, both turned by a clock. Where it breaks: a real Etch A Sketch draws even when the clock stops. Here, if both knob speeds hit zero, the pen pauses, and that is where sharp corners can appear.
+**The analogy:** an Etch A Sketch with two knobs, one for left–right and one for up–down, both turned by a clock. Where it breaks: on a real Etch A Sketch your hands turn the knobs whenever they like. Here one clock turns both, so <M t="t" /> fixes where the pen is *and when*. If both knob speeds hit zero at the same moment, the pen pauses, and that is where sharp corners can appear.
 
 **Velocity** is the pair of speeds <M t="(x'(t),\, y'(t))" />. Its length is the pen's **speed**. Ink used = speed × time, added up:
 
@@ -75,7 +75,7 @@ Watch the speed: at each cusp the pen stops dead (speed 0) before lifting again.
 **A parametric curve** is a pair of functions <M t="t \mapsto (x(t), y(t))" />. If both are continuously differentiable, its **arc length** from <M t="t = a" /> to <M t="t = b" /> is
 
 <LinkedFormula
-  tex="[[s: L]] = \int_a^b [[v: \sqrt{x'(t)^2 + y'(t)^2}]]\;dt, \qquad \text{position } \big([[x: x(t)]],\, [[y: y(t)]]\big)"
+  tex="\begin{gathered} [[s: L]] = \int_a^b [[v: \sqrt{x'(t)^2 + y'(t)^2}]]\;dt \\[0.6em] \text{position } \big([[x: x(t)]],\, [[y: y(t)]]\big) \end{gathered}"
   links={{ s: { c: 3, label: "L — the ink used (arc length)" }, v: { c: 2, label: "the speed — length of the velocity arrow" }, x: { c: 1, label: "x(t) — the floor shadow" }, y: { c: 4, label: "y(t) — the wall shadow" } }}
 />
 

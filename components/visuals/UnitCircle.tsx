@@ -80,6 +80,9 @@ export function UnitCircle({
   const arcPath = (r: number) =>
     `M${cx + r},${cy} A${r},${r} 0 ${theta > Math.PI ? 1 : 0} 0 ${cx + r * c},${cy - r * s}`;
   const glow = (on: boolean) => (on ? 6 : 3);
+  // With the wave the 700-wide viewBox shrinks a lot on phones: CSS font sizes (user units) keep labels ≥ ~11 px there.
+  const tickCls = showWave ? "text-[24px] sm:text-[11px]" : "";
+  const thetaCls = showWave ? "text-[26px] sm:text-[13px]" : "";
 
   const onPointer = (e: React.PointerEvent) => {
     const r = svg.current!.getBoundingClientRect();
@@ -135,7 +138,7 @@ export function UnitCircle({
           ))}
         {/* angle wedge + arc */}
         <path d={arcPath(26)} fill="none" stroke={col("theta")} strokeWidth={glow(links.theta.on)} {...links.theta.props} />
-        <text x={cx + 34 * Math.cos(theta / 2)} y={cy - 34 * Math.sin(theta / 2) + 4} fontSize={13} fill={col("theta")}>
+        <text x={cx + 34 * Math.cos(theta / 2)} y={cy - 34 * Math.sin(theta / 2) + 4} fontSize={13} fill={col("theta")} className={thetaCls}>
           θ
         </text>
         {radians && <path d={arcPath(R)} fill="none" stroke={col("arc")} strokeWidth={glow(links.arc.on) + 1} {...links.arc.props} />}
@@ -160,7 +163,7 @@ export function UnitCircle({
           <>
             <line x1={W0} x2={W0 + WW} y1={cy} y2={cy} stroke="var(--line)" />
             {[0.5, 1, 1.5, 2].map((k) => (
-              <text key={k} x={wx(k * Math.PI)} y={cy + 16} fontSize={10} textAnchor="middle" fill="var(--muted)" className="font-mono">
+              <text key={k} x={wx(k * Math.PI)} y={cy + (showWave ? 26 : 16)} fontSize={10} textAnchor="middle" fill="var(--muted)" className={`font-mono ${tickCls}`}>
                 {k === 1 ? "π" : k === 2 ? "2π" : `${k}π`}
               </text>
             ))}
