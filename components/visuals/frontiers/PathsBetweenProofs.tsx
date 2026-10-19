@@ -179,13 +179,13 @@ export function PathsBetweenProofs({ mode: m0 = "paths", pickMode = true, hole: 
       {mode === "paths" && (
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={desc}>
           <ellipse cx={320} cy={165} rx={300} ry={135} fill="var(--surface-2)" stroke="var(--line)" />
-          <text x={36} y={60} fontSize={20} fill="var(--muted)">
+          <text x={36} y={60} fontSize={24} fill="var(--muted)">
             type A
           </text>
           {hole && (
             <g>
               <circle cx={HOLE[0]} cy={HOLE[1]} r={HOLE[2]} fill="var(--surface)" stroke="var(--muted)" strokeDasharray="4 3" />
-              <text x={HOLE[0]} y={HOLE[1] + 4} textAnchor="middle" fontSize={15} fill="var(--muted)">
+              <text x={HOLE[0]} y={HOLE[1] + 4} textAnchor="middle" fontSize={23} fill="var(--muted)">
                 hole
               </text>
             </g>
@@ -218,7 +218,7 @@ export function PathsBetweenProofs({ mode: m0 = "paths", pickMode = true, hole: 
               </g>
             ))}
           </g>
-          <text x={320} y={292} textAnchor="middle" fontSize={18} fill={stuck ? "var(--bad)" : tEff >= 0.999 ? "var(--ok)" : "var(--muted)"}>
+          <text x={320} y={292} textAnchor="middle" fontSize={23} fill={stuck ? "var(--bad)" : tEff >= 0.999 ? "var(--ok)" : "var(--muted)"}>
             {stuck ? "stuck on the hole: p and q are different proofs" : tEff >= 0.999 ? "H : p = q — a path between paths" : "a homotopy deforms p into q"}
           </text>
         </svg>
@@ -294,7 +294,7 @@ function LoopPicture({
             const tb = word.slice(0, i).reduce((a, b) => a + b, 0);
             const ang = 2 * Math.PI * (tb + d * 0.5);
             return (
-              <text key={i} x={cx + r * Math.cos(ang)} y={cyy - r * Math.sin(ang) + 4} textAnchor="middle" fontSize={12} fill={d > 0 ? "var(--link-1)" : "var(--link-4)"} fontWeight={700}>
+              <text key={i} x={cx + r * Math.cos(ang)} y={cyy - r * Math.sin(ang) + 4} textAnchor="middle" fontSize={14} fill={d > 0 ? "var(--link-1)" : "var(--link-4)"} fontWeight={700}>
                 {d > 0 ? "↺" : "↻"}
               </text>
             );
@@ -302,7 +302,7 @@ function LoopPicture({
         </g>
         <g {...Lpt.props}>
           <circle cx={cx + 40} cy={cyy} r={Lpt.on ? 9 : 7} fill="var(--link-3)" />
-          <text x={cx + 50} y={cyy - 8} fontSize={13} fill="var(--link-3)">
+          <text x={cx + 50} y={cyy - 8} fontSize={15} fill="var(--link-3)">
             base
           </text>
         </g>
@@ -310,11 +310,11 @@ function LoopPicture({
           <text x={512} y={40} textAnchor="end" fontSize={15} fill="var(--accent)" fontWeight={Lh.on ? 800 : 700}>
             winding = {n}
           </text>
-          <text x={512} y={62} textAnchor="end" fontSize={12} fill="var(--muted)">
+          <text x={512} y={62} textAnchor="end" fontSize={14} fill="var(--muted)">
             {word.length} pieces
           </text>
         </g>
-        <text x={128} y={H - 14} fontSize={12} fill="var(--muted)">
+        <text x={128} y={H - 14} fontSize={14} fill="var(--muted)">
           ↺ loop · ↻ loop⁻¹ · a ↺ next to a ↻ cancels
         </text>
       </svg>
@@ -357,13 +357,13 @@ function LoopPicture({
           return (
             <g key={k}>
               <circle cx={x} cy={y} r={4} fill="var(--link-4)" />
-              <text x={x + 10} y={y + 4} fontSize={12} fill="var(--link-4)">
+              <text x={x + 10} y={y + 4} fontSize={14} fill="var(--link-4)">
                 {start + k}
               </text>
             </g>
           );
         })}
-        <text x={128} y={30} fontSize={12} fill="var(--link-4)">
+        <text x={128} y={30} fontSize={14} fill="var(--link-4)">
           fibre over base = ℤ
         </text>
       </g>
@@ -383,7 +383,7 @@ function LoopPicture({
         <text x={512} y={30} textAnchor="end" fontSize={15} fill="var(--accent)" fontWeight={700}>
           level {fmt(level, 1)}
         </text>
-        <text x={512} y={50} textAnchor="end" fontSize={12} fill="var(--muted)">
+        <text x={512} y={50} textAnchor="end" fontSize={14} fill="var(--muted)">
           winding {n}
         </text>
       </g>

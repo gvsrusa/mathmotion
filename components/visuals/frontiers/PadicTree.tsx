@@ -25,7 +25,8 @@ export type PadicTreeProps = {
 const DEPTH: Record<number, number> = { 2: 8, 3: 5, 5: 3, 7: 3 };
 const W = 640;
 const H = 330;
-const TOP = 22;
+const TOP = 26;
+const LEFT = 96; // room for the mod pᵏ labels
 
 type Node = { k: number; r: number; x: number; len: number; L: number };
 
@@ -52,7 +53,7 @@ export function PadicTree({ p: p0 = 3, pickP = true, a: a0 = 1, b: b0 = 10, titl
   const lam = p === 2 ? 0.62 : p === 3 ? 0.5 : 0.32;
 
   const levels = useMemo(() => {
-    const out: Node[][] = [[{ k: 0, r: 0, x: W / 2, len: W - 24, L: 12 }]];
+    const out: Node[][] = [[{ k: 0, r: 0, x: LEFT + (W - LEFT - 12) / 2, len: W - LEFT - 12, L: LEFT }]];
     for (let k = 1; k <= depth; k++) {
       const row: Node[] = [];
       const pk = Math.pow(p, k - 1);
@@ -138,20 +139,20 @@ export function PadicTree({ p: p0 = 3, pickP = true, a: a0 = 1, b: b0 = 10, titl
         <g {...La.props}>{line(pa, "var(--link-1)", La.on, -2)}</g>
         <g {...Ls.props}>
           <circle cx={pa[sd].x} cy={y(sd)} r={Ls.on ? 11 : 8} fill="var(--accent)" />
-          <text x={pa[sd].x + (pa[sd].x > W * 0.65 ? -14 : 14)} y={y(sd) + (sd === 0 ? 20 : 4)} textAnchor={pa[sd].x > W * 0.65 ? "end" : "start"} fontSize={20} fill="var(--accent)" fontWeight={700}>
+          <text x={pa[sd].x + (pa[sd].x > W * 0.65 ? -14 : 14)} y={y(sd) + (sd === 0 ? 20 : 4)} textAnchor={pa[sd].x > W * 0.65 ? "end" : "start"} fontSize={22} fill="var(--accent)" fontWeight={700}>
             {sd >= depth ? (v === Infinity ? "same point" : `split below depth ${depth}`) : `split at depth ${sd}`}
           </text>
         </g>
-        <text x={W / 2 + 12} y={16} fontSize={18} fill="var(--muted)">
+        <text x={LEFT + (W - LEFT - 12) / 2 + 12} y={20} fontSize={22} fill="var(--muted)">
           ℤ
-          <tspan baselineShift="sub" fontSize={13} fill="var(--link-3)" fontWeight={Lp.on ? 700 : 400} {...Lp.props}>
+          <tspan baselineShift="sub" fontSize={16} fill="var(--link-3)" fontWeight={Lp.on ? 700 : 400} {...Lp.props}>
             {p}
           </tspan>
         </text>
         {Array.from({ length: depth }, (_, k) => (
-          <text key={k} x={4} y={y(k + 1) + 4} fontSize={14} fill="var(--muted)">
+          <text key={k} x={2} y={y(k + 1) + 7} fontSize={23} fill="var(--muted)">
             mod {p}
-            <tspan baselineShift="super" fontSize={10}>
+            <tspan baselineShift="super" fontSize={16}>
               {k + 1}
             </tspan>
           </text>

@@ -110,7 +110,7 @@ export function PhilosophyCompass({ statement = "lem", quiz = true, title, task 
             <text x={S / 2} y={PAD - 22} textAnchor="middle" fontSize={15} fill="var(--link-2)">
               classical logic, all infinities ↑
             </text>
-            <text x={S / 2} y={PAD - 6} textAnchor="middle" fontSize={11} fill="var(--muted)">
+            <text x={S / 2} y={PAD - 6} textAnchor="middle" fontSize={13} fill="var(--muted)">
               (excluded middle allowed)
             </text>
             <text x={S / 2} y={S - 8} textAnchor="middle" fontSize={15} fill="var(--link-2)">
@@ -122,17 +122,17 @@ export function PhilosophyCompass({ statement = "lem", quiz = true, title, task 
               const c = stanceCol(st.stance[s.id]);
               const x = toX(s.x);
               const y = toY(s.y);
-              const right = s.x < 0.5;
+              const right = s.x < 0.3;
               return (
                 <g key={s.id}>
                   <circle cx={x} cy={y} r={Ls.on ? 15 : 12} fill={c} fillOpacity={0.35} stroke={c} strokeWidth={2.5} />
-                  <text x={x} y={y + 4} textAnchor="middle" fontSize={11} fill="var(--ink)" fontWeight={700}>
+                  <text x={x} y={y + 5} textAnchor="middle" fontSize={14} fill="var(--ink)" fontWeight={700}>
                     {st.stance[s.id] > 0 ? "✓" : st.stance[s.id] < 0 ? "✗" : "~"}
                   </text>
                   <text x={right ? x + 18 : x - 18} y={y - 4} textAnchor={right ? "start" : "end"} fontSize={16} fill="var(--link-3)" fontWeight={best === s.id ? 800 : 600}>
                     {s.label}
                   </text>
-                  <text x={right ? x + 18 : x - 18} y={y + 14} textAnchor={right ? "start" : "end"} fontSize={12} fill="var(--muted)">
+                  <text x={right ? x + 18 : x - 18} y={y + 14} textAnchor={right ? "start" : "end"} fontSize={14} fill="var(--muted)">
                     {s.who}
                   </text>
                 </g>

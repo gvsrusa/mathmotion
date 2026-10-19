@@ -118,10 +118,10 @@ export function LanglandsBridge({ p: p0 = 7, maxP = 47, showForm = true, title, 
                 <circle key={`${x},${y}`} cx={(x + 0.5) * cell} cy={VS - (y + 0.5) * cell} r={Lc.on ? r * 1.3 : r} fill="var(--link-1)" />
               ))}
             </g>
-            <text x={VS / 2} y={VS + 12} textAnchor="middle" fontSize={11} fill="var(--muted)">
+            <text x={VS / 2} y={VS + 12} textAnchor="middle" fontSize={13} fill="var(--muted)">
               x = 0 … {p - 1}
             </text>
-            <text x={-6} y={VS / 2} textAnchor="middle" fontSize={11} fill="var(--muted)" transform={`rotate(-90 -6 ${VS / 2})`}>
+            <text x={-6} y={VS / 2} textAnchor="middle" fontSize={13} fill="var(--muted)" transform={`rotate(-90 -6 ${VS / 2})`}>
               y
             </text>
           </svg>

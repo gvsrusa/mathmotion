@@ -150,7 +150,7 @@ export function CobordismPants({ pieces: p0 = genusPieces(1), start: s0 = 0, n: 
                 type="button"
                 disabled={!fits(p)}
                 onClick={() => add(p)}
-                className="min-h-9 rounded-lg border border-line px-2.5 py-1 text-sm hover:border-accent disabled:opacity-40"
+                className="min-h-11 rounded-lg border border-line px-2.5 py-1 text-sm hover:border-accent disabled:opacity-40"
                 style={{ color: p === "tube" ? undefined : COL[p] }}
               >
                 {PIECES[p].label}
