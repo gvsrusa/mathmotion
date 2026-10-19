@@ -89,11 +89,11 @@ Mode <M t="n" /> decays like <M t="e^{-n^2 t}" />: mode 3 dies nine times faster
 
 <Exercise kind="number" prompt="Heat on $[0, \pi]$ with $\kappa = 1$: by what factor has mode 3 shrunk at $t = 0.1$? (2 decimals)" answer={0.41} tolerance={0.01} hint="The clock of mode $n$ is $e^{-n^2 t}$." explain="$e^{-9 \times 0.1} = e^{-0.9} \approx 0.41$. Mode 1 would still be at $e^{-0.1} \approx 0.90$." />
 
-<ModeSum kind="heat" coeffs={[0, 0, 0, 0, 0]} target="box" kindToggle={false} task={{ prompt: "Start rebuilding the box: set $b_1$ to its true value $4/\\pi$.", on: "b1", target: 1.27, tolerance: 0.015 }} title="Rebuild the box by hand" />
+<ModeSum kind="heat" coeffs={[0, 0, 0, 0, 0]} target="box" kindToggle={false} fit={false} task={{ prompt: "Start rebuilding the box: set $b_1$ to its true value $4/\\pi$.", on: "b1", target: 1.27, tolerance: 0.015 }} title="Rebuild the box by hand" />
 
 <Exercise kind="number" prompt="In the heat equation, how many times faster does mode 2 decay than mode 1?" answer={4} tolerance={0} hint="Compare the exponents $n^2$." explain="Rates are $n^2$: $2^2/1^2 = 4$." />
 
-<ModeSum kind="wave" coeffs={[1, 0, 0]} kindToggle={false} task={{ prompt: "Wave mode 1 alone. Set the time so the middle of the string is at $-1$ (fully flipped).", on: "mid", target: -1, tolerance: 0.02 }} title="Flip the string" />
+<ModeSum kind="wave" coeffs={[1, 0, 0]} kindToggle={false} task={{ prompt: "Wave mode 1 alone. Drag the time $t$ to the moment the middle of the string is at $-1$ (fully flipped).", on: "t", target: 3.1416, tolerance: 0.2 }} title="Flip the string" />
 
 <Exercise kind="choice" prompt="A string (wave equation, any mix of modes, $c = 1$, length $\pi$) is released from rest. At time $t = 2\pi$ the string is…" choices={["flat", "back in its starting shape", "upside down", "it depends on the mix"]} answer={1} hint="What is $\cos(n \cdot 2\pi)$ for whole numbers $n$?" explain="Every clock $\cos(nt)$ equals 1 at $t = 2\pi$, so every mode is back where it began." />
 

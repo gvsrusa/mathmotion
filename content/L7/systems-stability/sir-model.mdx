@@ -33,7 +33,7 @@ Slide **R₀**: how many people one sick person infects in a town where nobody i
 
 <SIRSim title="Stop the outbreak" />
 
-<Dot pose="point" say="Push R₀ below 1: nothing happens. Push vaccination past the yellow threshold: nothing happens either!" />
+<Dot pose="point" say="Push R₀ below 1: nothing happens. Now set R₀ back up and push vaccination past the yellow herd-immunity number: the blue curve starts under the yellow line, and nothing happens either!" />
 
 </Play>
 
@@ -45,7 +45,7 @@ The outbreak grows while <M t="\beta S I > \gamma I" />, that is while <M t="S >
 
 Here the same story is a flow in the (S, I) plane:
 
-<VectorField P="-R*x*y" Q="R*x*y - y" params={[{ name: "R", min: 0.5, max: 5, value: 2.5, step: 0.1, label: "R₀" }]} view={{ x: [0, 1], y: [0, 0.6] }} seeds={[[0.999, 0.001], [0.6, 0.01], [0.9, 0.3]]} seedOnClick backward={false} steps={2000} particles={80} title="Phase plane: S across, I up" />
+<VectorField P="-R*x*y" Q="R*x*y - y" params={[{ name: "R", min: 0.5, max: 5, value: 2.5, step: 0.1, label: "R₀" }]} view={{ x: [0, 1], y: [0, 0.6] }} seeds={[[0.999, 0.001], [0.6, 0.01], [0.9, 0.3]]} seedOnClick probeShow="none" backward={false} steps={2000} particles={80} title="Phase plane: S across, I up" />
 
 Analogy: a forest fire needs trees to burn; it goes out when the trees left are too sparse to pass it on. Where it breaks: people move around, mix unevenly and lose immunity — real epidemics need richer models.
 
@@ -76,7 +76,7 @@ so the attack rate <M t="z = 1 - S_\infty" /> satisfies <M t="z = 1 - e^{-R_0 z}
 **The SIR model** (fractions of the population, <M t="R_0 = \beta/\gamma" />):
 
 <LinkedFormula
-  tex="[[S: S']] = -\beta SI,\quad [[I: I']] = \beta SI - \gamma I,\quad [[R: R']] = \gamma I,\qquad v_{\text{herd}} = [[herd: 1 - 1/R_0]]"
+  tex="\begin{gathered}[[S: S']] = -\beta SI, \qquad [[I: I']] = \beta SI - \gamma I \\ [[R: R']] = \gamma I, \qquad v_{\text{herd}} = [[herd: 1 - 1/R_0]]\end{gathered}"
   links={{ S: { c: 1, label: "S′ — susceptible" }, I: { c: 5, label: "I′ — infected" }, R: { c: 2, label: "R′ — recovered" }, herd: { c: 3, label: "herd-immunity threshold" } }}
 />
 

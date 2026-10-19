@@ -29,13 +29,13 @@ The film starts flat and crumples into a smooth saddle. It has no bumps of its o
 
 <Play>
 
-Pick a wire, or drag the round handles on the frame up and down to bend it. Then press **Relax** and watch the film settle.
+Pick a wire, or drag the round handles on the frame up and down to bend it. Then press **Play** (or **Relax ×1** for one sweep) and watch the film settle.
 
 <SoapFilm frame="bump" title="Bend the wire, relax the film" />
 
 Each sweep does one simple thing: every inner point becomes **the average of its four neighbours**. Do that over and over and the film stops changing.
 
-<Dot pose="point" say="Hover over the film. The green box compares a point with its four neighbours. When it's settled, they match!" />
+<Dot pose="point" say="Hover over (or tap) the film. The green boxes compare a point with its four neighbours. When it's settled, they match!" />
 
 Where the analogy breaks: a real soap film minimises its *area*, which is a harder (nonlinear) equation. For gentle slopes the two agree; for steep wires they differ.
 
@@ -78,7 +78,7 @@ Harmonic functions have the **mean value property** (each point is the average o
 
 <Depth level="rigorous">
 
-**Dirichlet problem.** On a bounded domain <M t="\Omega" /> with <M t="g \in C(\partial\Omega)" />, a solution <M t="u \in C^2(\Omega)\cap C(\bar\Omega)" /> of <M t="\nabla^2 u = 0" />, <M t="u|_{\partial\Omega} = g" /> is unique: the difference of two solutions is harmonic with zero boundary values, so by the maximum principle it is 0. It also minimises the Dirichlet energy <M t="\int_\Omega |\nabla u|^2" /> among functions with those boundary values (its Euler–Lagrange equation is <M t="\nabla^2 u = 0" />), and the minimal-surface equation <M t="\nabla\cdot(\nabla u/\sqrt{1 + |\nabla u|^2}) = 0" /> reduces to it when <M t="|\nabla u| \ll 1" />. In the plane, real parts of holomorphic functions are harmonic: <M t="\operatorname{Re}(z^2) = x^2 - y^2" /> is the saddle above. For the discrete problem, Jacobi and Gauss–Seidel converge because the 5-point matrix is irreducibly diagonally dominant; SOR with optimal <M t="\omega" /> cuts the iteration count from <M t="O(n^2)" /> to <M t="O(n)" /> on an <M t="n\times n" /> grid.
+**Dirichlet problem.** On a bounded domain <M t="\Omega" /> with <M t="g \in C(\partial\Omega)" />, a solution <M t="u \in C^2(\Omega)\cap C(\bar\Omega)" /> of <M t="\nabla^2 u = 0" />, <M t="u|_{\partial\Omega} = g" /> is unique: the difference of two solutions is harmonic with zero boundary values, so by the maximum principle it is 0. It also minimises the Dirichlet energy <M t="\int_\Omega |\nabla u|^2" /> among functions with those boundary values (its Euler–Lagrange equation is <M t="\nabla^2 u = 0" />), and the minimal-surface equation <M t="\nabla\cdot(\nabla u/\sqrt{1 + |\nabla u|^2}) = 0" /> reduces to it when <M t="|\nabla u| \ll 1" />. In the plane, real parts of holomorphic functions are harmonic: <M t="\operatorname{Re}(z^2) = x^2 - y^2" /> is close to the saddle above (that wire bends a little differently between its handles). For the discrete problem, Jacobi and Gauss–Seidel converge because the 5-point matrix is irreducibly diagonally dominant; SOR with optimal <M t="\omega" /> cuts the iteration count from <M t="O(n^2)" /> to <M t="O(n)" /> on an <M t="n\times n" /> grid.
 
 </Depth>
 

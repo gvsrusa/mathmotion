@@ -31,7 +31,7 @@ All three sat still: each was at an **equilibrium**. Only the ball in the bowl r
 
 This flow has three resting points — two valleys and a hill between them (a ball rolling with friction in a double dip). Tap to drop trajectories near each one.
 
-<VectorField P="y" Q="x - x^3 - 0.4*y" view={{ x: [-2.2, 2.2], y: [-2, 2] }} seeds={[[0.05, 0], [-0.05, 0], [2, 1.5]]} seedOnClick particles={140} title="Two valleys and a hill" />
+<VectorField P="y" Q="x - x^3 - 0.4*y" view={{ x: [-2.2, 2.2], y: [-2, 2] }} seeds={[[0.05, 0], [-0.05, 0], [2, 1.5]]} seedOnClick probeShow="none" particles={140} title="Two valleys and a hill" />
 
 <Dot pose="point" say="Start exactly at (0, 0) and you stay forever. Start a hair away and you fall into a valley." />
 
@@ -47,13 +47,15 @@ At the hill (0, 0) the Jacobian is <M t="\begin{pmatrix}0&1\\1&-0.4\end{pmatrix}
 
 <EquilibriumBowls show="chart" matrix={[0, 1, 1, -0.4]} title="The hill, zoomed in" />
 
-Analogy: a magnifying glass — under enough zoom every hill looks like a tilted plane. Where it breaks: if the zoomed picture is a **centre** (eigenvalues on the imaginary axis), tiny nonlinear effects decide, and the magnifying glass can't tell you.
+Analogy: a magnifying glass — under enough zoom every smooth curve looks straight. Where it breaks: if the zoomed picture is a **centre** (eigenvalues on the imaginary axis), tiny nonlinear effects decide, and the magnifying glass can't tell you.
 
 <Depth level="student">
 
 For <M t="x' = f(x, y)" />, <M t="y' = g(x, y)" /> with equilibrium <M t="(x^*, y^*)" />, set <M t="u = x - x^*" />, <M t="w = y - y^*" />. Taylor-expanding to first order:
 
-<M display t="\begin{pmatrix}u\\w\end{pmatrix}' \approx J\begin{pmatrix}u\\w\end{pmatrix},\qquad J = \begin{pmatrix} f_x & f_y \\ g_x & g_y \end{pmatrix}_{(x^*,y^*)}" />
+<M display t="\begin{pmatrix}u\\w\end{pmatrix}' \approx J\begin{pmatrix}u\\w\end{pmatrix}" />
+
+<M display t="J = \begin{pmatrix} f_x & f_y \\ g_x & g_y \end{pmatrix}_{(x^*,y^*)}" />
 
 In one dimension it is even simpler: an equilibrium of <M t="x' = f(x)" /> is stable when <M t="f'(x^*) < 0" /> and unstable when <M t="f'(x^*) > 0" />.
 
@@ -61,7 +63,7 @@ In one dimension it is even simpler: an equilibrium of <M t="x' = f(x)" /> is st
 
 <Depth level="rigorous">
 
-**Hartman–Grobman.** If <M t="J" /> is hyperbolic (no eigenvalue with zero real part), the flow near the equilibrium is topologically conjugate to <M t="\mathbf u' = J\mathbf u" />. So: all <M t="\operatorname{Re}\lambda < 0" /> ⇒ asymptotically stable; any <M t="\operatorname{Re}\lambda > 0" /> ⇒ unstable. For non-hyperbolic cases use a **Lyapunov function** <M t="V" /> with <M t="V > 0" /> away from <M t="\mathbf x^*" /> and <M t="\dot V = \nabla V\cdot \mathbf f \le 0" />: then <M t="\mathbf x^*" /> is stable (asymptotically if <M t="\dot V < 0" />). For the double well, <M t="V = \tfrac12y^2 - \tfrac12x^2 + \tfrac14x^4" /> (energy) gives <M t="\dot V = -0.4y^2" />.
+**Hartman–Grobman.** If <M t="J" /> is hyperbolic (no eigenvalue with zero real part), the flow near the equilibrium is topologically conjugate to <M t="\mathbf u' = J\mathbf u" />. So: all <M t="\operatorname{Re}\lambda < 0" /> ⇒ asymptotically stable; any <M t="\operatorname{Re}\lambda > 0" /> ⇒ unstable. For non-hyperbolic cases use a **Lyapunov function** <M t="V" /> with <M t="V > 0" /> away from <M t="\mathbf x^*" /> and <M t="\dot V = \nabla V\cdot \mathbf f \le 0" />: then <M t="\mathbf x^*" /> is stable (asymptotically if <M t="\dot V < 0" />). For the double well, <M t="V = \tfrac12y^2 - \tfrac12x^2 + \tfrac14x^4" /> (energy) gives <M t="\dot V = -0.4y^2 \le 0" />. Each valley <M t="(\pm1, 0)" /> is a strict minimum of <M t="V" />, so <M t="V - V(\pm1, 0)" /> works and the valleys are stable; since <M t="\dot V" /> vanishes only on <M t="y = 0" />, which no orbit except the equilibria stays on, LaSalle's invariance principle upgrades this to asymptotic stability.
 
 </Depth>
 
@@ -72,7 +74,7 @@ In one dimension it is even simpler: an equilibrium of <M t="x' = f(x)" /> is st
 **Linear stability test.** At an equilibrium, compute the Jacobian <M t="J" />. In the plane:
 
 <LinkedFormula
-  tex="\text{asymptotically stable} \iff [[tr: \operatorname{tr}J]] < 0 \ \text{and}\ [[det: \det J]] > 0 \iff \operatorname{Re}[[lambda: \lambda_{1,2}]] < 0"
+  tex="\begin{gathered}\text{asymptotically stable} \\ \iff [[tr: \operatorname{tr}J]] < 0 \ \text{and}\ [[det: \det J]] > 0 \\ \iff \operatorname{Re}[[lambda: \lambda_{1,2}]] < 0\end{gathered}"
   links={{ tr: { c: 1, label: "tr J — trace" }, det: { c: 4, label: "det J — determinant" }, lambda: { c: 5, label: "λ — eigenvalues of J" } }}
 />
 
@@ -88,8 +90,8 @@ In one dimension it is even simpler: an equilibrium of <M t="x' = f(x)" /> is st
 
 <Exercise kind="choice" prompt="For $x' = x(1 - x)$, which equilibrium is stable?" choices={["$x = 0$", "$x = 1$", "both", "neither"]} answer={1} hint="Check the sign of $f'(x) = 1 - 2x$ at each." explain="$f'(0) = 1 > 0$ (unstable), $f'(1) = -1 < 0$ (stable)." />
 
-<EquilibriumBowls show="chart" matrix={[0.5, 2, -2, 0.5]} task={{ prompt: "This spiral flies outward. Change the sliders to make it **stable**.", on: "stable", target: 1 }} title="Tame the spiral" />
+<EquilibriumBowls show="chart" matrix={[0.5, 2, -2, 0.5]} presets={false} task={{ prompt: "This spiral flies outward. Change the sliders to make it **stable**.", on: "stable", target: 1 }} title="Tame the spiral" />
 
-<VectorField P="y" Q="x - x^3 - 0.4*y" view={{ x: [-2.2, 2.2], y: [-2, 2] }} particles={0} seedOnClick task={{ prompt: "Drop at least 3 trajectories. Can you find one that ends in the left valley and one in the right?", on: "seeds", atLeast: 3 }} title="Which valley?" />
+<VectorField P="y" Q="x - x^3 - 0.4*y" view={{ x: [-2.2, 2.2], y: [-2, 2] }} particles={0} seedOnClick probeShow="none" task={{ prompt: "Drop at least 3 trajectories. Can you find one that ends in the left valley and one in the right?", on: "seeds", atLeast: 3 }} title="Which valley?" />
 
 </Try>

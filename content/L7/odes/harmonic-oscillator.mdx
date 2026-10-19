@@ -29,11 +29,11 @@ The blue trace is a perfect **sine wave**. Nobody told the spring about trigonom
 
 <Play>
 
-Try the sliders. **ω₀** makes the spring stiffer (faster wiggles). **Damping ζ** adds friction. Switch to the **pendulum** and give it a big starting angle.
+Try the sliders. **ω₀** makes the spring stiffer (faster wiggles). **Damping ζ** adds friction. Press **Spring ⇄** to swap in a pendulum, then give it a big starting angle.
 
 <SpringPendulum title="Spring or pendulum?" />
 
-<Dot pose="point" say="Watch the orange loop on the right: no friction → a closed oval. Friction → a spiral into the middle." />
+<Dot pose="point" say="Watch the orange loop under the graph: no friction → a closed oval. Friction → a spiral into the middle." />
 
 </Play>
 
@@ -41,13 +41,15 @@ Try the sliders. **ω₀** makes the spring stiffer (faster wiggles). **Damping 
 
 The spring pulls back harder the further you stretch it: force <M t="= -kx" />. Newton says force = mass × acceleration, so
 
-<M display t="m\ddot x = -kx \quad\Longrightarrow\quad \ddot x = -\omega_0^2 x,\qquad \omega_0 = \sqrt{k/m}" />
+<M display t="\begin{aligned} m\ddot x &= -kx \\ \Longrightarrow\quad \ddot x &= -\omega_0^2 x \end{aligned}" />
+
+with <M t="\omega_0 = \sqrt{k/m}" />.
 
 Which function is minus its own second derivative? <M t="\cos" /> and <M t="\sin" />. So <M t="x = A\cos(\omega_0 t + \varphi)" /> with period <M t="2\pi/\omega_0" />.
 
 Turn it into two first-order equations: position <M t="x" /> and velocity <M t="v" />, with <M t="x' = v" />, <M t="v' = -\omega_0^2x - 2\zeta\omega_0 v" />. Every point of this plane is a state; the arrows show where it goes next.
 
-<VectorField P="y" Q="-w^2*x - 2*z*w*y" params={[{ name: "w", min: 0.5, max: 2, value: 1, step: 0.1, label: "ω₀" }, { name: "z", min: 0, max: 1.2, value: 0.15, step: 0.05, label: "ζ" }]} seeds={[[2, 0]]} seedOnClick particles={120} title="The phase plane: x across, v up" />
+<VectorField P="y" Q="-w^2*x - 2*z*w*y" params={[{ name: "w", min: 0.5, max: 2, value: 1, step: 0.1, label: "ω₀" }, { name: "z", min: 0, max: 1.2, value: 0.15, step: 0.05, label: "ζ" }]} seeds={[[2, 0]]} seedOnClick probeShow="none" particles={120} title="The phase plane: x across, v up" />
 
 Analogy: a playground swing. Where it breaks: a swing pushed far is a pendulum, and big pendulum swings are *slower* than small ones — the spring rule only holds for small angles (<M t="\sin\theta \approx \theta" />).
 
@@ -57,7 +59,9 @@ Analogy: a playground swing. Where it breaks: a swing pushed far is a pendulum, 
 
 **Forcing** <M t="F\cos\omega t" />: after the start-up wobble dies out, the mass follows the push with amplitude
 
-<M display t="A(\omega) = \frac{F}{\sqrt{(\omega_0^2 - \omega^2)^2 + (2\zeta\omega_0\omega)^2}}" />
+<M display t="A(\omega) = F\big/\sqrt{D(\omega)}" />
+
+<M display t="\begin{aligned} D(\omega) = {}&(\omega_0^2 - \omega^2)^2 \\ &+ (2\zeta\omega_0\omega)^2 \end{aligned}" />
 
 which spikes near <M t="\omega = \omega_0" />: **resonance**.
 
@@ -82,7 +86,9 @@ The equation <M t="\ddot x + 2\zeta\omega_0\dot x + \omega_0^2x = F\cos\omega t"
   links={{ damping: { c: 3, label: "ζ — damping ratio (envelope)" }, v: { c: 2, label: "ẋ = v — velocity" }, x: { c: 1, label: "ω₀²x — spring pull" }, drive: { c: 4, label: "F cos ωt — the push" } }}
 />
 
-<SpringPendulum forcing zeta={0.15} F={0.4} w={1.5} toggle={false} title="Hover a symbol to see its part" />
+<SpringPendulum forcing zeta={0.15} F={0} w={1.5} toggle={false} title="Hover a symbol to see its part" />
+
+The push starts switched off so you can see the yellow envelope; slide **push F** up to add the drive.
 
 With <M t="\zeta = 0" />, <M t="F = 0" />: <M t="x(t) = x_0\cos\omega_0 t" />, period <M t="2\pi/\omega_0" />.
 

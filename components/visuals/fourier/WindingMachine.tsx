@@ -1,9 +1,9 @@
 "use client";
 // @visual view
 // @height 720
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Button, Frame, PlayButton, Slider, fmt, useRaf } from "../shared";
-import { polyD } from "./kit";
+import { polyD, useSvgUnits } from "./kit";
 import { toneSignal, windingCentre, windingSpectrum, type Tone } from "@/lib/math/fourier";
 import { TaskBanner, useTask, type TaskSpec } from "@/components/lesson/Task";
 import { useLink } from "@/components/lesson/LessonContext";
@@ -20,6 +20,8 @@ export type WindingMachineProps = {
   duration?: number;
   /** Show the second-tone toggle (default true). */
   mixer?: boolean;
+  /** Show the tone-frequency sliders (default true; hide them when a task asks the learner to find the hidden tone). */
+  toneSliders?: boolean;
   title?: string;
   /** on: "f" (winding frequency), "com" (distance of the centre of mass from 0), "tones" (number of tones switched on). */
   task?: TaskSpec & { on?: "f" | "com" | "tones" };
@@ -36,7 +38,7 @@ const TAU = 2 * Math.PI;
  * Sweep f with the slider or ▶. Links: "signal" (1 blue), "wound" (2 green, the wound curve),
  * "com" (5 accent, centre of mass), "spectrum" (3 yellow, the |ĝ(f)| plot).
  */
-export function WindingMachine({ tones: tones0 = [{ freq: 3, amp: 1 }], f: f0 = 0.6, fMax = 5, duration = 4, mixer = true, title = "Wind the signal around a circle", task }: WindingMachineProps) {
+export function WindingMachine({ tones: tones0 = [{ freq: 3, amp: 1 }], f: f0 = 0.6, fMax = 5, duration = 4, mixer = true, toneSliders = true, title = "Wind the signal around a circle", task }: WindingMachineProps) {
   const announce = useAnnounce();
   const [tones, setTones] = useState<Tone[]>(tones0);
   const [second, setSecond] = useState(tones0.length > 1);
@@ -46,6 +48,8 @@ export function WindingMachine({ tones: tones0 = [{ freq: 3, amp: 1 }], f: f0 = 
   const lW = useLink("wound");
   const lC = useLink("com");
   const lS = useLink("spectrum");
+  const strip = useRef<SVGSVGElement>(null);
+  const fs = Math.max(16, 12 * useSvgUnits(strip)); // strip labels stay ≥ 12 px on phones
 
   const active = useMemo(() => (second ? (tones.length > 1 ? tones : [...tones, { freq: 1.5, amp: 0.6 }]) : tones.slice(0, 1)), [tones, second]);
   const g = useMemo(() => (t: number) => toneSignal(active, t, 1), [active]);
@@ -140,7 +144,7 @@ export function WindingMachine({ tones: tones0 = [{ freq: 3, amp: 1 }], f: f0 = 
               setPlaying(!playing);
             }}
           />
-          <Slider label="Tone 1" value={active[0].freq} min={0.5} max={fMax - 0.5} step={0.5} onChange={(v) => setTone(0, v)} format={(v) => `${fmt(v)}/s`} color="var(--link-1)" />
+          {toneSliders && <Slider label="Tone 1" value={active[0].freq} min={0.5} max={fMax - 0.5} step={0.5} onChange={(v) => setTone(0, v)} format={(v) => `${fmt(v)}/s`} color="var(--link-1)" />}
           {mixer && (
             <Button
               pressed={second}
@@ -152,7 +156,7 @@ export function WindingMachine({ tones: tones0 = [{ freq: 3, amp: 1 }], f: f0 = 
               {second ? "− second tone" : "+ second tone"}
             </Button>
           )}
-          {second && active[1] && <Slider label="Tone 2" value={active[1].freq} min={0.5} max={fMax - 0.5} step={0.5} onChange={(v) => setTone(1, v)} format={(v) => `${fmt(v)}/s`} color="var(--link-1)" />}
+          {toneSliders && second && active[1] && <Slider label="Tone 2" value={active[1].freq} min={0.5} max={fMax - 0.5} step={0.5} onChange={(v) => setTone(1, v)} format={(v) => `${fmt(v)}/s`} color="var(--link-1)" />}
           <p className="w-full font-mono text-sm tabular-nums" aria-live="polite">
             <span style={{ color: "var(--accent)" }}>|centre| = {fmt(comR, 3)}</span>
             {near && <span className="text-ok">{"  "}← spike at {fmt(near.freq)}/s</span>}
@@ -161,14 +165,14 @@ export function WindingMachine({ tones: tones0 = [{ freq: 3, amp: 1 }], f: f0 = 
       }
     >
       <TaskBanner task={task} done={done} />
-      <svg viewBox={`0 0 ${SW} ${SH}`} className="w-full" role="img" aria-label={`Signal g(t): ${active.map((w) => `${fmt(w.freq)} per second`).join(" plus ")} on top of a constant 1.`} {...lSig.props}>
+      <svg ref={strip} viewBox={`0 0 ${SW} ${SH}`} className="w-full" role="img" aria-label={`Signal g(t): ${active.map((w) => `${fmt(w.freq)} per second`).join(" plus ")} on top of a constant 1.`} {...lSig.props}>
         <line x1={30} x2={SW - 10} y1={sy(0)} y2={sy(0)} stroke="var(--line)" />
-        <text x={34} y={14} fontSize={18} fill="var(--muted)">
+        <text x={34} y={fs * 0.8} fontSize={fs} fill="var(--muted)">
           g(t) over {duration} s
         </text>
         <path d={sigD} fill="none" stroke="var(--link-1)" strokeWidth={lSig.on ? 4 : 2.2} />
         {Array.from({ length: duration + 1 }, (_, k) => (
-          <text key={k} x={sx(k)} y={SH - 3} fontSize={16} textAnchor="middle" fill="var(--muted)">
+          <text key={k} x={sx(k)} y={SH - 3} fontSize={fs} textAnchor={k === 0 ? "start" : k === duration ? "end" : "middle"} fill="var(--muted)">
             {k}s
           </text>
         ))}

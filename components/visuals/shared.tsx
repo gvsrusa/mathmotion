@@ -113,7 +113,9 @@ export function useRaf(running: boolean, cb: (dt: number) => void) {
     if (!running || reduced) return;
     let last = performance.now();
     let raf = requestAnimationFrame(function loop(now) {
-      ref.current(Math.min(0.05, (now - last) / 1000));
+      // rAF's frame timestamp can precede the performance.now() taken when the effect ran (busy
+      // main thread), so the first dt can be negative: clamp to [0, 0.05] s.
+      ref.current(Math.max(0, Math.min(0.05, (now - last) / 1000)));
       last = now;
       raf = requestAnimationFrame(loop);
     });

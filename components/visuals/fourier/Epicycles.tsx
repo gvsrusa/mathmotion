@@ -3,7 +3,7 @@
 // @height 760
 import { useCallback, useMemo, useRef, useState } from "react";
 import { Button, Frame, PlayButton, Slider, fmt, useRaf } from "../shared";
-import { Choice, polyD, svgXY } from "./kit";
+import { Choice, polyD, svgXY, useSvgUnits } from "./kit";
 import {
   epicycleError,
   epicycleTrace,
@@ -81,6 +81,7 @@ export function Epicycles({ preset = "heart", n: n0 = 12, presets, autoplay = tr
   const [pen, setPen] = useState<Pt>([0, 0]);
   const [everDrawn, setEverDrawn] = useState(false);
   const svgRef = useRef<SVGSVGElement>(null);
+  const fs = Math.max(16, 12 * useSvgUnits(svgRef)); // labels stay ≥ 12 px on phones
   const lCirc = useLink("circles");
   const lTarget = useLink("target");
   const lSum = useLink("sum");
@@ -335,14 +336,14 @@ export function Epicycles({ preset = "heart", n: n0 = 12, presets, autoplay = tr
             <line x1={GX(0)} x2={GX(TAU)} y1={cy} y2={cy} stroke="var(--line)" />
             <line x1={GX(0)} x2={GX(0)} y1={cy - S * 1.4} y2={cy + S * 1.4} stroke="var(--line)" />
             {[1, -1].map((v) => (
-              <text key={v} x={GX(0) - 6} y={Y(v) + 4} textAnchor="end" fontSize={16} fill="var(--muted)">
+              <text key={v} x={GX(0) - 6} y={Y(v) + 4} textAnchor="end" fontSize={fs} fill="var(--muted)">
                 {v === 1 ? "1" : "−1"}
               </text>
             ))}
-            <text x={GX(TAU)} y={cy + 16} textAnchor="end" fontSize={16} fill="var(--muted)">
+            <text x={GX(TAU)} y={cy + fs} textAnchor="end" fontSize={fs} fill="var(--muted)">
               2π
             </text>
-            <text x={GX(Math.PI)} y={cy + 16} textAnchor="middle" fontSize={16} fill="var(--muted)">
+            <text x={GX(Math.PI)} y={cy + fs} textAnchor="middle" fontSize={fs} fill="var(--muted)">
               π
             </text>
             <path d={wavePaths.tg} fill="none" stroke="var(--link-2)" strokeWidth={lTarget.on ? 4 : 2} strokeDasharray="6 5" {...lTarget.props} />
@@ -374,7 +375,7 @@ export function Epicycles({ preset = "heart", n: n0 = 12, presets, autoplay = tr
           <g>
             <rect x={cx - S * 1.18} y={cy - S * 1.18} width={S * 2.36} height={S * 2.36} rx={12} fill="transparent" stroke="var(--line)" strokeDasharray="4 6" />
             {!stroke && (
-              <text x={cx} y={cy - 8} textAnchor="middle" fontSize={15} fill="var(--muted)">
+              <text x={cx} y={cy - 8} textAnchor="middle" fontSize={Math.max(15, fs * 0.94)} fill="var(--muted)">
                 Draw one closed loop here ✎
               </text>
             )}
@@ -386,11 +387,9 @@ export function Epicycles({ preset = "heart", n: n0 = 12, presets, autoplay = tr
           </g>
         )}
       </svg>
+      {spectrum && bars.length > 0 && !drawing && <p className="mt-1 text-xs text-muted">{isWave ? "|bₙ| by harmonic n" : "|cₖ| by speed k (−32…32)"}</p>}
       {spectrum && bars.length > 0 && !drawing && (
-        <svg viewBox="0 0 800 84" className="mt-1 w-full" style={{ maxHeight: 110 }} role="img" aria-label={`Coefficient sizes by frequency; the ${N} largest are in use.`} {...lCoef.props}>
-          <text x={4} y={13} fontSize={18} fill="var(--muted)">
-            {isWave ? "|bₙ| by harmonic n" : "|cₖ| by speed k (−32…32)"}
-          </text>
+        <svg viewBox="0 18 800 66" className="w-full" style={{ maxHeight: 90 }} role="img" aria-label={`Coefficient sizes by frequency; the ${N} largest are in use.`} {...lCoef.props}>
           {bars.map((b, i) => {
             const bw = 792 / bars.length;
             const h = Math.max(0.5, (b.amp / maxAmp) * 58);

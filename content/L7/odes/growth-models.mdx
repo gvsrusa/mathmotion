@@ -33,7 +33,7 @@ Slide **r** (how fast rabbits breed) and **K** (how many the meadow can feed). S
 
 <GrowthModels show="logistic" title="Find the ceiling" />
 
-<Dot pose="point" say="However you set P₀ (above zero), the orange curve ends on K. K is an attractor." />
+<Dot pose="point" say="However you set P₀ (above zero), the orange curve heads for K. K is an attractor." />
 
 </Play>
 
@@ -45,7 +45,7 @@ Slide **r** (how fast rabbits breed) and **K** (how many the meadow can feed). S
 
 The slope field shows it: every solution climbs toward <M t="P = 4" /> (here <M t="K = 4" />).
 
-<VectorField slope="y*(1 - y/4)" view={{ x: [0, 10], y: [-0.5, 6] }} arrows={16} particles={0} seeds={[[0, 0.2], [0, 1], [0, 5.5], [0, 2.5]]} seedOnClick title="Slope field of P′ = P(1 − P/4)" />
+<VectorField slope="y*(1 - y/4)" view={{ x: [0, 10], y: [-0.5, 6] }} arrows={16} particles={0} seeds={[[0, 0.2], [0, 1], [0, 5.5], [0, 2.5]]} seedOnClick probeShow="none" title="Slope field of P′ = P(1 − P/4): time t across, P up" />
 
 Analogy: a bus filling up — easy to get on when it's empty, impossible when it's full. Where it breaks: the logistic brake is perfectly smooth and instant, but real populations respond with delays and can overshoot.
 

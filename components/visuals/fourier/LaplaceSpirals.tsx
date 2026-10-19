@@ -3,7 +3,7 @@
 // @height 760
 import { useId, useMemo, useRef, useState } from "react";
 import { Frame, PlayButton, Slider, fmt, useRaf } from "../shared";
-import { polyD, svgXY } from "./kit";
+import { polyD, svgXY, useSvgUnits } from "./kit";
 import { expST, poleResponse, poleStability } from "@/lib/math/fourier";
 import { TaskBanner, useTask, type TaskSpec } from "@/components/lesson/Task";
 import { useLink } from "@/components/lesson/LessonContext";
@@ -41,6 +41,8 @@ export function LaplaceSpirals({ s: s0 = [-0.3, 3], tMax = 8, autoplay = true, t
   const [playing, setPlaying] = useState(autoplay);
   const dragging = useRef(false);
   const plane = useRef<SVGSVGElement>(null);
+  const strip = useRef<SVGSVGElement>(null);
+  const fs = Math.max(16, 12 * useSvgUnits(strip)); // strip labels stay ≥ 12 px on phones
   const lSig = useLink("sigma");
   const lOm = useLink("omega");
   const lSp = useLink("spiral");
@@ -239,9 +241,9 @@ export function LaplaceSpirals({ s: s0 = [-0.3, 3], tMax = 8, autoplay = true, t
           </g>
         </svg>
       </div>
-      <svg viewBox={`0 0 ${RW} ${RH}`} className="mt-2 w-full" role="img" aria-label={`Impulse response h(t) = e^(${fmt(sigma)}t) cos(${fmt(omega)}t): it ${fate}.`}>
+      <svg ref={strip} viewBox={`0 0 ${RW} ${RH}`} className="mt-2 w-full" role="img" aria-label={`Impulse response h(t) = e^(${fmt(sigma)}t) cos(${fmt(omega)}t): it ${fate}.`}>
         <line x1={30} x2={RW - 20} y1={RH / 2} y2={RH / 2} stroke="var(--line)" />
-        <text x={34} y={14} fontSize={18} fill="var(--muted)">
+        <text x={34} y={fs * 0.8} fontSize={fs} fill="var(--muted)">
           h(t) = real part (shadow) of e^(st)
         </text>
         <path d={resp.e1} fill="none" stroke="var(--link-1)" strokeDasharray="5 5" strokeWidth={lSig.on ? 3.5 : 1.5} {...lSig.props} />
@@ -249,7 +251,7 @@ export function LaplaceSpirals({ s: s0 = [-0.3, 3], tMax = 8, autoplay = true, t
         <path d={polyD(resp.h)} fill="none" stroke="var(--link-2)" strokeWidth={lOm.on ? 4 : 2.2} {...lOm.props} />
         <circle cx={rx(t)} cy={ry(poleResponse(sigma, omega, t))} r={5} fill="var(--link-1)" />
         {Array.from({ length: Math.floor(tMax / 2) + 1 }, (_, k) => (
-          <text key={k} x={rx(2 * k)} y={RH - 2} fontSize={16} textAnchor="middle" fill="var(--muted)">
+          <text key={k} x={rx(2 * k)} y={RH - 2} fontSize={fs} textAnchor={k === 0 ? "start" : "middle"} fill="var(--muted)">
             {2 * k}s
           </text>
         ))}

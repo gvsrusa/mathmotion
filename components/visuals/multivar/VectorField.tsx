@@ -559,7 +559,7 @@ export function VectorField({
             {reg && <span style={{ color: "var(--accent)" }} className={lCurl.on ? "underline" : ""}>∬ curl F dA = {fmt(reg.curl, 3)}</span>}
             {reg && flux && <span style={{ color: "var(--link-2)" }} className={lDiv.on ? "underline" : ""}>∬ div F dA = {fmt(reg.div, 3)}</span>}
             {cellList && <span style={{ color: "var(--accent)" }} className={lCells.on ? "underline" : ""}>Σ {k * k} cells = {fmt(cellSum, 3)}</span>}
-            {seedOnClick && <span className="text-muted">{seeds.length} trajectories</span>}
+            {seedOnClick && <span className="text-muted">{seeds.length} {seeds.length === 1 ? "trajectory" : "trajectories"}</span>}
           </p>
         </>
       }
@@ -649,9 +649,10 @@ export function VectorField({
               onKeyDown={arrowKeys(0.1, (dx, dy) => moveProbe([probe[0] + dx, probe[1] + dy]))}
             />
           )}
-          <text x={W - 6} y={H - 6} textAnchor="end" fontSize={12} fill="var(--muted)" fontStyle="italic">x →</text>
-          <text x={6} y={14} fontSize={12} fill="var(--muted)" fontStyle="italic">↑ y</text>
         </svg>
+        {/* axis hints in CSS px so they stay readable when the figure shrinks on phones */}
+        <span aria-hidden className="pointer-events-none absolute right-1.5 bottom-1 text-xs italic text-muted">x →</span>
+        <span aria-hidden className="pointer-events-none absolute top-1 left-1.5 text-xs italic text-muted">↑ y</span>
         <canvas ref={trail} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" />
         <canvas ref={fx} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" />
       </div>
