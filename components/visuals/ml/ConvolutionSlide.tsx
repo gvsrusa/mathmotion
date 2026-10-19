@@ -201,13 +201,13 @@ function Slide1D({ s, k, y, n, terms }: { s: number[]; k: number[]; y: number[];
             <g key={t.j}>
               <line x1={X(t.m)} x2={X(t.m)} y1={K0} y2={K0 - t.k * ks} stroke="var(--link-3)" strokeWidth={kL.on ? 4 : 2.5} />
               <circle cx={X(t.m)} cy={K0 - t.k * ks} r={3.5} fill="var(--link-3)" />
-              <text x={X(t.m)} y={K0 + 15} fontSize={10.5} textAnchor="middle" fill="var(--link-3)">{short(t.k)}</text>
+              <text x={X(t.m)} y={K0 + 15} fontSize={11.5} textAnchor="middle" fill="var(--link-3)">{short(t.k)}</text>
             </g>
           ))}
         </g>
         <g {...pL.props}>
           {terms.map((t) => (
-            <text key={t.j} x={X(t.m)} y={K0 + 31} fontSize={10.5} textAnchor="middle" fill="var(--link-2)" fontWeight={pL.on ? 700 : 400}>
+            <text key={t.j} x={X(t.m)} y={K0 + 31} fontSize={11.5} textAnchor="middle" fill="var(--link-2)" fontWeight={pL.on ? 700 : 400}>
               {short(t.product)}
             </text>
           ))}
@@ -306,7 +306,7 @@ function Image2D({ img, out, kernel, cur, terms, onCur, onToggle }: { img: Img; 
           <p className="mt-2 text-xs" style={{ color: "var(--link-2)" }} {...pL.props}>
             9 products (patch × flipped kernel):
           </p>
-          <table className="w-full border-collapse font-mono text-[0.65rem]">
+          <table className="w-full border-collapse font-mono text-xs">
             <tbody>
               {[0, 1, 2].map((i) => (
                 <tr key={i}>

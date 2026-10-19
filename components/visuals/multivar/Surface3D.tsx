@@ -76,7 +76,9 @@ export type Surface3DProps = {
   /**
    * Visual exercise. `on`: "x" | "y" (point), "z" (f at point), "fx" | "fy" (partials), "grad" (|∇f|),
    * "dir" (D_u f), "angle" (φ in degrees, 0–360), "n" | "volume" | "error" (columns),
-   * "steps" | "loss" (descent: steps taken, f at the ball), or the name of any param.
+   * "steps" | "loss" (descent: steps taken, f at the ball), "rolledLoss" (f at the ball, counted only
+   * when the ball started from the given `point` — moving the start next to the minimum does not count),
+   * or the name of any param.
    */
   task?: TaskSpec & { on?: string };
 };
@@ -200,6 +202,7 @@ export function Surface3D({
     error: Math.abs((cols?.sum ?? NaN) - exact),
     steps: Math.floor(kk),
     loss,
+    rolledLoss: pt[0] === point[0] && pt[1] === point[1] ? loss : NaN,
     ...vals,
   };
   const done = useTask(task, taskValue[on] ?? NaN);
@@ -264,7 +267,7 @@ export function Surface3D({
         </div>
       )}
       <p className="flex w-full flex-wrap gap-x-4 gap-y-1 font-mono text-sm tabular-nums">
-        <span style={{ color: "var(--link-3)" }} className={zL.on ? "underline" : ""}>f = {fmt(z0, 3)}</span>
+        <span style={{ color: "var(--link-3)" }} className={zL.on ? "underline" : ""}>{path ? "start f" : "f"} = {fmt(z0, 3)}</span>
         {(slice !== "none" || showGrad || direction !== undefined) && (
           <>
             <span style={{ color: "var(--link-1)" }} className={fxL.on ? "underline" : ""}>∂f/∂x = {fmt(fx, 3)}</span>

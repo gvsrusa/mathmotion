@@ -94,9 +94,10 @@ function LossCurves({ name }: { name: LossName }) {
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-xl" role="img" aria-label={series.map((s) => `${s.label}: loss ${fmt(s.pts[Math.min(s.pts.length - 1, 20)], 3)} after 20 steps${s.pts.length <= STEPS ? ", blew up" : ""}`).join("; ")} {...l.props}>
         <line x1={P} x2={W - 10} y1={H - P} y2={H - P} stroke="var(--line)" />
         <line x1={P} x2={P} y1={10} y2={H - P} stroke="var(--line)" />
-        <text x={(W + P) / 2} y={H - 8} fontSize={11} textAnchor="middle" fill="var(--muted)">step →</text>
-        <text x={P - 4} y={Y(lo) + 4} fontSize={10} textAnchor="end" fill="var(--muted)">{fmt(lo, 2)}</text>
-        <text x={P - 4} y={Y(hi) + 8} fontSize={10} textAnchor="end" fill="var(--muted)">{fmt(hi, 1)}</text>
+        <text x={(W + P) / 2} y={H - 8} fontSize={12} textAnchor="middle" fill="var(--muted)">step →</text>
+        <text x={12} y={(H - P) / 2 + 5} fontSize={12} textAnchor="middle" fill="var(--muted)" transform={`rotate(-90 12 ${(H - P) / 2 + 5})`}>loss</text>
+        <text x={P - 4} y={Y(lo) + 4} fontSize={12} textAnchor="end" fill="var(--muted)">{fmt(lo, 2)}</text>
+        <text x={P - 4} y={Y(hi) + 8} fontSize={12} textAnchor="end" fill="var(--muted)">{fmt(hi, 1)}</text>
         {series.map((s) => (
           <polyline key={s.label} points={s.pts.map((v, k) => `${X(k)},${Y(v)}`).join(" ")} fill="none" stroke={s.color} strokeWidth={l.on ? 3.5 : 2} strokeDasharray={s.dash} strokeLinejoin="round" />
         ))}

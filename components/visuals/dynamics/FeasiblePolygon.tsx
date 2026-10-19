@@ -9,9 +9,10 @@ import { TaskBanner, useTask, type TaskSpec } from "@/components/lesson/Task";
 import { useLink } from "@/components/lesson/LessonContext";
 import { useAnnounce, useReducedMotion } from "@/components/ui/Providers";
 
-type LC = Constraint & { label?: string };
+/** labelAt: where along the visible line its label sits (0–1). Default 0.85. */
+type LC = Constraint & { label?: string; labelAt?: number };
 const DEFAULT: LC[] = [
-  { a: 1, b: 0, c: 4, label: "x ≤ 4" },
+  { a: 1, b: 0, c: 4, label: "x ≤ 4", labelAt: 0.6 },
   { a: 0, b: 2, c: 12, label: "2y ≤ 12" },
   { a: 3, b: 2, c: 18, label: "3x + 2y ≤ 18" },
 ];
@@ -210,7 +211,7 @@ export function FeasiblePolygon({ constraints = DEFAULT, nonneg = true, objectiv
           return (
             <g key={i}>
               <Pt at={v} r={isBest ? 8 : 4.5} color={isBest ? "var(--accent)" : "var(--ink)"} link={isBest ? "best" : undefined} />
-              <Txt at={v} dx={8} dy={-8} size={11} color={isBest ? "var(--accent)" : "var(--muted)"}>
+              <Txt at={v} dx={8} dy={-8} size={13} color={isBest ? "var(--accent)" : "var(--muted)"}>
                 {fmt(val)}
               </Txt>
             </g>
@@ -230,7 +231,8 @@ function ConstraintLine({ k, i, win, drag, onMove, onEnd }: { k: LC; i: number; 
   const h: R2 = [(seg[0][0] + seg[1][0]) / 2, (seg[0][1] + seg[1][1]) / 2];
   const n = Math.hypot(k.a, k.b) || 1;
   // label near the far end, nudged to the infeasible side
-  const lab: R2 = [seg[0][0] * 0.15 + seg[1][0] * 0.85 + (k.a / n) * 0.35, seg[0][1] * 0.15 + seg[1][1] * 0.85 + (k.b / n) * 0.35];
+  const t = k.labelAt ?? 0.85;
+  const lab: R2 = [seg[0][0] * (1 - t) + seg[1][0] * t + (k.a / n) * 0.35, seg[0][1] * (1 - t) + seg[1][1] * t + (k.b / n) * 0.35];
   const toMath = (e: React.PointerEvent<SVGGElement>): R2 => {
     const svg = e.currentTarget.ownerSVGElement!;
     const r = svg.getBoundingClientRect();
@@ -242,7 +244,7 @@ function ConstraintLine({ k, i, win, drag, onMove, onEnd }: { k: LC; i: number; 
         <Curve pts={seg} color={color} width={l.on ? 5 : 2.5} />
       </g>
       {k.label && (
-        <Txt at={lab} anchor={k.a / n > 0.5 ? "start" : k.a / n < -0.5 ? "end" : "middle"} color={color} size={12}>
+        <Txt at={lab} anchor={k.a / n > 0.5 ? "start" : k.a / n < -0.5 ? "end" : "middle"} color={color} size={13}>
           {k.label}
         </Txt>
       )}

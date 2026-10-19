@@ -22,7 +22,7 @@ const PRESETS: { label: string; c: C }[] = [
   { label: "Basilica", c: [-1, 0] },
   { label: "Dendrite", c: [0, 1] },
   { label: "Siegel disc", c: [-0.391, -0.587] },
-  { label: "Dust", c: [0.3, 0.5] },
+  { label: "Dust", c: [0.3, 0.6] },
 ];
 
 const cstr = ([a, b]: C) => `${fmt(a, 3)} ${b < 0 ? "−" : "+"} ${fmt(Math.abs(b), 3)}i`;

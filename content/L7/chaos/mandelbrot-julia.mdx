@@ -18,11 +18,11 @@ realWorld: "Fractal geometry from iterated maps is used to design compact antenn
 
 <Hook>
 
-<Dot pose="wave" say="Every pixel of this picture asks one question. Click anywhere on the left one." />
+<Dot pose="wave" say="Every pixel of this picture asks one question. Click anywhere on the first one." />
 
 <FractalExplorer title="One question per pixel" />
 
-On the left: the **Mandelbrot set**. On the right: a **Julia set**. Click a point on the left, and the right picture transforms. Points inside the black-and-white shape give connected Julia sets; points outside give dust.
+The first picture is the **Mandelbrot set**; the second is a **Julia set**. Click a point in the first, and the second one transforms. Points inside the white shape give Julia sets in one piece; points outside give dust.
 
 </Hook>
 
@@ -46,7 +46,7 @@ Same rule, other question: fix <M t="c" />, and vary the **start** <M t="z_0" />
 
 <FractalExplorer c={[-1, 0]} title="Mandelbrot map, Julia picture" />
 
-Try the famous values. The Basilica (<M t="c = -1" />) is in the set: its Julia set is one connected piece. Dust (<M t="0.3 + 0.5i" />) is outside: its Julia set falls apart into infinitely many specks.
+Try the famous values. The Basilica (<M t="c = -1" />) is in the set: its Julia set is one connected piece. Dust (<M t="0.3 + 0.6i" />) is outside: its Julia set falls apart into infinitely many specks.
 
 Analogy: the Mandelbrot set is an atlas; each point is a page with its own Julia map. Where it breaks: a real atlas has finitely many pages, and here zooming into the atlas near <M t="c" /> shows shapes that look like the Julia set of that very <M t="c" />.
 

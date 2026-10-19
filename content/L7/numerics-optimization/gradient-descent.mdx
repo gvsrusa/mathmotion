@@ -87,7 +87,7 @@ If also <M t="\mu" />-strongly convex, convergence is linear: <M t="\|\mathbf x_
 
 <Exercise kind="number" prompt="For $f(x) = x^2$, gradient descent does $x \leftarrow (1 - 2\eta)x$. Above what learning rate does it blow up?" answer={1} tolerance={0.001} hint="It blows up when $|1 - 2\eta| > 1$." explain="$|1 - 2\eta| > 1$ with $\eta > 0$ means $\eta > 1$. At exactly $\eta = 1$ it bounces between $x$ and $-x$ forever." />
 
-<Surface3D expr="x^2/2 + y^2" domain={{ x: [-2, 2], y: [-2, 2] }} point={[1.8, 1.5]} descent={{ lr: 0.05, maxSteps: 60 }} map task={{ prompt: "Tune the learning rate and roll the ball until its height (loss) is below 0.01.", on: "loss", atMost: 0.01 }} title="Reach the bottom" />
+<Surface3D expr="x^2/2 + y^2" domain={{ x: [-2, 2], y: [-2, 2] }} point={[1.8, 1.5]} descent={{ lr: 0.05, maxSteps: 30 }} map task={{ prompt: "Keep the start where it is. Tune the learning rate and roll the ball until its height (loss) is below 0.01.", on: "rolledLoss", atMost: 0.01 }} title="Reach the bottom" />
 
 <Exercise kind="choice" prompt="Why does gradient descent zig-zag in a long, narrow valley?" choices={["The learning rate is too small", "The gradient points mostly across the valley, not along it", "The valley has many minima", "The gradient is zero there"]} answer={1} hint="Look at the contour lines: which way is steepest?" explain="The walls are steep and the floor is shallow, so $-\nabla f$ points across the valley; each step overshoots the floor and progress along the valley is slow." />
 
