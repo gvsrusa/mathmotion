@@ -7,6 +7,7 @@ import type { Pos, TopicLabel } from "@/lib/mapLayout";
 import { useProgress } from "@/lib/progress";
 import { readyNext } from "@/lib/stats";
 import { useAnnounce } from "./Providers";
+import { Thumb } from "./Thumb";
 import { t } from "@/lib/i18n";
 
 const WORLD = 1750;
@@ -277,6 +278,7 @@ function NodeCard({ n, onRoute }: { n: Node; onRoute: () => void }) {
       </p>
       <h2 className="mt-1 text-lg font-semibold">{n.title}</h2>
       <p className="mt-1 text-sm text-muted">Visual: {n.visual}</p>
+      {n.built && <Thumb key={n.id} id={n.id} className="mt-3 aspect-video max-w-sm" />}
       <div className="mt-3 flex flex-wrap gap-2">
         <Link href={lessonHref(n)} className="rounded-lg bg-accent px-3 py-1.5 text-sm font-semibold text-accent-ink">
           {n.built ? "Open lesson" : "Preview"}

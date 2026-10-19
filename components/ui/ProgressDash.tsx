@@ -5,6 +5,7 @@ import { streak, useProgress, useToday } from "@/lib/progress";
 import { addDays } from "@/lib/review";
 import { badges, levelStats, readyNext } from "@/lib/stats";
 import { Emblem } from "./Emblem";
+import { Thumb } from "./Thumb";
 import { t } from "@/lib/i18n";
 
 const H2 = ({ id, children }: { id: string; children: React.ReactNode }) => (
@@ -89,6 +90,7 @@ export function ProgressDash() {
           {next.map((n) => (
             <li key={n.id}>
               <Link href={lessonHref(n)} className="block h-full rounded-xl border border-line bg-surface p-4 hover:border-accent">
+                <Thumb id={n.id} className="mb-3 aspect-video" />
                 <span className="font-mono text-xs text-muted">{n.level} · {n.topicTitle}</span>
                 <span className="mt-1 block font-semibold">{n.title}</span>
               </Link>

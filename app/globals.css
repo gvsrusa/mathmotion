@@ -27,6 +27,10 @@
   --font-glyph: var(--font-mono), ui-monospace, monospace;
 }
 
+/* Lesson thumbnails ship one image per theme (components/ui/Thumb.tsx). */
+.thumb-light, :root[data-theme="light"] .thumb-dark { display: none; }
+:root[data-theme="light"] .thumb-light { display: block; }
+
 :root[data-theme="light"] {
   color-scheme: light;
   --bg: #fbfaf7;

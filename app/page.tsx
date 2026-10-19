@@ -2,6 +2,7 @@ import Link from "next/link";
 import { HeroScene } from "@/components/ui/HeroScene";
 import { ContinueBanner } from "@/components/ui/ContinueBanner";
 import { Emblem } from "@/components/ui/Emblem";
+import { Thumb } from "@/components/ui/Thumb";
 import { LazyExplain as ExplainThis } from "@/components/ui/LazyExplain";
 import { lessonHref, levels, nodes } from "@/lib/curriculum";
 import { t } from "@/lib/i18n";
@@ -70,6 +71,7 @@ export default function Home() {
                   {ls.map((n) => (
                     <li key={n.id}>
                       <Link href={lessonHref(n)} className="block rounded-xl border border-line bg-surface p-4 hover:border-accent">
+                        <Thumb id={n.id} className="mb-3 aspect-video" />
                         <span className="font-mono text-xs text-muted">{n.topicTitle}</span>
                         <span className="mt-1 block font-semibold">{n.title.replace("e^{iπ}", "e^iπ")}</span>
                         <span className="mt-1 block text-sm text-muted">{n.visual}</span>
