@@ -157,7 +157,7 @@ export function Choice<T extends string | number>({ label, value, options, onCha
           type="button"
           aria-pressed={value === o.id}
           onClick={() => onChange(o.id)}
-          className="min-h-9 min-w-9 rounded-lg border border-line px-2.5 py-1 font-mono text-sm hover:border-accent aria-pressed:border-accent aria-pressed:text-accent"
+          className="min-h-11 min-w-11 rounded-lg border border-line px-2.5 py-1 font-mono text-sm hover:border-accent aria-pressed:border-accent aria-pressed:text-accent"
         >
           {o.label}
         </button>
