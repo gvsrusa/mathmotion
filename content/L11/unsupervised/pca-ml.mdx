@@ -1,0 +1,110 @@
+---
+id: pca-ml
+title: "PCA for Machine Learning"
+level: L11
+topic: unsupervised
+summary: "Describe a cloud of data with fewer numbers by finding its best shadow. The line that keeps the most spread is exactly the line that loses the least, and the same idea turns 144-pixel doodles into a handful of numbers."
+prerequisites: [pca, svd]
+next: [tsne-umap, autoencoder-linear, embeddings]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Karl Pearson, On Lines and Planes of Closest Fit to Systems of Points in Space, Philosophical Magazine 2(11), 559–572 (1901)"
+  - "Harold Hotelling, Analysis of a Complex of Statistical Variables into Principal Components, Journal of Educational Psychology 24, 417–441 (1933)"
+  - "Carl Eckart & Gale Young, The Approximation of One Matrix by Another of Lower Rank, Psychometrika 1, 211–218 (1936)"
+  - "Ian T. Jolliffe & Jorge Cadima, Principal Component Analysis: a Review and Recent Developments, Phil. Trans. R. Soc. A 374 (2016) (https://doi.org/10.1098/rsta.2015.0202)"
+  - "Matthew Turk & Alex Pentland, Eigenfaces for Recognition, Journal of Cognitive Neuroscience 3(1), 71–86 (1991)"
+  - "Michael E. Tipping & Christopher M. Bishop, Probabilistic Principal Component Analysis, JRSS B 61(3), 611–622 (1999)"
+  - "Nathan Halko, Per-Gunnar Martinsson & Joel A. Tropp, Finding Structure with Randomness, SIAM Review 53(2), 217–288 (2011) (https://arxiv.org/abs/0909.4061)"
+  - "Jonathon Shlens, A Tutorial on Principal Component Analysis (2014) (https://arxiv.org/abs/1404.1100)"
+realWorld: "PCA is the first thing data scientists try on a new table of numbers: it compresses gene-expression data from 20,000 genes to a few axes, denoises sensor readings, speeds up other models by shrinking their inputs, and drew the famous 'eigenfaces' used in early face recognition. Population geneticists run it on DNA and the first two components redraw the map of Europe."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Every dot is a kid in a playground. I can only tell you ONE number about each kid. Which direction should I measure them along?" />
+
+<PCAShadowSpin axis={110} stretch={false} title="Spin the shadow line" />
+
+Drag the orange line (or the slider). Each dot drops a green **shadow** onto it. The pink dashed sticks are what the shadow forgets. Can you make the pink sticks as short as possible?
+
+</Hook>
+
+<Play>
+
+Watch the bar on the right: **kept** (green) plus **lost** (pink) always fills the same total. Spinning only moves the border between them.
+
+<PCAShadowSpin axis={70} stretch={false} task={{ on: "lost", prompt: "Spin the line until **less than 10%** of the spread is lost.", atMost: 0.1 }} title="Lose less than 10%" />
+
+<Dot pose="point" say="The dial chart shows the pink loss for every angle. There is one valley. That angle is called the first principal component, PC1." />
+
+</Play>
+
+<See>
+
+Why does keeping the most also lose the least? Each dot, its shadow and the centre make a **right-angled triangle**. Pythagoras says (distance to centre)² = (shadow part)² + (stick)². The left side never changes, so a longer shadow forces a shorter stick.
+
+<Dot pose="point" say="Press Power iteration step a few times. It is a real algorithm: multiply the axis by the spread table (the covariance matrix) and it swings towards PC1 on its own." />
+
+<PCAShadowSpin axis={150} outlier n={16} spread={[1.2, 0.4]} title="Power iteration, and a troublemaker" />
+
+**Break it.** Turn on **Follow PC1** and drag the orange-ringed troublemaker far from the crowd. One single point drags the axis round, because squared distances let far points shout. PCA is not robust to outliers.
+
+<Dot pose="think" say="PCA is like photographing a long fish: from the side you see its whole length, head-on it shrinks to a dot. PCA picks the side view. Where it breaks: a fish curled into a ring has no good side. PCA only finds straight lines and flat sheets, never curves." />
+
+Now the real use: pictures. Each 12 by 12 doodle is 144 numbers, a point in 144-dimensional space. PCA finds the "eigen-doodles", the directions the doodles vary most along.
+
+<EigenDoodles k={3} title="Rebuild doodles from a few eigen-doodles" />
+
+With just 10 numbers per doodle instead of 144, more than 80% of the variation survives.
+
+<Depth level="student">
+
+**From the triangle to the theorem.** Centre the data, <M t="\tilde x_i = x_i - \bar x" />, and take a unit vector <M t="u" />. The shadow is <M t="(u^\top\tilde x_i)\,u" /> and the stick is <M t="\tilde x_i - (u^\top\tilde x_i)u" />, at a right angle to <M t="u" />. Averaging Pythagoras over all points:
+<M display t="\underbrace{\tfrac1N\textstyle\sum_i\|\tilde x_i\|^2}_{\operatorname{tr}\Sigma} = u^\top \Sigma u + \tfrac1N\textstyle\sum_i \|\tilde x_i - (u^\top \tilde x_i)u\|^2" />
+with <M t="\Sigma = \tfrac1N\sum_i \tilde x_i\tilde x_i^\top" />. Maximising <M t="u^\top\Sigma u" /> subject to <M t="\|u\|=1" /> gives (Lagrange) <M t="\Sigma u = \lambda u" />: the best axis is the top eigenvector, and the kept spread is its eigenvalue.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Principal component analysis.** For centred data and orthonormal directions <M t="u_1,\dots,u_k" />, the total spread splits exactly into what the shadows keep and what the rebuilding loses:
+
+<LinkedFormula
+  tex="\begin{aligned} [[total: \operatorname{tr}\Sigma]] &= [[kept: \textstyle\sum_{j\le k} u_j^\top \Sigma\, u_j]] \\ &\quad + [[lost: \tfrac1N\textstyle\sum_i \|x_i - \hat x_i\|^2]] \\ [[lost: \hat x_i]] &= [[mean: \bar x]] + \textstyle\sum_{j\le k} ([[axis: u_j]]^\top (x_i - \bar x))\,[[axis: u_j]] \end{aligned}"
+  links={{ total: { c: 1, label: "total spread (blue)" }, kept: { c: 2, label: "kept — variance of the shadows (green)" }, lost: { c: 4, label: "lost — squared reconstruction error (pink)" }, axis: { c: 5, label: "the axis u (orange)" }, mean: { c: 3, label: "the centre x̄ (yellow)" } }}
+/>
+
+<PCAShadowSpin axis={60} stretch={false} title="Hover a symbol to see its part" />
+
+The best <M t="k" /> directions are the top <M t="k" /> eigenvectors of <M t="\Sigma" />, and then the loss equals the sum of the eigenvalues you threw away. The **scree plot** in the doodle visual is those eigenvalues in order.
+
+<Depth level="rigorous">
+
+**SVD form and optimality.** Stack the centred rows into <M t="\tilde X \in \mathbb R^{N\times d}" /> with SVD <M t="\tilde X = U S V^\top" />. Then <M t="\Sigma = V (S^2/N) V^\top" />, so the principal directions are the right singular vectors and <M t="\lambda_j = s_j^2/N" />. The Eckart–Young–Mirsky theorem says the truncated SVD <M t="U_k S_k V_k^\top" /> is the best rank-<M t="k" /> approximation of <M t="\tilde X" /> in Frobenius (and spectral) norm, which is the matrix statement of "max kept = min lost": <M t="\min_{\operatorname{rank} B\le k}\|\tilde X-B\|_F^2 = \sum_{j>k}s_j^2" />. The minimiser is unique when <M t="s_k > s_{k+1}" />; with ties only the subspace is defined.
+
+**Computation.** A full eigendecomposition costs <M t="O(Nd^2 + d^3)" /> (or <M t="O(N^2 d)" /> via the Gram matrix when <M t="N<d" />, the eigenfaces trick). For the top <M t="k" /> only, power or Lanczos iteration needs matrix–vector products and converges at rate <M t="|\lambda_{k+1}/\lambda_k|^t" />; randomized SVD (Halko, Martinsson & Tropp 2011) gets near-optimal rank-<M t="k" /> approximations in <M t="O(Ndk)" /> time. The visual's power button is the <M t="k=1" /> case.
+
+**Assumptions and failures.** PCA is linear and second-order: it sees only means and covariances, so it misses curved manifolds (use kernel PCA, autoencoders or neighbour embeddings) and is scale-dependent (standardise features measured in different units, or a variable in millimetres dominates one in metres). Because it minimises squares, one outlier can rotate the components; robust PCA splits <M t="X = L + S" /> into low-rank plus sparse parts (Candès, Li, Ma & Wright 2011). Probabilistic PCA (Tipping & Bishop 1999) recovers PCA as the maximum-likelihood fit of <M t="x = Wz + \mu + \varepsilon" />, <M t="z\sim\mathcal N(0,I)" />, which leads straight to factor analysis and VAEs.
+
+**High dimensions.** When <M t="d/N" /> does not vanish, sample eigenvalues are biased: in the spiked covariance model a true signal eigenvalue is only detectable above the Baik–Ben Arous–Péché threshold <M t="1+\sqrt{d/N}" /> (in noise units), and below it the top sample eigenvector is asymptotically orthogonal to the truth. Choosing <M t="k" /> (scree elbow, explained-variance cut-offs, parallel analysis, cross-validation) remains a judgement call.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: a cloud shaped like a long thin sausage, tilted 45°. Which single direction keeps the most spread?" choices={["Straight left-right", "Straight up-down", "Along the sausage, at 45°", "Across the sausage, at 135°"]} answer={2} hint="Which shadow would be longest?" explain="Shadows along the sausage stretch out the most, so that direction keeps the most spread and loses the least. It is PC1." />
+
+<Exercise kind="number" prompt="A point sits 3 to the right and 4 above the centre. The axis is the horizontal line through the centre. How much squared distance does its shadow lose?" answer={16} hint="Shadow part 3, stick part 4. Pythagoras: $3^2 + 4^2 = 5^2$." explain="The stick is the up-down part, 4, so the loss is $4^2 = 16$. The shadow keeps $3^2 = 9$, and $9 + 16 = 25 = 5^2$." />
+
+<Exercise kind="number" prompt="A covariance matrix has eigenvalues 9, 4 and 1. What fraction of the variance does PC1 alone keep? (decimal)" answer={0.643} tolerance={0.002} hint="$9 / (9 + 4 + 1)$." explain="$9/14 \approx 0.643$. Keeping two components loses only the last eigenvalue, 1, so the error is 1 out of 14." />
+
+<EigenDoodles k={2} task={{ on: "kept", prompt: "Find the **fewest** components that keep at least **80%** of the variation.", atLeast: 0.8 }} title="80% with as few numbers as possible" />
+
+<PCAShadowSpin outlier n={16} spread={[1.2, 0.4]} follow stretch={false} task={{ on: "swing", prompt: "Drag the troublemaker until PC1 swings by **25° or more**.", atLeast: 25 }} title="Break it with one point" />
+
+</Try>

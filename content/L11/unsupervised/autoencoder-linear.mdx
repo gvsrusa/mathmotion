@@ -1,0 +1,98 @@
+---
+id: autoencoder-linear
+title: "Linear Autoencoders"
+level: L11
+topic: unsupervised
+summary: "Teach a network to copy pictures through a tiny gap. Watch it learn live: the linear version rediscovers PCA all by itself, and adding bends lets it squeeze even tighter."
+prerequisites: [pca-ml]
+next: [vae, superposition-sae]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Pierre Baldi & Kurt Hornik, Neural Networks and Principal Component Analysis: Learning from Examples Without Local Minima, Neural Networks 2(1), 53–58 (1989)"
+  - "Hervé Bourlard & Yves Kamp, Auto-Association by Multilayer Perceptrons and Singular Value Decomposition, Biological Cybernetics 59, 291–294 (1988)"
+  - "Geoffrey Hinton & Ruslan Salakhutdinov, Reducing the Dimensionality of Data with Neural Networks, Science 313(5786), 504–507 (2006)"
+  - "Daniel Kunin, Jonathan Bloom, Aleksandrina Goeva & Cotton Seed, Loss Landscapes of Regularized Linear Autoencoders, ICML (2019) (https://arxiv.org/abs/1901.08168)"
+  - "Pascal Vincent, Hugo Larochelle, Yoshua Bengio & Pierre-Antoine Manzagol, Extracting and Composing Robust Features with Denoising Autoencoders, ICML (2008)"
+  - "Ian Goodfellow, Yoshua Bengio & Aaron Courville, Deep Learning, ch. 14 Autoencoders (MIT Press, 2016) (https://www.deeplearningbook.org/contents/autoencoders.html)"
+realWorld: "Autoencoders compress images and sounds, clean noise out of scans, flag strange credit-card transactions (a fraud reconstructs badly), and give image generators like Stable Diffusion their small 'latent' canvas to paint on. Sparse autoencoders are now a main tool for reading what large language models think."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Can you send a drawing to a friend using only TWO numbers? This network is trying right now, live!" />
+
+<BottleneckSqueeze k={2} modes={false} title="Squeeze 144 pixels through 2 numbers" />
+
+The left funnel (**encoder**) squashes each 12 by 12 doodle into a couple of numbers. The right funnel (**decoder**) must redraw the doodle from just those numbers. Watch the green row get better.
+
+</Hook>
+
+<Play>
+
+Slide the **bottleneck** to change how many numbers get through. Training restarts each time.
+
+<BottleneckSqueeze k={1} modes={false} task={{ on: "loss", prompt: "Widen the bottleneck and let it train until the loss drops below **2.5**. What is the narrowest gap that gets there?", atMost: 2.5 }} title="How wide must the gap be?" />
+
+<Dot pose="point" say="With 1 number every doodle turns into the same smudge. With 8 numbers you can tell a 7 from a ring. Nobody told the network what a 7 is!" />
+
+</Play>
+
+<See>
+
+Look at the yellow dashed line. It is what **PCA** achieves with the same number of directions. The pink training curve slides down and stops right on it. A linear network, trained by plain gradient descent, rediscovers PCA.
+
+<Dot pose="think" say="packing for a trip with one small bag. You keep what matters most and leave the rest. Where it breaks: a real suitcase loses the items; the decoder rebuilds a guess of everything, including what was left behind." />
+
+**Break it.** Switch to **deep (tanh)**: two bendy layers on each side. It is slower, but it slides *below* the PCA floor. Bends let it fold the data, which no straight squeeze can do.
+
+<BottleneckSqueeze k={2} mode="deep" title="Bendy layers beat the floor" />
+
+<Depth level="student">
+
+**Why the linear one lands on PCA.** Write the encoder <M t="z = W_1(x-\bar x)" /> and decoder <M t="\hat x = \bar x + W_2 z" />. The product <M t="W_2W_1" /> has rank at most <M t="k" />, and the loss <M t="\tfrac12\mathbb E\|x-\hat x\|^2" /> is minimised over rank-<M t="k" /> maps by the projection onto the top-<M t="k" /> principal subspace (Eckart–Young). Its value is half the sum of the discarded eigenvalues, the yellow line.
+
+**But the code is not the PCA coordinates.** For any invertible <M t="k\times k" /> matrix <M t="A" />, the pair <M t="(AW_1, W_2A^{-1})" /> gives the same reconstruction. The network learns the right *subspace* in some arbitrary, possibly skewed, coordinate system.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**A linear autoencoder** encodes with a <M t="k\times d" /> matrix, decodes with a <M t="d\times k" /> matrix, and is trained to copy its input:
+
+<LinkedFormula
+  tex="\begin{aligned} [[code: z]] &= [[encoder: W_1]]\,x + b_1, \qquad \hat x = [[decoder: W_2]]\,[[code: z]] + b_2 \\ [[loss: \mathcal L]] &= \tfrac12\,\mathbb E\,\|x - \hat x\|^2 \;\ge\; [[floor: \tfrac12\textstyle\sum_{j>k}\lambda_j]] \end{aligned}"
+  links={{ code: { c: 5, label: "the k code numbers (orange)" }, encoder: { c: 1, label: "encoder W₁ (blue funnel)" }, decoder: { c: 2, label: "decoder W₂ (green funnel, rebuilt row)" }, loss: { c: 4, label: "the loss (pink curve)" }, floor: { c: 3, label: "the PCA floor (yellow)" } }}
+/>
+
+<BottleneckSqueeze k={3} modes={false} title="Hover a symbol to light up its part" />
+
+Equality holds exactly when <M t="W_2W_1" /> projects onto the top-<M t="k" /> eigenvectors of the covariance <M t="\Sigma" /> with eigenvalues <M t="\lambda_1\ge\lambda_2\ge\cdots" />. Today, autoencoders are deep and non-linear, but the linear case is the one we can solve completely.
+
+<Depth level="rigorous">
+
+**Landscape.** Baldi & Hornik (1989) proved that for the linear autoencoder with full-rank data covariance whose eigenvalues are distinct, every critical point of <M t="\mathcal L(W_1,W_2)" /> corresponds to a projection onto a subspace spanned by <M t="k" /> eigenvectors; the one using the top <M t="k" /> is the global minimum (up to the <M t="GL(k)" /> symmetry above) and all others are saddles. So gradient descent from a generic start does not get trapped in a bad local minimum, which the live training shows. Kunin et al. (2019) show that adding <M t="L_2" /> weight decay breaks the <M t="GL(k)" /> symmetry down to orthogonal transformations and then to sign/permutation, so the regularised network recovers the individual principal directions, and that <M t="W_1 = W_2^\top" /> at the optimum.
+
+**Beyond linear.** With non-linear layers the model can represent curved manifolds (Hinton & Salakhutdinov 2006 used deep autoencoders, pretrained layer by layer, to beat PCA on faces and documents). No closed form exists; the problem is non-convex. An over-complete or very wide code can learn the identity, so practical autoencoders add constraints: sparsity (<M t="L_1" /> on <M t="z" />, the sparse autoencoders used in interpretability), noise on the input (denoising autoencoders, which learn the score of the data distribution), a contractive penalty on <M t="\partial z/\partial x" />, or a probabilistic code (the VAE). The deterministic code here gives no way to *sample* new data: points between codes may decode to nonsense, which is the next lesson's problem.
+
+**Cost.** One training step on <M t="N" /> examples costs <M t="O(Ndk)" /> for the linear model, versus <M t="O(Nd^2)" /> to form the covariance for exact PCA; for very large <M t="d" /> streaming gradient methods (or Oja's rule, the single-neuron version) can be the practical choice.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: you give the linear squeeze **more** bottleneck numbers (from 2 to 8). What happens to the yellow floor?" choices={["It goes up", "It goes down", "It stays the same", "It disappears"]} answer={1} hint="More directions keep more of the variance." explain="Each extra direction keeps one more eigenvalue's worth of variance, so the best possible loss (the floor) drops." />
+
+<Exercise kind="number" prompt="A doodle has 144 pixels and the bottleneck has 4 numbers. How many times smaller is the code than the picture?" answer={36} hint="$144 / 4$." explain="$144/4 = 36$ times smaller. The decoder has to rebuild 144 numbers from 4." />
+
+<Exercise kind="number" prompt="A linear autoencoder 144 → 2 → 144 has two weight matrices and two bias vectors. How many numbers does it learn in total?" answer={722} hint="$144 \times 2$ + 2 + $2 \times 144$ + 144." explain="$288 + 2 + 288 + 144 = 722$ parameters." />
+
+<Exercise kind="number" prompt="A dataset's covariance has eigenvalues 5, 3, 1 and 1. What is the PCA floor $\tfrac12\sum_{j>k}\lambda_j$ for a bottleneck of $k = 2$?" answer={1} hint="Throw away the last two eigenvalues: $1 + 1$, then halve." explain="$\tfrac12(1 + 1) = 1$. A linear autoencoder with 2 code units can reach a loss of 1 but no lower." />
+
+<BottleneckSqueeze k={2} mode="deep" task={{ on: "gap", prompt: "In **deep** mode with **k = 2**, train until the loss is at least **0.5 below** the PCA floor.", atMost: -0.5 }} title="Beat PCA" />
+
+</Try>

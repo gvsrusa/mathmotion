@@ -1,0 +1,97 @@
+---
+id: generative-overview
+title: "The Generative Model Zoo"
+level: L15
+topic: generative
+summary: "Six ways to teach a computer to make new things, all running side by side on a shape you draw: one piece at a time, a smooth warp, a hidden dial, un-noising, rolling downhill, and a single magic jump."
+prerequisites: [density-estimation]
+next: [autoregressive-models, vae, gan, normalizing-flows, diffusion]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Sam Bond-Taylor, Adam Leach, Yang Long & Chris G. Willcocks, Deep Generative Modelling: A Comparative Review of VAEs, GANs, Normalizing Flows, Energy-Based and Autoregressive Models, IEEE TPAMI 44(11) (2022) (https://arxiv.org/abs/2103.04922)"
+  - "Ian Goodfellow et al., Generative Adversarial Nets, NeurIPS (2014) (https://arxiv.org/abs/1406.2661)"
+  - "Diederik P. Kingma & Max Welling, Auto-Encoding Variational Bayes, ICLR (2014) (https://arxiv.org/abs/1312.6114)"
+  - "Danilo Rezende & Shakir Mohamed, Variational Inference with Normalizing Flows, ICML (2015) (https://arxiv.org/abs/1505.05770)"
+  - "Jonathan Ho, Ajay Jain & Pieter Abbeel, Denoising Diffusion Probabilistic Models, NeurIPS (2020) (https://arxiv.org/abs/2006.11239)"
+  - "Yang Song et al., Score-Based Generative Modeling through Stochastic Differential Equations, ICLR (2021) (https://arxiv.org/abs/2011.13456)"
+  - "Yann LeCun et al., A Tutorial on Energy-Based Learning, in Predicting Structured Data (MIT Press, 2006)"
+  - "Aäron van den Oord, Nal Kalchbrenner & Koray Kavukcuoglu, Pixel Recurrent Neural Networks, ICML (2016) (https://arxiv.org/abs/1601.06759)"
+  - "Simon J. D. Prince, Understanding Deep Learning, ch. 14–18 (MIT Press, 2023) (https://udlbook.github.io/udlbook/)"
+realWorld: "Chatbots write one token at a time (autoregressive), image and video generators un-noise pictures (diffusion), phone cameras use GAN-style networks to sharpen photos, and VAEs squeeze images into the small canvas those diffusion models paint on. Scientists use the same families to design proteins, simulate weather and generate molecules."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Draw ANY shape on the black canvas. Six different robot artists will learn to make new dots that look like it!" />
+
+<GenerativeTaxonomyMap family="diffusion" title="Draw a shape, watch it get made" />
+
+The orange dots are brand-new samples. None of them is copied from your drawing; each robot invents new ones that *fit* it. Tap the family names in the tree to swap robots.
+
+</Hook>
+
+<Play>
+
+Try every family on the same shape. Some build dots in one jump, some take dozens of small steps, some never quite settle.
+
+<GenerativeTaxonomyMap family="ar" target="spiral" task={{ on: "visited", prompt: "Watch at least **four** different families make the spiral.", atLeast: 4 }} title="Meet the six families" />
+
+<Dot pose="point" say="Count the steps: GAN needs 1. Diffusion needs 60 here. Energy walkers wander for hundreds of steps and some get stuck in the wrong spot." />
+
+</Play>
+
+<See>
+
+Every generative model has one job: learn the **probability** of data, <M t="p(x)" />, well enough to sample new <M t="x" />. The tree splits them by how they handle it. The left branch writes a formula for <M t="p(x)" />, exactly or approximately. GANs skip the formula and only learn to *make* samples.
+
+<Dot pose="think" say="Think of six bakers copying a famous cake: slice by slice, squishing dough into shape, following a secret code, scraping away mess, letting batter settle, or faking it in one go for a judge. Where it breaks: real models never see the recipe, only cakes. Here the recipe (blue glow) is handed over, so you see each method work." />
+
+**Break it.** Pick **Energy** on the moons. The walkers start everywhere and roll downhill, but a walker on the wrong moon rarely jumps the gap. Slow mixing is the classic weakness of energy-based sampling, and the reason diffusion starts from big noise and shrinks it.
+
+<GenerativeTaxonomyMap family="energy" target="moons" title="Stuck walkers" />
+
+<Depth level="student">
+
+**Two exact tricks.** Autoregressive models use the chain rule, <M t="p(x_1,x_2)=p(x_1)\,p(x_2\mid x_1)" />: the blue curve at the bottom is <M t="p(x_1)" />, the orange curve along the line is <M t="p(x_2\mid x_1)" />. Flows use the change-of-variables rule: if <M t="x = f(z)" /> with <M t="f" /> invertible, then <M t="p_x(x) = p_z(z)\,|\det \partial f/\partial z|^{-1}" />. The bending grid is <M t="f" />.
+
+**Two approximate tricks.** Latent-variable models write <M t="p(x) = \int p(x\mid z)p(z)\,dz" /> and bound its logarithm (the VAE's ELBO). Diffusion learns the *score* <M t="\nabla_x\log p_\sigma(x)" /> at every noise level <M t="\sigma" /> and follows it from noise to data.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The generative zoo.** Each family is one way to represent the data distribution <M t="p(x)" /> so that sampling is possible:
+
+<LinkedFormula
+  tex="\begin{aligned} \text{autoregressive: } & [[data: p(x)]] = \textstyle\prod_i p(x_i \mid x_{<i}) \\ \text{flow: } & [[samples: x]] = [[warp: f]]([[latent: z]]),\; [[data: p(x)]] = p([[latent: z]])\,\lvert\det \partial [[warp: f]]/\partial [[latent: z]]\rvert^{-1} \\ \text{VAE: } & \log [[data: p(x)]] \ge \mathbb E_q[\log p(x\mid [[latent: z]])] - \mathrm{KL}(q\,\|\,p_z) \\ \text{diffusion: } & [[samples: x]] \leftarrow [[samples: x]] + \Delta\sigma^2\,\nabla \log p_\sigma([[samples: x]]) + \sqrt{\Delta\sigma^2}\,[[noise: \varepsilon]] \\ \text{energy: } & [[data: p(x)]] = e^{-E(x)}/Z \\ \text{GAN: } & [[samples: x]] = G([[latent: z]]),\ \text{no formula for } [[data: p(x)]] \end{aligned}"
+  links={{ data: { c: 1, label: "the data distribution p(x) (blue glow)" }, samples: { c: 5, label: "a sample x (orange dots)" }, warp: { c: 4, label: "the warp f (pink grid)" }, latent: { c: 2, label: "hidden code z (green)" }, noise: { c: 3, label: "fresh noise ε (yellow dots at the start)" } }}
+/>
+
+<GenerativeTaxonomyMap family="flow" target="two" tree={false} title="Hover a symbol to see its part" />
+
+<Depth level="rigorous">
+
+**What each family buys.** Autoregressive models (NADE, PixelCNN, every GPT) give exact likelihoods and stable maximum-likelihood training, at the price of <M t="d" /> sequential steps per sample. Flows (RealNVP, Glow) give exact likelihoods and one-pass sampling but need invertible layers with tractable Jacobian determinants, which constrains architecture; continuous flows (Chen et al. 2018) replace the determinant by the trace integral <M t="\frac{d}{dt}\log p = -\operatorname{tr}\,\partial v/\partial x" />. VAEs give fast sampling and a compressed code but only a lower bound, and Gaussian decoders blur. Energy-based models are the most flexible (any <M t="E" />) but the partition function <M t="Z" /> is intractable, so training needs MCMC (contrastive divergence) or score matching, and sampling mixes slowly between modes. GANs give sharp one-step samples but no likelihood and a min–max game prone to mode collapse; at the optimal discriminator the generator minimises <M t="2\,\mathrm{JS}(p_{\text{data}}\|p_G) - \log 4" />.
+
+**Diffusion unifies several.** A diffusion model is a hierarchical VAE with a fixed encoder (adding noise), its training loss is denoising score matching, its stochastic sampler is a reverse-time SDE and its deterministic sampler, the probability-flow ODE <M t="dx/d\sigma = -\sigma\nabla_x\log p_\sigma(x)" />, is a continuous normalizing flow with exact likelihood (Song et al. 2021). The visual's Flow card *is* that ODE and its Diffusion card is the reverse SDE, both using the exact score of the target mixture; real models replace the exact score with a trained network <M t="s_\theta(x,\sigma)" />. Flow matching and rectified flows (2022–23) train the ODE's velocity field directly with straighter paths and fewer steps.
+
+**Today.** Text is generated autoregressively by transformers; images, video and audio mostly by latent diffusion or flow matching inside a VAE's latent space; GANs survive where one-step speed matters (super-resolution, distilled samplers); EBMs are mostly a lens on the others. Open problems include sampling cost versus quality, evaluating generative models (likelihood and sample quality often disagree; see FID), memorisation of training data, and controllability.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: which family makes a whole new sample in a single step, without writing down any formula for p(x)?" choices={["Autoregressive", "Diffusion", "Energy-based", "GAN"]} answer={3} hint="Look at the 'steps per sample' badge." explain="A GAN generator maps noise to a sample in one forward pass. It never computes a probability; a discriminator trains it instead." />
+
+<GenerativeTaxonomyMap family="latent" target="heart" task={{ on: "drawn", prompt: "Draw your **own** shape on the canvas (one stroke) and watch the family copy it.", atLeast: 1 }} title="Your own shape" />
+
+<Exercise kind="number" prompt="An autoregressive model draws 3 pixels. It says $p(x_1 = 1) = 0.5$, then $p(x_2 = 1 \mid x_1 = 1) = 0.8$, then $p(x_3 = 0 \mid x_1, x_2) = 0.25$. What is the probability of the picture 1, 1, 0?" answer={0.1} tolerance={0.0005} hint="Multiply along the chain." explain="$0.5 \times 0.8 \times 0.25 = 0.1$. The chain rule gives an exact probability for every picture." />
+
+<Exercise kind="number" prompt="A one-dimensional flow stretches noise: $x = 2z$ with $z \sim \mathcal N(0, 1)$. The density of $z$ at 0 is about 0.399. What is the density of $x$ at 0? (decimal)" answer={0.199} tolerance={0.002} hint="Stretching by 2 spreads the same probability over twice the length: divide by $|\det| = 2$." explain="$p_x(0) = p_z(0)/2 \approx 0.399/2 \approx 0.199$. That division by the Jacobian is exactly what makes flows give exact likelihoods." />
+
+</Try>

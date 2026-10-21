@@ -1,0 +1,98 @@
+---
+id: autoregressive-models
+title: "Autoregressive Models"
+level: L15
+topic: generative
+summary: "Make a picture the way you write a sentence: one piece at a time, each guess based on everything so far. A tiny model learns doodles in two seconds, then draws new ones pixel by pixel, and even finishes your drawings."
+prerequisites: [generative-overview]
+next: [vae, pretraining-objective, sampling-decoding]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Radford M. Neal, Connectionist Learning of Belief Networks, Artificial Intelligence 56, 71–113 (1992)"
+  - "Brendan J. Frey, Graphical Models for Machine Learning and Digital Communication (MIT Press, 1998)"
+  - "Hugo Larochelle & Iain Murray, The Neural Autoregressive Distribution Estimator, AISTATS (2011) (https://proceedings.mlr.press/v15/larochelle11a.html)"
+  - "Mathieu Germain, Karol Gregor, Iain Murray & Hugo Larochelle, MADE: Masked Autoencoder for Distribution Estimation, ICML (2015) (https://arxiv.org/abs/1502.03509)"
+  - "Aäron van den Oord, Nal Kalchbrenner & Koray Kavukcuoglu, Pixel Recurrent Neural Networks, ICML (2016) (https://arxiv.org/abs/1601.06759)"
+  - "Aäron van den Oord et al., WaveNet: A Generative Model for Raw Audio (2016) (https://arxiv.org/abs/1609.03499)"
+  - "Alec Radford et al., Language Models are Unsupervised Multitask Learners (GPT-2), OpenAI (2019)"
+  - "Simon J. D. Prince, Understanding Deep Learning, ch. 12 and 18 (MIT Press, 2023) (https://udlbook.github.io/udlbook/)"
+realWorld: "Every chatbot is an autoregressive model: it picks the next word given all the words so far, thousands of times per answer. The same trick generates speech (WaveNet), music, code, protein sequences, and the image tokens in some image generators. It is also the best data compressor known for text: a model that guesses the next symbol well can store it in fewer bits."
+---
+
+<Hook>
+
+<Dot pose="wave" say="This robot is learning to draw doodles right now. When it's ready, press Draw a picture and watch it decide every pixel, one by one!" />
+
+<PixelByPixel autoplay title="A robot that draws one pixel at a time" />
+
+Each square asks one question: **ink or blank?** The orange gauge shows how sure the robot is. Then it flips a weighted coin. Every new pixel depends on all the pixels above and to the left.
+
+</Hook>
+
+<Play>
+
+Now **you** start. Raise **your rows**, click squares above the yellow line to draw the top of something, then press **Draw a picture**. The robot finishes it.
+
+<PixelByPixel prompt={3} task={{ on: "samples", prompt: "Let the robot finish **three** pictures (with or without your rows).", atLeast: 3 }} title="You start, it finishes" />
+
+<Dot pose="point" say="Start the top of a ring, or just a vertical stick for a 1. The robot looks at your pixels when it guesses each new one." />
+
+</Play>
+
+<See>
+
+Writing works the same way. To finish "The cat sat on the …", you look at every word so far. A chatbot does exactly that, one word-piece at a time. So does this robot, one pixel at a time.
+
+<Dot pose="think" say="a story game where each person adds one word after reading the whole story so far. Where it breaks: people can go back and fix a word. An autoregressive model never edits. One odd early pixel and everything after must live with it." />
+
+**Break it.** Set **temperature** to 0: the robot always picks the likelier option, so every picture comes out identical. Push it to 2.5 and the coins become fair: static. Temperature 1 is the model's honest guess.
+
+<PixelByPixel temperature={0} task={{ on: "repeats", prompt: "At **temperature 0**, draw pictures until the gallery shows a **repeat**.", atLeast: 1 }} title="Too cold, too hot" />
+
+<Depth level="student">
+
+**The model.** For pixel <M t="i" /> (reading order), the chance of ink is a logistic regression on all earlier pixels: <M t="p(x_i = 1\mid x_{<i}) = \sigma(b_i + \sum_{j<i}W_{ij}x_j)" />. This is the *fully visible sigmoid belief network*. Training maximises <M t="\log p(x)" />, which splits into one independent logistic regression per pixel. Because every factor is a proper probability, the product <M t="p(x)" /> is exact, and the readout shows <M t="-\log_2 p(x)" />, the picture's surprise in bits.
+
+**Temperature** divides each logit by <M t="T" /> before the sigmoid. It sharpens (<M t="T<1" />) or flattens (<M t="T>1" />) every single step's coin.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**An autoregressive model** factorises the joint distribution with the chain rule, in a fixed order, and models each factor:
+
+<LinkedFormula
+  tex="\begin{aligned} p(x) &= \prod_{i=1}^{d} [[prob: p(x_i \mid x_{<i})]] \\ p([[pixel: x_i]] = 1 \mid [[context: x_{<i}]]) &= \sigma\Big(b_i + \sum_{j<i} W_{ij}\,[[context: x_j]]\Big) \\ [[bits: -\log_2 p(x)]] &= \sum_i -\log_2 [[prob: p(x_i \mid x_{<i})]] \end{aligned}"
+  links={{ prob: { c: 5, label: "the conditional chance of ink (orange gauge)" }, context: { c: 1, label: "pixels already drawn x<ᵢ (blue)" }, pixel: { c: 2, label: "the current pixel xᵢ (green box)" }, bits: { c: 4, label: "surprise in bits (pink)" }, prompt: { c: 3, label: "your rows (yellow)" } }}
+/>
+
+<PixelByPixel prompt={2} title="Hover a symbol, then press One pixel" />
+
+The chain rule is an identity, so nothing is lost by writing <M t="p(x)" /> this way. All the modelling is in how each conditional is computed: here a logistic regression; in NADE a shared hidden layer; in PixelCNN a masked convolution; in GPT a transformer with a causal mask.
+
+<Depth level="rigorous">
+
+**Exactness and training.** For any ordering and any family of normalised conditionals, <M t="p_\theta(x)=\prod_i p_\theta(x_i\mid x_{<i})" /> is a valid distribution, so maximum likelihood is just a sum of per-position cross-entropies. With masking (MADE, PixelCNN, causal attention) all <M t="d" /> conditionals of a training example are computed in **one** parallel pass ("teacher forcing"), while sampling stays strictly sequential: <M t="d" /> network evaluations per sample. KV caching, speculative decoding and parallel (Jacobi) decoding attack that cost for language models.
+
+**Capacity.** The FVSBN needs <M t="d(d-1)/2" /> weights (4,950 for these 100 pixels) and each conditional is linear in the context, so it cannot express interactions like XOR between context pixels. NADE (Larochelle & Murray 2011) shares a hidden layer across positions, <M t="O(dH)" /> parameters with <M t="O(dH)" /> total cost for all conditionals; PixelCNN uses translation-equivariant masked convolutions (and had a "blind spot" fixed by gated two-stack variants); transformers condition on the full prefix with attention. Likelihoods are reported in bits per dimension; autoregressive models long held the best numbers on images, and dominate text.
+
+**Ordering, temperature and exposure.** The chain rule holds for every order, but a restricted model class can be much better in one order than another; order-agnostic training (NADE-k, XLNet) or any-order models average over orders. Temperature applied per step gives the sampling distribution <M t="\prod_i p(x_i\mid x_{<i})^{1/T}/Z_i(x_{<i})" />, which is generally **not** <M t="p(x)^{1/T}/Z" />: greedy (<M t="T\to0" />) decoding does not find the most likely whole sequence, which is why beam search exists. Training on true prefixes but sampling from its own outputs gives "exposure bias": early mistakes compound because the model never saw them in training.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: a picture has 100 pixels. How many times must the model run to draw one new picture?" choices={["Once", "10 times", "100 times, one per pixel", "It depends on the temperature"]} answer={2} hint="Each pixel needs the ones before it." explain="Every pixel waits for all earlier pixels, so drawing is 100 sequential steps. Training can check all 100 guesses in parallel, but drawing cannot." />
+
+<Exercise kind="number" prompt="The model gives a finished picture probability $1/1024$. How many bits of surprise is that?" answer={10} hint="$-\log_2(1/1024)$, and $1024 = 2^{10}$." explain="$-\log_2 2^{-10} = 10$ bits. Less surprise means the model thinks the picture is more typical." />
+
+<Exercise kind="number" prompt="For one pixel the logit is 2. What is the chance of ink at temperature $T = 0.5$, that is $\sigma(2/0.5)$? (decimal)" answer={0.982} tolerance={0.001} hint="$\sigma(4) = 1/(1 + e^{-4})$." explain="$1/(1 + e^{-4}) \approx 0.982$, up from $\sigma(2) \approx 0.881$ at $T = 1$. Cooling makes the likely choice even likelier." />
+
+<Exercise kind="number" prompt="A fully visible sigmoid belief net on 100 pixels has a weight for every earlier pixel plus one bias per pixel. How many numbers is that?" answer={5050} hint="$\sum_{i=1}^{100}(i - 1)$ weights, plus 100 biases." explain="$100 \cdot 99/2 = 4950$ weights plus 100 biases $= 5050$. That quadratic growth is why NADE, PixelCNN and transformers share weights." />
+
+</Try>
