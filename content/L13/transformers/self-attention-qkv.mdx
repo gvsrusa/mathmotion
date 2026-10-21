@@ -1,0 +1,107 @@
+---
+id: self-attention-qkv
+title: "Self-Attention: Queries, Keys & Values"
+level: L13
+topic: transformers
+summary: "In self-attention every word is a guest and a listener at once. Three small matrices turn each word into a question (query), a name tag (key) and a message (value)."
+prerequisites: [attention, matrix-transformations]
+next: [multi-head-attention, attention-efficiency]
+tags: [ai, transformers]
+depth: [intuition, student, rigorous]
+sources:
+  - "Vaswani et al. 2017, Attention Is All You Need (https://arxiv.org/abs/1706.03762)"
+  - "Cheng, Dong & Lapata 2016, Long Short-Term Memory-Networks for Machine Reading (intra-attention) (https://arxiv.org/abs/1601.06733)"
+  - "Elhage et al. 2021, A Mathematical Framework for Transformer Circuits (https://transformer-circuits.pub/2021/framework/index.html)"
+  - "Olsson et al. 2022, In-context Learning and Induction Heads (https://arxiv.org/abs/2209.11895)"
+  - "Cho et al. 2024, Transformer Explainer (Poloclub, MIT) (https://poloclub.github.io/transformer-explainer/)"
+realWorld: "Self-attention is the layer inside GPT, Claude, Gemini, BERT, Whisper (speech) and Vision Transformers. When a chatbot works out that 'it' means the cat and not the mat, a self-attention head did that lookup."
+---
+
+<Hook>
+
+<Dot pose="think" say="'The cat sat because it was tired.' Who is 'it'? You knew in a blink. Watch the word 'it' go looking." />
+
+<QuerySpotlight scene="self" turnQ={-45} query={4} title="The word 'it' asks: who am I about?" />
+
+Every word is a dot. Each one asks a question (its **query**) and wears a name tag (its **key**). The word "it" lights up "cat".
+
+</Hook>
+
+<Play>
+
+Pick a word to be the asker. Turn the two knobs: **W_Q** turns every query, **W_K** turns every key.
+
+<QuerySpotlight scene="self" turnQ={70} title="Turn the question knob and the name-tag knob" />
+
+<Dot pose="point" say="Set both knobs to the same angle. Now who does each word listen to?" />
+
+**Break it.** With the knobs equal, each question equals that word's own name tag, so most words mostly hear **themselves**. Separate query and key matrices let a word look for something *different* from itself.
+
+</Play>
+
+<See>
+
+**The same idea, in a real transformer.** Below is TinyGPT, a 2-layer model trained on little stories. The made-up name "bilo" appears twice. Pick the head **L2·H3 copy**: the "i" in the second "bilo" looks back at the "l" that came after the first "i". It is getting ready to copy.
+
+<AttentionMatrix query={31} layer={1} head={2} title="Real attention: queries (rows) look at keys (columns)" />
+
+The ribbons show who listens to whom. The heatmap shows every row at once. The table shows the actual numbers: <M t="q\cdot k/\sqrt{d}" />, the softmax bar and the value that gets mixed in.
+
+**Why "self"?** In translation the queries came from English and the keys from French. Here queries, keys and values all come from *the same sentence*. Every word updates itself using all the others.
+
+**Where the analogy breaks.** Words don't "know" what they want. The model learned the knobs (millions of numbers, not two angles) from data, only because they helped predict the next word.
+
+<Depth level="student">
+
+Stack the word vectors as rows of <M t="X \in \mathbb{R}^{T\times d}" />. Three learned matrices give
+
+<M display t="Q = XW_Q,\quad K = XW_K,\quad V = XW_V,\qquad W_Q, W_K\in\mathbb{R}^{d\times d_k},\ W_V\in\mathbb{R}^{d\times d_v}." />
+
+Then all <M t="T" /> lookups happen in one matrix product:
+
+<M display t="A = \operatorname{softmax}\!\Big(\frac{QK^\top}{\sqrt{d_k}}\Big)\in\mathbb{R}^{T\times T},\qquad \text{out} = AV." />
+
+Row <M t="i" /> of <M t="A" /> is word <M t="i" />'s attention over all words; each row sums to 1. A decoder like GPT adds a **causal mask**: entries with <M t="j>i" /> are set to <M t="-\infty" /> before the softmax, so no word sees the future. That is the hatched triangle in the heatmap.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Scaled dot-product self-attention** (Vaswani et al. 2017):
+
+<LinkedFormula
+  tex="\operatorname{Attn}(X) = [[attn: \operatorname{softmax}]]\!\Big(\tfrac{[[q: XW_Q]]\,([[k: XW_K]])^{\top}}{\sqrt{d_k}}\Big)\, [[v: XW_V]]"
+  links={{ q: { c: 1, label: "Q = XW_Q — queries" }, k: { c: 2, label: "K = XW_K — keys" }, v: { c: 3, label: "V = XW_V — values" }, attn: { c: 5, label: "A — attention weights" } }}
+/>
+
+<AttentionMatrix query={31} view="ribbons" editable={false} title="Hover a symbol: Q, K, V and the weights light up" />
+
+<Depth level="rigorous">
+
+**The QK and OV circuits.** The score between positions is the bilinear form <M t="x_i^\top W_Q W_K^\top x_j" />. Only the product <M t="W_{QK}=W_QW_K^\top" /> (rank at most <M t="d_k" />) matters, and it need not be symmetric. That is why separate <M t="W_Q" /> and <M t="W_K" /> exist: with <M t="W_Q=W_K=W" /> the score matrix <M t="XWW^\top X^\top" /> is a Gram matrix, so by Cauchy–Schwarz <M t="s_{ij}\le\sqrt{s_{ii}s_{jj}}" />: a word can outscore its own key only with a longer key vector, which pushes heads towards self-attention, as in the Break-it step. Likewise the write-out is <M t="W_{OV}=W_VW_O" /> (Elhage et al. 2021). A head is a pair of low-rank maps: *where to look* and *what to move*.
+
+**Permutation equivariance.** For a permutation matrix <M t="P" />, <M t="\operatorname{Attn}(PX)=P\,\operatorname{Attn}(X)" />, because <M t="\operatorname{softmax}(PSP^\top)=P\operatorname{softmax}(S)P^\top" /> row-wise. Without position information a transformer treats a sentence as a *set*. The positional-encoding lesson fixes this. A causal mask breaks the symmetry partly; causal models can infer position even without encodings.
+
+**Complexity.** Forming <M t="QK^\top" /> costs <M t="O(T^2 d_k)" /> time and <M t="O(T^2)" /> memory per head; the projections cost <M t="O(Td\,d_k)" />. For short contexts the projections dominate; for long contexts the <M t="T^2" /> term does.
+
+**What the picture shows.** The "copy" pattern in L2·H3 is an **induction head** (Olsson et al. 2022). Its query at a repeated token matches the key of the token that *followed* the earlier occurrence. That key carries a "previous character was …" signal, written by a layer-1 head. The multi-head lesson takes this circuit apart.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="If the question matrix equals the name-tag matrix ($W_Q = W_K$), who does each word tend to listen to?" choices={["The first word of the sentence", "Mostly itself (and words pointing the same way)", "The last word of the sentence", "Every word equally"]} answer={1} hint="Then a word's query is its own key. Which key matches a vector best?" explain="With $W_Q = W_K$ the score is $x_i^\top W x_j$ with $W$ positive semidefinite, so a word's own key tends to score highest, as you saw when both knobs matched." />
+
+<QuerySpotlight scene="self" turnQ={70} task={{ prompt: "With **it** asking, turn W_Q until **it** listens most to **cat**.", on: "argmax", target: 1 }} />
+
+<AttentionMatrix query={31} layer={0} head={0} task={{ prompt: "Find a head where the second **bilo**'s **i** (query 31) listens most to the **l** at position 2.", on: "argmax", target: 2 }} />
+
+<Exercise kind="number" prompt="Query $q = (1, 2)$, keys $k_1 = (1, 0)$ and $k_2 = (0, 1)$, with $d_k = 2$. What softmax weight goes to $k_2$? (2 decimals)" answer={0.67} tolerance={0.01} hint="Scores are $1/\sqrt2$ and $2/\sqrt2$. The weight on $k_2$ is $1/(1 + e^{-(2-1)/\sqrt2})$." explain="Scores $0.707$ and $1.414$. $w_2 = 1/(1 + e^{-0.707}) = 1/(1 + 0.493) \approx 0.67$." />
+
+<Exercise kind="number" prompt="A causal head reads $T = 10$ tokens. How many attention weights are not masked out (including each token attending to itself)?" answer={55} tolerance={0} hint="Row $i$ sees tokens $1 \dots i$." explain="$1 + 2 + \dots + 10 = 10 \cdot 11 / 2 = 55$ of the $100$ entries." />
+
+</Try>

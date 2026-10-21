@@ -1,0 +1,110 @@
+---
+id: attention
+title: "Attention"
+level: L13
+topic: transformers
+summary: "At a noisy party you can't hear everyone, so you tune in to the voices that match what you care about. Attention does the same with numbers: score, softmax, mix."
+prerequisites: [seq2seq, softmax-regression]
+next: [self-attention-qkv, multi-head-attention]
+tags: [ai, transformers]
+depth: [intuition, student, rigorous]
+sources:
+  - "Bahdanau, Cho & Bengio 2015, Neural Machine Translation by Jointly Learning to Align and Translate (https://arxiv.org/abs/1409.0473)"
+  - "Luong, Pham & Manning 2015, Effective Approaches to Attention-based Neural Machine Translation (https://arxiv.org/abs/1508.04025)"
+  - "Vaswani et al. 2017, Attention Is All You Need (https://arxiv.org/abs/1706.03762)"
+  - "Xu et al. 2015, Show, Attend and Tell: Neural Image Caption Generation with Visual Attention (https://arxiv.org/abs/1502.03044)"
+  - "Nadaraya 1964 and Watson 1964, kernel regression; see Wikipedia: Kernel regression (https://en.wikipedia.org/wiki/Kernel_regression)"
+  - "Alammar, The Illustrated Transformer (https://jalammar.github.io/illustrated-transformer/)"
+realWorld: "Every chatbot, translator and code assistant you have used runs attention billions of times per answer. It is also how image captioners decide which part of a photo a word describes, and how protein models such as AlphaFold relate distant parts of a molecule."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Loud party! Five people talking at once. I only care about football. Watch who I end up hearing." />
+
+<QuerySpotlight autoplay title="Shine your interest around the party" />
+
+The **blue arrow** is what you are listening for. Each guest wears a **green arrow**: what they are talking about. The better the arrows line up, the brighter the guest glows, and the more of their words reach you.
+
+</Hook>
+
+<Play>
+
+Drag the blue arrow (or use the buttons). Then grab the **sharpness β** slider.
+
+<QuerySpotlight sharpness={1.5} title="Your turn: who do you hear?" />
+
+<Dot pose="think" say="Slide β to 0. Who do you hear now? Then slide it all the way up. What changes?" />
+
+**Break it.** At β = 0 every guest gets exactly the same share: a useless mush. At high β you hear one guest and nobody else, so a small nudge of the arrow flips everything.
+
+</Play>
+
+<See>
+
+**Three steps, every time.**
+
+1. **Score**: multiply the arrows together (a *dot product*). Pointing the same way → big; opposite → negative.
+2. **Softmax**: turn scores into shares that are positive and add to 100%.
+3. **Mix**: add up what each guest *says* (yellow **values**), weighted by those shares. That blend (orange) is what you hear.
+
+**Where it came from.** Old translators read a whole French sentence into *one* vector, then wrote English from that single squeezed note. Long sentences fell apart. Bahdanau, Cho and Bengio (2015) let each English word look back at all the French words and pick what it needs.
+
+<QuerySpotlight scene="translate" title="Each English word looks back at the French sentence" />
+
+In French the colour comes *after* the noun ("chat noir"), so "black" must look at the third word, not the second. Attention finds it, whatever the order.
+
+**Where the party analogy breaks.** Real guests don't have arrows, and you can only listen to so many at once. Attention always hears *everyone* a little (no share is ever exactly 0), and it costs the same effort to hear 5 guests as to hear one.
+
+<Depth level="student">
+
+With query <M t="q" />, keys <M t="k_1,\dots,k_n" /> and values <M t="v_1,\dots,v_n" />:
+
+<M display t="s_i = \beta\, q\cdot k_i,\qquad w_i = \frac{e^{s_i}}{\sum_j e^{s_j}},\qquad o = \sum_i w_i\, v_i." />
+
+Bahdanau used an **additive** score <M t="s_i = a^\top \tanh(W q + U k_i)" />, a tiny network. Luong et al. (2015) showed the plain **dot product** works as well and is faster; the transformer uses it with <M t="\beta = 1/\sqrt{d}" />. Why <M t="\sqrt d" />? If the entries of <M t="q" /> and <M t="k" /> are independent with mean 0 and variance 1, then <M t="q\cdot k" /> has variance <M t="d" />. Dividing by <M t="\sqrt d" /> keeps scores near size 1, so the softmax does not snap to a hard pick.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Attention** is a soft, differentiable lookup: score every key against the query, softmax the scores, and return the weighted average of the values.
+
+<LinkedFormula
+  tex="[[out: o]] = \sum_i [[w: \operatorname{softmax}_i\!\big(\beta\,]] [[q: q]] \cdot [[k: k_i]] [[w: \big)]]\; [[v: v_i]]"
+  links={{ q: { c: 1, label: "q — query: what I'm looking for" }, k: { c: 2, label: "k — keys: what each item is about" }, v: { c: 3, label: "v — values: what each item says" }, w: { c: 5, label: "w — softmax weights" }, out: { c: 5, label: "o — the output" } }}
+/>
+
+<QuerySpotlight title="Hover a symbol to light up its part" />
+
+<Depth level="rigorous">
+
+**A kernel smoother.** With <M t="\beta=1" />, attention is Nadaraya–Watson regression with the unnormalised kernel <M t="\kappa(q,k)=\exp(q\cdot k)" />: <M t="o(q)=\sum_i \kappa(q,k_i)v_i / \sum_j\kappa(q,k_j)" />. So <M t="o" /> always lies in the **convex hull** of the values. Attention can *select and blend*, never extrapolate. Any new direction must come from the value or output projections.
+
+**Gradients.** The softmax Jacobian is <M t="\partial w_i/\partial s_j = w_i(\delta_{ij}-w_j)" />. When one weight is near 1, every entry is near 0, so learning stalls. This is the formal reason for the <M t="1/\sqrt{d}" /> scale (Vaswani et al. 2017 §3.2.1). **Hard attention** (pick one key, Xu et al. 2015) is not differentiable and needs REINFORCE-style estimators. Soft attention won because plain backprop trains it.
+
+**Temperature limits.** As <M t="\beta\to\infty" />, <M t="o\to v_{\arg\max_i q\cdot k_i}" /> (ties shared). As <M t="\beta\to0" />, <M t="o\to\frac1n\sum_i v_i" />. The entropy of <M t="w" /> decreases monotonically in <M t="\beta" /> for a fixed score vector.
+
+**Cost.** One query against <M t="n" /> keys of width <M t="d" /> costs <M t="O(nd)" /> time; all <M t="n" /> queries cost <M t="O(n^2 d)" />. The lesson on efficient attention tackles that square.
+
+**History, honestly.** Additive attention on top of RNN encoders (2015) is historical. Since 2017, scaled dot-product attention inside transformers is the standard, in language, vision, audio and proteins.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="You set the sharpness $\beta$ to 0. What do you hear at the party?" choices={["Only the loudest guest", "Only the guest whose arrow matches yours", "Everyone exactly equally", "Nobody at all"]} answer={2} hint="With $\beta = 0$ every score is 0. What does softmax do with equal scores?" explain="All scores are 0, so every guest gets $1/n$ of the attention. Your interest no longer matters." />
+
+<QuerySpotlight task={{ prompt: "Make **Gran** (tomatoes) the guest you listen to most.", on: "argmax", target: 3 }} />
+
+<Exercise kind="number" prompt="Three keys score $2$, $0$ and $-1$ against your query ($\beta = 1$). What softmax weight does the first key get? (2 decimals)" answer={0.84} tolerance={0.01} hint="$w_1 = e^2 / (e^2 + e^0 + e^{-1})$." explain="$e^2 \approx 7.389$, so $w_1 = 7.389 / (7.389 + 1 + 0.368) \approx 0.84$." />
+
+<Exercise kind="number" prompt="Weights $0.7, 0.2, 0.1$ fall on values $10, 0, 5$ (1-D). What is the output $o$?" answer={7.5} tolerance={0.001} hint="$o = \sum_i w_i v_i$." explain="$0.7 \cdot 10 + 0.2 \cdot 0 + 0.1 \cdot 5 = 7 + 0 + 0.5 = 7.5$." />
+
+<Exercise kind="number" prompt="In a transformer with key width $d = 64$, a raw dot product is $q \cdot k = 16$. What is the scaled score $q \cdot k / \sqrt{d}$?" answer={2} tolerance={0.001} hint="$\sqrt{64} = 8$." explain="$16 / 8 = 2$. Without the scaling, a score of 16 would make the softmax almost a hard pick." />
+
+</Try>

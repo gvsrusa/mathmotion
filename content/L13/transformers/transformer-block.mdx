@@ -1,0 +1,118 @@
+---
+id: transformer-block
+title: "The Transformer Block"
+level: L13
+topic: transformers
+summary: "A transformer is a river. Each letter's vector flows down it, and every layer reads the river and pours a little something back in: attention brings news from other words, the MLP adds what it knows."
+prerequisites: [multi-head-attention, normalization, residual-connections]
+next: [bert-vs-gpt, llm-walkthrough, kv-cache-inference, vision-transformer, moe]
+tags: [ai, transformers, flagship]
+depth: [intuition, student, rigorous]
+sources:
+  - "Vaswani et al. 2017, Attention Is All You Need (https://arxiv.org/abs/1706.03762)"
+  - "Radford et al. 2019, Language Models are Unsupervised Multitask Learners (GPT-2) (https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf)"
+  - "Xiong et al. 2020, On Layer Normalization in the Transformer Architecture (https://arxiv.org/abs/2002.04745)"
+  - "Elhage et al. 2021, A Mathematical Framework for Transformer Circuits (https://transformer-circuits.pub/2021/framework/index.html)"
+  - "nostalgebraist 2020, interpreting GPT: the logit lens (https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens)"
+  - "Geva et al. 2021, Transformer Feed-Forward Layers Are Key-Value Memories (https://arxiv.org/abs/2012.14913)"
+  - "Shazeer 2020, GLU Variants Improve Transformer (https://arxiv.org/abs/2002.05202)"
+  - "Bycroft, LLM Visualization (MIT) (https://bbycroft.net/llm)"
+realWorld: "Every GPT-style model, from TinyGPT's 106 thousand weights to models with hundreds of billions, is this one block stacked again and again. Engineers count its weights to predict a model's memory and cost, and researchers read the residual stream to find out what a model is thinking mid-sentence."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Type a story start and press Next token. Follow the orange pulse: that's one letter's journey through a real transformer." />
+
+<TinyGPTPlayground title="One letter's trip through TinyGPT" />
+
+The orange band is the **residual stream**. Every box reads from it and writes back into it.
+
+</Hook>
+
+<Play>
+
+Here is the same river for one letter, standing up. Each tributary (+) is a sublayer adding its vector. The yellow chips are what the model would guess **if it had to answer right there**.
+
+<ResidualStreamRiver title="The residual stream, stage by stage" />
+
+<Dot pose="point" say="Press 'write next letter' a few times. Then pick an earlier letter with the slider and see when its guess becomes sure." />
+
+**Break it.** Switch off **L2 attention**. The stream still flows (it just skips that tributary), but the model forgets the name "zuko" it read earlier and guesses "m" instead of "k". Attention is how news travels *between* letters.
+
+</Play>
+
+<See>
+
+**What each part does.**
+
+- **Embedding**: the letter and its position become 64 numbers. The first guess is just the letter itself (TinyGPT shares its input and output tables).
+- **Attention**: gathers information from earlier letters (who said what, which name is being repeated).
+- **MLP**: works on each letter alone. A small 2-layer network that turns "what I have gathered" into "what that means", like a memory lookup.
+- **LayerNorm**: before each sublayer reads the river, it rescales the numbers to a standard size, like a measuring cup.
+
+**Why a river?** Each sublayer adds a correction instead of replacing the stream. Switching one off can't block the flow. Gradients flow straight down the river too, which is why you can stack dozens of blocks.
+
+<TinyGPTPlayground mode="mlp" prompt="pim counted them: one, two, " title="Open the MLP: 256 neurons light up for each letter" />
+
+**Where the river analogy breaks.** Real rivers mix; the stream is 64 separate numbers. Sublayers can write into separate directions that hardly interfere, like lanes on a road.
+
+<Depth level="student">
+
+A pre-LayerNorm block (GPT-2 and later) with input stream <M t="x" />:
+
+<M display t="\begin{aligned} x' &= x + \operatorname{MHA}(\operatorname{LN}_1(x)),\\ x'' &= x' + \operatorname{MLP}(\operatorname{LN}_2(x')),\qquad \operatorname{MLP}(u) = W_2\,\operatorname{GELU}(W_1u + b_1) + b_2. \end{aligned}" />
+
+**Counting TinyGPT** (<M t="d = 64" />, MLP width 256): attention <M t="4(64^2+64) = 16{,}640" />; MLP <M t="64\cdot256 + 256 + 256\cdot64 + 64 = 33{,}088" />; two LayerNorms <M t="256" />. One block: <M t="49{,}984" /> weights. Two blocks + token table (<M t="33\cdot64" />) + position table (<M t="64\cdot64" />) + final LN (<M t="128" />) = <M t="106{,}304" />, the number in the playground.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The transformer block**: two residual updates, attention then MLP, each reading a normalised copy of the stream.
+
+<LinkedFormula
+  tex="[[resid: x_{\ell+1}]] = [[resid: x_\ell]] + [[attn: \operatorname{MHA}(\operatorname{LN}(x_\ell))]] + [[mlp: \operatorname{MLP}\big(\operatorname{LN}(x_\ell + \operatorname{MHA}(\cdot))\big)]]"
+  links={{ resid: { c: 5, label: "x — the residual stream" }, attn: { c: 1, label: "attention's write" }, mlp: { c: 2, label: "MLP's write" } }}
+/>
+
+Read-out at any depth (the **logit lens**):
+
+<LinkedFormula
+  tex="[[lens: p_\ell(\text{next})]] = \operatorname{softmax}\big(\operatorname{LN}_f([[resid: x_\ell]])\,W_E^{\top}\big)"
+  links={{ lens: { c: 3, label: "the guess if we stopped here" }, resid: { c: 5, label: "the stream at stage ℓ" } }}
+/>
+
+<ResidualStreamRiver prompt="tavi said: zemo zemo zemo zem" title="Hover a symbol to light up its part" />
+
+<Depth level="rigorous">
+
+**The stream as a shared bus.** Unrolling the residual connections, the final stream is <M t="x_L = x_0 + \sum_{\text{sublayers } s} f_s(\cdot)" />. The logits are linear in that sum, after the final LayerNorm's nonlinearity. Elhage et al. (2021) read this as a communication channel: heads and MLPs read and write subspaces, and a zero-layer path <M t="W_E \to W_E^\top" /> already gives bigram statistics. That is the "guess = current letter" at the embedding stage, because TinyGPT ties <M t="W_U = W_E^\top" />.
+
+**Logit lens.** Decoding intermediate streams with the final unembedding (nostalgebraist 2020) assumes later layers share the output basis. That holds roughly in GPT-2-like models and fails in others. The *tuned lens* (Belrose et al. 2023) learns an affine probe per layer.
+
+**Pre-LN vs Post-LN.** The 2017 block normalised *after* the residual add, <M t="x_{\ell+1}=\operatorname{LN}(x_\ell+f(x_\ell))" />. Xiong et al. (2020) show that Post-LN gradients near the output are large at initialisation, which makes learning-rate warm-up necessary. Pre-LN keeps an identity path, so gradients are well-scaled. The cost: the stream's norm tends to grow with depth, so late sublayers make relatively smaller changes.
+
+**MLPs as memories.** <M t="\operatorname{MLP}(u)=\sum_j \operatorname{GELU}(w_{1,j}\!\cdot u)\,w_{2,j}" />: each hidden neuron is a key-value pair whose key is matched against the stream (Geva et al. 2021). The MLP holds about two thirds of a block's weights.
+
+**Cost.** A forward pass costs about <M t="2N" /> FLOPs per token for <M t="N" /> non-embedding weights, plus <M t="O(T d)" /> per token per layer for attention over <M t="T" /> cached positions.
+
+**Today's block.** Modern LLMs keep the pre-norm residual shape but swap the parts: RMSNorm instead of LayerNorm, SwiGLU MLPs (Shazeer 2020), RoPE positions, grouped-query attention, and often no biases. Mixture-of-experts layers replace the single MLP with many, routed per token.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="You switch off one sublayer. What happens to the river below it?" choices={["It stops: nothing reaches the output", "It keeps flowing; that sublayer just adds nothing", "It flows backwards", "Every later layer switches off too"]} answer={1} hint="Look at the + signs: each sublayer adds to the stream." explain="Residual connections make each sublayer an optional add-on. Off means 'add zero', so the stream passes through unchanged, though later guesses may change." />
+
+<ResidualStreamRiver task={{ prompt: "Let TinyGPT write **three** letters of its own (press *write next letter*).", on: "length", atLeast: 49 }} />
+
+<Exercise kind="number" prompt="How many weights (with biases) does one TinyGPT MLP have? Width $d = 64$, hidden width $256$." answer={33088} tolerance={0} hint="$W_1$ is $64 \times 256$ plus 256 biases; $W_2$ is $256 \times 64$ plus 64 biases." explain="$16{,}384 + 256 + 16{,}384 + 64 = 33{,}088$, twice the attention layer's $16{,}640$." />
+
+<Exercise kind="number" prompt="GPT-2 small has width $d = 768$ and the usual MLP width $4d$. What is the MLP's hidden width?" answer={3072} tolerance={0} hint="Multiply by 4." explain="$4 \cdot 768 = 3072$ neurons per MLP, in each of its 12 blocks." />
+
+</Try>

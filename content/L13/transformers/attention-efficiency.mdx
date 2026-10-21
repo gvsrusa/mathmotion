@@ -1,0 +1,111 @@
+---
+id: attention-efficiency
+title: "Efficient Attention"
+level: L13
+topic: transformers
+summary: "If every word passes a note to every other word, twice the words means four times the notes. FlashAttention gets the exact same answer without ever keeping all the notes; other tricks pass fewer notes on purpose."
+prerequisites: [self-attention-qkv, algorithms-complexity]
+next: [kv-cache-inference, llm-walkthrough, moe]
+tags: [ai, transformers, systems]
+depth: [intuition, student, rigorous]
+sources:
+  - "Dao, Fu, Ermon, Rudra & Ré 2022, FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness (https://arxiv.org/abs/2205.14135)"
+  - "Milakov & Gimelshein 2018, Online normalizer calculation for softmax (https://arxiv.org/abs/1805.02867)"
+  - "Rabe & Staats 2021, Self-attention Does Not Need O(n²) Memory (https://arxiv.org/abs/2112.05682)"
+  - "Child, Gray, Radford & Sutskever 2019, Generating Long Sequences with Sparse Transformers (https://arxiv.org/abs/1904.10509)"
+  - "Beltagy, Peters & Cohan 2020, Longformer: The Long-Document Transformer (https://arxiv.org/abs/2004.05150)"
+  - "Zaheer et al. 2020, Big Bird: Transformers for Longer Sequences (https://arxiv.org/abs/2007.14062)"
+  - "Katharopoulos, Vyas, Pappas & Fleuret 2020, Transformers are RNNs: Fast Autoregressive Transformers with Linear Attention (https://arxiv.org/abs/2006.16236)"
+  - "Dao 2023, FlashAttention-2 (https://arxiv.org/abs/2307.08691); Shah et al. 2024, FlashAttention-3 (https://arxiv.org/abs/2407.08608)"
+  - "Gu & Dao 2023, Mamba: Linear-Time Sequence Modeling with Selective State Spaces (https://arxiv.org/abs/2312.00752)"
+realWorld: "FlashAttention is inside PyTorch, JAX and nearly every LLM server, and it is a big part of why context windows grew from 2,000 tokens to over a million. Sliding-window attention (Mistral, Gemma) and linear-time state-space layers (Mamba) trade a little accuracy for cheap long inputs."
+---
+
+<Hook>
+
+<Dot pose="oops" say="In a class of 30, if everyone passes a note to everyone, that's 900 notes. A school of 1,000? A million notes! Slide the context length and watch the memory meter." />
+
+<FlashTiles methods={["causal"]} title="One head, one long text: how much memory?" />
+
+Each cell is one score: query (row) meets key (column). The **memory meter** shows the bytes for one head at a real text length. Past about 200,000 tokens it no longer fits even on a whole 80 GB GPU.
+
+</Hook>
+
+<Play>
+
+Pick **flash tiles** and press Play. The blue square walks the grid one tile at a time.
+
+<FlashTiles method="flash" methods={["causal", "flash"]} title="Same answer, a tile at a time" />
+
+<Dot pose="cheer" say="Look at 'same answer as full?': yes! And the meter barely moves. The trick is the yellow table: a running maximum and a running sum." />
+
+Only one tile lives in the chip's tiny fast memory at a time. Tiles above the diagonal are skipped (the future is masked anyway).
+
+</Play>
+
+<See>
+
+**How can you softmax a row you never see whole?** Keep three things per row: the biggest score so far <M t="m" />, the running sum <M t="\ell" /> of <M t="e^{s-m}" />, and a running mix of values. When a new tile brings a bigger score, shrink the old sum and mix by <M t="e^{m_{\text{old}}-m_{\text{new}}}" />. The result is *exactly* the full softmax.
+
+**Or pass fewer notes on purpose.** These change the answer, but cost much less:
+
+<FlashTiles method="window" methods={["causal", "window", "strided", "global", "linear"]} title="Thin the grid: window, strided, global, linear" />
+
+**Break it.** Shrink the sliding window. Information from the first word now needs many layers to hop down to the last one ("layers to reach all"). Global tokens and strided patterns are shortcuts. **Linear** attention keeps no grid at all, just a small running summary, and its answer differs from the real softmax.
+
+**Where the note-passing analogy breaks.** The problem is not doing the sums (GPUs are fast). It is *moving* the notes between slow big memory and fast small memory. FlashAttention wins by moving less, not by computing less.
+
+<Depth level="student">
+
+**Online softmax.** For one query, scores arrive in blocks. With state <M t="(m,\ell,o)" /> and a new block of scores <M t="s_j" />, values <M t="v_j" />:
+
+<M display t="\begin{aligned} m' &= \max\big(m, \max_j s_j\big),\\ \ell' &= e^{m-m'}\ell + \textstyle\sum_j e^{s_j-m'},\\ o' &= \big(e^{m-m'}\ell\, o + \textstyle\sum_j e^{s_j-m'} v_j\big)/\ell'. \end{aligned}" />
+
+After the last block, <M t="o = \sum_j \operatorname{softmax}(s)_j v_j" /> exactly. The memory is <M t="O(d)" /> per query instead of <M t="O(T)" />.
+
+**Patterns.** A sliding window of width <M t="w" /> costs <M t="O(Tw)" />; the strided pattern of Child et al. costs <M t="O(T\sqrt T)" /> with <M t="w\approx\sqrt T" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The online-softmax update** that makes tiled, exact attention possible:
+
+<LinkedFormula
+  tex="[[stats: m']] = \max(m, [[scores: s]]),\quad [[stats: \ell']] = e^{m-m'}\,\ell + e^{[[scores: s]]-m'},\quad [[out: o']] = \frac{e^{m-m'}\,\ell\, o + e^{[[scores: s]]-m'}\, v}{\ell'}"
+  links={{ stats: { c: 3, label: "running max m and sum ℓ" }, scores: { c: 5, label: "s — a new score" }, out: { c: 1, label: "o — the running output" } }}
+/>
+
+<FlashTiles method="flash" methods={["flash"]} title="Hover a symbol to light up its part" />
+
+<Depth level="rigorous">
+
+**IO complexity.** Let <M t="N" /> be the sequence length, <M t="d" /> the head width and <M t="M" /> the on-chip memory, with <M t="d\le M\le Nd" />. Standard attention writes and reads <M t="S=QK^\top" /> and <M t="P=\operatorname{softmax}(S)" /> in high-bandwidth memory: <M t="\Theta(Nd+N^2)" /> accesses. FlashAttention (Dao et al. 2022, Thm 2) needs <M t="\Theta(N^2d^2M^{-1})" />. They also prove no exact algorithm can do <M t="o(N^2d^2M^{-1})" /> for all <M t="M" /> in this range. FLOPs stay <M t="\Theta(N^2d)" />, but memory falls to <M t="O(N)" /> extra. The backward pass *recomputes* the tiles from the saved row statistics instead of storing <M t="P" />. FlashAttention-2 and -3 re-tile for GPU warps and FP8.
+
+**Numerical exactness.** The rescaling is algebraically exact. In floating point the result differs from the naive kernel only by rounding; the visual reports the max difference, about <M t="10^{-16}" /> in double precision.
+
+**Sparse attention.** Child et al. (2019) factorise attention so that any position reaches any other in two hops with <M t="O(N\sqrt N)" /> cost. Longformer and BigBird combine windows, global tokens and (BigBird) random links. BigBird with global tokens is a universal approximator of sequence functions and Turing complete (Zaheer et al. 2020). A pure window of width <M t="w" /> needs about <M t="\lceil (N-1)/(w-1)\rceil" /> layers to connect the ends: the "layers to reach all" readout.
+
+**Linear attention** replaces <M t="\exp(q\cdot k)" /> by a feature-map product <M t="\phi(q)^\top\phi(k)" />, so the output becomes <M t="\phi(q_i)^\top S_i/\phi(q_i)^\top z_i" /> with running <M t="S_i=\sum_{j\le i}\phi(k_j)v_j^\top" />. That is an RNN with a <M t="d\times d" /> state (Katharopoulos et al. 2020). It is a different, usually weaker model. A fixed-size state cannot store arbitrary associations from a long context, which shows up as poor recall and copying. Performer approximates the softmax kernel with random features; state-space models such as Mamba make the recurrence input-dependent.
+
+**Practice today.** Exact attention with FlashAttention kernels is the default for training and prefill. Long-context models add sliding windows on some layers, grouped-query attention, and KV-cache compression. Whether sub-quadratic architectures can match attention's in-context recall at scale is an open question.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="You double the length of a text. For full attention, the number of scores per head becomes…" choices={["the same", "twice as many", "four times as many", "eight times as many"]} answer={2} hint="Rows × columns, and both double." explain="$(2T)^2 = 4T^2$: four times as many notes. That square is the whole problem." />
+
+<FlashTiles method="window" methods={["causal", "window", "strided", "global"]} task={{ prompt: "Pick a pattern that computes **at most 30%** of the cells.", on: "density", atMost: 0.3 }} />
+
+<FlashTiles method="window" methods={["window"]} task={{ prompt: "Narrow the sliding window until a word needs **at least 10 layers** to hear the first word.", on: "hops", atLeast: 10 }} />
+
+<Exercise kind="number" prompt="Full attention at $T = 4096$ tokens stores $T^2$ scores per head, 2 bytes each (fp16). How many megabytes is that? ($1$ MB $= 10^6$ bytes, 1 decimal)" answer={33.6} tolerance={0.1} hint="$4096^2 \cdot 2$ bytes." explain="$4096^2 = 16{,}777{,}216$ scores, times 2 bytes $= 33{,}554{,}432$ bytes $\approx 33.6$ MB, for one head of one layer." />
+
+<Exercise kind="number" prompt="Online softmax, one query. Block 1 has a single score $2$; block 2 has a single score $3$. After block 2, what is the running sum $\ell = \sum_j e^{s_j - m}$ with $m = 3$? (3 decimals)" answer={1.368} tolerance={0.002} hint="After block 1: $m = 2$, $\ell = 1$. Then rescale by $e^{2-3}$ and add $e^{3-3}$." explain="$\ell' = e^{-1} \cdot 1 + e^{0} = 0.368 + 1 = 1.368$, the same as computing $e^{2-3} + e^{3-3}$ directly." />
+
+</Try>
