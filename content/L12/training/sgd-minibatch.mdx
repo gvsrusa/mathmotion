@@ -1,0 +1,120 @@
+---
+id: sgd-minibatch
+title: "Stochastic & Mini-Batch Gradient Descent"
+level: L12
+topic: training
+summary: "You don't drink the whole pot to taste the soup. Training works the same way: guess the downhill direction from a handful of examples, take a step, grab another handful."
+prerequisites: [gradient-descent]
+next: [momentum, distributed-training]
+tags: [ai]
+depth: [intuition, student, rigorous]
+sources:
+  - "H. Robbins & S. Monro, A Stochastic Approximation Method, Ann. Math. Statist. 22 (1951) 400–407 (https://doi.org/10.1214/aoms/1177729586)"
+  - "L. Bottou, F. E. Curtis & J. Nocedal, Optimization Methods for Large-Scale Machine Learning, SIAM Review 60 (2018) (https://arxiv.org/abs/1606.04838)"
+  - "S. Ghadimi & G. Lan, Stochastic First- and Zeroth-Order Methods for Nonconvex Stochastic Programming, SIAM J. Optim. 23 (2013) (https://arxiv.org/abs/1309.5549)"
+  - "P. Goyal et al., Accurate, Large Minibatch SGD: Training ImageNet in 1 Hour (2017) (https://arxiv.org/abs/1706.02677)"
+  - "S. McCandlish, J. Kaplan, D. Amodei et al., An Empirical Model of Large-Batch Training (2018) (https://arxiv.org/abs/1812.06162)"
+  - "Goodfellow, Bengio & Courville, Deep Learning, §8.1.3 and §8.3.1 (MIT Press, 2016; https://www.deeplearningbook.org/)"
+realWorld: "No modern network is trained on its whole data set at once: a language model reads a few million words per step out of trillions. Every step uses a fresh random handful, and that choice of 'how big a handful' decides how many GPUs you can use and how long training takes."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Sixty-four points, one line to fit. Watch: the orange line only listens to a few glowing points at a time, yet it still finds its way." />
+
+<MinibatchNoise batch={4} start={[-0.6, -1.5]} autoplay title="Fitting a line by asking four points at a time" />
+
+The right-hand map is the **loss landscape**: every spot is a different line, and lower is better. The **orange** ball follows small random groups of points. The **blue** ghost asks all 64 points before every step.
+
+</Hook>
+
+<Play>
+
+Slide the **batch size**. At 1, the ball listens to a single point per step. At "all 64", it is ordinary gradient descent.
+
+<MinibatchNoise batch={1} start={[3.5, 2.6]} title="Change the batch size and watch the pink spray" />
+
+The thin **pink** lines are the steps that *other* random groups would have taken from the same spot. Bigger batches give a tighter spray.
+
+<Dot pose="think" say="Break it: set batch size 1 and the learning rate to 1.2. The ball goes wild. Each single point shouts its own opinion, and a big step obeys every shout." />
+
+</Play>
+
+<See>
+
+Think of tasting soup. One spoonful tells you almost as much about the salt as the whole pot, if the pot is stirred. A **mini-batch** is a spoonful of data. Its downhill arrow is a little wrong, but it is cheap, so you can take many more steps.
+
+<Dot pose="oops" say="Where the analogy breaks: soup gets stirred, data does not stir itself. If the points were sorted left to right, every batch would be lopsided and pull the ball the wrong way. So we shuffle the data every epoch." />
+
+Now press **Same work**. The blue ghost now steps only once per **epoch**, one full pass over all 64 points. For the same amount of reading, the orange ball takes 16 steps (batch 4) while blue takes one.
+
+<MinibatchNoise batch={4} compare="work" start={[-0.6, -1.5]} title="Same amount of reading: who gets further?" />
+
+<Depth level="student">
+
+The loss is an average over the <M t="N" /> examples, so its gradient is an average too:
+
+<M display t="\nabla L(\theta) = \frac{1}{N}\sum_{i=1}^{N} \nabla \ell_i(\theta)" />
+
+Pick a random batch <M t="\mathcal B" /> of size <M t="B" /> and average only those terms. On average over random batches you get exactly <M t="\nabla L" />: the estimate is **unbiased**. Its spread shrinks like <M t="1/\sqrt B" />. Sixteen times the work buys only four times less noise, which is why batches are not simply made as big as possible.
+
+For the line fit <M t="\hat y = wx + b" /> with <M t="\ell_i = \tfrac12(wx_i + b - y_i)^2" />, the residual <M t="r_i = wx_i + b - y_i" /> gives
+
+<M display t="\frac{\partial \ell_i}{\partial w} = r_i\,x_i, \qquad \frac{\partial \ell_i}{\partial b} = r_i" />
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Variance.** Sampling <M t="B" /> of <M t="N" /> examples without replacement, the mini-batch gradient <M t="g_{\mathcal B}" /> satisfies <M t="\mathbb E[g_{\mathcal B}] = \nabla L" /> and
+
+<M display t="\operatorname{Cov}(g_{\mathcal B}) = \frac{N-B}{B\,(N-1)}\,\Sigma(\theta)" />
+
+where <M t="\Sigma" /> is the covariance of the per-example gradients. The pink spray in the visual has standard deviation proportional to <M t="\sqrt{(N-B)/(B(N-1))}" />.
+
+**Convergence.** If <M t="L" /> is <M t="\beta" />-smooth and <M t="\mathbb E\|g - \nabla L\|^2 \le \sigma^2/B" />, constant steps <M t="\eta \le 1/\beta" /> give (Ghadimi & Lan 2013)
+
+<M display t="\frac1T\sum_{t=0}^{T-1}\mathbb E\|\nabla L(\theta_t)\|^2 \le \frac{2\,(L(\theta_0)-L^*)}{\eta T} + \frac{\eta\,\beta\,\sigma^2}{B}" />
+
+The second term is a noise floor. Shrinking steps with <M t="\sum\eta_t = \infty" /> and <M t="\sum\eta_t^2 < \infty" /> (Robbins–Monro) removes it. For <M t="\mu" />-strongly convex losses, <M t="\eta_t \propto 1/(\mu t)" /> gives <M t="\mathbb E[L(\theta_T)] - L^* = O(1/T)" />. That is worse per step than full-batch descent's linear rate, but each step costs <M t="B" /> example-gradients instead of <M t="N" />.
+
+**Batch size in practice.** Until a *critical batch size*, roughly the gradient noise scale <M t="\operatorname{tr}\Sigma/\|\nabla L\|^2" /> (McCandlish et al. 2018), doubling <M t="B" /> and doubling <M t="\eta" /> (the linear scaling rule, Goyal et al. 2017) halves the number of steps. Beyond it, extra examples per step are mostly wasted. It is still debated whether SGD's noise itself helps networks generalise, for example by favouring flat minima.
+
+**Today.** Transformers train with AdamW (next lessons) on batches of millions of tokens, often built by gradient accumulation across many GPUs. Plain SGD with momentum is still common for vision models. The mini-batch estimate underneath is the same.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Mini-batch stochastic gradient descent.** At each step draw a fresh batch <M t="\mathcal B_t" /> of <M t="B" /> examples (shuffled, without replacement within an epoch) and step against its average gradient:
+
+<LinkedFormula
+  tex="\theta_{t+1} = \theta_t - [[eta: \eta]]\,[[mb: \frac{1}{B}\sum_{i\in\mathcal B_t}\nabla\ell_i(\theta_t)]], \qquad \mathbb E\Big[\tfrac1B\textstyle\sum_{i\in\mathcal B_t}\nabla\ell_i\Big] = [[grad: \nabla L(\theta_t)]]"
+  links={{ eta: { c: 2, label: "η — learning rate" }, mb: { c: 5, label: "mini-batch gradient (the orange step)" }, grad: { c: 1, label: "full-batch gradient (the blue arrow)" } }}
+/>
+
+<MinibatchNoise batch={8} start={[3.5, -1.5]} title="Hover the formula: orange step, blue full gradient" />
+
+<Depth level="student">
+
+Batch size 1 is the original **stochastic** gradient descent. Batch size <M t="N" /> is full-batch gradient descent. Everything in between is **mini-batch** SGD, though people say "SGD" for all of them.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: whose path on the loss map is wigglier?" choices={["Batch size 1", "Batch size 64 (all the points)", "They wiggle the same"]} answer={0} hint="Which one listens to a single point's opinion?" explain="One point's gradient can point quite far from the average. With all 64 points there is no randomness at all, so the path is smooth." />
+
+<Exercise kind="number" prompt="A batch holds the points $(1, 2)$ and $(3, 4)$. Start the line at $w = 0, b = 0$ with learning rate $\eta = 0.1$. What is $w$ after one step?" answer={0.7} tolerance={0.001} hint="Residuals $r_i = wx_i + b - y_i$ are $-2$ and $-4$. The $w$-gradient is the average of $r_i x_i$." explain="$\partial L/\partial w = \tfrac12(-2\cdot 1 - 4\cdot 3) = -7$, so $w = 0 - 0.1\cdot(-7) = 0.7$. (Likewise $b$ becomes $0.3$.)" />
+
+<Exercise kind="number" prompt="A data set has 1,000 examples and the batch size is 50. How many steps make one epoch?" answer={20} hint="An epoch reads every example once." explain="$1000 / 50 = 20$ steps." />
+
+<MinibatchNoise batch={1} cloud task={{ prompt: "Pick the smallest batch size that makes the noise **at most 0.25** of a single point's (the pink readout).", on: "spread", atMost: 0.25 }} title="Quiet the spray" />
+
+<Exercise kind="number" prompt="One example's gradient has a spread (standard deviation) of 2. Roughly what is the spread of a 16-example batch average? (Ignore the small without-replacement correction.)" answer={0.5} tolerance={0.01} hint="Spread shrinks like $1/\sqrt{B}$." explain="$2/\sqrt{16} = 0.5$. Sixteen times the work, a quarter of the noise." />
+
+</Try>
