@@ -1,0 +1,107 @@
+---
+id: density-estimation
+title: "Density Estimation"
+level: L11
+topic: unsupervised
+summary: "Turn a pile of data points into a smooth shape that says where new points are likely to land. Every point becomes a small pile of sand; the only real decision is how wide to spread each pile."
+prerequisites: [distributions]
+next: [anomaly-detection, gmm-em, generative-overview]
+tags: [ai, statistics, unsupervised]
+depth: [intuition, student, rigorous]
+sources:
+  - "Murray Rosenblatt, Remarks on some nonparametric estimates of a density function, Annals of Math. Statistics 27(3), 1956"
+  - "Emanuel Parzen, On estimation of a probability density function and mode, Annals of Math. Statistics 33(3), 1962"
+  - "Bernard W. Silverman, Density Estimation for Statistics and Data Analysis (Chapman & Hall, 1986), §3.4"
+  - "Larry Wasserman, All of Nonparametric Statistics (Springer, 2006), ch. 6"
+  - "Wikipedia: Kernel density estimation (https://en.wikipedia.org/wiki/Kernel_density_estimation)"
+realWorld: "Density estimates draw the smooth 'violin' and ridge plots in data journalism, flag fraud and faults (anything in a low-density region is suspicious), map crime and disease hot-spots, and sit at the heart of every generative model: an image generator is a density estimator for pictures."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Here are 12 dots. Where would the next one land? Slide the spread and watch each dot turn into a little pile of sand!" />
+
+<KDEBandwidth title="Slide 'spread h': dots become sand piles" />
+
+Each dot gets its own small pile of sand (thin blue). Add all the piles together and you get a sand dune (orange). The dune is high where many dots are close together. That dune is our guess of the hidden shape.
+
+</Hook>
+
+<Play>
+
+Tap above the line to drop your own dots. Press **+20 from mystery** to get dots from a hidden shape, then **reveal the truth**.
+
+<KDEBandwidth points={[]} title="Tap to drop dots, then try the mystery shapes" />
+
+<Dot pose="point" say="Make h tiny: the dune turns into a comb of spikes. Make it huge: everything melts into one blob. Somewhere in between, it looks just right." />
+
+</Play>
+
+<See>
+
+**Too thin, too thick.** Small h trusts every dot exactly. You get a spike on each one, and it changes completely with new data. Large h smooths so much that real bumps vanish. That tug of war is the **bias–variance trade-off**.
+
+**The analogy:** guessing where kids like to sit in a playground from a few footprints. Spread each footprint into a soft patch and add them up.
+
+**Where it breaks:** the rule of thumb assumes the true shape is one bell. With two humps it spreads too wide and merges them. The green score curve below the plot checks itself: hide each dot, predict it from the rest, and pick the h that predicts best.
+
+<KDEBandwidth h={1.67} title="The rule of thumb blurs two humps: try the leave-one-out button" />
+
+<Depth level="student">
+
+**The estimate.** With data <M t="x_1, \dots, x_n" />, a kernel <M t="K" /> (any bump that integrates to 1) and bandwidth <M t="h" />:
+
+<M display t="\hat f_h(x) = \frac{1}{nh} \sum_{i=1}^{n} K\!\left(\frac{x - x_i}{h}\right)." />
+
+Each term integrates to <M t="1/n" />, so the whole dune integrates to 1: it is a real density. A histogram is the same idea with boxes glued to a fixed grid; the **box** kernel slides the box to each point instead.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Kernel density estimation** (the Parzen–Rosenblatt window):
+
+<LinkedFormula
+  tex="[[kde: \hat f_h(x)]] = \frac{1}{n}\sum_{i=1}^{n} \frac{1}{[[h: h]]}\, [[kernel: K\!\left(\tfrac{x - x_i}{h}\right)]]"
+  links={{ kde: { c: 5, label: "the estimate: the orange dune" }, h: { c: 4, label: "h: the bandwidth (spread)" }, kernel: { c: 1, label: "one kernel per data point: a sand pile" } }}
+/>
+
+<KDEBandwidth title="Hover a symbol to see its part" />
+
+Two standard ways to choose <M t="h" />: **Silverman's rule** <M t="h = 0.9\,\min(\hat\sigma, \mathrm{IQR}/1.34)\, n^{-1/5}" />, and **leave-one-out likelihood**, which maximises <M t="\frac1n \sum_i \log \hat f_{h,-i}(x_i)" />.
+
+<Depth level="student">
+
+**Why leave one out?** If each point were scored by a dune that includes its own pile, the best <M t="h" /> would be 0: infinitely tall spikes on every point. Hiding the point turns the score into an honest prediction, exactly like a held-out test set.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Error analysis.** For twice-differentiable <M t="f" /> and a symmetric kernel with <M t="\mu_2(K) = \int u^2 K" /> and <M t="R(K) = \int K^2" />, the bias is <M t="\tfrac{h^2}{2}\mu_2(K) f''(x) + o(h^2)" /> and the variance is <M t="\frac{R(K) f(x)}{nh} + o(\tfrac{1}{nh})" />. Integrating gives
+
+<M display t="\begin{aligned} &\mathrm{AMISE}(h) \\ &= \frac{h^4}{4}\mu_2(K)^2 R(f'') + \frac{R(K)}{nh}, \end{aligned}" />
+
+minimised at <M t="h^\star \propto n^{-1/5}" /> with risk <M t="O(n^{-4/5})" />, slower than the parametric <M t="O(n^{-1})" /> but with no shape assumption; <M t="n^{-4/5}" /> is minimax-optimal over the Hölder-2 class. Silverman's constant comes from plugging in a Gaussian <M t="f" />, hence its over-smoothing on multimodal data. The Epanechnikov kernel is AMISE-optimal, but kernel choice matters far less than <M t="h" />.
+
+**Choosing h and the curse of dimension.** Likelihood cross-validation is consistent for bounded-support problems but can fail with heavy tails; least-squares CV and plug-in selectors (Sheather–Jones) are standard alternatives. In <M t="d" /> dimensions the rate degrades to <M t="n^{-4/(4+d)}" />: at <M t="d = 10" />, halving the error needs about <M t="2^{3.5} \approx 11" /> times more data. That is why high-dimensional density estimation (images, text) switched to parametric deep models: autoregressive networks, normalising flows, VAEs and diffusion models, each a way of writing a flexible <M t="\hat f" /> that still trains on <M t="\log \hat f(x)" />.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="You make the spread h almost zero. What does the dune look like?" choices={["A smooth hill", "A flat line", "A thin spike on every dot"]} answer={2} hint="Each sand pile gets narrower and taller." explain="Tiny $h$ makes each kernel a tall, thin spike: the estimate memorises the data (high variance)." />
+
+<KDEBandwidth task={{ prompt: "Find a spread where the leave-one-out score is at least −2.22 per point (the green curve's peak).", on: "loo", atLeast: -2.22 }} />
+
+<Exercise kind="number" prompt="Box kernel ($K(u) = 0.5$ when $|u| \le 1$, else 0), data $0, 1, 4$, bandwidth $h = 1$. What is $\hat f(0.5)$? (decimal)" answer={0.3333} tolerance={0.002} hint="$\hat f(0.5) = \frac{1}{3 \cdot 1}\sum_i K(0.5 - x_i)$. Which points are within 1 of 0.5?" explain="0 and 1 are within 1 of 0.5; 4 is not. $\frac{1}{3}(0.5 + 0.5) = \frac13$." />
+
+<Exercise kind="number" prompt="Silverman's rule with $n = 100$ points whose spread is $\hat\sigma = 2$ (and IQR/1.34 is larger). What is $h$? (two decimals)" answer={0.72} tolerance={0.01} hint="$h = 0.9 \times 2 \times 100^{-1/5}$." explain="$100^{-0.2} = 10^{-0.4} \approx 0.398$, so $h \approx 0.9 \times 2 \times 0.398 \approx 0.72$." />
+
+<KDEBandwidth mystery="exponential" points={[]} task={{ prompt: "Pick the waiting-times mystery and draw at least 60 points, then compare the dune with the revealed truth.", on: "n", atLeast: 60 }} />
+
+</Try>

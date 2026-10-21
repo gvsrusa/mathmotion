@@ -1,0 +1,111 @@
+---
+id: hmm
+title: "Hidden Markov Models"
+level: L11
+topic: probabilistic-models
+summary: "A cat's mood is hidden; you only see what it does. A hidden Markov model turns that into the most likely story of moods, and the Viterbi algorithm finds it without checking every story."
+prerequisites: [markov-chains, bayes-nets]
+next: [mcmc, rnn, language-models-ngram]
+tags: [ai, probability, algorithms, dynamic-programming]
+depth: [intuition, student, rigorous]
+sources:
+  - "Andrew J. Viterbi, Error bounds for convolutional codes and an asymptotically optimum decoding algorithm, IEEE Trans. Inf. Theory 13(2), 1967"
+  - "Leonard E. Baum, Ted Petrie, George Soules & Norman Weiss, A maximization technique occurring in the statistical analysis of probabilistic functions of Markov chains, Annals of Math. Statistics 41(1), 1970"
+  - "Lawrence R. Rabiner, A tutorial on hidden Markov models and selected applications in speech recognition, Proc. IEEE 77(2), 1989"
+  - "G. David Forney Jr., The Viterbi algorithm, Proc. IEEE 61(3), 1973"
+  - "Wikipedia: Hidden Markov model (https://en.wikipedia.org/wiki/Hidden_Markov_model)"
+realWorld: "Viterbi decoding runs in every phone and Wi-Fi chip to clean up noisy radio bits. HMMs found genes in DNA, tagged words as nouns or verbs, and powered speech recognition for thirty years before neural networks took over; they still align speech to text and track animals from GPS pings."
+---
+
+<Hook>
+
+<Dot pose="think" say="My cat has three moods: sleepy, hungry, playful. I can't see moods. I only see what it does each hour. Press play and let's guess its day." />
+
+<ViterbiTrellis title="Press play: find the cat's most likely day" />
+
+Five hours, three moods: that is <M t="3^5 = 243" /> possible stories. The sweep checks each hour once, keeps only the best way to reach each mood, and at the end the orange path is the winner.
+
+</Hook>
+
+<Play>
+
+Make your own cat day. Add actions with the buttons, or tap an action icon at the top to change it.
+
+<ViterbiTrellis obs={[1, 1, 2, 2, 2, 0, 0, 1]} revealed title="Change the actions: the best story updates" />
+
+<Dot pose="point" say="Big circles mean 'a good story can end here'. The thin pink lines say which mood came just before. Follow them backwards from the end!" />
+
+</Play>
+
+<See>
+
+**The trick: keep only the best way in.** At every hour and every mood, many stories arrive. Only the best one can ever be part of the winner, so the rest are dropped right away. That is why the work grows like *hours × moods × moods*, not *moods to the power of hours*.
+
+**The analogy:** planning the fastest walk home through a grid of streets. At each corner you only need to remember your fastest way to *that* corner.
+
+**Where it breaks:** a street map does not change, but here the "best story" and "the best guess for each hour" can disagree. Load **zoomies in a nap** and show the per-hour guesses (green rings).
+
+<ViterbiTrellis obs={[0, 0, 2, 0, 0]} revealed smoothing title="Best story vs best guess for each hour" />
+
+At hour 3 the single most likely mood is playful (43%), but the best *whole* story says the cat stayed sleepy and zoomed in its sleep. Both are right: they answer different questions.
+
+<Depth level="student">
+
+**Two questions, two algorithms.** *Decoding* asks for the single most probable sequence <M t="\arg\max_{z_{1:T}} P(z_{1:T} \mid x_{1:T})" />: that is Viterbi (max-product). *Smoothing* asks, for each hour separately, <M t="P(z_t \mid x_{1:T})" />: that is forward–backward (sum-product). Stringing together the per-hour winners can even give a story with probability zero, if two neighbouring winners are not allowed to follow each other.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+A **hidden Markov model** has hidden states <M t="z_t" /> that follow a Markov chain, and each state emits an observation <M t="x_t" />:
+
+<M display t="\begin{aligned} &P(z_{1:T}, x_{1:T}) \\ &= \pi_{z_1} B_{z_1}(x_1) \prod_{t=2}^{T} A_{z_{t-1} z_t}\, B_{z_t}(x_t). \end{aligned}" />
+
+The **Viterbi** recursion keeps the best score <M t="\delta" /> for each state, and a back-pointer to where it came from:
+
+<LinkedFormula
+  tex="\begin{aligned} [[delta: \delta_t(j)]] &= \max_i \big[\delta_{t-1}(i)\, A_{ij}\big]\, [[obs: B_j(x_t)]] \\ [[back: \psi_t(j)]] &= \arg\max_i\, \delta_{t-1}(i)\, A_{ij} \end{aligned}"
+  links={{ delta: { c: 1, label: "δ: best score of any story ending here (circle size)" }, obs: { c: 3, label: "B: chance this mood shows the observed action" }, back: { c: 4, label: "ψ: back-pointer to the best previous mood" } }}
+/>
+
+<ViterbiTrellis revealed title="Hover a symbol to see its part" />
+
+Read the answer backwards: start at the biggest <M t="\delta_T" /> and follow the back-pointers. That is the orange **path**.
+
+<Depth level="student">
+
+**By hand, two hours of "nap, nap".** Start: <M t="\pi = (0.5, 0.3, 0.2)" /> and <M t="B(\text{nap}) = (0.8, 0.1, 0.05)" />, so <M t="\delta_1 = (0.4,\ 0.03,\ 0.01)" />. Then
+
+<M display t="\begin{aligned} \delta_2(\text{S}) &= 0.8 \cdot \max(0.4 \cdot 0.7,\\ &\qquad 0.03 \cdot 0.2,\ 0.01 \cdot 0.3) \\ &= 0.8 \cdot 0.28 = 0.224. \end{aligned}" />
+
+In practice everything is done with logarithms: multiplying 1000 numbers below 1 underflows to 0 in floating point, while adding their logs is safe.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Model and complexity.** With <M t="S" /> states and length <M t="T" />, Viterbi and forward–backward both cost <M t="O(TS^2)" /> time; Viterbi needs <M t="O(TS)" /> memory for back-pointers (checkpointing or Hirschberg-style divide and conquer cuts this to <M t="O(S\sqrt T)" /> or <M t="O(S \log T)" /> at extra time). Both are instances of dynamic programming on a chain-structured factor graph, in the max-product and sum-product semirings respectively; that is why the trellis is just belief propagation on a path.
+
+**Learning.** When <M t="\pi, A, B" /> are unknown, Baum–Welch (EM, Baum et al. 1970) alternates forward–backward posteriors with closed-form re-estimates; it increases the likelihood monotonically but only reaches a local optimum, and the states are identifiable only up to relabelling. Spectral methods (Hsu, Kakade & Zhang 2012) give consistent estimates under rank conditions.
+
+**Limits and today.** The first-order Markov assumption means duration in a state is geometric, which is wrong for many signals (fix: semi-Markov models). Observations are independent given states, so long-range structure is lost. Since about 2012, speech and language tagging moved to RNNs and transformers (CTC and attention replaced HMM alignment), but HMMs remain standard in bioinformatics (profile HMMs, gene finding), in decoding convolutional codes, and as a fast, interpretable baseline. Kalman filters are the same recursion with Gaussian states.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="You make the cat's moods very 'sticky' (it almost never changes mood). One hour of zoomies appears in a long nap. What will the best story say for that hour?" choices={["Playful", "Sleepy", "Hungry"]} answer={1} hint="Switching mood costs a lot when moods are sticky. Can one hour of evidence pay for two switches?" explain="Two mood changes cost more than one surprising action, so the best story keeps the cat sleepy and blames the zoomies on a dream." />
+
+<ViterbiTrellis revealed task={{ prompt: "Break it: raise the stickiness until the best story says the cat was Sleepy all 5 hours, even though it meowed and zoomed.", on: "sleepy", atLeast: 5 }} />
+
+<Exercise kind="number" prompt="The cat starts sleepy with chance 0.5. A sleepy cat naps with chance 0.8 and turns hungry next hour with chance 0.2. A hungry cat meows with chance 0.7. What is the chance of the story 'sleepy, hungry' together with the actions 'nap, meow'? (decimal)" answer={0.056} tolerance={0.0005} hint="Multiply: start × nap given sleepy × sleepy→hungry × meow given hungry." explain="$0.5 \times 0.8 \times 0.2 \times 0.7 = 0.056$." />
+
+<ViterbiTrellis smoothing revealed task={{ prompt: "Find a day where the best story disagrees with the per-hour best guesses at least once.", on: "disagree", atLeast: 1 }} />
+
+<Exercise kind="number" prompt="How many possible mood stories does a 20-hour day have with 3 moods? Give the answer in billions (one decimal)." answer={3.5} tolerance={0.05} unit="billion" hint="$3^{20}$." explain="$3^{20} = 3{,}486{,}784{,}401 \approx 3.5$ billion. Viterbi needs only about $20 \times 9 = 180$ multiplications." />
+
+</Try>

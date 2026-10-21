@@ -1,0 +1,109 @@
+---
+id: mcmc
+title: "Markov Chain Monte Carlo"
+level: L11
+topic: probabilistic-models
+summary: "When you cannot draw a map of a probability landscape, send a walker: hop uphill always, downhill sometimes, and the places it visits become samples from the landscape itself."
+prerequisites: [markov-chains, random-walks]
+next: [variational-inference, energy-models, bayes-net-inference]
+tags: [ai, probability, sampling, bayesian]
+depth: [intuition, student, rigorous]
+sources:
+  - "Nicholas Metropolis, Arianna & Marshall Rosenbluth, Augusta & Edward Teller, Equation of state calculations by fast computing machines, J. Chem. Phys. 21, 1953"
+  - "W. Keith Hastings, Monte Carlo sampling methods using Markov chains and their applications, Biometrika 57(1), 1970"
+  - "Simon Duane, A. D. Kennedy, Brian Pendleton & Duncan Roweth, Hybrid Monte Carlo, Physics Letters B 195(2), 1987"
+  - "Radford M. Neal, MCMC using Hamiltonian dynamics, in Handbook of Markov Chain Monte Carlo (2011) (https://arxiv.org/abs/1206.1901)"
+  - "Matthew D. Hoffman & Andrew Gelman, The No-U-Turn Sampler, JMLR 15, 2014 (https://arxiv.org/abs/1111.4246)"
+  - "Gareth O. Roberts, Andrew Gelman & Walter R. Gilks, Weak convergence and optimal scaling of random walk Metropolis algorithms, Annals of Applied Probability 7(1), 1997"
+  - "Wikipedia: Metropolis–Hastings algorithm (https://en.wikipedia.org/wiki/Metropolis%E2%80%93Hastings_algorithm)"
+realWorld: "MCMC fits the models behind election forecasts, drug-trial analyses, climate reconstructions and the cosmology that weighed the universe; Stan and PyMC run Hamiltonian Monte Carlo under the hood. It began in 1953 on the MANIAC computer at Los Alamos, simulating atoms."
+---
+
+<Hook>
+
+<Dot pose="wave" say="I'm in the dark on a hilly island. I can only feel how high I am, here and one hop away. Can I still learn the shape of the island? Press play!" />
+
+<MetropolisWalker title="Press play: Dot hops around in the dark" />
+
+Green arrow: hop taken. Red arrow: hop refused, Dot stays put. Every spot Dot stands on leaves an orange crumb. Higher ground collects more crumbs, so the crumbs end up drawing the hills.
+
+</Hook>
+
+<Play>
+
+Tap anywhere on the island to drop Dot there. Then change the **step size**.
+
+<MetropolisWalker step={0.15} title="Tiny steps: Dot is stuck on one hill" />
+
+<Dot pose="point" say="With tiny steps I never find the other hill. Make the steps bigger and fast-forward. Too big, and almost every hop lands in the sea and gets refused!" />
+
+The bar chart below the island counts crumbs from left to right. When Dot has explored well, the bars match the blue line: the true answer.
+
+</Play>
+
+<See>
+
+**The rule Dot follows.** Pick a random hop. If the new spot is higher, go. If it is lower, go only *sometimes*: at half the height, go half the time. That one rule makes Dot spend time on each hill in proportion to its size.
+
+**The analogy:** a tourist who wanders a city, always walking toward busier streets but sometimes turning into quiet ones. Count where they spent their time and you get a map of how busy each street is.
+
+**Where it breaks:** the tourist needs a long time to find a busy area far away across a quiet park. Two hills with a gap between them trap a walker with small steps. **HMC** fixes this by giving Dot a push and letting it *slide* along the land like a skateboarder.
+
+<MetropolisWalker method="hmc" title="HMC: Dot slides with momentum and crosses between hills" />
+
+<Depth level="student">
+
+**Why the rule works.** Let <M t="p" /> be the target and <M t="q" /> a symmetric proposal. Accepting with <M t="\alpha = \min(1, p(x')/p(x))" /> gives
+
+<M display t="\begin{aligned} &p(x)\, q(x' \mid x)\, \alpha(x \to x') \\ &= q(x' \mid x) \min\big(p(x), p(x')\big), \end{aligned}" />
+
+which is symmetric in <M t="x" /> and <M t="x'" />: **detailed balance**. Summing over <M t="x" /> shows <M t="p" /> is a stationary distribution. Only the *ratio* <M t="p(x')/p(x)" /> is needed, so the unknown normalising constant cancels. That is the whole reason MCMC exists: Bayes' rule gives a posterior up to a constant you cannot compute.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Metropolis–Hastings.** From <M t="x" />, propose <M t="x' \sim q(\cdot \mid x)" /> and accept with probability
+
+<LinkedFormula
+  tex="[[accept: \alpha]] = \min\!\left(1,\ \frac{[[target: p(x')]]\; [[proposal: q(x \mid x')]]}{p(x)\; q(x' \mid x)}\right)"
+  links={{ accept: { c: 2, label: "α: acceptance probability (green rate)" }, target: { c: 1, label: "p: the landscape (only ratios needed)" }, proposal: { c: 4, label: "q: the proposed hop (dashed arrow)" } }}
+/>
+
+otherwise stay at <M t="x" />. The visited points are (correlated) **samples**: averages over them converge to averages under <M t="p" />.
+
+<MetropolisWalker target="banana" step={0.4} title="Hover a symbol to see its part" />
+
+<Depth level="student">
+
+**Hamiltonian Monte Carlo** treats <M t="U(x) = -\log p(x)" /> as height and adds a momentum <M t="v \sim \mathcal N(0, I)" />. It glides along <M t="H(x, v) = U(x) + \tfrac12 |v|^2" /> with the **leapfrog** integrator (step <M t="\varepsilon" />, <M t="L" /> steps), then accepts with <M t="\min(1, e^{H_0 - H_1})" />. Leapfrog nearly conserves <M t="H" />, so long glides are usually accepted, and they travel far.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Convergence.** If the chain is irreducible and aperiodic with stationary <M t="p" />, then for <M t="p" />-almost every start, <M t="\|P^n(x, \cdot) - p\|_{TV} \to 0" /> and ergodic averages obey a law of large numbers. Geometric ergodicity adds a Markov-chain CLT: <M t="\sqrt n(\bar f_n - \mathbb E_p f) \Rightarrow \mathcal N(0, \sigma^2_f)" /> with <M t="\sigma_f^2 = \mathrm{Var}_p(f)\,(1 + 2\sum_{k \ge 1} \rho_k)" />; the effective sample size is <M t="n/(1 + 2\sum \rho_k)" />. Mixing time is governed by the spectral gap; for multimodal targets the gap is exponentially small in the barrier height, which is why the two-hill walker gets stuck.
+
+**Scaling.** For random-walk Metropolis on product targets in dimension <M t="d" />, the optimal proposal scale is <M t="\propto d^{-1/2}" />, with asymptotic acceptance 0.234 (Roberts, Gelman & Gilks 1997), and mixing takes <M t="O(d)" /> steps. MALA needs <M t="O(d^{1/3})" /> and HMC <M t="O(d^{1/4})" /> (Beskos et al. 2013), at the price of gradients. Leapfrog is symplectic and time-reversible, so it preserves volume and the MH correction makes HMC exact; its energy error is <M t="O(\varepsilon^2)" />.
+
+**Practice and open problems.** Modern samplers (NUTS in Stan and PyMC) tune <M t="\varepsilon" /> and <M t="L" /> automatically and report <M t="\hat R" /> and ESS diagnostics; no diagnostic can prove convergence, only detect failure. Multimodality remains hard: tempering, sequential Monte Carlo and, recently, diffusion- and flow-based samplers attack it. Variational inference trades MCMC's asymptotic exactness for speed.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Dot uses giant steps on the two hills. What will the acceptance rate look like?" choices={["Close to 100%", "About 50%", "Very low: most hops land in the sea"]} answer={2} hint="A random giant hop usually lands far from both hills, where the land is almost flat at sea level." explain="Most giant hops land where $p$ is tiny, so $p(x')/p(x)$ is near 0 and they are refused. Dot stays put a lot." />
+
+<MetropolisWalker step={0.15} task={{ prompt: "Get Dot to cross the middle between the two hills at least 3 times (try bigger steps, or HMC).", on: "crossings", atLeast: 3 }} />
+
+<Exercise kind="number" prompt="Dot stands where the height is $p(x) = 0.2$. The proposed spot has $p(x') = 0.05$. With a symmetric proposal, what is the chance the hop is accepted? (decimal)" answer={0.25} tolerance={0.001} hint="$\alpha = \min(1, p(x')/p(x))$." explain="$0.05 / 0.2 = 0.25$: a quarter of such downhill hops are taken." />
+
+<Exercise kind="number" prompt="Two states with target $p(A) = 0.25$, $p(B) = 0.75$. The proposal always suggests the other state. What is the probability of moving from B to A in one step? (decimal)" answer={0.3333} tolerance={0.002} hint="Accept with $\min(1, p(A)/p(B))$." explain="$\min(1, 0.25/0.75) = 1/3$. Check detailed balance: $0.25 \times 1 = 0.75 \times \tfrac13$." />
+
+<MetropolisWalker target="ridge" task={{ prompt: "On the narrow ridge, collect enough samples that their mean lands within 0.15 of the true mean.", on: "meanErr", atMost: 0.15 }} />
+
+</Try>

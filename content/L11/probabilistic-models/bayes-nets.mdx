@@ -1,0 +1,120 @@
+---
+id: bayes-nets
+title: "Bayesian Networks"
+level: L11
+topic: probabilistic-models
+summary: "Draw arrows from causes to effects, give each arrow a small table of chances, and the network can reason in every direction: from rain to lateness, and from lateness back to rain."
+prerequisites: [conditional-bayes, graphs]
+next: [bayes-net-inference, hmm]
+tags: [ai, probability, graphs]
+depth: [intuition, student, rigorous]
+sources:
+  - "Judea Pearl, Reverend Bayes on inference engines: a distributed hierarchical approach, AAAI-82 (https://cdn.aaai.org/AAAI/1982/AAAI82-032.pdf)"
+  - "Judea Pearl, Probabilistic Reasoning in Intelligent Systems (Morgan Kaufmann, 1988), ch. 3–4"
+  - "Daphne Koller & Nir Friedman, Probabilistic Graphical Models (MIT Press, 2009), ch. 3 (d-separation) and ch. 10–11 (belief propagation)"
+  - "Kschischang, Frey & Loeliger, Factor graphs and the sum-product algorithm, IEEE Trans. Inf. Theory 47(2), 2001"
+  - "Wikipedia: Bayesian network (https://en.wikipedia.org/wiki/Bayesian_network)"
+realWorld: "Bayesian networks sit inside medical diagnosis aids, spam and fraud filters, fault finders for printers, cars and spacecraft, and the error-correcting decoders in your phone (turbo and LDPC codes run belief propagation on a network of bits)."
+---
+
+<Hook>
+
+<Dot pose="think" say="I was late for school today. Was it the rain? Did I oversleep? Watch what happens when you tell the network what you saw." />
+
+<BeliefNetwork evidence={{ late: 1 }} title="Dot was late. Now tap 'Wet shoes'." />
+
+Each circle is a question with a yes-or-no answer. The orange level is how sure we are that the answer is yes. Tap **Wet shoes** to say "yes, Dot's shoes were wet", and watch pink signals run along the arrows.
+
+</Hook>
+
+<Play>
+
+Your turn to be the detective. Tap any circle once for **yes**, twice for **no**, three times to forget it.
+
+<BeliefNetwork title="Tap to say what you saw" />
+
+<Dot pose="point" say="Try this: say Dot was late. Then say the shoes were dry. Which cause gets more likely now?" />
+
+The arrows point from a **cause** to an **effect**. Rain makes the bus late. Being late makes the teacher frown. But news flows both ways: seeing a frown makes "late" more likely, which makes "rain" more likely too.
+
+</Play>
+
+<See>
+
+**Explaining away.** Clamp **Late = yes**. Both causes rise: rain to 47%, oversleeping to 50%. Now clamp **Wet shoes = yes**. Rain jumps to 88%, and oversleeping *drops* to 37%. Nothing connects shoes to sleep directly. Rain simply became a good enough excuse.
+
+<BeliefNetwork evidence={{ late: 1, shoes: 1 }} showExact title="Late and wet shoes: rain explains it away" />
+
+**The analogy:** a newsroom. Every node is a reporter who only talks to the reporters it is wired to. When one hears news, it tells its neighbours; they update and pass it on. After a few rounds everyone agrees.
+
+**Where it breaks:** real reporters can gossip in circles and amplify rumours. On a network with a loop that is exactly what happens: the messages count some news twice. Add the loop below and watch the yellow ticks (the exact answer) split from the orange levels.
+
+<BeliefNetwork evidence={{ late: 1, shoes: 1 }} loopToggle showExact title="Break it: add a loop and the gossip double-counts" />
+
+<Depth level="student">
+
+**Why so few numbers?** Six yes/no questions have <M t="2^6 = 64" /> possible worlds, so a full table of chances needs 63 numbers. The network needs only one small table per node, one row per setting of its parents:
+
+<M display t="1 + 1 + 2 + 2 + 4 + 2 = 12." />
+
+A node with <M t="k" /> binary parents needs <M t="2^k" /> numbers. The saving is the whole point: big systems become a pile of small, local tables that a person can actually fill in.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+A **Bayesian network** is a directed graph with no cycles plus one conditional table per node. It promises that the chance of a whole world is the product of the local tables:
+
+<LinkedFormula
+  tex="P(x_1,\dots,x_n) = \prod_{i=1}^{n} P\big(x_i \mid [[edge: \mathrm{pa}(x_i)]]\big)"
+  links={{ edge: { c: 1, label: "pa(xᵢ): the parents, where the arrows come from" } }}
+/>
+
+Clamping evidence and asking for the new chance of each node is **inference**. Here it is done by **belief propagation**: nodes trade messages along the edges until the beliefs stop moving.
+
+<LinkedFormula
+  tex="[[belief: b(x)]] \propto \prod_{f \ni x} [[msg: m_{f \to x}(x)]]"
+  links={{ belief: { c: 5, label: "b(x): the orange level in each node" }, msg: { c: 4, label: "messages: the pink pulses on the edges" } }}
+/>
+
+<BeliefNetwork evidence={{ frown: 1 }} showExact title="Hover a symbol to see its part" />
+
+<Depth level="student">
+
+**The messages.** Turn every table into a *factor* <M t="f" /> over its node and parents. A variable tells a factor what every *other* factor told it, and a factor tells a variable what it believes after summing out everyone else:
+
+<M display t="m_{x \to f}(x) = \prod_{g \ni x,\ g \ne f} m_{g \to x}(x)" />
+
+<M display t="\begin{aligned} &m_{f \to x}(x) \\ &= \sum_{\mathbf{y} \setminus x} f(\mathbf{y}) \prod_{y \in \mathbf{y},\ y \ne x} m_{y \to f}(y) \end{aligned}" />
+
+Evidence is a factor that is 1 at the observed value and 0 elsewhere. The visual runs exactly these updates, all edges at once ("flooding"), one round per pulse.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Semantics.** A DAG <M t="G" /> and CPDs define <M t="P" /> by the factorisation above; equivalently <M t="P" /> satisfies the *local Markov property*: each <M t="X_i" /> is independent of its non-descendants given <M t="\mathrm{pa}(X_i)" />. The global independencies are read off by **d-separation**: a path is blocked by an observed chain or fork node, or by a collider (<M t="A \to C \leftarrow B" />) when neither <M t="C" /> nor any descendant is observed. Explaining away is the collider case: Bus and Overslept are marginally independent, but dependent given Late. d-separation is sound and complete for the class of distributions factorising over <M t="G" /> (Geiger, Verma & Pearl 1990), and Markov-equivalent DAGs share a skeleton and v-structures, so arrows are not, by themselves, causal claims.
+
+**Exactness of sum-product.** On a factor graph that is a tree (here: the network is a polytree), each message is computed once from its subtree and the beliefs equal the exact marginals after at most diameter-many flooding rounds; total work is linear in the number of edges times the largest factor table. On graphs with cycles, *loopy* BP is a fixed-point iteration; its fixed points are the stationary points of the Bethe free energy (Yedidia, Freeman & Weiss 2005). It need not converge, and when it does it can be over-confident, as the loop above shows. It works remarkably well in LDPC and turbo decoding, where loops are long. Exact inference in general networks is #P-hard (Cooper 1990), and even approximating posteriors to within a constant is NP-hard (Dagum & Luby 1993): structure (small treewidth) is what makes it cheap.
+
+**Today.** Hand-built networks remain common in diagnosis, reliability and risk; learned deep models dominate perception. Bayesian networks returned as the language of *causal* models (structural causal models, do-calculus), and probabilistic programming languages compile models like this one automatically.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Dot was late, and the teacher frowned. You now learn the **bus was on time**. What happens to the chance Dot overslept?" choices={["It goes down", "It stays the same", "It goes up"]} answer={2} hint="If the bus is ruled out, what other cause is left to explain the lateness?" explain="With the bus ruled out, oversleeping must carry the explanation: it jumps to 80%. The opposite of explaining away." />
+
+<BeliefNetwork task={{ prompt: "Without clamping 'Overslept' itself, make Dot's chance of oversleeping go above 55%.", on: "slept", atLeast: 0.55 }} />
+
+<Exercise kind="number" prompt="Before anyone sees anything, what is the chance the bus is late? It rains 30% of mornings; the bus is late 60% of rainy mornings and 10% of dry ones. (decimal)" answer={0.25} tolerance={0.001} hint="Add the two ways: rain and late bus, or no rain and late bus." explain="$0.3 \times 0.6 + 0.7 \times 0.1 = 0.18 + 0.07 = 0.25$." />
+
+<Exercise kind="number" prompt="A network has 10 yes/no nodes. Each node has at most 2 parents. What is the largest number of table entries it can need?" answer={40} hint="A node with $k$ yes/no parents needs $2^k$ numbers." explain="At most $2^2 = 4$ numbers per node, so $10 \times 4 = 40$, compared with $2^{10} - 1 = 1023$ for the full joint table." />
+
+<BeliefNetwork loopToggle showExact task={{ prompt: "Break it: add the loop, then find evidence that makes belief propagation miss the exact answer by at least 2%.", on: "error", atLeast: 0.02 }} />
+
+</Try>

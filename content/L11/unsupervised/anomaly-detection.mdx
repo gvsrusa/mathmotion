@@ -1,0 +1,100 @@
+---
+id: anomaly-detection
+title: "Anomaly Detection"
+level: L11
+topic: unsupervised
+summary: "Find the odd one out without ever being told what 'odd' looks like: either ask how crowded a point's neighbourhood is, or count how few random cuts it takes to fence it in alone."
+prerequisites: [density-estimation]
+next: [generative-overview, calibration-uncertainty]
+tags: [ai, unsupervised, statistics]
+depth: [intuition, student, rigorous]
+sources:
+  - "Fei Tony Liu, Kai Ming Ting & Zhi-Hua Zhou, Isolation forest, IEEE ICDM 2008 (https://doi.org/10.1109/ICDM.2008.17)"
+  - "Fei Tony Liu, Kai Ming Ting & Zhi-Hua Zhou, Isolation-based anomaly detection, ACM TKDD 6(1), 2012"
+  - "Markus M. Breunig, Hans-Peter Kriegel, Raymond T. Ng & Jörg Sander, LOF: identifying density-based local outliers, ACM SIGMOD 2000"
+  - "Bernhard Schölkopf et al., Estimating the support of a high-dimensional distribution, Neural Computation 13(7), 2001 (one-class SVM)"
+  - "Varun Chandola, Arindam Banerjee & Vipin Kumar, Anomaly detection: a survey, ACM Computing Surveys 41(3), 2009"
+  - "Wikipedia: Isolation forest (https://en.wikipedia.org/wiki/Isolation_forest)"
+realWorld: "Banks flag strange card payments in milliseconds, factories catch a machine that is about to fail from its vibration, security teams spot a hacked account logging in from a new place, and space agencies watch telemetry for glitches. Most of these have very few labelled examples of 'bad', so they learn what 'normal' looks like instead."
+---
+
+<Hook>
+
+<Dot pose="think" say="Sixty kids in a crowd and one stranger far away. If you build random fences, who gets fenced in alone first? Press chop!" />
+
+<IsolationForestPlay title="Press chop until the stranger is alone" />
+
+Each chop is a random straight fence. We keep only the patch where our target stands. The stranger, far from everyone, ends up alone after just a few chops. A kid in the middle of the crowd needs many more.
+
+</Hook>
+
+<Play>
+
+Drag the red stranger around. Tap any blue dot to make it the target instead, and chop again.
+
+<IsolationForestPlay heat title="Drag the stranger: the map shows how quickly each spot gets fenced in" />
+
+<Dot pose="point" say="Orange ground means 'fenced in fast', so anything there is odd. Blue ground means 'deep in the crowd'. Try dragging the stranger into the crowd!" />
+
+</Play>
+
+<See>
+
+**Few chops = strange.** One random tree is luck. So we grow 100 random trees, each from a random handful of points, and average how many chops each point needs. Strangers need few on almost every tree. That average turns into a score from 0 to 1.
+
+**The analogy:** playing "20 questions" about a person in a school. "Is it the only kid with a purple coat?" picks out the odd one in a question or two. A typical kid needs many questions.
+
+**Where it breaks:** odd things that travel in a gang. When the stranger brings friends, the chops have to split the gang too, and the stranger's score drops. This is called **masking**.
+
+<IsolationForestPlay heat title="Break it: press 'stranger brings friends' and watch the score fall" />
+
+<Depth level="student">
+
+**Two families of detectors.** *Density* methods estimate <M t="\hat f(x)" /> (for example with the KDE from the previous lesson) and flag points with <M t="\hat f(x) < \tau" />. *Isolation* methods never estimate a density: a point is anomalous if random splits separate it quickly. The heat map is the isolation score of every spot on the playground.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Isolation forest.** Build trees by picking a random feature and a random split between the current minimum and maximum, until each point is alone (or a depth limit is hit). For a point <M t="x" /> with average path length <M t="E[h(x)]" /> over the forest, built from subsamples of size <M t="\psi" />:
+
+<LinkedFormula
+  tex="\begin{aligned} [[score: s(x)]] &= 2^{-[[path: E[h(x)]]] / c(\psi)} \\ c(\psi) &= 2H(\psi - 1) - \frac{2(\psi - 1)}{\psi} \end{aligned}"
+  links={{ score: { c: 5, label: "s(x): anomaly score (orange map, stranger's label)" }, path: { c: 3, label: "E[h(x)]: average number of chops" } }}
+/>
+
+<IsolationForestPlay heat title="Hover a symbol to see its part" />
+
+Here <M t="H(i) \approx \ln i + 0.5772" /> is a harmonic number, and <M t="c(\psi)" /> is the average path length of an unsuccessful search in a random binary search tree, so <M t="s \approx 0.5" /> is typical, <M t="s \to 1" /> is anomalous, and <M t="s \ll 0.5" /> is deep inside the data.
+
+<Depth level="student">
+
+**Reading the score.** If <M t="E[h(x)] = c(\psi)" />, then <M t="s = 2^{-1} = 0.5" />. If a point is isolated in half the usual number of cuts, <M t="s = 2^{-1/2} \approx 0.71" />. In the visual (<M t="\psi = 61" />, <M t="c \approx 7.4" />) the stranger at its start needs about 2.7 chops on average and scores about 0.77.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Why it works and what it costs.** A uniform random split lands between an isolated point and its nearest neighbour with probability proportional to that gap, so points in sparse regions reach a leaf in <M t="O(1)" /> expected depth while points in dense regions need <M t="O(\log \psi)" />. Training is <M t="O(t\,\psi \log \psi)" /> for <M t="t" /> trees, scoring <M t="O(t \log \psi)" /> per point, independent of <M t="n" />; subsampling (<M t="\psi = 256" /> by default) is a feature, since it reduces masking and swamping. Axis-parallel splits leave the "cross-shaped" artefacts visible in the heat map; Extended Isolation Forest (Hariri et al. 2021) uses random hyperplanes to remove them.
+
+**The wider picture.** Anomaly detection is ill-posed without assumptions: an anomaly is whatever the reference model calls improbable. Density-level-set estimation (<M t="\{x : f(x) < \tau\}" />) has minimax theory but suffers the curse of dimension; LOF compares local densities to neighbours'; one-class SVMs and Deep SVDD learn a boundary around normal data; reconstruction error of an autoencoder is a common deep baseline. In high dimensions, irrelevant features dilute every distance and density, and there are no universally consistent detectors without labels. Evaluation is itself hard: with 0.1% positives, report precision–recall, not accuracy. Out-of-distribution detection for deep networks is an active research area, and likelihoods of deep generative models are known to rank some unseen datasets as *more* likely than the training data (Nalisnick et al. 2019).
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="The stranger brings five friends who stand right next to it. What happens to the stranger's anomaly score?" choices={["It goes up", "It goes down", "It stays exactly the same"]} answer={1} hint="Now the fences must also split the stranger from its friends." explain="More chops are needed to isolate it from its gang, so $E[h]$ grows and the score falls (masking): from about 0.77 to about 0.61 here." />
+
+<IsolationForestPlay task={{ prompt: "Drag the stranger into the crowd until its anomaly score drops below 0.5.", on: "score", atMost: 0.5 }} />
+
+<Exercise kind="number" prompt="A forest uses subsamples of $\psi = 256$, so $c(\psi) \approx 10.24$. A point's average path length is 3.4. What is its anomaly score? (two decimals)" answer={0.79} tolerance={0.01} hint="$s = 2^{-3.4/10.24}$." explain="$3.4 / 10.24 \approx 0.332$ and $2^{-0.332} \approx 0.79$: quite anomalous." />
+
+<Exercise kind="number" prompt="What score does a point get if its average path length equals $c(\psi)$ exactly?" answer={0.5} tolerance={0.001} hint="$2^{-1}$." explain="$s = 2^{-c/c} = 2^{-1} = 0.5$: perfectly typical." />
+
+<IsolationForestPlay task={{ prompt: "Target a crowd member and chop until it is alone. Find one that takes at least 7 chops.", on: "cuts", atLeast: 7 }} />
+
+</Try>
