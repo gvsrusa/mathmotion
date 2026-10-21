@@ -1,0 +1,106 @@
+---
+id: loss-functions
+title: "Loss Functions"
+level: L11
+topic: ml-foundations
+summary: "A loss is a pain meter for mistakes. Pick a different meter and the same data teaches a different model: squared loss panics over one wild point, absolute loss shrugs, Huber does a bit of both."
+prerequisites: [supervised-setup, loss-surfaces]
+next: [train-test-split, logistic-regression, svm]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Carl Friedrich Gauss, Theoria Motus Corporum Coelestium (1809), least squares from Gaussian errors"
+  - "Peter J. Huber, Robust Estimation of a Location Parameter, Annals of Mathematical Statistics 35(1), 73–101 (1964) (https://doi.org/10.1214/aoms/1177703732)"
+  - "Peter L. Bartlett, Michael I. Jordan & Jon D. McAuliffe, Convexity, Classification, and Risk Bounds, JASA 101(473), 138–156 (2006)"
+  - "Corinna Cortes & Vladimir Vapnik, Support-Vector Networks, Machine Learning 20, 273–297 (1995) (hinge loss)"
+  - "Ross Girshick, Fast R-CNN, ICCV (2015) (smooth-L1 / Huber box loss) (https://arxiv.org/abs/1504.08083)"
+  - "Trevor Hastie, Robert Tibshirani & Jerome Friedman, The Elements of Statistical Learning, 2nd ed., §2.4 & §10.6 (Springer, 2009)"
+realWorld: "Every trained model is the answer to 'which mistakes hurt most?'. Language models minimise log-loss (cross-entropy) on the next word; image generators minimise squared error on noise; self-driving box detectors use Huber so one bad label cannot yank the whole model; delivery-time apps use absolute error because a few hour-long outliers should not distort everyone's estimate."
+---
+
+<Hook>
+
+<Dot pose="think" say="Two bakers guess cake weights. Baker A is off by 1 gram on all 10 cakes. Baker B is perfect on 9 cakes and off by 10 grams on one. Who is the better baker?" />
+
+<LossShapes title="Drag the troublemaker" outlier={4.5} />
+
+Each dot pulls the line with a spring. Drag the **orange** dot up high. The **blue** line (squared loss) gets dragged along; the **green** one (absolute loss) barely moves. Same data, different idea of "how bad is a miss".
+
+</Hook>
+
+<Play>
+
+A **residual** is how far a guess misses: <M t="r = y - \hat y" />. Slide it and watch three pain meters.
+
+<LossShapes tug={false} value={2} title="Three pain meters for one miss" />
+
+<Dot pose="point" say="At r = 3: squared says 9, absolute says 3. Squared loss hates big misses far more than small ones." />
+
+Back to the bakers. Absolute loss: both total 10 grams, a tie. Squared loss: A totals 10, B totals 100. Squared loss says A is better: one big miss is a disaster.
+
+</Play>
+
+<See>
+
+**Analogy:** a loss is a pain meter, and its slope is how hard each point pulls the line. Under squared loss the pull grows with distance, so a far point pulls hardest. Under absolute loss every point pulls equally hard. **Huber** pulls like squared for small misses and like absolute for big ones (past <M t="\delta" />).
+
+Where it breaks: pain is not a law of nature. *You* choose the meter, and it should match what a mistake really costs, which is often lopsided. Missing a tumour is worse than a false alarm.
+
+<Depth level="student">
+
+**Mean versus median.** Predict one constant <M t="c" /> for data <M t="y_1,\dots,y_n" />. Squared loss: <M t="\tfrac{d}{dc}\sum (y_i-c)^2 = -2\sum(y_i - c) = 0" /> gives <M t="c = \bar y" />, the **mean**. Absolute loss: the slope of <M t="\sum |y_i - c|" /> is (number of points below <M t="c" />) minus (number above), zero at the **median**. For 1, 2, 9 the mean is 4 and the median is 2: the 9 pulls the mean but not the median.
+
+</Depth>
+
+For yes/no answers the miss is a **margin** <M t="m = y\cdot f(x)" /> with <M t="y = \pm 1" />: positive means the right side of the boundary, and big means confident.
+
+<LossShapes mode="classification" title="Losses for yes/no answers" />
+
+The 0-1 loss (right or wrong) is flat, so it gives no hint which way to move. **Hinge** (SVMs) and **log-loss** (logistic regression, every modern neural classifier) are smooth stand-ins. They keep pushing until the answer is right *and* confident.
+
+</See>
+
+<NameIt>
+
+**Empirical risk.** Training means choosing <M t="f" /> to make the average loss small:
+
+<LinkedFormula
+  tex="\begin{aligned} \hat R(f) &= \frac{1}{n}\sum_{i=1}^{n} \ell\big([[r: y_i - f(x_i)]]\big) \\ \ell(r) &= [[mse: r^2]] \ \text{or}\ [[mae: |r|]] \ \text{or}\ [[huber: H_\delta(r)]] \end{aligned}"
+  links={{ r: { c: 5, label: "r — the residual (orange marker)" }, mse: { c: 1, label: "squared loss (blue)" }, mae: { c: 2, label: "absolute loss (green)" }, huber: { c: 4, label: "Huber loss (pink)" } }}
+/>
+
+<LossShapes outlier={10} title="Hover a symbol to see its part" />
+
+Huber's loss is <M t="H_\delta(r) = \tfrac12 r^2" /> when <M t="|r| \le \delta" />, and <M t="\delta\,(|r| - \tfrac12\delta)" /> beyond. For classification: hinge <M t="\max(0, 1-m)" /> and log-loss <M t="\ln(1+e^{-m})" />.
+
+<Depth level="student">
+
+**Each loss is a noise model.** If <M t="y = f(x) + \varepsilon" /> with Gaussian <M t="\varepsilon" />, maximising the likelihood is the same as minimising squared loss: <M t="-\ln p(y\mid x) = \tfrac{(y-f)^2}{2\sigma^2} + \text{const}" />. Laplace noise <M t="p \propto e^{-|\varepsilon|/b}" /> gives absolute loss. A Bernoulli label with <M t="P(y=1\mid x) = \sigma(f(x))" /> gives log-loss, also called **cross-entropy**. Choosing a loss means assuming something about the noise.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Robustness.** Write an M-estimator as <M t="\sum_i \psi(y_i - \theta) = 0" /> with <M t="\psi = \ell'" />. Its influence function is proportional to <M t="\psi" />, so squared loss (<M t="\psi(r) = 2r" />) has unbounded influence and breakdown point <M t="0" />: one outlier can move it arbitrarily far. The median has breakdown point <M t="1/2" />. Huber (1964) showed that his loss is the minimax-variance M-estimator of location under <M t="\varepsilon" />-contaminated Gaussian models <M t="(1-\varepsilon)\Phi + \varepsilon H" />, with <M t="\delta" /> set by <M t="\varepsilon" />. Huber is convex and <M t="C^1" />, and IRLS with weights <M t="\min(1, \delta/|r|)" /> converges to its minimiser (that is how the pink line is fitted). The absolute-loss line is computed exactly: an optimum of the linear program sits at a vertex, a line through two data points.
+
+**Surrogates for 0-1 loss.** The 0-1 risk is non-convex and NP-hard to minimise over half-spaces in the agnostic case. A convex margin loss <M t="\phi" /> is **classification-calibrated** iff it is differentiable at 0 with <M t="\phi'(0) < 0" /> (Bartlett, Jordan & McAuliffe 2006). Then there is a function <M t="\psi" /> with <M t="\psi\big(R_{0\text{-}1}(f) - R^*_{0\text{-}1}\big) \le R_\phi(f) - R^*_\phi" />, so driving the surrogate risk to its optimum drives the 0-1 risk to Bayes. Hinge gives <M t="\psi(\theta) = |\theta|" />. Log-loss is in addition a **strictly proper scoring rule**: its population minimiser is the true conditional probability, which is why log-loss models can be calibrated and hinge models cannot.
+
+**Modern practice.** Cross-entropy trains essentially every classifier and every language model. Squared error on predicted noise trains diffusion models. Smooth-L1 (Huber with <M t="\delta = 1" />) is standard for bounding-box regression and was used in DQN. Hinge loss is now mostly of historical and theoretical interest outside SVMs.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: one data point moves very, very far away. Which fitted line moves the most?" choices={["The squared-loss line", "The absolute-loss line", "The Huber line", "They all move the same"]} answer={0} hint="Which loss gets angrier the further away a point is?" explain="Under squared loss a point's pull, $2r$, grows with its distance, so one far point dominates. Absolute loss caps every pull at 1, and Huber caps it at $\delta$." />
+
+<LossShapes tug title="Make it pull" task={{ on: "pull", prompt: "Drag the troublemaker **up** until the squared-loss line's slope is at least **0.5** steeper than the absolute-loss line's.", atLeast: 0.5 }} />
+
+<Exercise kind="number" prompt="Baker B is perfect on 9 cakes and off by 10 g on one. What is B's **mean squared error** over the 10 cakes (in g²)?" answer={10} tolerance={0.001} hint="Add up the squared misses, then divide by 10." explain="$(9 \cdot 0 + 10^2)/10 = 10$. Baker A has $(10 \cdot 1^2)/10 = 1$, so squared loss calls A ten times better, while absolute loss calls it a tie." />
+
+<Exercise kind="number" prompt="Huber loss with $\delta = 1$: what is the loss for a residual $r = 3$?" answer={2.5} tolerance={0.001} hint="$|r| > \delta$, so use $\delta(|r| - \tfrac12\delta)$." explain="$1 \cdot (3 - 0.5) = 2.5$, compared with $9$ for squared loss and $3$ for absolute loss." />
+
+<Exercise kind="number" prompt="You must predict one number $c$ for the data 1, 2, 9. Which $c$ makes the **total squared error** smallest?" answer={4} tolerance={0.001} hint="Squared loss is minimised by the mean." explain="The mean is $(1+2+9)/3 = 4$. Absolute loss would pick the median, 2, which is not dragged by the 9." />
+
+</Try>

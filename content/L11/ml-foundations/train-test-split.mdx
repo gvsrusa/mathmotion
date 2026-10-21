@@ -1,0 +1,110 @@
+---
+id: train-test-split
+title: "Train, Validation & Test"
+level: L11
+topic: ml-foundations
+summary: "Shuffle the deck, deal three piles, and keep the test pile sealed. Then break it: let the test cards leak into training and watch a mediocre model score a perfect, fake 100%."
+prerequisites: [supervised-setup]
+next: [cross-validation, bias-variance, metrics-classification, evals-benchmarks]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Shachar Kaufman, Saharon Rosset & Claudia Perlich, Leakage in Data Mining: Formulation, Detection, and Avoidance, KDD (2011) (https://doi.org/10.1145/2020408.2020496)"
+  - "Sayash Kapoor & Arvind Narayanan, Leakage and the Reproducibility Crisis in Machine-Learning-Based Science, Patterns 4(9) (2023) (https://arxiv.org/abs/2207.07048)"
+  - "Cynthia Dwork, Vitaly Feldman, Moritz Hardt, Toniann Pitassi, Omer Reingold & Aaron Roth, The Reusable Holdout: Preserving Validity in Adaptive Data Analysis, Science 349(6248), 636–638 (2015)"
+  - "Benjamin Recht, Rebecca Roelofs, Ludwig Schmidt & Vaishaal Shankar, Do ImageNet Classifiers Generalize to ImageNet?, ICML (2019) (https://arxiv.org/abs/1902.10811)"
+  - "Wassily Hoeffding, Probability Inequalities for Sums of Bounded Random Variables, JASA 58(301), 13–30 (1963)"
+  - "Trevor Hastie, Robert Tibshirani & Jerome Friedman, The Elements of Statistical Learning, 2nd ed., §7.2 (Springer, 2009)"
+realWorld: "A medical-imaging model once looked brilliant because scans from the same patient sat in both the training and test sets, so it recognised patients instead of diseases. Kaggle hides a private test set for exactly this reason, and AI labs now check whether benchmark questions leaked into a language model's training data before trusting its score."
+---
+
+<Hook>
+
+<Dot pose="think" say="A student scores 100% on the exam because the teacher handed out the exact exam as homework. Did the student learn anything?" />
+
+<SplitShuffle title="Deal the deck" scatter={false} />
+
+Press **Shuffle & deal**. The cards fly into three piles: one to learn from, one to practise on, and a **sealed** envelope for the final exam.
+
+</Hook>
+
+<Play>
+
+Each card is one example: a ○ or a △ with a position. The model looks at the training cards and guesses each new card from its **k** nearest neighbours.
+
+<SplitShuffle title="Pick k, then open the envelope once" />
+
+<Dot pose="point" say="With k = 1 the model copies its training cards, so training scores 100%. Watch the validation score instead as you change k." />
+
+Pick the k with the best **validation** score. Then open the test envelope, just once. That number is your honest report.
+
+</Play>
+
+<See>
+
+**Break it.** The leak is already on here and k = 1. Open the envelope, then press **Ship it**.
+
+<SplitShuffle leak dealt k={1} title="The leak that fakes a great score" />
+
+The test score jumps to 100% because the test cards are now in the training pile and the memoriser just looks them up. Brand-new data still scores about 75%. The model did not change; only the exam became the homework.
+
+**Analogy:** validation cards are practice quizzes, and the test is the final exam in a sealed envelope. Where it breaks: an honest test still only describes the past. If tomorrow's data looks different (new users, a new camera, a new season) even a perfect split overestimates real-world accuracy.
+
+<Depth level="student">
+
+**Sneakier leaks.** Copies are the obvious case. Others are harder to spot:
+- **Preprocessing on everything:** scaling features with the mean of *all* the data, then splitting.
+- **Duplicates and groups:** the same patient, user or photo burst on both sides.
+- **Time travel:** using next month's data to predict this month.
+- **Peeking:** re-tuning after looking at the test score. The test envelope above counts every peek.
+
+The fix is always the same: split first, by group or by time if needed, and fit everything (scalers, feature choices, k) on the training side only.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The three-way split.** Learn the parameters on train, choose settings on validation, and report once on test:
+
+<LinkedFormula
+  tex="\begin{aligned} \widehat{\mathrm{err}} &= \tfrac{1}{m}\textstyle\sum_{i \in [[test: \text{test}]]} \mathbf{1}[\hat h(x_i) \ne y_i] \\ \hat h &= \text{fit on } [[train: \text{train}]], \\ k &\leftarrow \text{best on } [[val: \text{val}]] \end{aligned}"
+  links={{ train: { c: 1, label: "train — blue pile" }, val: { c: 2, label: "validation — green pile" }, test: { c: 5, label: "test — orange sealed envelope" }, leak: { c: 4, label: "leaked cards (pink)" } }}
+/>
+
+<SplitShuffle dealt k={5} title="Hover a symbol to see its pile" scatter={false} />
+
+Typical sizes are 60–80% train, 10–20% validation and 10–20% test. With little data, use **cross-validation** instead of one validation pile.
+
+<Depth level="student">
+
+**How sure is a test score?** With <M t="m" /> independent test examples and true accuracy <M t="p" />, the measured accuracy has standard error <M t="\sqrt{p(1-p)/m}" />. The 12-card test pile above, at <M t="p = 0.75" />, gives <M t="\sqrt{0.75\cdot 0.25/12} \approx 0.125" />, so ±25 points at 95%. That is why real test sets have thousands of examples.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Why the test set must be untouched.** For a hypothesis <M t="h" /> chosen *independently* of the <M t="m" /> i.i.d. test points, the indicator losses are bounded i.i.d. variables, so Hoeffding gives <M t="P\big(|\widehat{\mathrm{err}}(h) - \mathrm{err}(h)| > \varepsilon\big) \le 2e^{-2m\varepsilon^2}" />. If the test set is used to select among <M t="K" /> candidates, a union bound costs a factor <M t="K" />: <M t="\varepsilon = \sqrt{\ln(2K/\delta)/(2m)}" />. With **adaptive** reuse, where each query depends on earlier answers, a naive analysis gives no guarantee at all: an analyst can overfit a holdout with a number of queries linear in <M t="m" />. Mechanisms based on differential privacy, such as Thresholdout (Dwork et al. 2015), answer on the order of <M t="m^2" /> adaptive statistical queries with valid guarantees.
+
+**Leakage, formally.** Kaufman et al. (2011) define leakage as information in the training data or features that will not be available at prediction time, or that encodes the target through the collection process. Kapoor & Narayanan (2023) document leakage in hundreds of published ML-based studies across 17 fields. Splits must respect the dependence structure: grouped splits when samples share a source, forward-chaining splits for time series.
+
+**Benchmarks.** Repeated community reuse of a fixed test set (ImageNet, CIFAR-10) is adaptive analysis at scale. Recht et al. (2019) rebuilt fresh test sets and found accuracy drops of 3–15%, yet model *rankings* were largely preserved. For language models the main risk is **contamination**: test items appearing in web-scale pre-training data.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: you study with the exact exam questions and score 100%. What does that tell you about the *next* exam, with new questions?" choices={["You will surely get 100% again", "Almost nothing: you may just have memorised", "You will surely fail", "It proves you understand the subject"]} answer={1} hint="Did the exam test anything you had not already seen?" explain="A score on questions you have already seen measures memory, not understanding. Only unseen questions tell you how you will do next time." />
+
+<SplitShuffle leak dealt k={1} scatter={false} title="Make the score fib" task={{ on: "gap", prompt: "Keep the leak on, open the envelope and ship: get the test score to **overstate** brand-new accuracy by at least 15 points.", atLeast: 0.15 }} />
+
+<Exercise kind="number" prompt="You have 1,000 examples and split them 70% / 15% / 15%. How many examples are in the test set?" answer={150} tolerance={0.5} hint="15% of 1,000." explain="$0.15 \times 1000 = 150$ test examples, 150 for validation and 700 for training." />
+
+<Exercise kind="number" prompt="A model is 80% accurate on 100 independent test examples. What is the standard error of that accuracy? (decimal)" answer={0.04} tolerance={0.001} hint="$\sqrt{p(1-p)/m}$ with $p = 0.8$ and $m = 100$." explain="$\sqrt{0.8 \cdot 0.2 / 100} = \sqrt{0.0016} = 0.04$, so roughly 80% ± 8 points at 95% confidence." />
+
+<Exercise kind="choice" prompt="Which of these is **leakage**?" choices={["Shuffling before splitting", "Standardising features with the mean of the whole dataset, then splitting", "Choosing k on the validation set", "Using a bigger training set"]} answer={1} hint="Which step lets the test examples influence training?" explain="Computing the mean over all rows lets test rows shape the features the model trains on. Fit the scaler on the training rows only, then apply it to validation and test." />
+
+</Try>

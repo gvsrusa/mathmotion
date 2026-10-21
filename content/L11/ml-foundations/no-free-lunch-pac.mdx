@@ -1,0 +1,100 @@
+---
+id: no-free-lunch-pac
+title: "PAC Learning, VC Dimension & No Free Lunch"
+level: L11
+topic: ml-foundations
+summary: "Can a straight line draw every possible answer for 3 dots? For 4? Play the shattering game, discover the VC dimension, and see why learning from examples is possible at all, and why no learner wins everywhere."
+prerequisites: [bias-variance, permutations-combinations]
+next: [svm, decision-trees, kernel-trick]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Leslie G. Valiant, A Theory of the Learnable, Communications of the ACM 27(11), 1134–1142 (1984)"
+  - "Vladimir N. Vapnik & Alexey Ya. Chervonenkis, On the Uniform Convergence of Relative Frequencies of Events to Their Probabilities, Theory of Probability & Its Applications 16(2), 264–280 (1971)"
+  - "Anselm Blumer, Andrzej Ehrenfeucht, David Haussler & Manfred K. Warmuth, Learnability and the Vapnik–Chervonenkis Dimension, JACM 36(4), 929–965 (1989)"
+  - "David H. Wolpert, The Lack of A Priori Distinctions Between Learning Algorithms, Neural Computation 8(7), 1341–1390 (1996)"
+  - "Shai Shalev-Shwartz & Shai Ben-David, Understanding Machine Learning: From Theory to Algorithms, ch. 2–6 (Cambridge, 2014) (https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/)"
+  - "Chiyuan Zhang, Samy Bengio, Moritz Hardt, Benjamin Recht & Oriol Vinyals, Understanding Deep Learning Requires Rethinking Generalization, ICLR (2017) (https://arxiv.org/abs/1611.03530)"
+  - "Gintare Karolina Dziugaite & Daniel M. Roy, Computing Nonvacuous Generalization Bounds for Deep (Stochastic) Neural Networks, UAI (2017) (https://arxiv.org/abs/1703.11008)"
+realWorld: "These ideas tell engineers how much data a model family needs before its test score means anything, and remind them that every successful model bakes in assumptions about the world (smoothness, locality, translation invariance in images). There is no universal best algorithm, only good matches between assumptions and data."
+---
+
+<Hook>
+
+<Dot pose="think" say="Colour some dots + or −. Can a straight line always split the pluses from the minuses, whatever colouring you pick?" />
+
+<ShatterGame picker={false} title="Can a line draw every answer?" />
+
+The learner tries **every** way to colour the 3 dots. A green thumbnail means it found a line; a red ✗ means no line can do it. Drag the dots, or click the board to add a fourth.
+
+</Hook>
+
+<Play>
+
+Add a 4th point and move the points around. Then switch the learner to **Rectangle** (pluses inside, minuses outside).
+
+<ShatterGame title="The shattering game" />
+
+<Dot pose="point" say="A line never manages all 16 colourings of 4 points. Try a square: the two diagonal colourings fail. But a rectangle can do all 16 if you make a diamond!" />
+
+If the learner can do **every** colouring of some set of points, it **shatters** them.
+
+</Play>
+
+<See>
+
+The **VC dimension** is the largest number of points a learner can shatter. For lines it is 3, for rectangles 4. It measures how many answers a learner can draw, which is its capacity.
+
+<ShatterGame points={[[0.2, 0.2], [0.8, 0.2], [0.8, 0.8], [0.2, 0.8]]} title="Why 4 is too many for a line" />
+
+Why it matters: a learner that can draw *every* answer learns nothing from examples, since anything is possible. A learner that can't is forced to generalise.
+
+**No free lunch.** Suppose all rules were equally likely. Then for the points you haven't seen, every colouring is still possible, so no learner can beat a coin flip there. Learning works only because real data has patterns that match the learner's built-in assumptions. **Analogy:** guess the next number in 2, 4, 6. You say 8, but the rule could just as well give 42. Where it breaks: the real world isn't "all rules equally likely". It is full of smooth, simple patterns, which is why learning works.
+
+</See>
+
+<NameIt>
+
+**Shattering and VC dimension.** A class <M t="\mathcal H" /> shatters <M t="x_1,\dots,x_n" /> if every labelling can be realised:
+
+<LinkedFormula
+  tex="\begin{aligned} &\forall\, y \in \{[[neg: -1]],\, [[pos: +1]]\}^n \ \ \exists\, [[sep: h \in \mathcal{H}]] : \\ &\qquad h(x_i) = y_i \ \text{for all } i \\ &\mathrm{VC}(\mathcal{H}) = \max\{\, n : \text{some } n \text{ points} \\ &\qquad\qquad \text{are shattered} \,\} \end{aligned}"
+  links={{ neg: { c: 1, label: "−1 — blue hollow dots" }, pos: { c: 5, label: "+1 — orange dots" }, sep: { c: 2, label: "h — the separating line or rectangle (green)" }, fail: { c: 4, label: "a colouring no h can realise (pink ✗)" } }}
+/>
+
+<ShatterGame learner="rect" points={[[0.5, 0.85], [0.85, 0.5], [0.5, 0.15], [0.15, 0.5]]} title="Hover a symbol to see its part" />
+
+**PAC learning** (probably approximately correct): with enough examples, with probability at least <M t="1-\delta" /> the learned rule has error at most <M t="\varepsilon" />. For a finite class, it is enough that
+<M display t="m \ \ge\ \frac{1}{\varepsilon}\Big(\ln|\mathcal H| + \ln\frac{1}{\delta}\Big)." />
+
+<Depth level="student">
+
+**Why that bound holds.** Suppose some <M t="h" /> has error more than <M t="\varepsilon" />. It agrees with <M t="m" /> random examples with probability less than <M t="(1-\varepsilon)^m \le e^{-\varepsilon m}" />. A union bound over the bad <M t="h" />'s gives a failure probability of at most <M t="|\mathcal H|e^{-\varepsilon m}" />, and setting this to <M t="\delta" /> gives the bound. Infinite classes, such as all lines, replace <M t="|\mathcal H|" /> by the number of distinct labellings on <M t="m" /> points. The **Sauer–Shelah lemma** caps that number at <M t="\sum_{i=0}^{d}\binom{m}{i} = O(m^d)" />, a polynomial rather than <M t="2^m" />.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**The fundamental theorem** (Blumer et al. 1989; Shalev-Shwartz & Ben-David, Thm 6.7). For binary classification with 0-1 loss, the following are equivalent: <M t="\mathcal H" /> has the uniform convergence property; ERM is a PAC learner; <M t="\mathcal H" /> is (agnostic) PAC learnable; <M t="\mathrm{VC}(\mathcal H) = d < \infty" />. The sample complexities are <M t="\Theta\big((d + \ln(1/\delta))/\varepsilon\big)" /> in the realisable case (tight, Hanneke 2016) and <M t="\Theta\big((d + \ln(1/\delta))/\varepsilon^2\big)" /> in the agnostic case. Half-spaces in <M t="\mathbb R^k" /> have VC dimension <M t="k+1" />: Radon's theorem says any <M t="k+2" /> points split into two parts whose convex hulls meet, and that labelling cannot be separated. Axis-aligned boxes in <M t="\mathbb R^2" /> have VC dimension 4. The game's line check is exact. Separability depends only on the order of the projections <M t="u\cdot x_i" />, which changes only at directions perpendicular to some <M t="x_i - x_j" />, so testing one direction per arc between those critical angles is exhaustive.
+
+**No free lunch** (Wolpert 1996; SSBD Thm 5.1). For any learner <M t="A" /> on a domain <M t="\mathcal X" /> and any <M t="m < |\mathcal X|/2" />, there is a distribution, realisable by some <M t="f" />, on which <M t="P_S\big(L_D(A(S)) \ge 1/8\big) \ge 1/7" />. Averaged uniformly over all target functions, every learner has the same off-training-set error. Hence the class of all functions is not PAC learnable, and prior knowledge (a restricted <M t="\mathcal H" /> or a prior) is necessary.
+
+**Open problems.** Modern networks can fit random labels (Zhang et al. 2017), so their VC dimension is far larger than <M t="n" /> and VC bounds say nothing about them. Why they still generalise is open. Norm-, margin-, compression- and PAC-Bayes bounds give partial answers; Dziugaite & Roy (2017) obtained the first non-vacuous bounds for a small trained network.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Kid check: how many different ways can you colour 4 dots, each either + or −?" answer={16} tolerance={0.5} hint="Each dot has 2 choices: $2 \times 2 \times 2 \times 2$." explain="$2^4 = 16$ colourings. To shatter 4 points, a learner must manage all 16." />
+
+<ShatterGame learner="line" picker={false} points={[[0.15, 0.5], [0.5, 0.5], [0.85, 0.5]]} title="Unstick the line" task={{ on: "shattered", prompt: "These 3 points sit in a row, so the colouring + − + is impossible. Drag them until the line **shatters** all three.", target: 3 }} />
+
+<ShatterGame learner="rect" picker={false} points={[[0.2, 0.2], [0.8, 0.2], [0.8, 0.8], [0.2, 0.8]]} title="Four for the rectangle" task={{ on: "shattered", prompt: "Move these 4 points so a **rectangle** can do all 16 colourings.", target: 4 }} />
+
+<Exercise kind="number" prompt="Lines in the plane have VC dimension $d = 3$. By the Sauer–Shelah lemma, at most how many of the $2^5 = 32$ colourings of 5 points can lines realise?" answer={26} tolerance={0.5} hint="$\binom50 + \binom51 + \binom52 + \binom53$." explain="$1 + 5 + 10 + 10 = 26 < 32$, so 5 points are never shattered, and the gap widens fast as $m$ grows." />
+
+<Exercise kind="number" prompt="A finite class has $|\mathcal H| = 1000$ rules. In the realisable case, how many examples guarantee error $\le 0.1$ with probability $\ge 0.95$? (round up)" answer={100} tolerance={0.5} hint="$m \ge (\ln 1000 + \ln 20)/0.1$." explain="$\ln 1000 \approx 6.908$ and $\ln 20 \approx 2.996$; their sum divided by 0.1 is about 99.03, so 100 examples." />
+
+</Try>

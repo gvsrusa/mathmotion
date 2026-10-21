@@ -1,0 +1,103 @@
+---
+id: metrics-classification
+title: "Classification Metrics, ROC & PR"
+level: L11
+topic: ml-foundations
+summary: "A spam filter that never flags anything can be 98% accurate. Drag one threshold and watch the confusion matrix, the ROC curve and the precision–recall curve move together, and learn which number to trust when."
+prerequisites: [train-test-split, conditional-bayes]
+next: [calibration-uncertainty, fairness, logistic-regression]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "W. W. Peterson, T. G. Birdsall & W. C. Fox, The Theory of Signal Detectability, Trans. IRE PGIT 4(4), 171–212 (1954)"
+  - "James A. Hanley & Barbara J. McNeil, The Meaning and Use of the Area under a ROC Curve, Radiology 143(1), 29–36 (1982)"
+  - "Jesse Davis & Mark Goadrich, The Relationship Between Precision-Recall and ROC Curves, ICML (2006)"
+  - "Tom Fawcett, An Introduction to ROC Analysis, Pattern Recognition Letters 27(8), 861–874 (2006)"
+  - "Takaya Saito & Marc Rehmsmeier, The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets, PLOS ONE 10(3) (2015)"
+  - "Zachary C. Lipton, Charles Elkan & Balakrishnan Naryanaswamy, Optimal Thresholding of Classifiers to Maximize F1 Measure, ECML PKDD (2014) (https://arxiv.org/abs/1402.1892)"
+  - "Google, Machine Learning Crash Course: Classification (https://developers.google.com/machine-learning/crash-course/classification)"
+realWorld: "Cancer screening, fraud alerts, content moderation and spam filters all live on this curve. A hospital sets the threshold low (catch every tumour, accept false alarms); a bank's fraud team watches precision so investigators aren't drowned in false leads; and when positives are rare, PR curves, not accuracy, tell you whether the model is any use."
+---
+
+<Hook>
+
+<Dot pose="oops" say="If 2% of emails are spam, a filter that never flags anything is 98% accurate. Is that a good filter?" />
+
+<ThresholdROC knobs={false} prevalence={0.3} title="Drag the line" />
+
+Every dot is an email with a spam score from a model. Pink triangles really are spam. Drag the **orange line**: everything to its right gets flagged. Four pictures move at once.
+
+</Hook>
+
+<Play>
+
+Slide the threshold left and right. Then change how **separated** the two piles are (a better or worse model) and how **rare** spam is.
+
+<ThresholdROC title="One threshold, four views" />
+
+<Dot pose="point" say="Low threshold: you catch nearly all spam, plus lots of real mail. High threshold: everything you flag is spam, but you miss most of it." />
+
+No threshold wins at everything. Each one trades **misses** against **false alarms**.
+
+</Play>
+
+<See>
+
+**Break it.** Set the spam share to 5% and press **Always say "not spam"**. Accuracy is about 95%, yet recall is 0: it never catches a single spam. With rare positives, accuracy hides failure.
+
+<ThresholdROC prevalence={0.05} separation={1.5} title="The accuracy trap" />
+
+Now compare the curves as the share changes. The **ROC** curve hardly moves; the **PR** curve sinks. ROC asks "of the real spam, how much did I catch, and of the real mail, how much did I wrongly flag?". Neither part cares how common spam is. Precision does.
+
+**Analogy:** a fishing net. Lower the net and you catch every fish, plus a pile of old boots. Raise it and you land only sure fish, but miss many. Where it breaks: boots and fish rarely cost the same. Missing a tumour is far worse than a false alarm, so the right threshold depends on costs, not on the curve alone.
+
+<Depth level="student">
+
+**Precision is Bayes' rule.** With prevalence <M t="\pi" />:
+<M display t="\begin{aligned} \text{prec.} &= P(\text{spam}\mid\text{flagged}) \\ &= \frac{\mathrm{TPR}\,\pi}{\mathrm{TPR}\,\pi + \mathrm{FPR}(1-\pi)} \end{aligned}" />
+A filter with TPR 0.9 and FPR 0.05 seems excellent, but at <M t="\pi = 0.02" /> only about 27% of the flagged mail is spam. This is the same base-rate effect as in medical testing.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The confusion matrix** counts true positives (TP), false positives (FP), false negatives (FN) and true negatives (TN) at a threshold <M t="t" />. The headline rates:
+
+<LinkedFormula
+  tex="\begin{aligned} [[tpr: \text{recall}]] &= \frac{TP}{TP+FN} \\ [[fpr: \text{FPR}]] &= \frac{FP}{FP+TN} \\ [[precision: \text{precision}]] &= \frac{TP}{TP+FP} \\ \text{flag if } s &\ge [[t: t]] \end{aligned}"
+  links={{ tpr: { c: 2, label: "recall / TPR (green)" }, fpr: { c: 3, label: "false-positive rate (yellow)" }, precision: { c: 4, label: "precision (pink)" }, t: { c: 5, label: "t — the threshold (orange line and dots)" } }}
+/>
+
+<ThresholdROC knobs={false} threshold={0.5} title="Hover a symbol to see its part" />
+
+The **ROC curve** plots recall against FPR for every <M t="t" />, and its area is the **AUC**. The **PR curve** plots precision against recall. <M t="F_1 = 2PR/(P+R)" /> combines precision and recall into one number.
+
+<Depth level="rigorous">
+
+**AUC as a probability.** For continuous scores, <M t="\mathrm{AUC} = P(s^+ > s^-)" />, the chance that a random positive outranks a random negative. Empirically this is the Mann–Whitney <M t="U/(n_+ n_-)" /> with ties counted ½, which is exactly the trapezoid area under the empirical ROC (Hanley & McNeil 1982). The AUC is invariant to any strictly increasing transform of the scores and to class prevalence. For the equal-variance binormal model shown here, <M t="s^- \sim N(0,1)" /> and <M t="s^+ \sim N(d,1)" />, <M t="\mathrm{AUC} = \Phi(d/\sqrt2)" />. At <M t="d = 1.5" /> that is <M t="0.856" />.
+
+**Optimality.** By the Neyman–Pearson lemma, thresholding the likelihood ratio <M t="p(x\mid +)/p(x\mid -)" /> maximises TPR at every fixed FPR, so a calibrated posterior gives the upper envelope of all ROC curves. Under misclassification costs <M t="c_{FP}, c_{FN}" />, the Bayes decision flags when <M t="P(+\mid x) \ge c_{FP}/(c_{FP} + c_{FN})" />. Any point on the convex hull of a ROC curve is achievable by randomising between two thresholds.
+
+**ROC versus PR.** For a fixed dataset, ROC and PR points correspond one-to-one, and one curve dominates another in ROC space iff it does in PR space (Davis & Goadrich 2006). PR interpolation is not linear, though, so averaging or the convex hull must be handled carefully. Average precision <M t="\sum_k (R_k - R_{k-1})P_k" /> is the usual summary. The PR baseline is the prevalence <M t="\pi" />, which is why PR exposes poor performance on rare positives (Saito & Rehmsmeier 2015). F1 is not linear in the confusion counts; for calibrated scores the F1-optimal threshold equals half the optimal F1 (Lipton et al. 2014).
+
+**Practice.** None of these metrics measures **calibration**, whether a score of 0.8 means 80%. That needs proper scoring rules and reliability diagrams (next lessons).
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Kid check: 2 out of every 100 emails are spam. A filter never flags anything. What is its accuracy, in percent?" answer={98} tolerance={0.01} unit="%" hint="It gets every real email right and every spam wrong." explain="98 of 100 are correctly labelled not-spam, so accuracy is 98%, and recall is 0%: it never catches spam." />
+
+<Exercise kind="number" prompt="A model has TP = 40, FP = 10, FN = 20, TN = 130. What is its $F_1$ score? (decimal)" answer={0.727} tolerance={0.002} hint="Precision $= 40/50$, recall $= 40/60$, then $F_1 = 2PR/(P+R)$." explain="$P = 0.8$ and $R \approx 0.667$, so $F_1 = 2(0.8)(0.667)/1.467 \approx 0.727$." />
+
+<ThresholdROC knobs={false} title="Find the sweet spot" task={{ on: "f1", prompt: "Drag the threshold until $F_1$ is at least **0.68**.", atLeast: 0.68 }} />
+
+<Exercise kind="number" prompt="A test catches 90% of real cases (TPR 0.9) with a 5% false-alarm rate (FPR 0.05). Only 2% of people have the condition. What fraction of positive results are real? (decimal)" answer={0.269} tolerance={0.003} hint="Precision $= \frac{0.9 \cdot 0.02}{0.9 \cdot 0.02 + 0.05 \cdot 0.98}$." explain="$0.018 / (0.018 + 0.049) \approx 0.269$. Fewer than 3 in 10 alarms are real, because healthy people vastly outnumber sick ones." />
+
+<Exercise kind="choice" prompt="A model gives random scores, unrelated to the truth. What is its ROC AUC?" choices={["0", "0.5", "1", "It depends on the threshold"]} answer={1} hint="AUC is the chance a random positive outranks a random negative." explain="With random scores a positive outranks a negative half the time, so AUC $= 0.5$, the diagonal line." />
+
+</Try>
