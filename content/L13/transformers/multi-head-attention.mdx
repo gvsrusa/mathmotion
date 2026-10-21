@@ -1,0 +1,106 @@
+---
+id: multi-head-attention
+title: "Multi-Head Attention"
+level: L13
+topic: transformers
+summary: "One listener can only follow one thing at a time. A transformer uses a team: each head learns its own job, like spotting the previous letter or copying a word it has seen before."
+prerequisites: [self-attention-qkv]
+next: [transformer-block, mech-interp-circuits]
+tags: [ai, transformers, interpretability]
+depth: [intuition, student, rigorous]
+sources:
+  - "Vaswani et al. 2017, Attention Is All You Need, §3.2.2 (https://arxiv.org/abs/1706.03762)"
+  - "Olsson et al. 2022, In-context Learning and Induction Heads (https://arxiv.org/abs/2209.11895)"
+  - "Elhage et al. 2021, A Mathematical Framework for Transformer Circuits (https://transformer-circuits.pub/2021/framework/index.html)"
+  - "Michel, Levy & Neubig 2019, Are Sixteen Heads Really Better than One? (https://arxiv.org/abs/1905.10650)"
+  - "Voita et al. 2019, Analyzing Multi-Head Self-Attention: Specialized Heads Do the Heavy Lifting, the Rest Can Be Pruned (https://arxiv.org/abs/1905.09418)"
+  - "Shazeer 2019, Fast Transformer Decoding: One Write-Head is All You Need (https://arxiv.org/abs/1911.02150); Ainslie et al. 2023, GQA (https://arxiv.org/abs/2305.13245)"
+  - "Bhojanapalli et al. 2020, Low-Rank Bottleneck in Multi-head Attention Models (https://arxiv.org/abs/2002.07028)"
+  - "Vig 2019, A Multiscale Visualization of Attention in the Transformer Model (bertviz) (https://arxiv.org/abs/1906.05714)"
+realWorld: "Large language models run dozens of heads in every layer, thousands in total. Researchers open them up to find circuits for copying, counting and grammar. Shrinking how many keys and values the heads share (multi-query and grouped-query attention) is what makes today's chatbots fast and cheap to serve."
+---
+
+<Hook>
+
+<Dot pose="cheer" say="Meet TinyGPT's eight heads! Nobody told them what to do. Each one found its own job." />
+
+<HeadsGallery title="Eight heads, eight jobs, all on one sentence" />
+
+Each little square shows one head (rows ask, columns answer). Click one to open it: the glowing letters are what the blue-boxed letter listens to.
+
+</Hook>
+
+<Play>
+
+The sentence makes up a code, "zemo kipu", then says it again. Click letters in the second copy. Then try the switches.
+
+<HeadsGallery head="0.3" title="Open the heads, then switch some off" />
+
+<Dot pose="oops" say="Switch off L2·H3. Watch the copy meter and the green boxes!" />
+
+**Break it.** With every head on, TinyGPT predicts the repeated code well (green boxes). Switch off the **copy head** L2·H3 and most boxes turn red. One head, out of eight, carries the trick.
+
+</Play>
+
+<See>
+
+**A two-step team: the copy circuit.**
+
+**Step 1, layer 1.** L1·H4 is a **previous-letter** head: each letter looks one step back. It writes "the letter before me was *i*" into each position.
+
+<AttentionMatrix query={31} layer={0} head={3} view="ribbons" editable={false} title="L1·H4: every letter looks one step back" />
+
+**Step 2, layer 2.** L2·H3 is the **copy (induction)** head. The second "i" of "bilo" searches for a position whose *previous* letter was "i". That is the "l" after the first "i". Copy it, and you predict "l".
+
+<AttentionMatrix query={31} layer={1} head={2} view="ribbons" editable={false} title="L2·H3: find what came after me last time" />
+
+**Why a team?** One softmax gives *one* blend. If you need the previous letter *and* the last quote mark *and* a word seen 30 letters ago, one head can't point three ways at once. Eight small heads can.
+
+**Where the team analogy breaks.** Heads don't choose their jobs, and most are messy mixtures ("mixed" above). Clean jobs like *copy* are the exception that researchers hunt for.
+
+<Depth level="student">
+
+Split the width <M t="d" /> into <M t="h" /> heads of size <M t="d_k = d/h" />. Head <M t="i" /> has its own <M t="W_Q^{(i)},W_K^{(i)},W_V^{(i)}\in\mathbb{R}^{d\times d_k}" />. Their outputs are concatenated and mixed by <M t="W_O\in\mathbb{R}^{d\times d}" />. Total cost of the projections: <M t="4d^2" /> weights, the same as one big head. TinyGPT has <M t="d = 64" />, <M t="h = 4" />, so <M t="d_k = 16" />; with biases each attention layer has <M t="4(64^2 + 64) = 16{,}640" /> weights.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Multi-head attention** runs <M t="h" /> attentions side by side and mixes their answers:
+
+<LinkedFormula
+  tex="\operatorname{MHA}(X) = \operatorname{Concat}\big([[head: \text{head}_1]],\dots,[[head: \text{head}_h]]\big)\,[[wo: W_O]],\quad [[head: \text{head}_i]] = \operatorname{Attn}\big(XW_Q^{(i)}, XW_K^{(i)}, XW_V^{(i)}\big)"
+  links={{ head: { c: 5, label: "headᵢ — one attention pattern" }, wo: { c: 2, label: "W_O — mixes the heads back into one vector" } }}
+/>
+
+<Depth level="rigorous">
+
+**Heads add independently.** Writing <M t="W_O" /> as row blocks <M t="W_O^{(i)}" />, <M t="\operatorname{MHA}(X)=\sum_i A^{(i)}XW_V^{(i)}W_O^{(i)}" />. Each head is a separate term with its own pattern <M t="A^{(i)}" /> and its own rank-<M t="d_k" /> output map <M t="W_{OV}^{(i)}" />. That is why ablating one head (setting its term to 0, as the switches do) is a clean experiment (Elhage et al. 2021).
+
+**Induction heads.** Olsson et al. (2022) define them by behaviour: on a repeated random sequence, attend to the token after the previous occurrence and raise its logit. Mechanistically, the layer-2 head's key is built by **K-composition** with a previous-token head: its <M t="W_K" /> reads what the earlier head wrote. In TinyGPT, ablating L2·H3 drops the copy meter (mean probability of the correct next letter at the 12 positions whose two-letter context appeared before) from 0.86 to 0.30. Ablating L1·H2 alone gives 0.32 and L1·H4 0.59: layer-1 heads feed the copy head, consistent with composition. Induction heads form in a sudden phase change in training, coinciding with a jump in in-context learning.
+
+**Redundancy.** Michel et al. (2019) and Voita et al. (2019) removed most heads of trained translation and BERT models with small losses. A few specialised heads carry most of the work.
+
+**Low-rank bottleneck.** Each head's score matrix has rank at most <M t="d_k" />. Bhojanapalli et al. (2020) argue that small <M t="d_k" /> limits what one head can express. More heads are not free expressivity.
+
+**Modern practice.** Inference memory is dominated by cached keys and values. **Multi-query attention** shares one K/V across all heads (Shazeer 2019). **Grouped-query attention** shares one K/V per group of heads (Ainslie et al. 2023) and is the default in most open LLMs today.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="You switch off the copy head (L2·H3) and ask TinyGPT to say the secret code back. What do you predict?" choices={["It repeats the code perfectly", "It gets much worse at the repeated letters", "It stops writing anything", "It starts copying even better"]} answer={1} hint="Try it in the Play step and watch the green and red boxes." explain="Without the induction head, the model loses its way to look up what came next last time. The copy meter falls from about 86% to about 30%." />
+
+<HeadsGallery task={{ prompt: "Switch heads off until the **copy meter** drops below 30%.", on: "copy", atMost: 0.3 }} />
+
+<HeadsGallery head="1.0" task={{ prompt: "Open the head whose job is **previous letter**.", on: "head", target: 3 }} />
+
+<Exercise kind="number" prompt="A model has width $d = 512$ and $h = 8$ heads. What is each head's size $d_k = d/h$?" answer={64} tolerance={0} hint="Split the width evenly." explain="$512 / 8 = 64$, the size used in the original transformer." />
+
+<Exercise kind="number" prompt="With $d = 64$, how many weights (including biases) are in the four projections $W_Q, W_K, W_V, W_O$ of one attention layer?" answer={16640} tolerance={0} hint="Each is a $64 \times 64$ matrix plus a 64-long bias." explain="$4 \cdot (64 \cdot 64 + 64) = 4 \cdot 4160 = 16{,}640$, whatever the number of heads." />
+
+</Try>

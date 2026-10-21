@@ -1,0 +1,112 @@
+---
+id: positional-encoding
+title: "Positional Encoding & RoPE"
+level: L13
+topic: transformers
+summary: "Attention sees a bag of words: 'dog bites man' and 'man bites dog' look the same. Give each position a clock with many hands, or turn every arrow by its position, and order comes back."
+prerequisites: [fourier-transform, complex-rotation]
+next: [transformer-block, attention-efficiency]
+tags: [ai, transformers]
+depth: [intuition, student, rigorous]
+sources:
+  - "Vaswani et al. 2017, Attention Is All You Need, §3.5 (https://arxiv.org/abs/1706.03762)"
+  - "Su et al. 2021, RoFormer: Enhanced Transformer with Rotary Position Embedding (https://arxiv.org/abs/2104.09864)"
+  - "Press, Smith & Lewis 2022, Train Short, Test Long: Attention with Linear Biases (ALiBi) (https://arxiv.org/abs/2108.12409)"
+  - "Chen et al. 2023, Extending Context Window of Large Language Models via Positional Interpolation (https://arxiv.org/abs/2306.15595)"
+  - "Peng et al. 2023, YaRN: Efficient Context Window Extension of Large Language Models (https://arxiv.org/abs/2309.00071)"
+  - "Haviv et al. 2022, Transformer Language Models without Positional Encodings Still Learn Positional Information (https://arxiv.org/abs/2203.16634)"
+  - "EleutherAI blog 2021, Rotary Embeddings: A Relative Revolution (https://blog.eleuther.ai/rotary-embeddings/)"
+realWorld: "Nearly every open large language model today (Llama, Mistral, Qwen, DeepSeek and more) uses RoPE. Stretching its rotation speeds is how models trained on 4,000 tokens are extended to read 100,000-token books and code bases."
+---
+
+<Hook>
+
+<Dot pose="oops" say="'Dog bites man' and 'man bites dog' use the same three words. Attention alone can't tell them apart! Each spot needs a stamp that says where it is." />
+
+<RoPEDial view="bands" title="Every position gets a barcode" />
+
+Press **Play**. Each column is one position's **barcode**: 32 numbers, orange for plus, blue for minus. The yellow clock hands are pairs of those numbers turning at different speeds.
+
+</Hook>
+
+<Play>
+
+Drag the position. Watch the fast hand spin and the slow hands creep.
+
+<RoPEDial view="bands" pos={12} title="A clock with many hands" />
+
+<Dot pose="think" say="The fast hand alone repeats about every 6 steps. How do you tell position 2 from position 8? Look at the slower hands!" />
+
+A real clock does the same: the second hand gives the exact second, the hour hand tells you roughly where in the day you are. Together they never repeat for a long time.
+
+</Play>
+
+<See>
+
+**From adding to turning.** The 2017 transformer *added* the barcode to each word vector. Most models today do something cleverer: **RoPE** *turns* each query and key arrow by an angle that grows with its position.
+
+<RoPEDial view="rope" title="Rotate q by m and k by n: only the gap matters" />
+
+Press **shift both**. Both arrows turn by the same extra angle, so the angle *between* them stays put, and so does the score. The model sees "3 steps apart", not "at step 7 and step 4".
+
+**Break it.** Switch the method to **add (2017)** and press shift both. Now the score changes, because adding a barcode mixes *where you are* into *what you are*.
+
+**Where the clock analogy breaks.** A clock has 3 hands; a model has 32 or 64 pairs, and the slowest ones barely move inside a short text. They are what lets a model handle long distances.
+
+<Depth level="student">
+
+**Sinusoids.** For width <M t="d" /> and pair <M t="i = 0,\dots,d/2-1" />, with <M t="\omega_i = 10000^{-2i/d}" />:
+
+<M display t="PE(p)_{2i} = \sin(p\,\omega_i),\qquad PE(p)_{2i+1} = \cos(p\,\omega_i)." />
+
+Each pair is a point on a circle at angle <M t="p\,\omega_i" />. The wavelengths <M t="2\pi/\omega_i" /> run from <M t="2\pi" /> up to <M t="2\pi\cdot10000" /> positions. Shifting by <M t="k" /> is a rotation of every pair by <M t="k\omega_i" />, a linear map that does not depend on <M t="p" />.
+
+**RoPE.** Treat pair <M t="i" /> of a query as a complex number <M t="q_i" />. At position <M t="m" /> it becomes <M t="q_i e^{\mathrm{i} m\omega_i}" />; a key at <M t="n" /> becomes <M t="k_i e^{\mathrm{i} n\omega_i}" />. Their contribution to the score is <M t="\operatorname{Re}\big(q_i\,\overline{k_i}\,e^{\mathrm{i}(m-n)\omega_i}\big)" />, which depends only on <M t="m - n" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Rotary position embedding** (Su et al. 2021). With <M t="R_p" /> the block rotation by angles <M t="p\,\omega_i" />:
+
+<LinkedFormula
+  tex="\big\langle R_{[[pos: m]]}\,[[q: q]],\; R_{[[pos: n]]}\,[[k: k]] \big\rangle \;=\; \big\langle [[q: q]],\; R_{[[pos: n-m]]}\,[[k: k]] \big\rangle \;=\; [[score: s(m-n)]]"
+  links={{ q: { c: 1, label: "q — query" }, k: { c: 2, label: "k — key" }, pos: { c: 4, label: "positions m, n → rotations" }, score: { c: 5, label: "the score depends only on the gap" } }}
+/>
+
+The clock hands' speeds, one per pair:
+
+<LinkedFormula
+  tex="[[freq: \omega_i = 10000^{-2i/d}]], \qquad i = 0, 1, \dots, \tfrac d2 - 1"
+  links={{ freq: { c: 3, label: "ωᵢ — speed of hand i" } }}
+/>
+
+<RoPEDial title="Hover a symbol to light up its part" />
+
+<Depth level="rigorous">
+
+**Proof of the relative property.** Each <M t="R_p" /> is block diagonal with <M t="2\times2" /> rotations <M t="\rho(p\omega_i)" />. Rotations form a group with <M t="\rho(a)^\top=\rho(-a)" /> and <M t="\rho(a)\rho(b)=\rho(a+b)" />, so <M t="R_m^\top R_n = R_{n-m}" /> and <M t="\langle R_mq,R_nk\rangle=q^\top R_m^\top R_nk=q^\top R_{n-m}k" />. RoPE leaves norms unchanged and adds no parameters. It acts inside attention only (on <M t="q,k" />, not <M t="v" />), so the residual stream carries no absolute position.
+
+**Decay with distance.** Su et al. show that for a fixed <M t="q,k" /> the score's upper bound <M t="\sum_i|S_i|" />, built from partial sums of <M t="e^{\mathrm{i}(m-n)\omega_i}" />, shrinks on average as <M t="|m-n|" /> grows: a mild bias towards nearby tokens. The curve in the visual is one such score as a function of the gap.
+
+**Additive sinusoids, honestly.** Vaswani et al. noted that <M t="PE(p+k)" /> is a linear function of <M t="PE(p)" />. But the score <M t="(x_m+PE_m)^\top W_QW_K^\top(x_n+PE_n)" /> has cross terms that depend on absolute positions. Learned absolute embeddings (GPT-2, BERT, and the TinyGPT in these lessons) cannot extrapolate past the trained length at all.
+
+**Length extrapolation.** RoPE fails beyond the trained context too: high-frequency pairs are fine, but low-frequency pairs reach angles never seen in training. **Position Interpolation** (Chen et al. 2023) rescales <M t="m\to m L/L'" />. NTK-aware scaling and **YaRN** (Peng et al. 2023) change the base frequency per band. **ALiBi** (Press et al. 2022) skips rotations and adds a linear penalty <M t="-\lambda_h|m-n|" /> to the scores. Haviv et al. (2022) found causal models with *no* position encoding still learn position, because the causal mask leaks it. Which method extrapolates best is still an open, empirical question.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="With no position information at all (and no causal mask), would attention treat 'dog bites man' and 'man bites dog' differently?" choices={["Yes, the word order changes the scores", "No: same words, so each word gets the same output, just shuffled", "Only if the sentence is long", "Only for the verb"]} answer={1} hint="Self-attention is permutation equivariant." explain="Without positions, attention sees a set of words. Shuffling the input only shuffles the outputs, so both sentences look the same." />
+
+<RoPEDial view="rope" task={{ prompt: "Set the query and key so that the gap $m - n$ is exactly **10**.", on: "gap", target: 10 }} />
+
+<Exercise kind="number" prompt="With $d = 8$ and base $10000$, pair $i = 1$ turns at $\omega_1 = 10000^{-2/8}$ radians per step. What angle (in radians) has it turned at position $30$?" answer={3} tolerance={0.001} hint="$10000^{-1/4} = 0.1$." explain="$\omega_1 = 0.1$, so the angle is $30 \cdot 0.1 = 3$ radians, a bit less than half a turn." />
+
+<Exercise kind="number" prompt="One RoPE pair turns $0.5$ rad per step. A query sits at $m = 5$ and a key at $n = 2$. By how many radians does RoPE change the angle between them, compared with no rotation?" answer={1.5} tolerance={0.001} hint="Only $m - n$ matters." explain="$(m - n) \cdot 0.5 = 3 \cdot 0.5 = 1.5$ rad. Moving both to $m = 105$, $n = 102$ gives the same $1.5$." />
+
+</Try>

@@ -1,0 +1,113 @@
+---
+id: bert-vs-gpt
+title: "BERT vs GPT: Encoders & Decoders"
+level: L13
+topic: transformers
+summary: "Same blocks, one difference: what each word is allowed to look at. Let words see both sides and you get a fill-in-the-blank expert (BERT). Hide the future and you get a storyteller (GPT)."
+prerequisites: [transformer-block]
+next: [llm-walkthrough, pretraining-objective, fine-tuning-lora]
+tags: [ai, transformers]
+depth: [intuition, student, rigorous]
+sources:
+  - "Devlin, Chang, Lee & Toutanova 2019, BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding (https://arxiv.org/abs/1810.04805)"
+  - "Radford, Narasimhan, Salimans & Sutskever 2018, Improving Language Understanding by Generative Pre-Training (GPT) (https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf)"
+  - "Radford et al. 2019, Language Models are Unsupervised Multitask Learners (GPT-2) (https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf)"
+  - "Raffel et al. 2020, Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer (T5) (https://arxiv.org/abs/1910.10683)"
+  - "Clark et al. 2020, ELECTRA: Pre-training Text Encoders as Discriminators Rather Than Generators (https://arxiv.org/abs/2003.10555)"
+  - "Wang & Cho 2019, BERT has a Mouth, and It Must Speak (https://arxiv.org/abs/1902.04094)"
+  - "Vaswani et al. 2017, Attention Is All You Need (https://arxiv.org/abs/1706.03762)"
+realWorld: "When a search engine matches your question to a page, or an email app sorts spam, an encoder like BERT is often reading both sides of every word. When a chatbot writes an answer word by word, a decoder like GPT is at work. Translators like the original transformer and T5 use both."
+---
+
+<Hook>
+
+<Dot pose="think" say="'The ___ barked at the mailman.' Easy, right? Now cover everything after the blank. Still easy?" />
+
+<MaskToggle games={false} title="Fill in the blank: does seeing the right side help?" />
+
+The grid is the **attention mask**: row = the word asking, lit cell = a word it may look at. Flip between the two masks and watch the guess.
+
+</Hook>
+
+<Play>
+
+Try all three masks and all six sentences. Keep an eye on the scoreboard.
+
+<MaskToggle modes={["causal", "bidirectional", "prefix"]} title="Three masks, two games" />
+
+<Dot pose="oops" say="Switch the game to 'next word' and pick the BERT mask. Six out of six?! Look at the grid: what is the blue row allowed to see?" />
+
+**Break it.** In the next-word game the BERT mask lets each word look at the very word it must predict. It "wins" by copying the answer. A model trained like that learns nothing about writing, because when it writes there is no answer to peek at. That's why GPT needs the causal mask.
+
+</Play>
+
+<See>
+
+**One mask, two kinds of model.**
+
+- **GPT (decoder)**: every word sees only itself and the left. Training game: *guess the next word*, at every position at once. At writing time it adds one word and repeats.
+- **BERT (encoder)**: every word sees everything. Training game: *hide 15% of the words and guess them*. Great for understanding; it cannot write left to right.
+- **Encoder-decoder (T5, the 2017 transformer)**: an encoder reads the input with both sides visible, a decoder writes the output causally, and cross-attention connects them. The prefix mask is a one-stack version of that.
+
+**A real causal model with the mask removed.** TinyGPT was trained with the mask on. Turn it off and its heads suddenly see letters they were never trained to see.
+
+<AttentionMatrix query={31} layer={1} head={2} title="Toggle the causal mask on a model trained with it" />
+
+**Where the analogy breaks.** Real BERT doesn't see the hidden word (it is replaced by a [MASK] token), and it uses dozens of layers, not two neighbours. Our word model is a toy that counts word pairs.
+
+<Depth level="student">
+
+**GPT's loss** factorises the text with the chain rule; the causal mask makes every term use only the past:
+
+<M display t="\mathcal{L}_{\text{LM}} = -\sum_{t=1}^{T}\log p_\theta(x_t \mid x_{<t})." />
+
+**BERT's loss** picks a random set <M t="\mathcal{M}" /> of 15% of positions, corrupts them (80% → [MASK], 10% → random word, 10% unchanged) and predicts the originals from the whole corrupted text <M t="\tilde x" />:
+
+<M display t="\mathcal{L}_{\text{MLM}} = -\sum_{t\in\mathcal{M}}\log p_\theta(x_t \mid \tilde{x})." />
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Masked attention.** The mask is a matrix <M t="M" /> added to the scores before the softmax:
+
+<LinkedFormula
+  tex="\operatorname{softmax}\!\Big(\tfrac{QK^\top}{\sqrt{d_k}} + [[mask: M]]\Big)V,\quad [[mask: M_{ij}]] = \begin{cases}0 & [[row: i \text{ may see } j]]\\ -\infty & \text{hidden}\end{cases}"
+  links={{ mask: { c: 5, label: "M — the mask (lit cells)" }, row: { c: 1, label: "row i may look at column j" } }}
+/>
+
+GPT: <M t="i" /> may see <M t="j" /> when <M t="j \le i" />. BERT: always. Prefix LM: always inside the prefix, causal after it.
+
+<MaskToggle mode="bidirectional" games={false} puzzle={1} title="Hover a symbol to light up its part" />
+
+<Depth level="rigorous">
+
+**Two different objectives.** The causal loss is an exact log-likelihood: <M t="p_\theta(x)=\prod_t p_\theta(x_t\mid x_{<t})" /> is a normalised distribution over sequences, so you can sample from it and score text. MLM learns conditionals <M t="p(x_t\mid\tilde x)" /> that need not be consistent with any joint distribution. It is a pseudo-likelihood. Wang & Cho (2019) sample from BERT with Gibbs-style updates, but the samples are weaker and the energy view is approximate.
+
+**Efficiency.** MLM gets a learning signal from about 15% of positions per pass; causal LM gets one from every position. ELECTRA (Clark et al. 2020) recovers dense signal by training the encoder to detect replaced tokens. Bidirectional context gave BERT large gains on classification and span tasks (GLUE, SQuAD) at equal size in 2018–2019.
+
+**The masked-token mismatch.** [MASK] never appears at fine-tuning time. The 80/10/10 corruption is a heuristic to reduce that gap.
+
+**Expressivity.** Causal attention is strictly less informed per layer: row <M t="i" /> is a function of <M t="x_{\le i}" /> only. But a causal model can still represent any distribution over sequences through the chain rule, which encoders cannot do directly.
+
+**Practice today.** Since GPT-3 (2020), almost all frontier language models are decoder-only: one objective scales to generation, few-shot prompting and instruction following. Encoders (BERT descendants such as RoBERTa and DeBERTa) remain the workhorses for embeddings, retrieval, reranking and classification. Encoder-decoders (T5, the original transformer, Whisper) remain common in translation and speech.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Which model can write a story one word at a time, the way a chatbot does?" choices={["BERT, because it sees both sides", "GPT, because it learned to guess the next word from the past only", "Neither: transformers can't write", "Both, equally well"]} answer={1} hint="When you write, the words to the right don't exist yet." explain="GPT was trained to predict each word from the words before it, which is exactly what writing needs. BERT always had both sides." />
+
+<MaskToggle modes={["causal", "bidirectional", "prefix"]} games={false} task={{ prompt: "Pick a mask that solves **at least 5 of the 6** blanks.", on: "solved", atLeast: 5 }} />
+
+<MaskToggle modes={["causal", "bidirectional", "prefix"]} game="next" task={{ prompt: "In the next-word game, find a mask that lets the model **peek** at the answer.", on: "peek", target: 1 }} />
+
+<Exercise kind="number" prompt="A causal mask over $T = 6$ words. How many cells of the $6 \times 6$ grid are lit (allowed)?" answer={21} tolerance={0} hint="Row $i$ may look at words $1 \dots i$." explain="$1 + 2 + 3 + 4 + 5 + 6 = 21$ of $36$. A bidirectional mask lights all $36$." />
+
+<Exercise kind="number" prompt="BERT hides 15% of the words. In a 200-word text, how many words does it learn to guess in one pass?" answer={30} tolerance={0} hint="$0.15 \times 200$." explain="$30$ words, while a GPT-style model gets a next-word lesson at all $200$ positions." />
+
+</Try>
