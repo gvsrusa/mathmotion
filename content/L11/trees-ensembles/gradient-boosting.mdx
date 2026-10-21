@@ -91,7 +91,7 @@ Each <M t="h_m" /> is a small regression tree with its leaf values re-optimised 
 
 <BoostingStages title="Find a good stopping point" task={{ on: "testMSE", prompt: "Reach a **test error ≤ 0.04** (yellow). Try the stage and ν controls.", atMost: 0.04 }} />
 
-<Exercise kind="number" prompt="Three dots have $y = 2, 4, 9$. Squared-loss boosting starts from their mean. What is $F_0$?" answer={5} tolerance={0.001} hint="Add and divide by 3." explain="$(2 + 4 + 9)/3 = 5$. The leftovers are then $-3, -1, 4$." />
+<Exercise kind="number" prompt="Three dots have $y = 2, 4, 9$. Squared-loss boosting starts from their mean. What is $F_0$?" answer={5} tolerance={0.001} hint="Add and divide by 3." explain="$(2 + 4 + 9)/3 = 5$. The leftovers are then $-3, -1, 4$." figure={{ alt: "Three dots at heights 2, 4 and 9 above a base line", x: [0, 7.4], y: [-0.6, 10], axes: false, shapes: [{ seg: [[0.3, 0], [6.3, 0]], color: 1 }, { seg: [[1, 0], [1, 2]], dashed: true, color: 1 }, { pt: [1, 2], label: "y = 2" }, { seg: [[3, 0], [3, 4]], dashed: true, color: 1 }, { pt: [3, 4], label: "y = 4" }, { seg: [[5, 0], [5, 9]], dashed: true, color: 1 }, { pt: [5, 9], label: "y = 9" }] }} />
 
 <Exercise kind="number" prompt="Continuing: the first tree predicts the third dot's leftover exactly ($h_1 = 4$ there) and $\nu = 0.5$. What is $F_1$ at the third dot?" answer={7} tolerance={0.001} hint="$F_1 = F_0 + \nu h_1$." explain="$5 + 0.5 \times 4 = 7$: halfway from 5 towards 9. The next tree fixes part of the remaining 2." />
 

@@ -94,7 +94,7 @@ For blocks world: <M t="\mathrm{Move}(b, x, y)" /> needs <M t="\mathrm{On}(b,x),
 
 <Try>
 
-<Exercise kind="choice" prompt="C sits on top of A. Can the crane pick up A right now?" choices={["Yes, A is on the table", "No, A is not clear: C is on it", "Only if B is on the table", "Yes, but only onto C"]} answer={1} hint="Look at the precondition Clear(b) of Move." explain="Move(A, …) needs Clear(A), and C is on A. First move C away; then A is clear." />
+<Exercise kind="choice" prompt="C sits on top of A. Can the crane pick up A right now?" choices={["Yes, A is on the table", "No, A is not clear: C is on it", "Only if B is on the table", "Yes, but only onto C"]} answer={1} hint="Look at the precondition Clear(b) of Move." explain="Move(A, …) needs Clear(A), and C is on A. First move C away; then A is clear." figure={{ alt: "Blocks on a table: C stacked on top of A, and B by itself on the table", x: [-0.8, 3.8], y: [-0.5, 2.4], axes: false, shapes: [{ seg: [[-0.6, 0], [3.6, 0]], color: 3 }, { poly: [[0, 0], [1, 0], [1, 1], [0, 1]], color: 1, fill: true }, { poly: [[0, 1], [1, 1], [1, 2], [0, 2]], color: 4, fill: true }, { poly: [[2, 0], [3, 0], [3, 1], [2, 1]], color: 2, fill: true }, { text: "A", at: [0.5, 0.5] }, { text: "C", at: [0.5, 1.5] }, { text: "B", at: [2.5, 0.5] }, { text: "table", at: [1.5, -0.3] }] }} />
 
 <BlocksWorldPlanner presets={["sussman"]} naive={false} task={{ prompt: "Solve the tricky three **by hand** in at most 3 moves.", on: "yourMoves", atMost: 3 }} />
 
@@ -102,6 +102,6 @@ For blocks world: <M t="\mathrm{Move}(b, x, y)" /> needs <M t="\mathrm{On}(b,x),
 
 <Exercise kind="number" prompt="How many different arrangements (states) can 4 labelled blocks make on a table?" answer={73} tolerance={0} hint="Count by number of stacks $k$: $\binom{n-1}{k-1}\frac{n!}{k!}$ for $n = 4$, $k = 1 \dots 4$." explain="$24 + 36 + 12 + 1 = 73$: one tower (24 orders), two stacks (36), three stacks (12), all on the table (1)." />
 
-<Exercise kind="number" prompt="A tower has A at the bottom, then B, C, D on top. What is the fewest number of moves to flip it so D is at the bottom and A on top?" answer={4} tolerance={0} hint="D is already clear. Where should it go first?" explain="D to the table, C onto D, B onto C, A onto B: 4 moves. Each block must move at least once, so 4 is the minimum." />
+<Exercise kind="number" prompt="A tower has A at the bottom, then B, C, D on top. What is the fewest number of moves to flip it so D is at the bottom and A on top?" answer={4} tolerance={0} hint="D is already clear. Where should it go first?" explain="D to the table, C onto D, B onto C, A onto B: 4 moves. Each block must move at least once, so 4 is the minimum." figure={{ alt: "A tower of four blocks on a table: A at the bottom, then B, then C, with D on top", x: [-1.6, 2.6], y: [-0.5, 4.3], axes: false, shapes: [{ seg: [[-1.4, 0], [2.4, 0]], color: 3 }, { poly: [[0, 0], [1, 0], [1, 1], [0, 1]], color: 1, fill: true }, { text: "A", at: [0.5, 0.5] }, { poly: [[0, 1], [1, 1], [1, 2], [0, 2]], color: 2, fill: true }, { text: "B", at: [0.5, 1.5] }, { poly: [[0, 2], [1, 2], [1, 3], [0, 3]], color: 4, fill: true }, { text: "C", at: [0.5, 2.5] }, { poly: [[0, 3], [1, 3], [1, 4], [0, 4]], color: 5, fill: true }, { text: "D", at: [0.5, 3.5] }, { text: "table", at: [1.8, -0.3] }] }} />
 
 </Try>
