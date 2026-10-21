@@ -1,0 +1,107 @@
+---
+id: local-search
+title: "Local Search: Annealing & Genetic Algorithms"
+level: L10
+topic: classical-ai
+summary: "Find the tallest peak in thick fog. A greedy climber gets stuck on the first hill. A 'hot' climber who sometimes walks downhill escapes, and a population that breeds and mutates explores everywhere at once."
+prerequisites: [informed-search]
+next: [csp, game-search]
+tags: [nature]
+depth: [intuition, student, rigorous]
+sources:
+  - "S. Kirkpatrick, C. D. Gelatt, M. P. Vecchi, Optimization by Simulated Annealing, Science 220(4598), 671–680 (1983) (https://doi.org/10.1126/science.220.4598.671)"
+  - "N. Metropolis, A. Rosenbluth, M. Rosenbluth, A. Teller, E. Teller, Equation of State Calculations by Fast Computing Machines, J. Chem. Phys. 21, 1087 (1953)"
+  - "Bruce Hajek, Cooling Schedules for Optimal Annealing, Mathematics of Operations Research 13(2), 311–329 (1988)"
+  - "John H. Holland, Adaptation in Natural and Artificial Systems, University of Michigan Press (1975)"
+  - "David H. Wolpert, William G. Macready, No Free Lunch Theorems for Optimization, IEEE Trans. Evolutionary Computation 1(1), 67–82 (1997)"
+  - "Stuart Russell, Peter Norvig, Artificial Intelligence: A Modern Approach, 4th ed., ch. 4 (Search in Complex Environments)"
+  - "Wikipedia: Simulated annealing (https://en.wikipedia.org/wiki/Simulated_annealing)"
+realWorld: "Chip designers use annealing-style search to place millions of components. Airlines use local search to build crew schedules, delivery firms to plan routes, and NASA used an evolutionary algorithm to design the oddly bent ST5 spacecraft antenna. Whenever there are too many options to check them all, these are the methods people reach for."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Three climbers are looking for the tallest mountain in thick fog. Press play. Who gets to the top?" />
+
+<AnnealingLandscape picker={false} title="Three ways to climb in the fog" />
+
+**H** (blue) only ever steps uphill. **A** (orange) sometimes steps *downhill* when it's "hot", and the glow shows how hot. The **green dots** are a whole family that breeds and mutates. Each one plants a flag at the highest spot it has found.
+
+</Hook>
+
+<Play>
+
+Tap anywhere on the mountains to drop H and A there, then press play. Try a few spots and press **New luck** to roll the dice again.
+
+<AnnealingLandscape title="Drop the climbers anywhere" />
+
+<Dot pose="point" say="Turn off Auto-cool and drag the temperature right down. Now A climbs just like H, and gets stuck just like H!" />
+
+</Play>
+
+<See>
+
+**Analogy.** Annealing comes from blacksmiths. Hot metal lets its atoms jiggle out of bad arrangements, and cooling it slowly lets them settle into a strong crystal. Our climber "jiggles" while hot (accepting downhill steps) and settles as it cools. **Where it breaks:** atoms don't remember the best place they visited. Our climber keeps a flag, and real atoms have no goal at all.
+
+The genetic algorithm stores each position as a **16-bit DNA string**. Children copy the first part of one parent and the rest of another (**crossover**), then flip a few random bits (**mutation**). The fitter parents win more often.
+
+Now **break it**: pick **Needle in a haystack**. The ground is flat except for one thin spike, so no step tells you which way to go. Every method is just guessing. This is the **No Free Lunch** idea: no search method wins on every possible landscape.
+
+<AnnealingLandscape landscape="needle" picker={false} title="Needle in a haystack: nothing points the way" />
+
+<Depth level="student">
+
+**Hill climbing:** propose a random neighbour <M t="x'" />. Move if <M t="f(x') \ge f(x)" />.
+
+**Simulated annealing:** propose <M t="x'" /> and let <M t="\Delta = f(x') - f(x)" />. Always accept if <M t="\Delta \ge 0" />. Otherwise accept with probability
+
+<M display t="P(\text{accept}) = e^{\Delta / T}" />
+
+Big drops and low temperatures make acceptance unlikely. The temperature cools geometrically, <M t="T \leftarrow 0.996\,T" /> per step here. As <M t="T \to 0" /> annealing turns into hill climbing. When <M t="T" /> is large it wanders almost at random.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Stationary distribution.** For fixed <M t="T" />, a symmetric irreducible proposal <M t="q(x,x') = q(x',x)" /> plus Metropolis acceptance satisfies detailed balance with respect to the Gibbs distribution <M t="\pi_T(x) \propto e^{f(x)/T}" /> (aperiodicity holds because rejections are possible). The visual rejects out-of-range proposals rather than clamping them, so the proposal stays symmetric. As <M t="T\downarrow 0" />, <M t="\pi_T" /> concentrates on the global maximisers. **Hajek (1988):** with a logarithmic schedule <M t="T_k = c/\log(k+1)" />, the chain converges in probability to the set of global maxima **iff** <M t="c \ge d^*" />, the depth of the deepest local, non-global maximum. Such schedules are far too slow to use, so practitioners cool geometrically and restart. That gives a heuristic with no guarantee.
+
+**Genetic algorithms.** Holland's schema theorem bounds the expected count of a schema <M t="H" /> (a bit pattern with wildcards) under proportional selection, one-point crossover and mutation:
+
+<M display t="\mathbb{E}[m(H,t+1)] \ge m(H,t)\,\frac{f(H)}{\bar f}\Big[1 - p_c\frac{\delta(H)}{\ell-1} - o(H)\,p_m\Big]" />
+
+Here <M t="\delta" /> is the defining length, <M t="o" /> the order and <M t="\ell" /> the string length. It is a one-step inequality and does not prove convergence (the "building block hypothesis" is debated). The visual uses 2-way tournaments, elitism of 1, <M t="p_c = 0.9" /> and <M t="p_m = 1/16" /> per bit.
+
+**Limits.** No Free Lunch (Wolpert & Macready 1997): averaged over *all* objective functions on a finite set, every black-box search algorithm has the same performance. Any advantage comes from matching the structure of the problem. Finding a global optimum is NP-hard in general. Even finding a *local* optimum under some neighbourhoods is PLS-complete (Johnson, Papadimitriou & Yannakakis 1988). Modern descendants include CMA-ES, evolution strategies for reinforcement learning (Salimans et al. 2017), evolutionary neural architecture search, and LLM-proposed mutations in program search. Classical annealing still runs inside chip-placement and scheduling software.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Simulated annealing.** At temperature <M t="T" />, a move that changes the height by <M t="\Delta" /> is accepted with probability
+
+<LinkedFormula
+  tex="\begin{aligned} P(\text{accept}) &= \min\!\big(1,\; e^{[[delta: \Delta]] / [[T: T]]}\big) \\ [[T: T]] &\leftarrow \alpha\, [[T: T]]\quad (\alpha < 1) \end{aligned}"
+  links={{ delta: { c: 4, label: "Δ — height change of the move" }, T: { c: 3, label: "T — temperature (glow + slider)" } }}
+/>
+
+<AnnealingLandscape picker={false} methods={["hc", "sa"]} title="Hover a symbol to see its part" />
+
+**Hill climbing** is the special case <M t="T = 0" />. A **genetic algorithm** replaces one climber with a population that improves by selection, crossover and mutation.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="A climber in fog who only ever steps uphill starts at the bottom of a small hill next to a giant mountain. Where does it end up?" choices={["On top of the giant mountain", "On top of the small hill", "Back at the start", "It never stops moving"]} answer={1} hint="What happens at the top of the small hill, where every step goes down?" explain="Every step from the small hill's top goes down, so a pure uphill climber stops there: a **local** maximum." />
+
+<Exercise kind="number" prompt="Annealing at temperature $T = 0.1$ proposes a step that goes down by $0.2$ ($\Delta = -0.2$). What is the chance it accepts? (3 decimals)" answer={0.135} tolerance={0.002} hint="$e^{\Delta/T} = e^{-2}$." explain="$e^{-0.2/0.1} = e^{-2} \approx 0.135$, about 1 in 7. At $T = 0.05$ it would be $e^{-4} \approx 0.018$." />
+
+<AnnealingLandscape picker={false} task={{ on: "saBest", prompt: "Get climber **A** (annealing) to plant its flag on the **tallest peak** (height ≥ 0.97). Try different drop spots or New luck.", atLeast: 0.97 }} />
+
+<Exercise kind="number" prompt="Two parent genomes are 11110000 and 00110011. Crossover after the 4th bit takes the first 4 bits from parent 1 and the rest from parent 2. What number is the child (in decimal)?" answer={243} tolerance={0} hint="The child is 1111 0011 in binary." explain="$11110011_2 = 128+64+32+16+2+1 = 243$." />
+
+<Exercise kind="choice" prompt="What does simulated annealing become when the temperature is held at (almost) zero?" choices={["A random walk", "Hill climbing", "A genetic algorithm", "Breadth-first search"]} answer={1} hint="What is $e^{\Delta/T}$ for $\Delta < 0$ as $T \to 0$?" explain="$e^{\Delta/T} \to 0$ for every downhill move, so only uphill (or level) moves are accepted. That's hill climbing." />
+
+</Try>

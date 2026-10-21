@@ -1,0 +1,98 @@
+---
+id: recommender-systems
+title: "Recommender Systems"
+level: L15
+topic: representation-learning
+summary: "Half the snack ratings are missing. Train a tiny model that gives every person and every snack a few secret taste numbers, and watch it fill in the gaps. Then rate a few snacks yourself and get a recommendation."
+prerequisites: [svd]
+next: [gnn, self-supervised]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Yehuda Koren, Robert Bell, Chris Volinsky, Matrix Factorization Techniques for Recommender Systems, IEEE Computer 42(8), 30–37 (2009) (https://doi.org/10.1109/MC.2009.263)"
+  - "Simon Funk, Netflix Update: Try This at Home (2006) (https://sifter.org/~simon/journal/20061211.html)"
+  - "Emmanuel J. Candès, Benjamin Recht, Exact Matrix Completion via Convex Optimization, Found. Comput. Math. 9, 717–772 (2009) (https://arxiv.org/abs/0805.4471)"
+  - "Rong Ge, Jason D. Lee, Tengyu Ma, Matrix Completion has No Spurious Local Minimum, NeurIPS 2016 (https://arxiv.org/abs/1605.07272)"
+  - "Paul Covington, Jay Adams, Emre Sargin, Deep Neural Networks for YouTube Recommendations, RecSys 2016"
+  - "Wikipedia: Collaborative filtering (https://en.wikipedia.org/wiki/Collaborative_filtering)"
+realWorld: "Streaming services choosing your next show, shops suggesting products, music apps building playlists and news feeds ranking posts all start from the same problem: a huge table of people × things that is almost entirely empty. In 2009 a team won the $1 million Netflix Prize largely with the matrix factorisation you train in this lesson."
+---
+
+<Hook>
+
+<Dot pose="think" say="Eight friends rated snacks from 1 to 5 stars, but half the boxes are empty. Press play and watch the computer guess the missing ones." />
+
+<RatingsMatrixFill map={false} title="Fill in the missing ratings" />
+
+**Solid boxes** are real ratings. **Dashed boxes** are the model's guesses, and the brighter the orange, the more it thinks that person will like the snack. Nobody told it the rules. It found them in the ratings.
+
+</Hook>
+
+<Play>
+
+The bottom row is **You**, and it's empty. Tap a box to rate a snack (tap again to change it). Rate two or three, and the model guesses the rest of your row.
+
+<RatingsMatrixFill title="Rate snacks and get a recommendation" />
+
+<Dot pose="point" say="Look at the taste map. You end up near the snacks you like. The model invented that map by itself!" />
+
+</Play>
+
+<See>
+
+**Analogy.** Each person gets a little card with secret dials, like *loves sweet* and *loves crunchy*. Each snack gets a matching card: *how sweet*, *how crunchy*. Line the cards up, multiply the dials and add them, and you have a predicted rating. **Where it breaks:** the model never sees the words "sweet" or "crunchy". It only finds *some* dials that explain the ratings, and they may be turned or mixed in ways no human would name.
+
+Now **break it**. Set *Tastes* to 1: one dial can't hold two tastes, and the hidden-rating error rises. Set *Tastes* to 4 and λ to 0, then train. The known ratings become perfect while the hidden ones get worse. The model has memorised instead of learned.
+
+<RatingsMatrixFill rank={4} lambda={0} map={false} title="Too many dials, no penalty: memorising" />
+
+<Depth level="student">
+
+Write the ratings as a matrix <M t="R" /> (people × snacks) with most entries missing. Give person <M t="i" /> a vector <M t="u_i \in \mathbb{R}^k" /> and snack <M t="j" /> a vector <M t="v_j \in \mathbb{R}^k" />, and predict <M t="\hat r_{ij} = \mu + u_i\cdot v_j" />. Fit only the observed cells <M t="\Omega" />, with a penalty:
+
+<M display t="\min_{U,V} \sum_{(i,j)\in\Omega} \big(r_{ij} - \mu - u_i\cdot v_j\big)^2 + \lambda\big(\|U\|_F^2 + \|V\|_F^2\big)" />
+
+Stochastic gradient descent visits one rating at a time. With error <M t="e = r_{ij} - \hat r_{ij}" />, it updates <M t="u_i \leftarrow u_i + \eta(e\,v_j - \lambda u_i)" /> and <M t="v_j \leftarrow v_j + \eta(e\,u_i - \lambda v_j)" />. The completed table is <M t="\mu + UV^\top" />, a matrix of rank at most <M t="k" />.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Low-rank completion.** If <M t="R" /> were fully observed, Eckart–Young says the truncated SVD is the best rank-<M t="k" /> approximation in Frobenius norm. With entries missing there is no closed form, and recovering a low-rank matrix from arbitrary entries is NP-hard in general. Under **incoherence** (singular vectors not concentrated on a few rows) and **uniformly random** sampling, convex relaxation helps. Minimising the nuclear norm <M t="\|X\|_*" /> subject to agreeing on <M t="\Omega" /> recovers an <M t="n\times n" /> rank-<M t="r" /> matrix exactly, with high probability, from about <M t="n^{1.2} r \log n" /> entries (Candès & Recht 2009). Later work brought this down to <M t="O(nr\,\mathrm{polylog}\, n)" /> (Candès & Tao 2010; Gross 2011; Recht 2011). The penalised factorised objective is related, because <M t="\|X\|_* = \min_{UV^\top = X} \tfrac12(\|U\|_F^2+\|V\|_F^2)" />.
+
+**Nonconvex but benign.** The factored objective is nonconvex, and its solutions are only identified up to an invertible <M t="Q" />: <M t="UV^\top = (UQ)(VQ^{-\top})^\top" />. That's why the taste map can come out rotated or mirrored between runs. Ge, Lee and Ma (2016) proved that, for a regularised positive-semidefinite version under the same incoherence assumptions, every local minimum is global. That helps explain why SGD and alternating least squares, whose row updates <M t="u_i = (V_{\Omega_i}^\top V_{\Omega_i} + \lambda I)^{-1}V_{\Omega_i}^\top r_i" /> are ridge regressions, work in practice.
+
+**Reality.** Real feedback is mostly *implicit* (clicks, plays), and the missing entries are **not** missing at random: people rate what they chose to watch. Koren et al. add user and item biases, time dynamics and implicit-feedback terms. Today's industrial systems use two stages. A *two-tower* retrieval model embeds users and items so a nearest-neighbour search can shortlist candidates, and then a large ranking network (increasingly a sequence transformer over the user's history) orders them. Open problems include feedback loops (recommendations shape the next data), popularity bias, cold start, and choosing objectives beyond clicks.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Matrix factorisation.** Predict each missing rating from learned taste vectors:
+
+<LinkedFormula
+  tex="\begin{aligned} [[pred: \hat r_{ij}]] &= \mu + [[U: u_i]] \cdot [[V: v_j]] \\ \text{fit: } &\min \sum_{(i,j)\in\Omega}(r_{ij} - \hat r_{ij})^2 \\ &\quad + [[lambda: \lambda]]\big(\|u_i\|^2 + \|v_j\|^2\big) \end{aligned}"
+  links={{ pred: { c: 5, label: "r̂ — the guessed cells" }, U: { c: 1, label: "uᵢ — a person's taste dials (blue)" }, V: { c: 2, label: "vⱼ — a snack's dials (emoji)" }, lambda: { c: 3, label: "λ — keep the dials small" } }}
+/>
+
+<RatingsMatrixFill autoplay title="Hover a symbol to see its part" />
+
+With <M t="k" /> dials, the whole table is described by <M t="k\,(m + n)" /> numbers instead of <M t="m\cdot n" />. That squeeze is what forces the model to find patterns instead of memorising.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Ada and Fay both love chocolate and cookies. Fay also loves apples. Ada hasn't tried apples. What would a recommender guess?" choices={["Ada will probably like apples too", "Ada will hate apples", "No guess is possible", "Ada will like soup"]} answer={0} hint="People who agree on many things often agree on the next thing." explain="That's collaborative filtering: similar people predict each other's missing ratings. In vector form, Ada's and Fay's taste vectors point in nearly the same direction." />
+
+<RatingsMatrixFill task={{ on: "youRated", prompt: "Rate **at least 3 snacks** in the You row and read your top pick.", atLeast: 3 }} />
+
+<Exercise kind="number" prompt="Average rating $\mu = 3$, a person's taste vector $u = (1, 0.5)$ and a snack's vector $v = (0.8, -0.4)$. What rating does the model predict?" answer={3.6} tolerance={0.001} hint="$\mu + u_1 v_1 + u_2 v_2$." explain="$3 + 1\times 0.8 + 0.5 \times (-0.4) = 3 + 0.8 - 0.2 = 3.6$." />
+
+<RatingsMatrixFill map={false} task={{ on: "testRmse", prompt: "Train until the error on **hidden** ratings drops below **0.8** stars.", atMost: 0.8 }} />
+
+<Exercise kind="number" prompt="A shop has 1,000 customers and 500 products. A rank-10 factorisation needs how many numbers (ignoring $\mu$)?" answer={15000} tolerance={0} hint="$k(m + n)$." explain="$10 \times (1000 + 500) = 15{,}000$, compared with $500{,}000$ cells in the full table. That's 33 times fewer numbers." />
+
+</Try>

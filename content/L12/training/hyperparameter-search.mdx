@@ -1,0 +1,105 @@
+---
+id: hyperparameter-search
+title: "Hyperparameter Search"
+level: L12
+topic: training
+summary: "You get nine tries to tune two knobs on a map hidden in fog. A neat grid wastes tries, random darts do better, and a Bayesian searcher that builds a guess of the map as it goes usually does best."
+prerequisites: [gaussian-processes]
+next: [lr-schedules, distributed-training]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "James Bergstra, Yoshua Bengio, Random Search for Hyper-Parameter Optimization, JMLR 13, 281–305 (2012) (https://www.jmlr.org/papers/v13/bergstra12a.html)"
+  - "Jasper Snoek, Hugo Larochelle, Ryan P. Adams, Practical Bayesian Optimization of Machine Learning Algorithms, NeurIPS 2012 (https://arxiv.org/abs/1206.2944)"
+  - "Niranjan Srinivas, Andreas Krause, Sham Kakade, Matthias Seeger, Gaussian Process Optimization in the Bandit Setting: No Regret and Experimental Design, ICML 2010 (https://arxiv.org/abs/0912.3995)"
+  - "Lisha Li et al., Hyperband: A Novel Bandit-Based Approach to Hyperparameter Optimization, JMLR 18 (2018) (https://arxiv.org/abs/1603.06560)"
+  - "Wikipedia: Hyperparameter optimization (https://en.wikipedia.org/wiki/Hyperparameter_optimization)"
+realWorld: "Every trained model has knobs set by hand or by search: learning rate, batch size, dropout, model width. One training run can cost hours or thousands of dollars, so labs need to find good settings in as few tries as possible. Tools like Optuna, Vizier and Ray Tune run the strategies in this lesson."
+---
+
+<Hook>
+
+<Dot pose="think" say="Treasure is hidden somewhere on this foggy map. You get 9 digs. Tap the You map to dig. Can you beat the computer?" />
+
+<HyperSearchHeatmap picker={false} title="Nine digs in the fog" />
+
+Each dig shows a score: the model's **accuracy** with those two knob settings. Brighter means better, but you can't see the map. **Grid** digs in a neat 3 × 3 pattern, **Random** throws darts, and **Bayesian** guesses where the treasure is from what it has found so far. Press play to watch them.
+
+</Hook>
+
+<Play>
+
+Look at the yellow ticks under each map. They show which **learning rates** each searcher tried. On this map only left–right matters, so those are the only tries that count.
+
+<HyperSearchHeatmap picker={false} title="Which learning rates got tried?" />
+
+<Dot pose="point" say="Press Race 100 times. Random beats the neat grid, and Bayesian beats both!" />
+
+</Play>
+
+<See>
+
+**Analogy.** Tuning is like finding the best oven temperature and baking time for a cake when every test cake takes an hour. A grid tries only 3 temperatures. Random darts try 9 different ones. **Where it breaks:** with cakes you can taste and adjust as you go, but grid and random never look at their results. Only the Bayesian searcher learns from them.
+
+The Bayesian panel shows the **map in its head**, a Gaussian process fitted to the digs so far. Each new dig goes where the treasure is most likely to be *better* than the best found so far. That might be a promising bright spot or a big unexplored patch.
+
+Now **break it**: choose **Both knobs matter** and race with 9 trials. Now the grid beats random, because its centre point lands right on the round hill. Random search only wins when some knobs barely matter.
+
+<HyperSearchHeatmap surface="both-matter" panels={["grid", "random", "bo"]} title="When both knobs matter" />
+
+<Depth level="student">
+
+**Why random wins.** A grid of <M t="k \times k" /> trials tests only <M t="k" /> distinct values of each knob. Random search with <M t="n = k^2" /> trials tests <M t="n" /> distinct values of every knob. If a fraction <M t="q" /> of the space is "good", at least one of <M t="n" /> random trials lands in it with probability
+
+<M display t="P = 1 - (1-q)^{n}" />
+
+For example, <M t="q = 0.05" /> and <M t="n = 60" /> gives <M t="P \approx 0.954" />.
+
+**Bayesian optimisation** fits a Gaussian process with mean <M t="\mu(x)" /> and uncertainty <M t="\sigma(x)" />, then picks the next trial by maximising the **expected improvement** over the best score so far.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Low effective dimensionality.** Bergstra and Bengio (2012) observed that, for neural networks, the validation loss as a function of <M t="d" /> hyperparameters often depends strongly on only a few of them. Projected onto those coordinates, a grid of <M t="k^d" /> points collapses to <M t="k" /> distinct values per axis, while i.i.d. uniform samples keep all <M t="n" />. Random search also is easy to run in parallel and degrades gracefully when trials fail. Quasi-random (Sobol, Latin hypercube) designs improve coverage further.
+
+**Gaussian-process BO.** With prior <M t="f \sim \mathcal{GP}(0, k)" /> and noisy observations <M t="y = f(X) + \varepsilon" />, <M t="\varepsilon \sim \mathcal N(0,\sigma_n^2 I)" />, the posterior at <M t="x" /> is
+
+<M display t="\mu(x) = k_x^\top (K+\sigma_n^2 I)^{-1} y, \qquad \sigma^2(x) = k(x,x) - k_x^\top (K+\sigma_n^2 I)^{-1} k_x" />
+
+and expected improvement over the incumbent <M t="f^*" /> (with margin <M t="\xi" />) is <M t="\mathrm{EI}(x) = (\mu - f^* - \xi)\Phi(Z) + \sigma\varphi(Z)" />, where <M t="Z = (\mu - f^* - \xi)/\sigma" />. The visual standardises <M t="y" />, uses an RBF kernel with length-scale 0.15 (fixed, not fitted), starts from 2 random points, and maximises EI over a 24 × 24 candidate grid. A Cholesky solve costs <M t="O(n^3)" />, which is negligible next to a training run. For GP-UCB, Srinivas et al. (2010) prove cumulative regret <M t="R_T = O^*(\sqrt{T\,\beta_T\,\gamma_T})" />, where <M t="\gamma_T" /> is the maximal information gain (polylogarithmic in <M t="T" /> for the squared-exponential kernel), so the average regret goes to 0. EI has comparable guarantees under extra conditions. All of this assumes the kernel matches the objective. A wrong length-scale can make BO worse than random.
+
+**Practice.** Modern tuning mixes three ideas: *model-based* proposals (GP, or TPE density ratios), *multi-fidelity* early stopping (successive halving, Hyperband, which spend little on bad configurations), and *population-based training*, which mutates hyperparameters during training. Learning rates are searched on a log scale. Whatever the method, the selected configuration's validation score is optimistically biased (you picked the max), so report a separate test set or nested cross-validation.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Random search and Bayesian optimisation.** For a good region of size <M t="q" />, and for the next Bayesian trial:
+
+<LinkedFormula
+  tex="\begin{aligned} P(\text{hit}) &= 1 - (1 - q)^{[[random: n]]} \\ [[bo: x_{\text{next}}]] &= \arg\max_x\; \mathrm{EI}(x) \\ \mathrm{EI} &= (\mu - f^*)\,\Phi(Z) + \sigma\,\varphi(Z) \end{aligned}"
+  links={{ random: { c: 2, label: "n — random trials (green)" }, bo: { c: 5, label: "the Bayesian searcher's next dig (orange)" } }}
+/>
+
+<HyperSearchHeatmap picker={false} panels={["grid", "random", "bo"]} title="Hover a symbol to see its part" />
+
+The **grid** (blue) is easy to explain but wastes tries when knobs don't matter equally. Random search is a strong, simple baseline. BO is worth it when each trial is expensive.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="You get 9 tries on a 3 × 3 grid, and the score depends only on the left–right knob. How many different left–right settings do you actually test?" choices={["1", "3", "6", "9"]} answer={1} hint="Look at the yellow ticks under the Grid map." explain="A 3 × 3 grid repeats each of its 3 left–right values three times. Six of the nine tries tell you nothing new about the knob that matters." />
+
+<HyperSearchHeatmap picker={false} panels={["you", "bo"]} task={{ on: "youBest", prompt: "Dig on the **You** map until you find a spot with at least **90%** accuracy (9 digs).", atLeast: 0.9 }} />
+
+<Exercise kind="number" prompt="The best 5% of settings count as 'good'. How many random trials do you need so that at least one is good with probability at least 95%? (smallest whole number)" answer={59} tolerance={0} hint="Solve $1 - 0.95^n \ge 0.95$, i.e. $n \ge \ln 0.05 / \ln 0.95$." explain="$\ln 0.05/\ln 0.95 \approx 58.4$, so $n = 59$: $1 - 0.95^{59} \approx 0.952$. Remarkably, this doesn't depend on how many knobs there are." />
+
+<HyperSearchHeatmap picker={false} panels={["grid", "random", "bo"]} task={{ on: "raced", prompt: "Press **Race 100 times** and compare the three searchers' average best accuracy.", atLeast: 1 }} />
+
+<Exercise kind="number" prompt="At a spot where the GP's guess equals the best score so far ($\mu = f^*$) with uncertainty $\sigma = 0.1$, and $\xi = 0$, what is the expected improvement? (3 decimals)" answer={0.04} tolerance={0.001} hint="$Z = 0$, $\Phi(0) = 0.5$, $\varphi(0) = 1/\sqrt{2\pi} \approx 0.399$." explain="$\mathrm{EI} = 0 \cdot 0.5 + 0.1 \times 0.399 \approx 0.040$. Uncertainty alone makes a spot worth trying, and that is how BO explores." />
+
+</Try>

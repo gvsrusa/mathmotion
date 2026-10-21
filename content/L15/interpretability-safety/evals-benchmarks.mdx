@@ -1,0 +1,104 @@
+---
+id: evals-benchmarks
+title: "Evals & Benchmarks"
+level: L15
+topic: interpretability-safety
+summary: "A test score only means something if the test questions are new to the model. Leak some answers into the training data and watch the score jump while the real skill stays the same."
+prerequisites: [train-test-split]
+next: [alignment-safety, gen-evaluation]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Douwe Kiela et al., Dynabench: Rethinking Benchmarking in NLP, NAACL 2021 (https://arxiv.org/abs/2104.14337)"
+  - "Benjamin Recht, Rebecca Roelofs, Ludwig Schmidt, Vaishaal Shankar, Do ImageNet Classifiers Generalize to ImageNet?, ICML 2019 (https://arxiv.org/abs/1902.10811)"
+  - "Hugh Zhang et al., A Careful Examination of Large Language Model Performance on Grade School Arithmetic (GSM1k), 2024 (https://arxiv.org/abs/2405.00332)"
+  - "Tom B. Brown et al., Language Models are Few-Shot Learners, 2020, §4 Measuring and Preventing Memorization of Benchmarks (https://arxiv.org/abs/2005.14165)"
+  - "Cynthia Dwork et al., The reusable holdout: Preserving validity in adaptive data analysis, Science 349, 636–638 (2015)"
+  - "Wikipedia: Goodhart's law (https://en.wikipedia.org/wiki/Goodhart%27s_law)"
+realWorld: "AI labs announce new models with benchmark tables, and companies pick models from leaderboards. Governments are starting to require safety evaluations before release. If test questions leaked into training data, or a leaderboard was climbed by trying hundreds of tweaks, those numbers mislead everyone who relies on them. Careful evaluators use private test sets, fresh questions and error bars."
+---
+
+<Hook>
+
+<Dot pose="oops" say="This model studied with the answer sheet! Slide 'Leaked' up and watch the two scores split apart." />
+
+<BenchmarkSaturation timeline={false} leak={0.3} title="Did the model study the answers?" />
+
+There are 100 exam questions. The ones with a **pink stroke** were in the model's training data, answers included. On those it just remembers. The **fresh test** is the same exam with every question rewritten, so nothing can be remembered. It shows the model's real skill.
+
+</Hook>
+
+<Play>
+
+Move the sliders. **Leaked** raises the public score, but the fresh score doesn't move. That is **contamination**.
+
+<BenchmarkSaturation timeline={false} title="Contamination lab" />
+
+<Dot pose="point" say="Press 'Rephrase the questions'. Memorised answers stop matching, and the public score falls back to the real skill." />
+
+Press **New exam** a few times with no leak at all. The scores still wobble by several points. That's plain luck from asking only 100 questions.
+
+</Play>
+
+<See>
+
+**Analogy.** A benchmark is a school exam that everyone reuses. If the questions get passed around, students can memorise them, and the grades stop showing who understands. **Where it breaks:** a student knows what they memorised. A model can't tell you which questions it saw. Its training data is billions of web pages, and somebody has to dig the leaks out.
+
+Benchmarks also get **used up**. Below are five made-up benchmark lifecycles drawn in the shape real ones followed. Press play: each new test is harder at launch, and each gets beaten faster.
+
+<BenchmarkSaturation lab={false} title="Benchmarks get used up" />
+
+**Break it:** once a score passes the people line, the test can no longer tell good models from great ones. This is **Goodhart's law**: when a measure becomes a target, it stops being a good measure.
+
+<Depth level="student">
+
+If a share <M t="\ell" /> of the questions leaked and memory answers them right, while real skill <M t="s" /> answers the rest:
+
+<M display t="\mathbb{E}[\text{score}] = \ell \cdot 1 + (1-\ell)\, s" />
+
+On <M t="n" /> independent questions, an accuracy <M t="\hat p" /> has standard error <M t="\sqrt{\hat p(1-\hat p)/n}" />. For <M t="n = 100" /> and <M t="\hat p \approx 0.6" /> that is about 0.05. A 95% interval is roughly ±10 points, which is the black bar in the lab.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Statistical error.** For i.i.d. items, <M t="\hat p" /> is unbiased with variance <M t="p(1-p)/n" />. The lab draws Wilson score intervals, which keep good coverage near 0 and 1, unlike the Wald interval. When you compare two models *on the same items*, use paired tests (McNemar, paired bootstrap). The per-item correlation can make differences much more precise than two separate intervals suggest. Benchmarks are clusters (passages, templates, prompts), so standard errors should be cluster-robust. Ranking many models invites multiple-comparison errors.
+
+**Adaptive overfitting.** Every time a test score guides a choice, the test leaks a little into the model. With <M t="k" /> adaptive queries, naive reuse can overfit roughly <M t="\sqrt{k/n}" />. Mechanisms such as the Ladder (Blum & Hardt 2015) and the reusable holdout, which uses differential privacy (Dwork et al. 2015), limit this. Empirically, Recht et al. (2019) rebuilt ImageNet's test set following the original recipe. Models lost **11–14 points** of top-1 accuracy, yet their ranking was largely preserved. The authors attribute the drop mainly to subtle distribution shift in the new data rather than to years of adaptive overfitting. That is a reminder that "same recipe" does not mean "same distribution".
+
+**Contamination.** A model may have seen the test items verbatim. Detection methods include n-gram overlap between training data and test items (GPT-3 used 13-gram overlap analysis), canary strings embedded in benchmark files, membership-inference tests on log-likelihoods, and comparing original items with freshly written look-alikes. Zhang et al. (2024) wrote GSM1k, new grade-school maths problems matched to GSM8k, and found several model families scored noticeably lower on the fresh set. Remedies include private held-out sets, dynamic or adversarial benchmarks (Dynabench), time-split "after the training cutoff" questions and rephrased variants.
+
+**Validity and saturation.** A benchmark measures a *construct* (reading comprehension, maths reasoning) only to the extent that its items require it. Shortcut features, label noise and narrow formats weaken construct validity. Kiela et al. (2021) show the time from launch to "human-level" shrinking sharply, from many years for early benchmarks such as MNIST to about a year for GLUE. The timeline above is a labelled, *illustrative* sketch of that shape, not data. Open problems include evaluating open-ended generation (LLM-as-judge biases), agentic tasks, dangerous capabilities, and how to estimate performance on the real distribution of use.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Contaminated score.** With leak share <M t="\ell" />, memory accuracy <M t="m" /> and real skill <M t="s" />:
+
+<LinkedFormula
+  tex="\begin{aligned} \mathbb{E}\big[\,[[public: \text{public score}]]\,\big] &= [[leak: \ell]]\, m + (1-[[leak: \ell]])\,[[skill: s]] \\ \text{error bar} &\approx 1.96\sqrt{\frac{\hat p(1-\hat p)}{n}} \end{aligned}"
+  links={{ public: { c: 5, label: "public score (orange bar)" }, leak: { c: 4, label: "ℓ — leaked share (pink strokes)" }, skill: { c: 2, label: "s — real skill = fresh score (green)" } }}
+/>
+
+<BenchmarkSaturation timeline={false} leak={0.4} title="Hover a symbol to see its part" />
+
+Today, trustworthy evals report confidence intervals, check for contamination, keep a private test split, and refresh questions over time. Even so, a single number never replaces trying the model on the job you actually care about.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="A student saw half the exam questions, with answers, the night before. They scored 80%. Their real skill on new questions is probably…" choices={["higher than 80%", "exactly 80%", "lower than 80%", "impossible to guess at all"]} answer={2} hint="Which half of the exam was easy for them?" explain="The leaked half was nearly free points. If $0.5 \cdot 1 + 0.5\,s = 0.8$, then $s = 0.6$, so the real skill is about 60%." />
+
+<Exercise kind="number" prompt="Real skill $s = 0.6$, leaked share $\ell = 0.3$, and memorised questions are always right. What public score do you expect?" answer={0.72} tolerance={0.005} hint="$\ell \cdot 1 + (1-\ell)\,s$." explain="$0.3 + 0.7 \times 0.6 = 0.3 + 0.42 = 0.72$: a 12-point boost that is pure memory." />
+
+<BenchmarkSaturation timeline={false} task={{ on: "gap", prompt: "Leak questions until the public score beats the fresh score by **at least 15 points**.", atLeast: 0.15 }} />
+
+<Exercise kind="number" prompt="A model scores 80% on 400 independent questions. What is the standard error $\sqrt{p(1-p)/n}$ of that score? (decimal)" answer={0.02} tolerance={0.001} hint="$\sqrt{0.8 \times 0.2 / 400} = \sqrt{0.0004}$." explain="$\sqrt{0.0004} = 0.02$. A 95% interval is about $\pm 1.96 \times 0.02 \approx \pm 4$ points." />
+
+<Exercise kind="choice" prompt="Model A gets 81% and model B gets 83% on the same 200-question benchmark, each measured once. Is B really better?" choices={["Yes, 2 points is a lot", "Not from this alone: the gap is within the noise", "No, A is better", "Only if both used the same GPU"]} answer={1} hint="Each score's standard error is about $\sqrt{0.82 \cdot 0.18/200} \approx 0.027$." explain="Treated as independent, the difference has SE $\approx \sqrt2 \times 0.027 \approx 0.038$, nearly twice the 2-point gap. A paired test on the same questions can be sharper, but you need the per-question results to run it." />
+
+</Try>
