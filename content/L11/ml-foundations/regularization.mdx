@@ -1,0 +1,105 @@
+---
+id: regularization
+title: "Regularization: L1 & L2"
+level: L11
+topic: ml-foundations
+summary: "Put the weights on a leash. A round leash (L2) shrinks every weight a little; a diamond leash (L1) snaps some weights to exactly zero. Slide λ and watch why."
+prerequisites: [bias-variance, least-squares]
+next: [cross-validation, double-descent, dropout, logistic-regression, feature-engineering]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Arthur E. Hoerl & Robert W. Kennard, Ridge Regression: Biased Estimation for Nonorthogonal Problems, Technometrics 12(1), 55–67 (1970)"
+  - "Andrey N. Tikhonov, On the Solution of Ill-Posed Problems and the Method of Regularization, Doklady Akademii Nauk SSSR 151, 501–504 (1963)"
+  - "Robert Tibshirani, Regression Shrinkage and Selection via the Lasso, Journal of the Royal Statistical Society B 58(1), 267–288 (1996)"
+  - "Bradley Efron, Trevor Hastie, Iain Johnstone & Robert Tibshirani, Least Angle Regression, Annals of Statistics 32(2), 407–499 (2004)"
+  - "Hui Zou & Trevor Hastie, Regularization and Variable Selection via the Elastic Net, Journal of the Royal Statistical Society B 67(2), 301–320 (2005)"
+  - "Ilya Loshchilov & Frank Hutter, Decoupled Weight Decay Regularization, ICLR (2019) (https://arxiv.org/abs/1711.05101)"
+  - "Trevor Hastie, Robert Tibshirani & Martin Wainwright, Statistical Learning with Sparsity, ch. 2 (CRC Press, 2015) (https://hastie.su.domains/StatLearnSparsity/)"
+realWorld: "Genetics studies with 20,000 genes and 200 patients use the lasso to pick out the handful of genes that matter. Every large neural network, including language models, is trained with weight decay, an L2 leash on its billions of weights, to keep it from memorising its training data."
+---
+
+<Hook>
+
+<Dot pose="point" say="The weights want to run to the green star. The leash pulls them home. Who wins?" />
+
+<L1L2Contours chart={false} lambda={0} title="Put the weights on a leash" />
+
+Slide **λ**, the leash strength. The green star is where the data alone would put two weights. The orange **diamond** and the blue **circle** are two kinds of leash. At λ = 0 there is no leash; raise it and watch both solutions get pulled toward the middle.
+
+</Hook>
+
+<Play>
+
+Push λ up until the orange square lands **exactly** on an axis. One weight has become zero. Now drag the star and turn the tilt: does the circle ever do that?
+
+<L1L2Contours />
+
+<Dot pose="think" say="The diamond has sharp corners sitting right on the axes. The circle is smooth everywhere. Keep that in mind!" />
+
+The chart traces each weight as λ grows. Orange lines hit zero and stay there; blue lines only creep toward it.
+
+</Play>
+
+<See>
+
+**Why corners give zeros.** The best weights are where the smallest loss ellipse first **touches** the leash region. A diamond's corners stick out, so the touch very often lands on a corner, where one weight is exactly 0. A circle has no corners, so the touch lands at some point where both weights are usually non-zero.
+
+The same leash calms down a wiggly classifier. Raise **L2 λ** and the boundary relaxes from a squiggle around noisy points to a smooth curve.
+
+<DecisionBoundary preset="moons" noise={0.35} n={70} hidden={[16, 16]} lr={0.03} controls={["regularization", "noise", "test"]} title="L2 on a network: from squiggle to smooth" />
+
+**Analogy:** a dog on a leash. With an L2 leash the dog can lean any way, just not far. With an L1 leash, stepping exactly on a line is cheapest, so the dog often stands on the path. Where it breaks: the leash treats every weight alike, so a feature measured in large units gets punished unfairly. Scale your features first.
+
+**Break it.** Push λ all the way up: both weights go to zero and the model predicts nothing useful. Too much leash means **underfitting**.
+
+<Depth level="student">
+
+**Ridge has a formula.** For least squares with design matrix <M t="X" />, minimising <M t="\|Xw - y\|^2 + \lambda\|w\|^2" /> gives <M t="\hat w = (X^\top X + \lambda I)^{-1} X^\top y" />. If <M t="X = U D V^\top" />, each singular direction is shrunk by the factor <M t="d_j^2/(d_j^2 + \lambda)" />: never exactly zero.
+
+**Lasso has a threshold.** With orthonormal features (and the loss written as <M t="\tfrac12\|w - w^\star\|^2" />), the lasso solves coordinate by coordinate: <M t="\hat w_j = \operatorname{sign}(w^\star_j)\max(|w^\star_j| - \lambda, 0)" />. Any weight smaller than λ is set to **exactly** zero; the rest shrink by λ. The visual solves the tilted case with exact coordinate descent, which repeats this soft-threshold step.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Regularised learning** adds a penalty on the size of the weights, with strength <M t="\lambda \ge 0" />:
+
+<LinkedFormula
+  tex="\begin{aligned} \text{L1: } \hat w = \arg\min_w \; & [[loss: L(w)]] + [[lambda: \lambda]]\, [[lasso: \|w\|_1]] \\ \text{L2: } \hat w = \arg\min_w \; & [[loss: L(w)]] + \tfrac{[[lambda: \lambda]]}{2}\, [[ridge: \|w\|_2^2]] \end{aligned}"
+  links={{ loss: { c: 3, label: "data loss L (ellipses)" }, lambda: { c: 4, label: "λ — leash strength (chart marker)" }, lasso: { c: 5, label: "‖w‖₁ = |w₁| + |w₂| (diamond)" }, ridge: { c: 1, label: "‖w‖₂² = w₁² + w₂² (circle)" }, star: { c: 2, label: "w* — the unleashed optimum" } }}
+/>
+
+<L1L2Contours lambda={0.9} title="Hover a symbol to see its part" />
+
+In the visual the data loss is <M t="L(w) = \tfrac12 (w - w^\star)^\top H (w - w^\star)" />: an exact quadratic, the shape every smooth loss has near its minimum.
+
+<Depth level="rigorous">
+
+**Penalty = constraint.** Both problems are convex. By Lagrangian duality, for each λ > 0 there is a radius <M t="t" /> such that the penalised solution also solves <M t="\min L(w)" /> subject to <M t="\|w\|_p \le t" />, with <M t="t = \|\hat w_\lambda\|_p" />; that is exactly the region drawn. At the solution the level set of <M t="L" /> is tangent to the region, which is the KKT condition.
+
+**Lasso optimality.** <M t="0 \in \nabla L(\hat w) + \lambda\,\partial\|\hat w\|_1" />, i.e. <M t="\nabla_j L = -\lambda\,\mathrm{sign}(\hat w_j)" /> when <M t="\hat w_j \ne 0" /> and <M t="|\nabla_j L| \le \lambda" /> when <M t="\hat w_j = 0" />. Hence <M t="\hat w = 0" /> iff <M t="\lambda \ge \|\nabla L(0)\|_\infty = \|H w^\star\|_\infty" />, the value printed under the chart. The lasso path is piecewise linear in λ (LARS, Efron et al. 2004); the solution can be non-unique when features are collinear, and the lasso then picks one of a correlated group somewhat arbitrarily. The **elastic net** <M t="\lambda_1\|w\|_1 + \tfrac{\lambda_2}{2}\|w\|_2^2" /> fixes this.
+
+**Bayesian reading.** With Gaussian noise, ridge is the MAP estimate under a Gaussian prior <M t="w \sim \mathcal N(0, \tau^2 I)" /> (λ = σ²/τ²), and the lasso is the MAP under a Laplace prior. The MAP of a Laplace prior is sparse even though samples from it are almost surely never exactly zero: sparsity comes from the optimisation, not the prior.
+
+**Modern practice.** "Weight decay" <M t="w \leftarrow (1 - \eta\lambda) w - \eta\nabla L" /> equals L2 for plain SGD but not for Adam; AdamW decouples it (Loshchilov and Hutter 2019) and is the default for transformers. Large networks are also regularised implicitly: by early stopping (close to ridge for linear models), dropout, data augmentation and SGD noise. Pick λ by cross-validation, never on the test set.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: at λ = 0, where does the solution sit?" choices={["At the origin", "Exactly on the green star w*", "Halfway between", "On an axis"]} answer={1} hint="With no leash, what is left to minimise?" explain="With λ = 0 only the data loss remains, and its minimum is the star itself. The leash only pulls once λ > 0." />
+
+<L1L2Contours penalty="l1" lambda={0} title="Make a weight vanish" task={{ on: "zeros", prompt: "Raise λ until the lasso sets **exactly one** weight to zero.", target: 1 }} />
+
+<Exercise kind="number" prompt="Orthonormal features: the unleashed weights are $w^\star = (0.9,\ 0.3)$ and $\lambda = 0.5$. What is the lasso's $\hat w_1$? (soft-threshold: shrink toward 0 by λ, stop at 0)" answer={0.4} tolerance={0.001} hint="$|0.9| - 0.5$, keeping the sign. What happens to $0.3$?" explain="$\hat w_1 = 0.9 - 0.5 = 0.4$, and $\hat w_2 = 0$ because $0.3 < 0.5$: one feature is dropped completely." />
+
+<Exercise kind="number" prompt="Same setting, but ridge: minimise $\tfrac12\|w - w^\star\|^2 + \tfrac{\lambda}{2}\|w\|^2$ with $\lambda = 0.5$. What is $\hat w_1$?" answer={0.6} tolerance={0.001} hint="Setting the gradient to zero gives $\hat w = w^\star/(1 + \lambda)$." explain="$0.9 / 1.5 = 0.6$ (and $\hat w_2 = 0.2$). Ridge shrinks every weight by the same factor; none becomes exactly zero." />
+
+<Exercise kind="choice" prompt="Why does the L1 leash produce exact zeros while L2 does not?" choices={["L1 uses absolute values, which are always smaller", "The L1 region has corners on the axes, where the loss contours tend to touch it first", "L2 is only for classification", "L1 is solved by gradient descent and L2 is not"]} answer={1} hint="Look at where the orange square lands on the diamond as you raise λ." explain="The solution is where the expanding loss ellipse first meets the region. The diamond's corners poke out along the axes, so the first contact is often a corner, and a corner means a zero weight." />
+
+</Try>

@@ -1,0 +1,106 @@
+---
+id: supervised-setup
+title: "The Supervised Learning Setup"
+level: L11
+topic: ml-foundations
+summary: "Every supervised learner is the same four things: examples, a family of possible rules, a way to score mistakes, and a search for the best-scoring rule. Drag a line and feel all four."
+prerequisites: [what-is-learning]
+next: [loss-functions, train-test-split, linear-regression-ml, knn, bias-variance]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Vladimir N. Vapnik, Principles of Risk Minimization for Learning Theory, NeurIPS 4 (1991)"
+  - "Vladimir N. Vapnik, The Nature of Statistical Learning Theory, ch. 1 (Springer, 1995)"
+  - "Peter L. Bartlett, Michael I. Jordan & Jon D. McAuliffe, Convexity, Classification, and Risk Bounds, Journal of the American Statistical Association 101(473), 138–156 (2006)"
+  - "Adrien-Marie Legendre, Nouvelles méthodes pour la détermination des orbites des comètes, appendix on least squares (1805)"
+  - "Trevor Hastie, Robert Tibshirani & Jerome Friedman, The Elements of Statistical Learning, 2nd ed., §2.4 (Springer, 2009)"
+  - "Andrew Ng, CS229 Lecture Notes, part I: supervised learning (Stanford) (https://cs229.stanford.edu/main_notes.pdf)"
+realWorld: "House-price estimates, delivery-time predictions and credit scores all start the same way: a table of past examples with the right answer attached, a family of formulas, and a number that says how wrong each formula is. Changing any one of the four ingredients changes what the system learns."
+---
+
+<Hook>
+
+<Dot pose="point" say="Each pink square is one mistake. Can you make them all tiny?" />
+
+<HypothesisDrag space={false} title="Shrink the squares" />
+
+Drag the two orange handles. Each green dot is a player: hours of practice across, points scored up. The line is your **rule** for predicting points. The pink square at each dot shows how wrong the rule is there, and the big number is the average square.
+
+</Hook>
+
+<Play>
+
+Now the right side shows **every possible line at once**. Each line is a single dot on the map: its slope across, its starting height up. The rings are equal-error contours, like a map of a valley.
+
+<HypothesisDrag />
+
+<Dot pose="think" say="Click the map to jump to any line. Can you find the bottom of the valley without pressing ★?" />
+
+Press **Prankster** to add one silly point. Watch its huge square drag the best line toward it.
+
+</Play>
+
+<See>
+
+You just did all four steps of **supervised learning**:
+
+1. **Data**: examples with the right answer attached (practice hours *and* points).
+2. **Hypothesis class**: the family of rules allowed, here every straight line.
+3. **Loss**: a score for mistakes, here the average square.
+4. **Learning**: search the family for the rule with the lowest loss.
+
+Answers can also be categories. Here each example is a point with a colour label.
+
+<Dataset2D preset="gauss" presets={["gauss", "moons", "xor"]} n={60} title="Labelled examples: inputs plus answers" />
+
+Now the hypothesis is a straight boundary: one side says orange, the other blue. This one starts badly wrong. Slide <M t="w_1, w_2, b" /> to search the family by hand.
+
+<DecisionBoundary model="linear" preset="gauss" n={60} w={[0.5, 2]} b={0.6} title="A classification hypothesis" />
+
+**Analogy:** a tailor with a rack of ready-made suits (the hypothesis class), a tape measure that adds up misfit (the loss), and a customer to fit (the data). Where it breaks: the tailor fits the person in front of them, but a model must fit **future** people it has never measured. That is why **New points** matters.
+
+<Depth level="student">
+
+**Squares vs sticks.** Mean squared error <M t="\tfrac1n\sum (h(x_i) - y_i)^2" /> punishes a miss of 30 a hundred times more than a miss of 3, so outliers dominate it. Mean absolute error <M t="\tfrac1n\sum |h(x_i) - y_i|" /> counts the miss of 30 only 10 times more, so it is far less bothered by the prankster. For lines, the MSE minimiser has a closed form (least squares):
+<M display t="\hat w = \frac{\sum (x_i - \bar x)(y_i - \bar y)}{\sum (x_i - \bar x)^2}, \qquad \hat b = \bar y - \hat w \bar x" />
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Empirical risk minimisation.** Pick, from the hypothesis class, the rule with the lowest average loss on the examples:
+
+<LinkedFormula
+  tex="[[best: \hat h]] = \arg\min_{[[h: h]] \,\in\, [[space: \mathcal H]]} \; \frac{1}{n} \sum_{i=1}^{n} [[loss: \ell\big(h(x_i),\, y_i\big)]] \qquad [[data: (x_i, y_i)]]"
+  links={{ best: { c: 3, label: "ĥ — the best rule (★)" }, h: { c: 5, label: "h — your line" }, space: { c: 1, label: "𝓗 — all lines (the map)" }, loss: { c: 4, label: "ℓ — the squares" }, data: { c: 2, label: "the examples" } }}
+/>
+
+<HypothesisDrag start={[30, 95]} title="Hover a symbol to see its part" />
+
+<Depth level="rigorous">
+
+**Risk and its decomposition.** Assume pairs <M t="(X, Y) \sim \mathcal D" /> i.i.d. The risk is <M t="R(h) = \mathbb E\,\ell(h(X), Y)" />. For squared loss the best possible predictor over *all* functions is the regression function <M t="h^\star(x) = \mathbb E[Y \mid X = x]" />, with Bayes risk <M t="R^\star = \mathbb E\,\mathrm{Var}(Y\mid X)" />; for 0-1 loss it is the Bayes classifier <M t="\arg\max_y P(Y=y \mid X=x)" />. For the learned <M t="\hat h" />,
+<M display t="\begin{aligned} R(\hat h) - R^\star = {} & \underbrace{\inf_{h\in\mathcal H} R(h) - R^\star}_{\text{approximation}} \\ & + \underbrace{R(\hat h) - \inf_{h\in\mathcal H} R(h)}_{\text{estimation}} \end{aligned}" />
+plus an **optimisation** error when the search does not reach the minimiser. A larger <M t="\mathcal H" /> lowers the first term and raises the second: the bias-variance trade-off in its general form.
+
+**When ERM works.** ERM is consistent for a class if the uniform deviation <M t="\sup_{h\in\mathcal H}|\hat R_n(h) - R(h)|" /> tends to 0 in probability (Vapnik and Chervonenkis), which holds for finite VC dimension; lines in the plane have VC dimension 3. Because 0-1 loss makes ERM NP-hard even for half-planes, practice minimises convex **surrogate** losses (squared, logistic, hinge) that are *classification-calibrated* (Bartlett, Jordan and McAuliffe, 2006). The i.i.d. assumption is doing real work: under distribution shift, a low empirical risk promises nothing.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: you press **Prankster**, adding one point far below the others. With squares (MSE), what does the best line do?" choices={["Nothing: one point cannot matter", "It tilts toward the prankster, because its huge square dominates the average", "It moves away from the prankster", "It becomes vertical"]} answer={1} hint="How does the area of a square grow when its side doubles?" explain="A miss of size r costs r², so one far-away point can outweigh many small misses. The best line gives up a little on everyone else to shrink that one giant square." />
+
+<HypothesisDrag space={true} title="Get close to the best line" task={{ on: "gap", prompt: "Drag the handles (or click the map) until your MSE is within **5** of the best possible.", atMost: 5 }} />
+
+<Exercise kind="number" prompt="The rule $h(x) = 7x + 20$ meets three examples: $(2, 30)$, $(4, 52)$, $(6, 60)$. What is its mean squared error?" answer={12} tolerance={0.001} hint="Predictions are 34, 48, 62. Square each miss, then average." explain="Misses are $4, -4, 2$; squares $16, 16, 4$; average $36/3 = 12$." />
+
+<Exercise kind="number" prompt="One miss is 30 points, another is 3 points. How many times more does the 30-point miss cost under squared error?" answer={100} hint="Compare $30^2$ with $3^2$." explain="$900 / 9 = 100$. Under absolute error it would cost only 10 times more, which is why MAE shrugs off outliers." />
+
+<Exercise kind="choice" prompt="Which of these is the **hypothesis class** in the line game?" choices={["The ten green examples", "The set of all straight lines", "The pink squares", "The ★ best line"]} answer={1} hint="It is the family the search is allowed to pick from." explain="The hypothesis class is every rule the learner may choose, here all lines $h(x) = wx + b$. Each one is a dot on the map; ★ is just the best member." />
+
+</Try>

@@ -1,0 +1,98 @@
+---
+id: softmax-regression
+title: "Softmax Regression"
+level: L11
+topic: supervised
+summary: "More than two answers? Give each class a score, then share out 100% of belief in proportion to e^score. A temperature knob decides how bold the sharing is."
+prerequisites: [logistic-regression]
+next: [attention, mlp, metrics-classification, knn, calibration-uncertainty]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "John S. Bridle, Probabilistic Interpretation of Feedforward Classification Network Outputs, with Relationships to Statistical Pattern Recognition, in Neurocomputing, NATO ASI Series F68, 227–236 (Springer, 1990)"
+  - "R. Duncan Luce, Individual Choice Behavior: A Theoretical Analysis (Wiley, 1959)"
+  - "Geoffrey Hinton, Oriol Vinyals & Jeff Dean, Distilling the Knowledge in a Neural Network (2015) (https://arxiv.org/abs/1503.02531)"
+  - "Chuan Guo, Geoff Pleiss, Yu Sun & Kilian Q. Weinberger, On Calibration of Modern Neural Networks, ICML (2017) (https://arxiv.org/abs/1706.04599)"
+  - "Emil J. Gumbel, Statistical Theory of Extreme Values and Some Practical Applications, NBS Applied Mathematics Series 33 (1954)"
+  - "Christopher M. Bishop, Pattern Recognition and Machine Learning, §4.3.4 (Springer, 2006)"
+realWorld: "Every image classifier ends in a softmax over its classes, and every language model ends in a softmax over its whole vocabulary: the chance of each next word. The 'temperature' setting in a chatbot is exactly the T in this lesson: low for careful answers, high for creative ones."
+---
+
+<Hook>
+
+<Dot pose="point" say="Four animals, four scores. How sure should I be about each one?" />
+
+<SoftmaxTemperature answer={-1} title="Scores in, chances out" />
+
+Drag the white bar tops to change each animal's **score**. The tubes on the right always hold exactly **100%** between them. A higher score grabs more of the liquid, but never all of it.
+
+</Hook>
+
+<Play>
+
+Now slide the **temperature**. Cold (small T) and the top score grabs almost everything. Hot (big T) and every tube fills evenly. Press **Roll 20** to let Dot guess 20 times using these chances.
+
+<SoftmaxTemperature />
+
+<Dot pose="think" say="Press +1 to all a few times. The scores change, the tubes don't. Why not?" />
+
+</Play>
+
+<See>
+
+Only **differences** between scores matter, so adding the same amount to all of them changes nothing. Each class's share is <M t="e^{z_k}" /> divided by the total, which is why the tubes always sum to 100%.
+
+Training pushes the right answer's score up and every other score down: those are the pink arrows. Here three regions are learned at once from coloured examples.
+
+<DecisionBoundary hidden={[]} preset="blobs" classes={3} n={150} noise={0.25} lr={0.05} controls={["preset", "noise"]} title="Softmax regression on three classes" />
+
+**Analogy:** sharing a pizza by enthusiasm. Each friend shouts a score, and slices go out in proportion to how loud they shout (exponentially). Temperature is how strictly the host follows the shouting. Where it breaks: shouting louder in this game always helps, but a model's high score is not proof it is right. Overconfident networks are common.
+
+<Depth level="student">
+
+**Two classes = logistic.** With scores <M t="z_0, z_1" />, <M t="p_1 = \frac{e^{z_1}}{e^{z_0} + e^{z_1}} = \sigma(z_1 - z_0)" />: softmax is the many-class version of the sigmoid.
+
+**The gradient.** For the cross-entropy <M t="\ell = -\ln p_y" /> with <M t="p = \mathrm{softmax}(z/T)" />,
+<M display t="\frac{\partial \ell}{\partial z_k} = \frac{p_k - [k = y]}{T}" />
+Push the true class up by <M t="1 - p_y" />, push every other class down by its own <M t="p_k" />. With <M t="z = Wx + b" /> the weight gradient is <M t="(p - e_y)\,x^\top / T" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Softmax regression** (multinomial logistic regression) turns a linear score per class into probabilities:
+
+<LinkedFormula
+  tex="\begin{aligned} [[probs: p_k]] &= \frac{e^{[[logits: z_k]] / [[T: T]]}}{\sum_{j} e^{z_j / T}}, \quad z = Wx + b \\ \ell &= -\ln p_{[[answer: y]]} \\ [[grad: \frac{\partial \ell}{\partial z_k}]] &= [[grad: \frac{p_k - [k = y]}{T}]] \end{aligned}"
+  links={{ probs: { c: 5, label: "p — the tubes" }, logits: { c: 1, label: "z — the scores (bars)" }, T: { c: 3, label: "T — temperature" }, grad: { c: 4, label: "the gradient (pink arrows)" }, answer: { c: 2, label: "y — the right answer" } }}
+/>
+
+<SoftmaxTemperature logits={[1.5, 0.5, 1, -0.5]} answer={2} title="Hover a symbol to see its part" />
+
+<Depth level="rigorous">
+
+**Convexity and identifiability.** The loss <M t="-z_y + \log\sum_j e^{z_j}" /> is convex in <M t="z" /> (log-sum-exp is convex), hence convex in <M t="(W, b)" />: softmax regression is a convex MLE for a multinomial GLM. It is over-parameterised: adding the same vector to every row of <M t="W" /> leaves every <M t="p" /> unchanged, so the minimiser is not unique unless one class is pinned to zero or L2 regularisation is added. As with logistic regression, separable data sends the weights to infinity.
+
+**Temperature.** As <M t="T \to 0" />, <M t="\mathrm{softmax}(z/T)" /> tends to the one-hot of <M t="\arg\max z" /> (for a unique maximum); as <M t="T \to \infty" /> it tends to uniform, and the entropy increases monotonically in between. Softmax is the gradient of log-sum-exp, a smooth maximum: <M t="\max_k z_k \le T\log\sum_k e^{z_k/T} \le \max_k z_k + T\log K" />. Sampling from it equals taking <M t="\arg\max_k (z_k/T + g_k)" /> with i.i.d. Gumbel noise <M t="g_k" /> (the Gumbel-max trick).
+
+**Where it is used.** Softmax outputs end almost every classifier and language model; inside attention it turns similarity scores into weights. Fitting a single temperature on validation data (temperature scaling, Guo et al. 2017) is a strong post-hoc calibration method for modern networks, which are typically overconfident; distillation trains a small model on a big model's high-temperature softmax (Hinton et al. 2015). Numerically, always subtract <M t="\max_k z_k" /> before exponentiating, which the shift invariance makes free.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: you add 5 to every score. What happens to the probabilities?" choices={["They all get bigger", "Nothing: they stay exactly the same", "The top class gets 100%", "They become equal"]} answer={1} hint="Each probability is $e^{z_k}$ over the total. What does multiplying top and bottom by $e^5$ do?" explain="Adding 5 multiplies every $e^{z_k}$, and the total, by $e^5$, which cancels. Only differences between scores matter." />
+
+<SoftmaxTemperature title="Make Dot sure" task={{ on: "top", prompt: "Without touching the scores, make the top class at least **95%** likely.", atLeast: 0.95 }} />
+
+<Exercise kind="number" prompt="Scores $z = (2, 1, 0)$ at temperature 1. What is the probability of the first class? (3 decimals)" answer={0.665} tolerance={0.002} hint="$e^2 / (e^2 + e^1 + e^0)$." explain="$7.389 / (7.389 + 2.718 + 1) = 7.389 / 11.107 \approx 0.665$." />
+
+<Exercise kind="number" prompt="Four classes at a very high temperature, so every class gets 25%. What is the entropy in bits?" answer={2} tolerance={0.001} hint="Entropy of a uniform choice among $K$ options is $\log_2 K$." explain="$\log_2 4 = 2$ bits: as surprised as two fair coin flips. That is the most uncertain four tubes can be." />
+
+<Exercise kind="number" prompt="The right answer gets probability 0.25. What is the cross-entropy loss $-\ln p$? (3 decimals)" answer={1.386} tolerance={0.002} hint="$-\ln 0.25 = \ln 4$." explain="$\ln 4 \approx 1.386$ nats. A model that knows nothing among 4 classes starts at exactly this loss." />
+
+</Try>

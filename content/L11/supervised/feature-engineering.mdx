@@ -1,0 +1,98 @@
+---
+id: feature-engineering
+title: "Feature Scaling & Engineering"
+level: L11
+topic: supervised
+summary: "Same model, same data, same start, yet one run staggers for 70 steps and the other arrives in 4. The difference is only the units. Then: inventing new inputs that turn a hard problem into an easy one."
+prerequisites: [linear-regression-ml]
+next: [regularization, knn, svm, kernel-trick, normalization, mlp]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Yann LeCun, Léon Bottou, Genevieve B. Orr & Klaus-Robert Müller, Efficient BackProp, in Neural Networks: Tricks of the Trade, LNCS 1524, 9–50 (Springer, 1998)"
+  - "Sergey Ioffe & Christian Szegedy, Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift, ICML (2015) (https://arxiv.org/abs/1502.03167)"
+  - "Jorge Nocedal & Stephen J. Wright, Numerical Optimization, 2nd ed., §3.3 (Springer, 2006)"
+  - "Yurii Nesterov, Lectures on Convex Optimization, 2nd ed., §2.1 (Springer, 2018)"
+  - "Shachar Kaufman, Saharon Rosset, Claudia Perlich & Ori Stitelman, Leakage in Data Mining: Formulation, Detection, and Avoidance, ACM TKDD 6(4) (2012)"
+  - "Alice Zheng & Amanda Casari, Feature Engineering for Machine Learning, ch. 2 (O'Reilly, 2018)"
+realWorld: "House-price models mix square metres (hundreds) with bedroom counts (single digits); without scaling, gradient descent crawls and regularisation punishes the wrong feature. Engineered features such as 'price per square metre', 'hour of day' as a circle, or the log of an income still win many real-world tabular competitions."
+---
+
+<Hook>
+
+<Dot pose="oops" say="Same model, same start. Why is the pink ball so dizzy?" />
+
+<ScalingZigzag title="Zig-zag vs straight shot" />
+
+Two balls roll toward the same best answer ★. The **only** difference: on the left, one input's numbers are 6 times bigger, like a length written in centimetres instead of decimetres. Count the steps under each panel.
+
+</Hook>
+
+<Play>
+
+Slide **feature 2 ×** from 1 to 10 and press **Best η each**. Then nudge **η raw** a hair higher than its best and watch.
+
+<ScalingZigzag scale={4} />
+
+<Dot pose="think" say="When feature 2 is ×1, both panels are the same. The bigger the mismatch, the thinner the valley." />
+
+</Play>
+
+<See>
+
+Big numbers make the loss **steep** in that weight's direction and flat in the other, so the valley becomes a long thin trench. The step size must be tiny to avoid flying off the steep walls, and a tiny step takes forever along the flat floor. **Standardising** each input, subtracting its average and dividing by its spread, makes the valley round again.
+
+**Analogy:** a recipe that lists flour in grams and salt in kilograms. To change the taste you nudge both numbers by the same amount: the salt change is a disaster, the flour change is invisible. Where it breaks: some models do not care about units at all. Decision trees only ask "is x bigger than 3?", which is the same question in any unit.
+
+**Engineering features.** Scaling changes units. Engineering adds **new** inputs. A straight-line classifier cannot draw a circle around the orange points:
+
+<DecisionBoundary hidden={[]} preset="circle" n={140} lr={0.1} controls={["preset"]} title="Inputs x₁, x₂: a line can't make a circle" />
+
+Add the squares <M t="x_1^2" /> and <M t="x_2^2" /> as two extra inputs. The model is still a straight boundary, but in the new 4-D space, and back in the plane that boundary is a circle.
+
+<DecisionBoundary hidden={[]} preset="circle" n={140} lr={0.1} features={["x", "y", "x2", "y2"]} controls={["preset"]} title="Inputs x₁, x₂, x₁², x₂²: a circle appears" task={{ on: "accuracy", prompt: "Let it train until it classifies at least **95%** of the training points.", atLeast: 0.95 }} />
+
+<Depth level="student">
+
+**Standardisation.** For each feature <M t="j" />, <M t="x'_j = (x_j - \mu_j)/\sigma_j" /> with mean <M t="\mu_j" /> and standard deviation <M t="\sigma_j" /> **computed on the training set only**. Min-max scaling to [0, 1] is the common alternative.
+
+**Why the valley is thin.** For linear regression the MSE Hessian is <M t="2\,\mathbb E[x x^\top]" />. Measuring feature 2 in units <M t="s" /> times smaller multiplies its column by <M t="s" />, so the Hessian becomes <M t="2DCD" /> with <M t="D = \mathrm{diag}(1, s)" />: the curvature along <M t="w_2" /> grows like <M t="s^2" />. Here <M t="C" /> is the correlation matrix with <M t="\rho = 0.4" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Standardise** each input, and measure how lopsided the valley is by its **condition number**:
+
+<LinkedFormula
+  tex="\begin{aligned} x' &= \frac{x - \mu}{\sigma}, \qquad [[kappa: \kappa]] = \frac{\lambda_{\max}(H)}{\lambda_{\min}(H)} \\ [[raw: \text{error}_k]] &\le \Big(\frac{\kappa - 1}{\kappa + 1}\Big)^{k} \text{error}_0 \end{aligned}"
+  links={{ kappa: { c: 3, label: "κ — how lopsided the valley is" }, raw: { c: 4, label: "the raw run's error" }, scaled: { c: 2, label: "the standardised run" }, scale: { c: 1, label: "the unit mismatch (×s)" } }}
+/>
+
+<ScalingZigzag scale={8} title="Hover a symbol to see its part" />
+
+With the best fixed step, at <M t="\kappa = 43" /> the error shrinks by 0.955 per step, so about 73 steps cut the loss 1000-fold; at <M t="\kappa = 2.3" /> it shrinks by 0.4 per step and 4 steps do.
+
+<Depth level="rigorous">
+
+**Scaling is preconditioning.** Gradient descent on standardised inputs equals preconditioned descent <M t="w \leftarrow w - \eta P\nabla L(w)" /> on the raw ones with diagonal <M t="P = \mathrm{diag}(1/\sigma_j^2)" />. Newton's method uses <M t="P = H^{-1}" /> and makes every quadratic perfectly round (one step); full **whitening**, <M t="x' = \Sigma^{-1/2}(x - \mu)" />, does the same for linear regression by removing correlations too. Standardisation only fixes the diagonal, so with strong correlation <M t="\rho" /> the scaled problem still has <M t="\kappa = (1 + \rho)/(1 - \rho)" />. Iteration counts are <M t="O(\kappa\log 1/\varepsilon)" /> for gradient descent and <M t="O(\sqrt\kappa\log 1/\varepsilon)" /> with momentum.
+
+**Beyond speed.** Scaling changes the *answer* for any penalised model: L1 and L2 penalties, k-NN distances and SVM kernels all depend on units, while ordinary least squares and trees are equivariant. Fitting <M t="\mu, \sigma" /> on all data before splitting leaks test information (Kaufman et al. 2012). Adaptive optimisers (Adam, RMSProp) apply a learned diagonal preconditioner, which is why deep nets are less sensitive to input scale; BatchNorm and LayerNorm standardise *inside* the network. Polynomial and interaction features are the explicit version of the kernel trick, and their number grows as <M t="\binom{d + p}{p}" /> for degree <M t="p" />; deep networks learn such features instead of having them hand-built, though hand-built features remain strong on tabular data.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: you change one input from kilometres to metres (its numbers become 1000 times bigger) and keep gradient descent's step size. What happens?" choices={["Nothing: units don't matter", "The valley gets far steeper in that direction, so the old step size explodes", "Training gets 1000 times faster", "The best answer changes"]} answer={1} hint="Curvature in that direction grows like the square of the scale factor." explain="The curvature along that weight grows by about $1000^2$, so the old step is far past the $2/\lambda_{\max}$ limit and the run diverges. The best *predictions* don't change; only the weight's units do." />
+
+<ScalingZigzag title="Round the valley" task={{ on: "kappa", prompt: "Use the **feature 2 ×** slider to bring the raw condition number κ down to **6 or less**.", atMost: 6 }} />
+
+<Exercise kind="number" prompt="Heights 150, 160 and 170 cm. Standardise 170 using the mean and the population standard deviation. (3 decimals)" answer={1.225} tolerance={0.005} hint="Mean 160; standard deviation $\sqrt{(100 + 0 + 100)/3}$." explain="$\sigma = \sqrt{200/3} \approx 8.165$, so $(170 - 160)/8.165 \approx 1.225$." />
+
+<Exercise kind="number" prompt="A valley has condition number $\kappa = 9$. With the best fixed step, by what factor does the error shrink each step, $(\kappa - 1)/(\kappa + 1)$?" answer={0.8} tolerance={0.001} hint="$8/10$." explain="$0.8$ per step, so about $\ln(1000)/\ln(1.25) \approx 31$ steps per 1000-fold cut. A round valley ($\kappa = 1$) would need a single step." />
+
+</Try>
