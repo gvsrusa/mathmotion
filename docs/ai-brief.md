@@ -92,3 +92,87 @@ Q-learning, SARSA), `lib/ml/search.ts` (BFS/DFS/UCS/greedy/A*, minimax and alpha
 `lib/ml/latent.ts` (toy decoders), `components/visuals/ai/aiKit.tsx` (Heatmap, PlanePoints, contourPath, Spark,
 Pills, class colours). To build a lesson-specific visual on top of the trainer: `const tr = useTrainer(config,
 { train, test })`, then read `tr.snap.grid` (50×50), `tr.snap.maps` (per-neuron maps), `tr.snap.history`.
+
+## Transformer kits (package P5-gpt)
+All four live in `components/visuals/ai/`, share `gptKit.tsx` (hooks, colours, token hover) and run
+the real TinyGPT from `lib/ml/gpt.ts`. **Fixed colour slots in every kit:** Q = `--link-1` blue,
+K = `--link-2` green, V = `--link-3` yellow, attention weights / outputs / residual stream = accent
+(slot 5), position = `--link-4` pink. Hovering a token anywhere sets link id `tok:<position>`
+(lesson context), so a `TokenStrip` and an `AttentionMatrix` on the same page light up together.
+
+### The model: TinyGPT
+- Char-level, 33 tokens (`\n !",.:?` + a–z minus q), 2 layers × 4 heads, d = 64, MLP 256, ctx 64,
+  learned positions, tied unembedding: **106,304 weights, 212 KB float16** (`public/ml/tinygpt.bin`,
+  config + report in `tinygpt.json`, canned forward passes in `tinygpt-examples.json`).
+- Trained by `scripts/ml/train-gpt.mjs` (hand-derived backprop, AdamW, worker threads,
+  12 cores; 14,000 steps, ~30 min on a busy machine) on `scripts/ml/make-corpus.mjs`: a seeded grammar of original mini-stories (invented
+  names, animals, colours, counting, echo and secret-code games). Retrain: `node scripts/ml/train-gpt.mjs`;
+  `--gradcheck` verifies the backward pass. Head report, samples and loss curve: `tinygpt.json`.
+- **What the heads learned** (measured on fresh "secret code" text the model never saw):
+  **L2·H3 (`layer 1, head 2`) is an induction head**: on the second copy of an invented word it
+  attends to the character that followed the first copy (score 0.37; e.g. in "bilo … bilo" the
+  second b→i, i→l, l→o all point 29 back). **L1·H4 (`layer 0, head 3`) is the best
+  previous-token head** (0.38 of its attention on t−1, the rest on t−2…t−3); together they form the
+  copy circuit — the model repeats a never-seen two-word code with 88% next-char accuracy. The
+  other heads are mixed / positional. Kits tag them `copy` and `prev`.
+- Load it with `loadTinyGPT()` / `loadGptExamples()` from `lib/ml/loadGpt.ts` (cached promises, base
+  path aware; the service worker does not precache `public/ml/`), or `useTinyGPT(enabled)` /
+  `useGptExamples()` from `components/visuals/ai/gptKit.tsx`.
+
+### `lib/ml/gpt.ts` API (pure, dependency-free, Vitest-covered)
+- `forward(model, tokens, { causal?, ablate? }) → Trace`: `tokEmb/posEmb/embed [T][d]`, `mask[q][k]`,
+  per layer `residIn, ln1, heads[h].{q,k,v,scores,weights,out}, attnOut, residMid, ln2, mlpPre,
+  mlpAct, mlpOut, residOut`, then `lnf, logits, probs`. `scores` are q·k/√dₕ before the mask;
+  `weights` after mask + softmax. `ablate: ["0.2"]` zeroes layer 0 head 2. `causal: false` = BERT-style.
+- `createCache / step(model, token, cache) / prefill(model, tokens)`: incremental decoding with an
+  exposed `KVCache` (`k[layer][head][pos]`, post-RoPE). Identical to `forward` (tested).
+- Sampling: `samplingDistribution(logits, { temperature, topK, topP }) → { raw, tempered, probs, kept }`,
+  `sample`, `sampleIndex`, `applyTopK`, `applyTopP`, `rank`, `generate(model, prompt, n, { seed, … })`
+  (seeded, sliding window past ctx), `beamSearch(model, prompt, width, steps) → { beams, history }`.
+- Building blocks: `softmax(x, T)`, `layerNorm`, `gelu`, `linear`, `rope(x, pos)`, `causalMask(T)`,
+  `prevTokenScore(weights)`, `inductionScore(weights, n)`, `randomGPT(config, seed)`, `fromFlat`,
+  `paramSpec`, float16 `floatToHalf / halfToFloat / decodeHalf`, `encodeChars / decodeTokens`.
+- `lib/ml/bpe.ts`: `trainBPE(text, merges) → { vocab, merges[{a,b,token,count}] }`,
+  `encodeBPE(model, text) → { ids, tokens, chars, trace[{merge, rank, tokens}] }`, `decodeBPE`,
+  `preTokenize` (GPT-2 style: a word keeps its leading space).
+
+### TokenStrip
+Text → token chips with ids (same id → same tint). `mode: "char"` (TinyGPT vocabulary; "–" =
+dropped) or `"bpe"` (trains merges live on `train` or the text; merge slider, Play, +1 merge; the
+fused pair glows accent and the caption names the rule and its count). Props: `text, mode, train,
+merges (24), step (number | "end"), editable, ids, autoplay, title, task`. Task `on`: `"tokens"`
+(count, default), `"step"` (merges applied), `"chars"`, `"ratio"` (chars per token, 2 dp).
+Links: `tok:<i>`.
+
+### AttentionMatrix
+Layer/head picker (heads tagged `prev` / `copy` from the trainer's report), query slider + click +
+arrow keys on the heatmap, causal-mask toggle, editable prompt. Panels: ribbons from the query
+(blue) to every key (green), width = weight; query × key heatmap (canvas; hatched = masked
+future); Q·K table for the top keys (q, k vectors, q·k/√dₕ, softmax bar, v) and the output Σ w·v.
+Paints from canned data first, then switches to the live model. Props: `prompt, layer, head, query,
+causal (true), maskToggle, live (true), editable, view ("all" | "heatmap" | "ribbons"), title, task`.
+Task `on`: `"query"`, `"argmax"` (key position with the largest weight), `"weight"` (that weight,
+2 dp), `"layer"`, `"head"`, `"causal"` (1/0). Links: `q` 1, `k` 2, `v` 3, `attn` 5, `tok:<i>`.
+
+### NextTokenBars
+Top next-character bars: outline = raw softmax, solid accent = what is sampled after temperature,
+top-k, top-p; cut tokens are struck through. Sample next (seeded), Play (streams up to 160 chars),
+Reset, editable prompt. Props: `prompt ("once there was a "), temperature (1), topK (0 = off),
+topP (1 = off), bars (10), knobs (which sliders), seed, title, task`. Task `on`: `"kept"` (tokens
+left, default), `"top"` (largest sampled probability, 2 dp), `"temperature"`, `"topK"`, `"topP"`,
+`"generated"`. Links: `logits` 1, `temperature` 3, `cut` 4, `probs` 5.
+
+### TinyGPTPlayground (flagship)
+Prompt in, then "Next token" / Play: a pulse carries each new character along the residual stream
+(orange band) through embed → L1 attention → L1 MLP → L2 attention → L2 MLP → logits; each block
+draws its real numbers (embedding strips, 4 mini attention maps, 16×16 neuron grid, top-5 bars),
+8×8 residual snapshots sit between blocks, and the KV-cache grid gains one K/V column per token
+(window slides at 64). Click a block or a stage button for the detail panel; click a character to
+inspect that position. Canvas (horizontal ≥ 600 px, vertical on phones). Props: `mode
+("full" | "embed" | "attention" | "mlp" | "logits" | "kvcache"; sets the first panel), prompt,
+temperature (0.8), seed, speed (tokens/s, 2.5), title, task`. Task `on`: `"generated"` (default),
+`"cache"` (cache length), `"stage"` (0 embed … 4 kvcache), `"position"`. Links: `resid`, `attn`,
+`probs`, `kv`, `tok:<i>`.
+
+Credits (file headers + lesson sources): Poloclub Transformer Explainer (MIT), bbycroft llm-viz
+(MIT); code written from scratch.
