@@ -1,0 +1,113 @@
+---
+id: bayes-net-inference
+title: "Inference in Bayesian Networks"
+level: L10
+topic: logic-planning
+summary: "Two ways to get answers out of a Bayesian network: add things up cleverly in the right order (exact), or imagine thousands of possible worlds and count (sampling)."
+prerequisites: [bayes-nets]
+next: [decision-theory, mcmc, hmm]
+tags: [ai, probability, algorithms]
+depth: [intuition, student, rigorous]
+sources:
+  - "Nevin L. Zhang & David Poole, A simple approach to Bayesian network computations, Proc. Canadian AI Conference 1994 (variable elimination)"
+  - "Rina Dechter, Bucket elimination: a unifying framework for probabilistic inference, UAI 1996 (https://arxiv.org/abs/1302.3572)"
+  - "Max Henrion, Propagating uncertainty in Bayesian networks by probabilistic logic sampling, UAI 1986"
+  - "Robert Fung & Kuo-Chu Chang, Weighing and integrating evidence for stochastic simulation in Bayesian networks, UAI 1989 (likelihood weighting)"
+  - "Stuart Geman & Donald Geman, Stochastic relaxation, Gibbs distributions, and the Bayesian restoration of images, IEEE TPAMI 6(6), 1984"
+  - "Gregory F. Cooper, The computational complexity of probabilistic inference using Bayesian belief networks, Artificial Intelligence 42, 1990"
+  - "Russell & Norvig, Artificial Intelligence: A Modern Approach (4th ed.), ch. 13"
+realWorld: "Every spam filter, medical decision aid and fault diagnoser built on a Bayesian network has to answer 'given what we saw, how likely is X?' thousands of times a second. Which algorithm it uses (exact elimination, junction trees, or sampling) decides whether that takes microseconds or the age of the universe."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Ben just texted me: no school, snow day! Will Ana text me too? I could check every possible world… or be clever about the order." />
+
+<EliminationGame preset="snow" picker={false} title="Tap the snow first and see how big the table gets" />
+
+Seven friends and one big question. To answer it, we "sum out" every node we don't care about, one at a time. **Tap Snow day first.** One tap glued five friends into a table of 32 numbers. Now press **start again** and tap the friends first.
+
+</Hook>
+
+<Play>
+
+<EliminationGame title="Your turn: find an order with tiny tables" />
+
+<Dot pose="point" say="Same answer every time, 42.9%. But one order makes 32-number tables and another never needs more than 2. Can you find the cheap one?" />
+
+The answer never changes, only the work. Each tap multiplies the small tables that mention that node, then adds the node away. Pink dashed lines are new links that tap created. Fewer new links means less work.
+
+</Play>
+
+<See>
+
+**Plan B: imagine mornings.** Back to Dot being late. Instead of adding things up exactly, imagine thousands of random mornings, keep the ones that match what you saw, and count how often it rained.
+
+<SamplerRace title="Press +1k: three samplers race to the exact answer" />
+
+**The analogy:** exact elimination is a careful accountant who adds every receipt, in an order that keeps the piles small. Sampling is a pollster who asks a random crowd. The accountant is exact; the pollster gets close fast, and closer with more people.
+
+**Where it breaks:** a pollster who only counts people matching rare evidence starves. Pick the **rare** evidence below: rejection sampling throws away about 82 of every 83 mornings. Likelihood weighting never throws a morning away; it weighs it.
+
+<SamplerRace evidence="rare" title="Break it: rare evidence starves rejection sampling" />
+
+<Depth level="student">
+
+**Rejection sampling** draws whole worlds from the network, parents before children, and keeps those that agree with the evidence <M t="e" />. A fraction <M t="P(e)" /> survives, so with <M t="N" /> draws you keep about <M t="N\,P(e)" />.
+
+**Likelihood weighting** samples only the unobserved nodes and clamps the evidence, giving each world the weight
+
+<M display t="w = \prod_{i \in E} P(e_i \mid \mathrm{pa}(e_i))." />
+
+Then <M t="\hat P(q \mid e) = \sum_s w_s [q_s] / \sum_s w_s" />. **Gibbs sampling** keeps one world and repeatedly redraws a single unobserved node given all the others: a Markov chain whose long-run visits follow <M t="P(\cdot \mid e)" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Variable elimination** answers <M t="P(Q \mid e)" /> by pushing sums inside the product of tables and summing out one variable at a time:
+
+<LinkedFormula
+  tex="\begin{aligned} P(Q, e) &= \sum_{z_k} \cdots \sum_{z_1} \prod_{i} [[factor: \phi_i]] \\ \text{cost} &\approx [[work: \textstyle\sum_{\text{steps}} 2^{\,|\text{scope}|}]] \end{aligned}"
+  links={{ factor: { c: 4, label: "φᵢ: the tables (pink cards are the new ones)" }, work: { c: 3, label: "work: numbers multiplied" } }}
+/>
+
+<EliminationGame title="Hover a symbol to see its part" />
+
+Then normalise: <M t="P(Q \mid e) = P(Q, e) / \sum_q P(q, e)" />. Its cost is set by the **biggest table** an order creates, not by the number of nodes.
+
+<Depth level="student">
+
+**Why the hub hurts.** Summing out Snow day multiplies its prior with all six friends' tables. Five friends are unobserved, so the result depends on all five at once: <M t="2^5 = 32" /> numbers. Summing a friend out first is free: <M t="\sum_{c} P(c \mid s) = 1" />, so that friend's table collapses to a table over Snow alone.
+
+Hand check of the answer: <M t="P(s \mid b) = \frac{0.1 \cdot 0.8}{0.1 \cdot 0.8 + 0.9 \cdot 0.1} = \frac{0.08}{0.17} \approx 0.471" />, then <M t="P(a \mid b) = 0.471 \cdot 0.8 + 0.529 \cdot 0.1 \approx 0.429" />.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Complexity.** Eliminating in order <M t="\pi" /> on the moral graph creates cliques; the largest has size <M t="w_\pi + 1" />, where <M t="w_\pi" /> is the induced width, and VE runs in <M t="O(n\, d^{\,w_\pi + 1})" /> for domain size <M t="d" />. The minimum over orders is the graph's **treewidth**. Finding it is NP-hard (Arnborg, Corneil & Proskurowski 1987), so practice uses greedy min-fill or min-neighbours (the "smart order" button). Junction-tree (Lauritzen & Spiegelhalter 1988) caches VE's intermediate tables so every marginal comes out of two passes. In general, exact inference is #P-hard (Cooper 1990) and approximation to a constant factor is NP-hard (Dagum & Luby 1993).
+
+**Sampling guarantees.** Given <M t="K" /> kept samples, the rejection estimate is unbiased with variance <M t="p(1-p)/K" />, and <M t="K \approx N\,P(e)" />: useless when <M t="P(e)" /> is tiny. Likelihood weighting is a self-normalised importance sampler with proposal = the network with evidence clamped; it is consistent, and its effective sample size <M t="(\sum w)^2 / \sum w^2" /> collapses when evidence sits at the leaves and disagrees with the prior. Gibbs sampling is consistent when the chain is irreducible; deterministic tables (zeros) can break irreducibility, and strong correlations make it mix slowly. With <M t="N" /> independent samples, Hoeffding gives <M t="|\hat p - p| \le \sqrt{\ln(2/\delta)/(2N)}" /> with probability <M t="1-\delta" />.
+
+**Today.** Production systems mix both: exact message passing on low-treewidth parts, sampling or variational methods elsewhere. Probabilistic programming systems (Stan, Pyro, NumPyro) choose these engines automatically, and the same "sum in the right order" idea is the einsum contraction-order problem in tensor networks and deep-learning compilers.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="You can only ask about evidence that happens on 1 morning in 1000. Which sampler wastes the most work?" choices={["Rejection sampling", "Likelihood weighting", "Variable elimination"]} answer={0} hint="Which method throws whole mornings away when they disagree with what you saw?" explain="Rejection sampling keeps only matching mornings: about 1 in 1000. Likelihood weighting keeps every morning with a weight; elimination is exact and does not sample at all." />
+
+<EliminationGame preset="snow" picker={false} task={{ prompt: "Get the answer without ever building a table bigger than 2 numbers.", on: "biggest", atMost: 2 }} />
+
+<Exercise kind="number" prompt="Snow days happen 10% of the time. Each friend texts 'no school!' 80% of the time on a snow day and 10% (as a prank) otherwise. Ben texted. What is $P(\text{snow day} \mid \text{Ben texted})$? (decimal)" answer={0.4706} tolerance={0.002} hint="Bayes: $\frac{0.1 \times 0.8}{0.1 \times 0.8 + 0.9 \times 0.1}$." explain="$0.08 / 0.17 \approx 0.4706$. A single prank-prone friend is not enough to be sure." />
+
+<SamplerRace evidence="rare" picker={false} task={{ prompt: "Imagine at least 5,000 mornings with the rare evidence and watch how many rejection sampling keeps.", on: "samples", atLeast: 5000 }} />
+
+<Exercise kind="number" prompt="The rare evidence has probability about $0.0121$. Out of 5,000 imagined mornings, about how many does rejection sampling keep?" answer={60} tolerance={6} hint="Kept ≈ $N \times P(e)$." explain="$5000 \times 0.0121 \approx 60$. Only about 60 mornings to estimate a probability: that is why the blue line wobbles." />
+
+</Try>

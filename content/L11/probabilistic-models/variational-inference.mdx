@@ -1,0 +1,112 @@
+---
+id: variational-inference
+title: "Variational Inference"
+level: L11
+topic: probabilistic-models
+summary: "Can't compute the true answer? Pick a simple shape and squeeze it until it fits. Which way you measure the misfit decides whether the shape covers everything or hugs one peak."
+prerequisites: [information-theory]
+next: [vae, mcmc, gmm-em]
+tags: [ai, probability, optimization, bayesian]
+depth: [intuition, student, rigorous]
+sources:
+  - "Michael I. Jordan, Zoubin Ghahramani, Tommi S. Jaakkola & Lawrence K. Saul, An introduction to variational methods for graphical models, Machine Learning 37, 1999"
+  - "David M. Blei, Alp Kucukelbir & Jon D. McAuliffe, Variational inference: a review for statisticians, JASA 112(518), 2017 (https://arxiv.org/abs/1601.00670)"
+  - "Diederik P. Kingma & Max Welling, Auto-encoding variational Bayes, ICLR 2014 (https://arxiv.org/abs/1312.6114)"
+  - "Thomas P. Minka, Divergence measures and message passing, Microsoft Research TR-2005-173 (forward vs reverse KL, α-divergences)"
+  - "Christopher M. Bishop, Pattern Recognition and Machine Learning (Springer, 2006), §10.1"
+  - "Wikipedia: Variational Bayesian methods (https://en.wikipedia.org/wiki/Variational_Bayesian_methods)"
+realWorld: "Variational inference trains every variational autoencoder, runs topic models over millions of documents, and powers Bayesian deep learning and probabilistic programming (Pyro, NumPyro). Diffusion models are trained with a variational bound too. When MCMC would take a week, VI takes minutes."
+---
+
+<Hook>
+
+<Dot pose="think" say="Two dancers on a stage, and I have one round spotlight. Should I light both, and the empty floor between? Or light one dancer perfectly? Press a fit button!" />
+
+<KLFitter title="One spotlight, two dancers: press a fit button" />
+
+The blue shape is the truth, called **p**. It has two bumps. The orange bell is our simple guess, called **q**. "Fitting" means sliding and stretching q until it matches p as well as a single bell can.
+
+</Hook>
+
+<Play>
+
+Grab the orange dot to move q. Grab the little square to make it wider or thinner. Watch both score bars: lower is better.
+
+<KLFitter mu={-1} sigma={1.6} title="Drag q yourself: can you make both bars small?" />
+
+<Dot pose="oops" say="I can't make both bars small at once! Making one happy makes the other one grumpy. They measure 'wrong' in two different ways." />
+
+</Play>
+
+<See>
+
+**Two ways to be wrong.** The green bar, **forward KL**, is angry when p has a dancer that q leaves in the dark. The pink bar, **reverse KL**, is angry when q shines on empty floor where p has nobody. Press each fit button and watch q obey a different boss.
+
+**The analogy:** a spotlight operator with two kinds of boss. One says "never leave a dancer in the dark" (so: one big, dim light over everything). The other says "never waste light on an empty floor" (so: one bright light on one dancer).
+
+**Where it breaks:** a real operator can see the stage. Our fitter only feels the slope where q currently is. Start q in the middle and fit with reverse KL: it can get stuck straddling both dancers, a worse answer that it cannot see past.
+
+<KLFitter mu={0} sigma={1.5} kind="reverse" title="Break it: start in the middle, then fit 'no empty stage'" />
+
+<Depth level="student">
+
+**The bars are integrals.** With densities <M t="p" /> and <M t="q" />:
+
+<M display t="\mathrm{KL}(p\,\|\,q) = \int p \log\frac{p}{q}," />
+
+<M display t="\mathrm{KL}(q\,\|\,p) = \int q \log\frac{q}{p}." />
+
+In forward KL the weight is <M t="p" />: wherever <M t="p > 0" /> but <M t="q \approx 0" />, <M t="\log(p/q)" /> explodes. In reverse KL the weight is <M t="q" />: places q ignores cost nothing, but q may not put mass where <M t="p \approx 0" />. The pink strip in the visual plots exactly the integrand.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Variational inference** replaces an intractable posterior <M t="p(z \mid x)" /> by the closest member of a simple family <M t="\mathcal Q" />, usually measured by reverse KL. Since <M t="\log p(x)" /> does not depend on <M t="q" />, this is the same as maximising the **evidence lower bound**:
+
+<LinkedFormula
+  tex="\begin{aligned} \log p(x) &= \mathrm{ELBO}([[q: q]]) \\ &\quad + [[rev: \mathrm{KL}\big(q(z)\,\|\,p(z \mid x)\big)]] \end{aligned}"
+  links={{ q: { c: 5, label: "q: the simple guess (orange bell)" }, rev: { c: 4, label: "reverse KL ≥ 0: the gap below log p(x)" } }}
+/>
+
+<M display t="\begin{aligned} &\mathrm{ELBO}(q) \\ &= \mathbb E_{q(z)}\big[\log p(x, z) - \log q(z)\big] \end{aligned}" />
+
+<KLFitter title="Hover a symbol to see its part" />
+
+Because KL is never negative, the ELBO is a lower bound on <M t="\log p(x)" />, and it only needs the *unnormalised* joint <M t="p(x, z)" />, which we can always compute.
+
+<Depth level="student">
+
+**The forward-KL answer is moment matching.** For Gaussian <M t="q = \mathcal N(\mu, \sigma^2)" />, minimising <M t="\mathrm{KL}(p\|q)" /> sets <M t="\mu = \mathbb E_p[z]" /> and <M t="\sigma^2 = \mathrm{Var}_p[z]" />. For two bumps at <M t="\pm 2" /> of width 0.6: <M t="\mu = 0" />, <M t="\sigma = \sqrt{0.36 + 4} \approx 2.09" />. Reverse KL instead finds <M t="\mu \approx \pm 2" />, <M t="\sigma \approx 0.6" />, with <M t="\mathrm{KL} \approx \log 2" />: q captures one bump, which holds half of p's mass.
+
+Two Gaussians have a closed form: <M t="\mathrm{KL}(\mathcal N_1 \| \mathcal N_2) = \log\frac{\sigma_2}{\sigma_1} + \frac{\sigma_1^2 + (\mu_1 - \mu_2)^2}{2\sigma_2^2} - \frac12" />.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Properties.** <M t="\mathrm{KL}(q\|p) \ge 0" /> with equality iff <M t="q = p" /> a.e. (Gibbs' inequality), and it is not symmetric. Forward KL is *inclusive* (zero-avoiding: <M t="p > 0 \Rightarrow q > 0" />); reverse KL is *exclusive* (zero-forcing). For exponential families <M t="\mathcal Q" />, <M t="\arg\min_q \mathrm{KL}(p\|q)" /> matches expected sufficient statistics, which is the projection used by expectation propagation (Minka 2001). Reverse-KL VI is non-convex in general: the fitter's stuck straddling solution is a genuine local optimum.
+
+**Algorithms.** Mean-field <M t="q(z) = \prod_j q_j(z_j)" /> gives coordinate ascent <M t="\log q_j^\star = \mathbb E_{-j}[\log p(x, z)] + \text{const}" /> (CAVI), with closed forms for conditionally conjugate models. Stochastic VI (Hoffman et al. 2013) uses minibatches; black-box VI uses the score-function gradient; the reparameterisation trick <M t="z = \mu + \sigma\varepsilon" /> (Kingma & Welling 2014; Rezende et al. 2014) gives low-variance gradients and, with an encoder network producing <M t="(\mu, \sigma)" /> per data point (amortisation), is the VAE.
+
+**Guarantees and gaps.** Mean-field VI systematically under-estimates posterior variance and ignores correlations. Consistency results exist (Wang & Blei 2019: the VI posterior concentrates like the true one under regularity), but finite-sample calibration is not guaranteed. Remedies: richer families (normalising flows), importance-weighted bounds (IWAE), α-divergences and χ-divergences that interpolate between the two KLs, and checking fits with Pareto-<M t="\hat k" /> diagnostics. Unlike MCMC, more compute does not make VI exact.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="The two bumps move very far apart. You fit q using reverse KL ('no empty stage'). Where does q end up?" choices={["Spread wide over both bumps", "Snug on one of the bumps", "Exactly in the middle, between them"]} answer={1} hint="Shining light on the empty middle costs a lot under reverse KL." explain="Reverse KL is mode-seeking: q hugs one bump. (If it starts dead centre it can get stuck, but the best answer is one bump.)" />
+
+<KLFitter task={{ prompt: "Drag or fit q until the reverse KL is below 0.75.", on: "reverse", atMost: 0.75 }} />
+
+<Exercise kind="number" prompt="Two bumps at $-2$ and $+2$, each of width (standard deviation) 0.6, equal weight. What width $\sigma$ does the forward-KL fit give? (two decimals)" answer={2.09} tolerance={0.01} hint="Forward KL matches the variance: $\sigma^2 = 0.6^2 + 2^2$." explain="$\sqrt{0.36 + 4} = \sqrt{4.36} \approx 2.09$." />
+
+<Exercise kind="number" prompt="Compute $\mathrm{KL}\big(\mathcal N(0, 1)\,\|\,\mathcal N(1, 1)\big)$." answer={0.5} tolerance={0.001} hint="Use the closed form with $\sigma_1 = \sigma_2 = 1$: only the $(\mu_1 - \mu_2)^2 / 2\sigma_2^2$ term survives." explain="$\log 1 + \frac{1 + 1}{2} - \frac12 = 0.5$ nats." />
+
+<KLFitter mu={-3} sigma={0.5} task={{ prompt: "Now make the forward KL ('cover everything') below 0.6.", on: "forward", atMost: 0.6 }} />
+
+</Try>
