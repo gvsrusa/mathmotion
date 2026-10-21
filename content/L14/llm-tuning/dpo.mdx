@@ -1,0 +1,118 @@
+---
+id: dpo
+title: "Direct Preference Optimization"
+level: L14
+topic: llm-tuning
+summary: "Skip the reward model and the RL loop. A little algebra turns preference pairs into one simple loss: push the chosen answer's probability up and the rejected one's down, measured against a frozen copy."
+prerequisites: [rlhf]
+next: [alignment-safety, prompting-icl]
+tags: [ai, llm]
+depth: [intuition, student, rigorous]
+sources:
+  - "Rafailov, Sharma, Mitchell, Ermon, Manning & Finn 2023, Direct Preference Optimization: Your Language Model is Secretly a Reward Model (https://arxiv.org/abs/2305.18290)"
+  - "Bradley & Terry 1952, Rank Analysis of Incomplete Block Designs: I. The Method of Paired Comparisons, Biometrika 39(3/4), 324–345"
+  - "Ouyang et al. 2022, Training language models to follow instructions with human feedback (https://arxiv.org/abs/2203.02155)"
+  - "Azar et al. 2023, A General Theoretical Paradigm to Understand Learning from Human Preferences (IPO) (https://arxiv.org/abs/2310.12036)"
+  - "Pal, Karkhanis, Dooley, Roberts, Naidu & White 2024, Smaug: Fixing Failure Modes of Preference Optimisation with DPO-Positive (https://arxiv.org/abs/2402.13228)"
+  - "Razin et al. 2024, Unintentional Unalignment: Likelihood Displacement in Direct Preference Optimization (https://arxiv.org/abs/2410.08847)"
+  - "Hugging Face TRL documentation: DPO Trainer (https://huggingface.co/docs/trl/dpo_trainer)"
+realWorld: "DPO and its cousins tune many open chat models (Zephyr, Tulu, Llama-based assistants), because they need no reward model and no reinforcement-learning loop: just pairs of answers and a loss you can run like ordinary fine-tuning."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Half the time I answer kindly, half the time I'm grumpy. Here are six examples of 'this answer, not that one'. Press ▶ and watch me change!" />
+
+<DPOLogitGap curve={false} title="Kind up, grumpy down" />
+
+No reward model, no judge, no game of trial and error. The model just looks at each pair and moves probability **from** the grumpy answer **to** the kind one.
+
+</Hook>
+
+<Play>
+
+Try different **β** values and train again with Reset then ▶. Watch the gap between green and pink, and the meter for requests the model never practised.
+
+<DPOLogitGap title="Your DPO lab" />
+
+<Dot pose="oops" say="Now try the reckless learning rate. Even the kind answer's line sinks below zero, and I start talking nonsense!" />
+
+**Break it.** Too-big steps widen the gap the cheap way: by pushing *both* answers down, the grumpy one faster. The lost probability lands on answers nobody asked for, like counting.
+
+</Play>
+
+<See>
+
+**The tug of war.** Imagine a seesaw for each pair. DPO only cares how *tilted* it is: the margin. Once the kind side is well up, the push fades. That fading is the yellow curve: the loss flattens for large margins, and β sets how fast.
+
+<DPOLogitGap beta={0.3} title="Smaller β: the push lasts longer, and the model moves further" />
+
+The seesaw analogy breaks in one way. Both ends can sink together, because DPO measures only the difference, not the heights.
+
+<Depth level="student">
+
+In RLHF, the best policy for a reward <M t="r" /> was <M t="\pi^*(y) = \pi_{\text{ref}}(y)\,e^{r(y)/\beta}/Z" />. Solve it for the reward:
+
+<M display t="r(y) = \beta \log\frac{\pi^*(y)}{\pi_{\text{ref}}(y)} + \beta\log Z." />
+
+Put that into the Bradley–Terry probability <M t="\sigma(r(y_w) - r(y_l))" />. Both answers answer the same prompt, so <M t="\beta \log Z" /> cancels. What is left only involves the policy and the frozen reference, so we can fit the policy directly by maximum likelihood.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**DPO (direct preference optimization).** For pairs (prompt <M t="x" />, chosen <M t="y_w" />, rejected <M t="y_l" />):
+
+<LinkedFormula
+  tex="\mathcal{L}_{\text{DPO}} = -\log \sigma\Big([[beta: \beta]]\Big[[[chosen: \log\tfrac{\pi_\theta(y_w)}{\pi_{\text{ref}}(y_w)}]] - [[rejected: \log\tfrac{\pi_\theta(y_l)}{\pi_{\text{ref}}(y_l)}]]\Big]\Big)"
+  links={{ beta: { c: 3, label: "β — how hard to push" }, chosen: { c: 2, label: "chosen log-ratio (green)" }, rejected: { c: 4, label: "rejected log-ratio (pink)" } }}
+/>
+
+<LinkedFormula
+  tex="[[margin: m]] = [[chosen: \log\tfrac{\pi_\theta(y_w)}{\pi_{\text{ref}}(y_w)}]] - [[rejected: \log\tfrac{\pi_\theta(y_l)}{\pi_{\text{ref}}(y_l)}]], \qquad \hat r(y) = [[beta: \beta]] \log\tfrac{\pi_\theta(y)}{[[ref: \pi_{\text{ref}}(y)]]}"
+  links={{ margin: { c: 5, label: "m — the gap (dashed accent)" }, chosen: { c: 2, label: "chosen" }, rejected: { c: 4, label: "rejected" }, beta: { c: 3, label: "β" }, ref: { c: 1, label: "π_ref — frozen copy" } }}
+/>
+
+<DPOLogitGap title="Hover a symbol to find it in the training" />
+
+<M t="\hat r" /> is the **implicit reward**: the trained model *is* a reward model, which is the title of the DPO paper.
+
+<Depth level="student">
+
+**Gradient.** With <M t="m" /> the margin,
+
+<M display t="\nabla_\theta \mathcal{L} = -\beta\, \sigma(-\beta m)\,\big[\nabla_\theta \log\pi_\theta(y_w) - \nabla_\theta\log\pi_\theta(y_l)\big]." />
+
+Each pair raises the chosen log-likelihood and lowers the rejected one, weighted by <M t="\sigma(-\beta m)" />: how wrong the implicit reward still is. Our worker uses exactly this: one forward pass per answer to get <M t="m" />, then the ordinary next-token gradient of each answer times <M t="\mp\beta\sigma(-\beta m)" />, through a rank-4 LoRA on both TinyGPT blocks.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Derivation and assumptions** (Rafailov et al. 2023). Assume preferences follow Bradley–Terry with a latent reward <M t="r" />, and that the target is the KL-regularised optimum <M t="\pi_r(y\mid x) \propto \pi_{\text{ref}}(y\mid x)\,e^{r(x,y)/\beta}" />. The map <M t="r \mapsto \pi_r" /> is a bijection between reward classes (rewards equal up to a function of <M t="x" /> alone) and policies with the support of <M t="\pi_{\text{ref}}" />. Reparametrising the reward-model likelihood by the policy gives <M t="\mathcal{L}_{\text{DPO}}" />. Its population minimiser recovers <M t="\pi_r" />, so DPO and RLHF target the same policy *if* the reward model and the RL step were both exact. In practice they differ: DPO is offline (it never samples from the policy) and trains only on the given pairs.
+
+**Failure modes.** (i) *Deterministic preferences*: if every comparison of <M t="y_w" /> and <M t="y_l" /> goes one way, the maximum-likelihood margin is infinite, the KL term no longer constrains anything, and the policy can drift arbitrarily (Azar et al. 2023; IPO replaces <M t="-\log\sigma" /> with a squared loss aiming at a finite margin). (ii) *Likelihood displacement*: the loss depends only on <M t="m" />, so it can fall while <M t="\log\pi_\theta(y_w)" /> also falls, pushing mass onto unrelated answers (Pal et al. 2024; Razin et al. 2024 trace it to similar token embeddings of chosen and rejected answers). Even our careful run ends with the chosen log-ratio slightly below zero (−0.29 nats at step 60 in the offline check) while the rejected one has dropped by 8 nats. The reckless run shows the extreme version. Fixes include adding an SFT term on <M t="y_w" />, DPO-Positive, filtering similar pairs, or sampling fresh pairs from the current policy (online or iterative DPO).
+
+**Our measurement.** Starting from the instruction-tuned TinyGPT, which answers kindly about half the time, 60 DPO steps (β = 1, six pairs) raised kind answers on the two requests it never trained on from 52.5% to 100% (offline run in `scripts/ml/tune-gpt.mjs`, 20 samples each). The live lab samples 12 replies at each check, so its numbers wobble more.
+
+**Practice today.** DPO is the most widely used preference method in open models because it is simple and stable. Variants include IPO, KTO (unpaired thumbs up/down), ORPO and SimPO (no reference model). RL with a reward model (PPO, GRPO) remains common where answers can be sampled and scored online, for example reasoning with checkable answers.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="After DPO training on the six pairs, what happens to the probability of the grumpy answers?" choices={["It goes up", "It goes down", "It stays exactly the same", "It becomes exactly zero"]} answer={1} hint="Look at the pink line in the lab." explain="DPO lowers $\log \pi(y_l)$ relative to the reference, so the rejected answers get less likely. It never needs to reach zero: the loss stops pushing once the margin is large." />
+
+<DPOLogitGap curve={false} task={{ prompt: "Train until the margin $m$ is **at least 3**.", on: "margin", atLeast: 3 }} />
+
+<Exercise kind="number" prompt="With $\beta = 0.1$, a pair has chosen log-ratio $+2$ and rejected log-ratio $-3$. What is the DPO loss $-\log\sigma(\beta m)$? (3 decimals)" answer={0.474} tolerance={0.001} hint="First $m = 2 - (-3)$. Then $-\log \sigma(z) = \log(1 + e^{-z})$." explain="$m = 5$, $\beta m = 0.5$, and $\log(1 + e^{-0.5}) \approx 0.474$. A larger margin would make it smaller, but never negative." />
+
+<Exercise kind="number" prompt="An answer has $\log \pi_\theta(y) = -2$ and $\log \pi_{\text{ref}}(y) = -5$, with $\beta = 0.5$. What is its implicit reward $\hat r = \beta \log(\pi_\theta/\pi_{\text{ref}})$?" answer={1.5} tolerance={0.001} hint="$\log(\pi_\theta/\pi_{\text{ref}}) = \log\pi_\theta - \log\pi_{\text{ref}}$." explain="$0.5 \cdot (-2 - (-5)) = 0.5 \cdot 3 = 1.5$. It is only defined up to a constant per prompt, which cancels in every comparison." />
+
+<Exercise kind="choice" prompt="Why does DPO keep a frozen reference model $\pi_{\text{ref}}$?" choices={["To make training faster", "It is the leash: the loss measures how far each answer moved from where it started", "To generate the training pairs", "It stores the reward model"]} answer={1} hint="Look at where $\pi_{\text{ref}}$ appears in the loss." explain="Each log-ratio compares the policy with the frozen copy. That comes from the KL leash of RLHF: without it, the policy could make the margin huge in any way it likes." />
+
+</Try>
