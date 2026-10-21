@@ -1,0 +1,103 @@
+---
+id: pooling-receptive-field
+title: "Pooling & Receptive Fields"
+level: L13
+topic: vision
+summary: "One neuron in layer 1 sees a 3×3 patch. Stack layers and shrink the maps with pooling, and a neuron deep inside sees half the picture. That growing view is how a network goes from strokes to whole objects."
+prerequisites: [cnn-layers]
+next: [cnn-architectures]
+tags: [ai]
+depth: [intuition, student, rigorous]
+sources:
+  - "V. Dumoulin & F. Visin, A guide to convolution arithmetic for deep learning, arXiv:1603.07285 (2016) (https://arxiv.org/abs/1603.07285)"
+  - "W. Luo, Y. Li, R. Urtasun & R. Zemel, Understanding the Effective Receptive Field in Deep Convolutional Neural Networks, NeurIPS 2016 (https://arxiv.org/abs/1701.04128)"
+  - "D. H. Hubel & T. N. Wiesel, Receptive fields, binocular interaction and functional architecture in the cat's visual cortex, J. Physiol. 160 (1962) 106–154"
+  - "F. Yu & V. Koltun, Multi-Scale Context Aggregation by Dilated Convolutions, ICLR 2016 (https://arxiv.org/abs/1511.07122)"
+  - "J. T. Springenberg et al., Striving for Simplicity: The All Convolutional Net, ICLR workshop 2015 (https://arxiv.org/abs/1412.6806)"
+  - "A. Azulay & Y. Weiss, Why do deep convolutional networks generalize so poorly to small image transformations?, JMLR 20 (2019) (https://arxiv.org/abs/1805.12177)"
+  - "A. Araujo, W. Norris & J. Sim, Computing Receptive Fields of Convolutional Neural Networks, Distill (2019) (https://distill.pub/2019/computing-receptive-fields/)"
+realWorld: "Receptive fields decide what a network can notice: a face detector needs neurons that see a whole face, a medical scanner needs ones that see a whole tumour. Engineers compute them before training, exactly as you will here."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Pick a square in the last grid. Everything that lights up on the left is all that neuron can ever see." />
+
+<ReceptiveFieldProbe stack="pooled" title="What can this neuron see?" />
+
+The orange patch on the **input** is the neuron's **receptive field**. It grows with every layer. The brighter the orange, the more ways that pixel can reach the neuron.
+
+</Hook>
+
+<Play>
+
+Build your own tower with the **+** buttons. Which layer makes the view grow fastest?
+
+<ReceptiveFieldProbe stack="two" title="Grow the view" />
+
+A 3×3 conv adds 2 pixels. A 2×2 pool doubles the step size for everything after it. A dilated conv skips pixels and leaps ahead.
+
+<Dot pose="oops" say="Break it: stack six 3×3 convs with no pooling. The view crawls: 3, 5, 7… only 13. A deep network that never shrinks still looks through a keyhole." />
+
+</Play>
+
+<See>
+
+**Pooling** shrinks a map by keeping one number per window: the biggest (**max**) or the average.
+
+<ReceptiveFieldProbe panel="pool" title="Pooling: shrink, keep the strongest" />
+
+Shift the star by a pixel. Many input pixels change, but fewer pooled pixels do: the strongest signal is still somewhere in the same window.
+
+Analogy: pooling is a class photo where each row only reports its tallest kid. Where it breaks: move a kid across a window border and the report changes, so pooling helps with small shifts but does not make the network shift-proof.
+
+<Depth level="student">
+
+**The recurrence.** Let <M t="r_\ell" /> be the receptive field width after layer <M t="\ell" /> and <M t="j_\ell" /> the **jump**, the distance in input pixels between neighbouring units. With kernel <M t="k_\ell" />, stride <M t="s_\ell" /> and dilation <M t="d_\ell" />,
+
+<M display t="r_\ell = r_{\ell-1} + d_\ell (k_\ell - 1)\, j_{\ell-1}, \qquad j_\ell = j_{\ell-1}\, s_\ell, \qquad r_0 = j_0 = 1." />
+
+Conv 3, pool 2, conv 3: <M t="r = 3" />, then <M t="3 + 1 \cdot 1 = 4" /> (jump becomes 2), then <M t="4 + 2 \cdot 2 = 8" />. The TinyVGG of the next lessons reaches 16 pixels of its 28.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Closed form.** Unrolling gives <M t="r_L = 1 + \sum_{\ell=1}^{L} d_\ell (k_\ell - 1) \prod_{i<\ell} s_i" />. Without strides or dilation it grows linearly, <M t="O(L)" />; with stride 2 at every layer, or dilations <M t="1, 2, 4, \dots" /> (Yu & Koltun 2016), it grows exponentially, so dilated stacks reach a 15-pixel field with three 3×3 layers and no loss of resolution.
+
+**Effective receptive field.** The theoretical field counts every pixel with any path to the unit. The path counts (the shading above) are the coefficients of <M t="(1 + z + \dots + z^{k-1})^L" /> for a stride-1 stack, which by the central limit theorem tend to a Gaussian of width <M t="O(\sqrt L)" />. Luo et al. (2016) show the gradient impact of input pixels follows the same shape, so the *effective* field is a vanishing fraction <M t="O(1/\sqrt L)" /> of the theoretical one at initialization; training widens it.
+
+**Pooling.** Max pooling is invariant to permutations inside each window and approximately invariant to translations smaller than the window, but subsampling aliases: Azulay & Weiss (2019) show modern CNNs can flip predictions under one-pixel shifts. Its gradient routes only to the arg-max. Many recent designs drop pooling for stride-2 convolutions (Springenberg et al. 2015) and finish with global average pooling, which makes the classifier input independent of image size.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+Each layer widens what one neuron sees:
+
+<LinkedFormula
+  tex="[[rf: r_\ell]] = r_{\ell-1} + (k_\ell - 1)\,[[jump: j_{\ell-1}]], \qquad [[jump: j_\ell]] = [[jump: j_{\ell-1}]]\,s_\ell"
+  links={{ rf: { c: 5, label: "r — receptive field width (orange)" }, jump: { c: 2, label: "j — jump between neighbouring units" } }}
+/>
+
+<ReceptiveFieldProbe stack="tinyvgg" title="Hover a symbol to see its part" />
+
+**Max pooling** with window <M t="k" />: <M t="y_{ij} = \max_{0 \le u,v < k} x_{ki+u,\,kj+v}" />.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="Max pooling with a 2×2 window on the patch $\begin{smallmatrix} 1 & 3 \\ 2 & 0 \end{smallmatrix}$. What is the output? (Average pooling would give 1.5.)" answer={3} tolerance={0} hint="Keep the biggest." explain="$\max(1, 3, 2, 0) = 3$; the average is $6/4 = 1.5$." />
+
+<ReceptiveFieldProbe stack="two" task={{ on: "rf", prompt: "Add layers until the top neuron sees **at least 10×10** input pixels.", atLeast: 10 }} title="Reach 10 pixels" />
+
+<Exercise kind="number" prompt="Three 3×3 convolutions with dilations 1, 2 and 4 (stride 1). How wide is the receptive field?" answer={15} tolerance={0} hint="Each layer adds $d(k-1) = 2d$." explain="$1 + 2 + 4 + 8 = 15$. Plain 3×3 layers would reach only 7." />
+
+<Exercise kind="choice" prompt="Predict: you move a doodle 1 pixel to the right. Which changes less?" choices={["The raw pixels", "The max-pooled map", "Both change the same"]} answer={1} hint="Try it with the Shift slider." explain="Most window maxima stay inside the same window after a small shift, so the pooled map changes less. A shift across a window border still changes it." />
+
+<ReceptiveFieldProbe panel="pool" task={{ on: "out", prompt: "Choose the window that turns the 16×16 map into a **7×7** map.", target: 7 }} title="Overlapping pools" />
+
+</Try>

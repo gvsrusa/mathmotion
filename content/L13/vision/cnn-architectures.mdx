@@ -1,0 +1,98 @@
+---
+id: cnn-architectures
+title: "CNN Architectures: LeNet to ResNet"
+level: L13
+topic: vision
+summary: "In five years the error on the ImageNet challenge fell from 28% to under 4%, below a trained human. Four ideas did it: learned features, small stacked kernels, parallel branches and skip connections."
+prerequisites: [cnn-layers, residual-connections]
+next: [cnn-explainer, object-detection]
+tags: [ai, history]
+depth: [intuition, student, rigorous]
+sources:
+  - "Y. LeCun, L. Bottou, Y. Bengio & P. Haffner, Gradient-based learning applied to document recognition, Proc. IEEE 86 (1998) 2278–2324 (https://doi.org/10.1109/5.726791)"
+  - "A. Krizhevsky, I. Sutskever & G. E. Hinton, ImageNet Classification with Deep Convolutional Neural Networks, NeurIPS 2012 (https://papers.nips.cc/paper/4824)"
+  - "M. D. Zeiler & R. Fergus, Visualizing and Understanding Convolutional Networks, ECCV 2014 (https://arxiv.org/abs/1311.2901)"
+  - "K. Simonyan & A. Zisserman, Very Deep Convolutional Networks for Large-Scale Image Recognition, ICLR 2015 (https://arxiv.org/abs/1409.1556)"
+  - "C. Szegedy et al., Going Deeper with Convolutions, CVPR 2015 (https://arxiv.org/abs/1409.4842)"
+  - "K. He, X. Zhang, S. Ren & J. Sun, Deep Residual Learning for Image Recognition, CVPR 2016 (https://arxiv.org/abs/1512.03385)"
+  - "O. Russakovsky et al., ImageNet Large Scale Visual Recognition Challenge, IJCV 115 (2015) 211–252 (https://arxiv.org/abs/1409.0575)"
+  - "Z. Liu et al., A ConvNet for the 2020s, CVPR 2022 (https://arxiv.org/abs/2201.03545)"
+realWorld: "ResNet-style backbones still power photo search, medical imaging and the cameras in cars. The skip connection invented here is now inside every transformer, including the language models you can chat with."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Press Play and watch six years of a contest where computers named the objects in 100,000 photos. Watch the year 2012." />
+
+<ArchitectureTimeline year={2010} pick="nec" panels={[]} title="Six years, from 28% wrong to 3.6%" />
+
+Until 2011 people told computers which patterns to look for. In 2012 **AlexNet** learned its own patterns and cut the error almost in half. Every winner after it was a convolutional network.
+
+</Hook>
+
+<Play>
+
+Pick each network. The coloured tower shows its layers; the numbers are counted right here from the paper's own layer table.
+
+<ArchitectureTimeline pick="vgg16" panels={["vgg"]} title="Taller towers, smaller windows" />
+
+Slide **3×3 layers**: stacking small windows sees as far as one big window, with fewer weights and more ReLUs between.
+
+</Play>
+
+<See>
+
+So why not just stack 100 layers? People tried. It got **worse**.
+
+<ArchitectureTimeline pick="resnet" panels={["degradation"]} title="Is deeper always better?" />
+
+<Dot pose="oops" say="Break it: switch skip connections off. The 34-layer network loses to the 18-layer one, even on its own training photos. It isn't memorising. The signal just gets lost on the way down." />
+
+Analogy: a skip connection is an express lift in a skyscraper. Each floor only has to add a small change, and messages can always ride the lift past floors that are not helping yet. Where it breaks: a lift carries people unchanged, but the block's output is the input **plus** a learned change, so every floor still alters what arrives at the top.
+
+<Depth level="student">
+
+**Residual block.** Instead of asking layers to learn <M t="H(x)" />, learn the change <M t="F(x) = H(x) - x" /> and output <M t="y = F(x) + x" />. If a block is useless, the best it can do is <M t="F = 0" />, easy to reach from small weights, so adding blocks should never hurt.
+
+**The VGG trick in numbers.** With <M t="C" /> channels in and out, three stacked 3×3 layers cost <M t="27C^2" /> weights and see 7×7; one 7×7 layer costs <M t="49C^2" />. That is 45% fewer, with two extra nonlinearities.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Why skips help optimization.** For <M t="x_{\ell+1} = x_\ell + F_\ell(x_\ell)" />, the Jacobian of the whole stack is <M t="\prod_\ell (I + \partial F_\ell/\partial x_\ell)" />. Expanding the product, gradients reach early layers along the identity term without being multiplied by many small Jacobians, which counters vanishing gradients. He et al. (2016, "Identity Mappings") show pre-activation blocks make <M t="x_L = x_\ell + \sum_{i \ge \ell} F_i" /> exact. The degradation of plain nets (Table 2: 18 layers 27.94%, 34 layers 28.54% top-1; residual 27.88% and 25.03%) is an optimization failure, not overfitting: training error rises too.
+
+**Other levers.** AlexNet's gains came from ReLU (no saturation), dropout, augmentation and GPU training on 1.2 M labelled images. GoogLeNet's 1×1 convolutions reduce channels before 3×3 and 5×5 branches, cutting FLOPs and parameters to about 7 M (counted here without auxiliary heads) against AlexNet's 61 M. ResNet bottlenecks (1×1 → 3×3 → 1×1) make 152 layers cost 11.3 GFLOPs, less than VGG-16's 15.3 G (both counted as multiply-adds, as in the paper).
+
+**Caveats and today.** Top-5 numbers mix single models and ensembles, and a "human 5.1%" is one expert annotator's estimate. ImageNet has label noise of several percent, so differences below about 1% are hard to interpret. The challenge ended in 2017 (SENet, 2.25%). Vision transformers (2020) now match or beat CNNs at scale, while modernized CNNs such as ConvNeXt (2022) close the gap again: the architecture matters less than data, compute and training recipe.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+A **residual block** adds what it learned to what it received:
+
+<LinkedFormula
+  tex="y = [[skip: x]] + F(x), \qquad \text{conv params} = (k^2 C_{\text{in}} + 1)\,C_{\text{out}}, \qquad [[error: \text{top-5 error}]] \to [[human: 5.1\%]]"
+  links={{ skip: { c: 4, label: "x — the skip (identity) path" }, error: { c: 5, label: "top-5 error of the winners" }, human: { c: 2, label: "trained human estimate" } }}
+/>
+
+<ArchitectureTimeline pick="googlenet" panels={["degradation"]} title="Hover a symbol to see its part" />
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: with **no** skip connections, a 34-layer network is trained the same way as an 18-layer one. Which has the higher error on the photos it trained on?" choices={["The 18-layer network", "The 34-layer network", "They are equal"]} answer={1} hint="Look at the degradation panel." explain="The deeper plain network does worse even on training data (He et al. 2016): it is harder to optimize, not overfitting." />
+
+<ArchitectureTimeline year={2010} pick="nec" panels={[]} task={{ on: "year", prompt: "Scrub to the year a neural network first won and cut the error from 25.8% to 15.3%.", target: 2012 }} title="The year it changed" />
+
+<Exercise kind="number" prompt="Three stacked 3×3 convolutions versus one 7×7 convolution, both with $C$ channels in and out and no bias. What fraction of the 7×7 layer's weights do the three layers use? (three decimals)" answer={0.551} tolerance={0.001} hint="$27C^2$ versus $49C^2$." explain="$27/49 \approx 0.551$: 45% fewer weights for the same 7×7 view." />
+
+<Exercise kind="number" prompt="AlexNet's first layer: a $224 \times 224$ image, $11 \times 11$ kernels, stride 4, padding 2. How wide is the output map?" answer={55} tolerance={0} hint="$\lfloor (n + 2p - k)/s \rfloor + 1$." explain="$\lfloor (224 + 4 - 11)/4 \rfloor + 1 = \lfloor 54.25 \rfloor + 1 = 55$." />
+
+<ArchitectureTimeline pick="vgg16" panels={["vgg"]} task={{ on: "saving", prompt: "Stack 3×3 layers until they save **more than half** the weights of the single big kernel.", atLeast: 50 }} title="The VGG trick" />
+
+</Try>

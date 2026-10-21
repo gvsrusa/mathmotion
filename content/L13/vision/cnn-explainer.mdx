@@ -1,0 +1,100 @@
+---
+id: cnn-explainer
+title: "Inside a CNN"
+level: L13
+topic: vision
+summary: "Draw anything and watch a real convolutional network think: strokes light up the first layer, shapes the deeper ones, and ten numbers at the end vote on what you drew. Then break it."
+prerequisites: [cnn-architectures]
+next: [feature-visualization, adversarial-examples]
+tags: [ai, flagship, kids]
+depth: [intuition, student, rigorous]
+sources:
+  - "Z. J. Wang, R. Turko, O. Shaikh, H. Park, N. Das, F. Hohman, M. Kahng & D. H. Chau, CNN Explainer: Learning Convolutional Neural Networks with Interactive Visualization, IEEE TVCG 27 (2021) (https://arxiv.org/abs/2004.15004); code MIT licence (https://github.com/poloclub/cnn-explainer)"
+  - "Y. LeCun, L. Bottou, Y. Bengio & P. Haffner, Gradient-based learning applied to document recognition, Proc. IEEE 86 (1998) 2278–2324 (https://doi.org/10.1109/5.726791)"
+  - "M. D. Zeiler & R. Fergus, Visualizing and Understanding Convolutional Networks, ECCV 2014 (https://arxiv.org/abs/1311.2901)"
+  - "C. Olah, A. Mordvintsev & L. Schubert, Feature Visualization, Distill (2017) (https://distill.pub/2017/feature-visualization/)"
+  - "D. P. Kingma & J. Ba, Adam: A Method for Stochastic Optimization, ICLR 2015 (https://arxiv.org/abs/1412.6980)"
+  - "C. Guo, G. Pleiss, Y. Sun & K. Q. Weinberger, On Calibration of Modern Neural Networks, ICML 2017 (https://arxiv.org/abs/1706.04599)"
+realWorld: "The same pipeline, scaled up, reads cheques, sorts recycling, spots tumours in scans and lets your phone search photos for 'dog'. Knowing how it fails (rotations, scribbles, things it never saw) is what keeps those systems safe."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Draw a star, a heart or a house in the box. A real network, 4,440 numbers small, will guess as you draw. Every grid on the right is it thinking." />
+
+<DrawToCNN start="blank" title="Draw, and watch the network think" />
+
+No mouse? Press the little picture buttons under the box and the network draws for you. Watch the orange spots move from column to column as you add each line.
+
+</Hook>
+
+<Play>
+
+Click any small map to see where it came from: the 3×3 kernels that made it. Then press **Switch this filter off** and see if the network still knows your drawing.
+
+<DrawToCNN start="house" title="Open it up" />
+
+Early maps light up for **strokes** (flat, standing, slanted). Later maps are smaller and react to **parts**: a corner, a point, a curve. The last column votes.
+
+<Dot pose="oops" say="Break it: press Scribble. It is not any of the ten things, but the network still picks one, sometimes very sure of itself. It has no button for 'I don't know'." />
+
+</Play>
+
+<See>
+
+Now turn the drawing. The network only ever saw upright doodles, so upside-down ones can fool it.
+
+<DrawToCNN start="house" transforms title="Rotate it until the network is fooled" />
+
+Analogy: the network is a relay of detectives. The first ones only report "a line here", the next "a corner there", and the last ones combine the reports into "house". Where it breaks: real detectives can say "this case is outside my training". Ours always names one of its ten suspects.
+
+<Depth level="student">
+
+**The pipeline (TinyVGG).** Shapes for a 28×28 drawing:
+
+<M display t="\begin{aligned} 28^2\!\times\!1 &\xrightarrow{\text{conv}} 26^2\!\times\!10 \xrightarrow{\text{conv}} 24^2\!\times\!10 \xrightarrow{\text{pool}} 12^2\!\times\!10 \\ &\xrightarrow{\text{conv}} 10^2\!\times\!10 \xrightarrow{\text{conv}} 8^2\!\times\!10 \xrightarrow{\text{pool}} 4^2\!\times\!10 \xrightarrow{\text{dense}} 10 \end{aligned}" />
+
+Each conv is 3×3 with no padding, followed by ReLU. Parameters: <M t="100 + 3 \cdot 910 + 1610 = 4440" />. The 10 outputs <M t="z_c" /> become probabilities with softmax, <M t="p_c = e^{z_c} / \sum_{c'} e^{z_{c'}}" />, which always add up to 1. That is why a scribble still gets a confident answer.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Training.** The weights were fitted offline (`scripts/ml/train-cnn.mjs`) by minimizing cross-entropy <M t="-\log p_y" /> with Adam (cosine-decayed learning rate, batch 64) for 15 epochs on 600,000 doodles drawn by code: ten shape templates with random wobble, stroke breaks, rotation up to ±23°, stretch, shear and pen width, rasterized after fitting the bounding box into 20×20 and centring in 28×28 (MNIST's convention). Every epoch uses fresh drawings, so there is no repeated training example. Shipped in float16 (9.6 KB), it classifies 99.9% of 5,000 held-out generated doodles.
+
+**What that number does not say.** Held-out accuracy estimates risk on the *same distribution*. Human doodles differ (other templates, other stroke orders, partial shapes), and rotations beyond ±23° were never seen: the generalization gap under this **distribution shift** is not bounded by the test score. Max pooling and weight sharing give translation equivariance, made almost exact here by bounding-box centring, but there is no rotation equivariance; group-equivariant CNNs (Cohen & Welling 2016) build it in. Softmax outputs are not calibrated probabilities either: deep nets are typically over-confident (Guo et al. 2017), and on inputs far from the data (a scribble) a ReLU network's logits grow linearly along rays, so confidence can approach 1 far away from all training data (Hein et al., CVPR 2019).
+
+**Reading the maps.** Switching a filter off is an ablation; the change in output measures that unit's causal role for this input only. Zeiler & Fergus (2014) used deconvolution and occlusion, and feature visualization (Olah et al. 2017) optimizes an input to excite a unit. All three are local explanations and can mislead when units are polysemantic.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+A **convolutional neural network** chains blocks of convolution, ReLU and pooling, then a dense layer and softmax:
+
+<LinkedFormula
+  tex="[[probs: p]] = \operatorname{softmax}\!\big(W\,\operatorname{flat}(\cdots \operatorname{pool}(\operatorname{ReLU}([[kernel: \mathsf W_1]] \star [[input: x]] + b_1)) \cdots ) + b\big)"
+  links={{ probs: { c: 2, label: "p — the ten class probabilities (bars)" }, kernel: { c: 3, label: "W₁ — first-layer kernels" }, input: { c: 1, label: "x — your drawing, 28×28" } }}
+/>
+
+The orange grids you watched are the activation maps along the way: <M t="a_{\ell} = \operatorname{ReLU}(\mathsf W_\ell \star a_{\ell-1} + b_\ell)" />.
+
+<DrawToCNN start="star" title="Hover a symbol to see its part" />
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: you draw a smiley face, which is **not** one of the ten classes. What will the network do?" choices={["Say 'I don't know'", "Still pick one of the ten, maybe confidently", "Crash"]} answer={1} hint="The ten probabilities always add up to 1." explain="Softmax must spread 100% over the ten classes it knows, so it always names one, perhaps a circle. Saying 'none of these' needs extra machinery (an 'other' class or out-of-distribution detection)." />
+
+<DrawToCNN start="blank" task={{ on: "prob", cls: "star", prompt: "Draw (or pick) a **star** that the network is at least **90%** sure about.", atLeast: 0.9 }} title="Make it sure" />
+
+<DrawToCNN start="house" transforms task={{ on: "fooled", prompt: "Use **Rotate** or **Shift** until the network stops seeing what it saw before.", target: 1 }} title="Fool the network" />
+
+<Exercise kind="number" prompt="After the second max pool the maps are $4 \times 4$ and there are 10 of them. How many numbers enter the dense layer?" answer={160} tolerance={0} hint="Flatten them into one list." explain="$4 \cdot 4 \cdot 10 = 160$; the dense layer then has $160 \cdot 10 + 10 = 1610$ parameters." />
+
+<Exercise kind="number" prompt="A 3×3 conv layer takes 10 maps in and makes 10 maps out. How many parameters does it have, biases included?" answer={910} tolerance={0} hint="$(k^2 C_{\text{in}} + 1)\,C_{\text{out}}$." explain="$(9 \cdot 10 + 1) \cdot 10 = 910$. Three such layers plus the first (100) and the dense layer (1610) make 4,440." />
+
+</Try>
