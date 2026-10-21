@@ -1,0 +1,120 @@
+---
+id: rl-intro
+title: "What Is Reinforcement Learning?"
+level: L15
+topic: reinforcement-learning
+summary: "Nobody tells Dot the answer. He tries things, a number called reward says how it went, and over many tries he becomes good at the game. That loop is reinforcement learning, the idea behind game-playing AIs, robot controllers and the fine-tuning of chatbots."
+prerequisites: [probability-basics]
+next: [bandits, mdp]
+tags: [kids]
+depth: [intuition, student, rigorous]
+sources:
+  - "Richard S. Sutton & Andrew G. Barto, Reinforcement Learning: An Introduction, 2nd ed., MIT Press 2018, ch. 1 and 3 (http://incompleteideas.net/book/the-book-2nd.html)"
+  - "Christopher J. C. H. Watkins, Learning from Delayed Rewards, PhD thesis, University of Cambridge 1989 (https://www.cs.rhul.ac.uk/~chrisw/new_thesis.pdf)"
+  - "C. J. C. H. Watkins & P. Dayan, Q-learning, Machine Learning 8 (1992) 279–292 (https://doi.org/10.1007/BF00992698)"
+  - "Richard Bellman, Dynamic Programming, Princeton University Press 1957"
+  - "B. F. Skinner, The Behavior of Organisms, Appleton-Century 1938 (operant conditioning)"
+  - "Victoria Krakovna et al., Specification gaming: the flip side of AI ingenuity, DeepMind blog 2020 (https://deepmind.google/discover/blog/specification-gaming-the-flip-side-of-ai-ingenuity/)"
+realWorld: "AlphaGo learned Go partly by playing itself millions of times with a win or lose signal. Data-centre cooling, robot hands and chip floor-plans have been tuned the same way, and chatbots are polished with reinforcement learning from human feedback (RLHF): people rate answers and the rating is the reward."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Today YOU are the trainer and I'm the puppy. I'll do a trick. If you like it, give me a treat. I don't understand words, only treats!" />
+
+<TreatTrainer want="spin" title="Teach Dot to spin, using only treats" />
+
+You never told Dot what "spin" means. You only said **yes** (treat) or **no** (no treat), and after a dozen tries he spins almost every time. Learning from a score instead of from answers is called **reinforcement learning**.
+
+</Hook>
+
+<Play>
+
+Now Dot is lost in a maze. Nobody shows him the way. He gets a tiny penalty for every step, a big prize at the green star, and a splash in the pink pit. Press **Play** and cheer him on.
+
+<DotGridQuest title="Dot learns the maze by himself" />
+
+Watch the bar chart: the first tries are long and wobbly, later ones are short. Switch on **show Dot's brain** to see what he has learned: orange squares are "good places to be", and the arrows are his plan.
+
+<Dot pose="oops" say="Break it: below, every yellow snack gives me a treat EVERY time I touch it, and the try only ends at the star. Guess what I learn to do…" />
+
+<DotGridQuest map={["S..#...", ".#*..#.", ".#.#X#.", "...#...", "##..*#G"]} rewards={{ bonus: 0.5 }} speed="turbo" title="Break it: snacks that never run out" task={{ prompt: "Train Dot until he eats **at least 50 snacks** in a single try. (Does he ever go home?)", on: "treats", atLeast: 50 }} />
+
+He parks on a snack and bumps into the wall again and again, collecting treats forever. He did exactly what the reward asked, not what we meant. This is called **reward hacking**, and it is a real problem in AI safety.
+
+</Play>
+
+<See>
+
+Every reinforcement-learning problem has the same loop. The **agent** (Dot) sees a **state** (where he is), picks an **action** (a move), and the **environment** answers with a **reward** and the next state. Then it repeats.
+
+<GridWorld map="quest" algorithm="manual" editable={false} title="Be the agent: drive Dot with the arrow keys" />
+
+**Analogy:** training a puppy with treats. Good tricks get treats, so they happen more often.
+
+<Dot pose="think" say="Where the puppy picture breaks: a puppy already loves you and understands a happy voice. I start knowing nothing at all. And in the maze my treat came only at the end, after many moves. Which of those moves deserved the credit? Working that out is the hard part." />
+
+<Depth level="student">
+
+Write the rewards Dot collects as <M t="r_1, r_2, r_3, \dots" />. What he tries to make large is the **return**, the total of what is still to come, with later rewards shrunk by a **discount** <M t="\gamma" /> between 0 and 1:
+
+<M display t="G_t = r_{t+1} + \gamma\, r_{t+2} + \gamma^2 r_{t+3} + \cdots" />
+
+A **policy** <M t="\pi" /> says which action to take in each state. The learner in the maze uses **Q-learning**: it keeps a score <M t="Q(s,a)" /> for every square and move, and after each step nudges it toward "reward now + best score from where I landed":
+
+<M display t="Q(s,a) \leftarrow Q(s,a) + \alpha\big[r + \gamma \max_{a'} Q(s',a') - Q(s,a)\big]" />
+
+"Dot's brain" shows <M t="\max_a Q(s,a)" /> as colour and the best <M t="a" /> as an arrow. Most of the time Dot follows the arrow, but with probability <M t="\varepsilon = 0.1" /> he tries a random move so he keeps discovering things (ε-greedy). The next lessons take this apart piece by piece.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**The formal problem.** An agent interacts with a Markov decision process <M t="(\mathcal S, \mathcal A, p, \gamma)" />, where <M t="p(s', r \mid s, a)" /> is the joint law of the next state and reward. A (stationary, possibly stochastic) policy <M t="\pi(a\mid s)" /> induces a Markov chain on states, and the objective is
+
+<M display t="J(\pi) = \mathbb E_\pi\Big[\sum_{t=0}^{\infty} \gamma^t r_{t+1}\Big],\qquad 0 \le \gamma < 1" />
+
+(or the undiscounted sum in episodic tasks that terminate with probability 1). Unlike supervised learning there is no target action. The learner sees only a scalar evaluation of the action it actually took, and its own choices decide which data it gets to see. This creates three difficulties that set RL apart:
+
+- **Exploration vs exploitation.** Acting greedily on current estimates can starve better actions of data (bandits, next lesson).
+- **Temporal credit assignment.** A reward can depend on actions taken long before. Bootstrapped value estimates (Bellman 1957) spread credit backward, which is how Dot's values fill in from the star outward.
+- **Non-stationary data.** As the policy changes, so does the state distribution the learner trains on.
+
+**Guarantees.** For finite MDPs, tabular Q-learning converges to <M t="Q^*" /> with probability 1 if every state–action pair is updated infinitely often and the step sizes satisfy <M t="\sum_t \alpha_t = \infty" /> and <M t="\sum_t \alpha_t^2 < \infty" /> (Watkins 1989; Watkins & Dayan 1992). An optimal deterministic stationary policy always exists and is greedy with respect to <M t="Q^*" />. Nothing like this holds once values are approximated by deep networks. There, stability is engineered with replay buffers, target networks and clipped policy updates rather than proved.
+
+**The reward hypothesis.** RL assumes that what we want can be expressed as the maximisation of expected cumulative scalar reward (Sutton & Barto §3.2). The snack world shows the gap. Its optimal policy under the stated reward never reaches the goal, because sitting on a respawning bonus is worth about <M t="0.46/(1-\gamma)" /> to the agent, far more than a one-off +1. Specification gaming of this kind is well documented (Krakovna et al. 2020) and is the central worry of RLHF and alignment work.
+
+**History and practice.** The word "reinforcement" comes from animal psychology (Thorndike's law of effect; Skinner's operant conditioning). Today's methods are mostly deep: DQN (2015) for Atari, AlphaGo and AlphaZero (2016–17) combining tree search with learned values, PPO (2017) for robotics and RLHF. Tabular methods like the one in this maze are the exact, provable core that those systems approximate.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Reinforcement learning:** an agent learns a policy by trial and error so that the **return**, the discounted sum of future rewards, is as large as possible on average.
+
+<LinkedFormula
+  tex="[[ret: G]] = [[reward: r_1]] + [[gamma: \gamma]]\,[[reward: r_2]] + [[gamma: \gamma]]^2\,[[reward: r_3]] + \cdots"
+  links={{ ret: { c: 5, label: "G — the return (orange bars)" }, reward: { c: 3, label: "r — each reward (the cookies)" }, gamma: { c: 1, label: "γ — how much 'later' counts (slider)" } }}
+/>
+
+<DiscountMelt title="A cookie now or three cookies later? Slide γ" />
+
+Small <M t="\gamma" /> makes Dot impatient: only the next reward matters. A <M t="\gamma" /> near 1 makes him patient enough to walk the long way to the star.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: you give Dot a treat for **every** trick he does, no matter which. What does he learn?" choices={["He learns to do the trick you like best", "He learns no favourite trick: rewards that never differ teach nothing", "He stops doing tricks"]} answer={1} hint="Try the 🍖 treat-everything button in the first picture." explain="Learning needs differences: a trick is boosted only when it does better than usual. If every trick earns the same treat, none stands out, so the chances barely move." />
+
+<TreatTrainer want="jump" title="Your turn: teach a new trick" task={{ prompt: "Teach Dot to **jump**: get his chance of jumping to at least 80%.", on: "prob", atLeast: 0.8 }} />
+
+<Exercise kind="number" prompt="With no discount ($\gamma = 1$), each move costs $-0.04$ and the move onto the star earns $+1$ on top of its step cost. Dot reaches the star in the shortest possible 12 moves. What is his return $G$?" answer={0.52} tolerance={0.001} hint="12 moves each cost $-0.04$, plus $+1$ for the last one." explain="$G = 12 \times (-0.04) + 1 = -0.48 + 1 = 0.52$. A wobbly 30-move run would earn only $1 - 1.2 = -0.2$, which is why Dot learns to hurry." />
+
+<DotGridQuest title="Go for gold" task={{ prompt: "Train Dot until he makes at least **3 perfect runs** (the shortest route, 12 moves).", on: "perfect", atLeast: 3 }} />
+
+<Exercise kind="choice" prompt="Which of these is **reinforcement** learning rather than learning from labelled answers?" choices={["Sorting photos into cats and dogs from 10,000 labelled examples", "A robot dog learning to walk because it scores points for moving forward without falling", "Predicting house prices from a table of past sales"]} answer={1} hint="Where does the robot's feedback come from, and does it say what the right move was?" explain="The robot never sees the correct leg movements. It only gets a score for how its own attempts went. The other two learn from examples with the right answer attached (supervised learning)." />
+
+</Try>

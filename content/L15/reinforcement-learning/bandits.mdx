@@ -1,0 +1,124 @@
+---
+id: bandits
+title: "Multi-Armed Bandits"
+level: L15
+topic: reinforcement-learning
+summary: "Four slot machines, one secretly better. Every pull spent checking the others is a coin you might lose, and every pull spent on your favourite might miss a better one. Three clever robots race to solve this explore-or-exploit puzzle, and you can watch what each one believes."
+prerequisites: [rl-intro, distributions]
+next: [mdp, exploration]
+tags: [puzzles]
+depth: [intuition, student, rigorous]
+sources:
+  - "Richard S. Sutton & Andrew G. Barto, Reinforcement Learning: An Introduction, 2nd ed., MIT Press 2018, ch. 2 (http://incompleteideas.net/book/the-book-2nd.html)"
+  - "Herbert Robbins, Some aspects of the sequential design of experiments, Bull. AMS 58 (1952) 527–535 (https://doi.org/10.1090/S0002-9904-1952-09620-8)"
+  - "William R. Thompson, On the likelihood that one unknown probability exceeds another in view of the evidence of two samples, Biometrika 25 (1933) 285–294 (https://doi.org/10.2307/2332286)"
+  - "T. L. Lai & H. Robbins, Asymptotically efficient adaptive allocation rules, Adv. Appl. Math. 6 (1985) 4–22 (https://doi.org/10.1016/0196-8858(85)90002-8)"
+  - "P. Auer, N. Cesa-Bianchi & P. Fischer, Finite-time analysis of the multiarmed bandit problem, Machine Learning 47 (2002) 235–256 (https://doi.org/10.1023/A:1013689704352)"
+  - "S. Agrawal & N. Goyal, Analysis of Thompson Sampling for the multi-armed bandit problem, COLT 2012 (https://arxiv.org/abs/1111.1797)"
+  - "E. Kaufmann, N. Korda & R. Munos, Thompson Sampling: An Asymptotically Optimal Finite-Time Analysis, ALT 2012 (https://arxiv.org/abs/1205.4217)"
+  - "Tor Lattimore & Csaba Szepesvári, Bandit Algorithms, Cambridge University Press 2020 (https://tor-lattimore.com/downloads/book/book.pdf)"
+realWorld: "Websites test headlines and layouts with bandits so that fewer visitors see the losing version. News feeds and ad servers use contextual bandits to pick what to show, clinical trials use the same mathematics to give more patients the treatment that is working, and a bandit (UCT) sits at every node of the Monte Carlo tree search inside AlphaGo."
+---
+
+<Hook>
+
+<Dot pose="think" say="Four slot machines. One of them pays out more often than the others, but they all look the same. You have a pocket full of pulls. How do you win the most coins?" />
+
+<SlotMachineBandits modes={false} title="Which machine pays best? Pull and find out" />
+
+Tap a machine to pull its lever. The yellow bar under each one is how often it has paid **so far**. When you have a hunch, press **reveal** and compare.
+
+</Hook>
+
+<Play>
+
+Each pull, you face the same choice. **Exploit**: play the machine that looks best. **Explore**: try another one in case it is secretly better. Too much of either loses coins. Now let three robots play the same machines and race.
+
+<SlotMachineBandits mode="race" title="Robot race: who wastes the fewest pulls?" />
+
+The chart counts **regret**: the coins each robot lost compared with someone who knew the best machine from the start. Lower is better. Press **average 200 races** to remove the luck.
+
+<Dot pose="oops" say="Break it: add the greedy robot. It always plays whatever looks best so far and never checks again. One unlucky early pull and it can sit on a bad machine forever. Its regret line never bends." />
+
+</Play>
+
+<See>
+
+Think of choosing where to eat. Your favourite café is good. The new place might be better or worse. If you never try anything new, you might miss the best food in town. If you always try somewhere new, you waste many dinners. The three robots split the difference in three different ways:
+
+- **ε-greedy** usually goes to the favourite, but now and then (a fraction ε of the time) picks a place at random.
+- **UCB** is an optimist. Places it has rarely tried get a bonus, as if to say "it could be great". It picks the highest total.
+- **Thompson sampling** keeps a hump of belief for each place, draws one guess from each hump, and goes wherever the guess is highest. Unsure places sometimes draw a high guess, so they get tried.
+
+<SlotMachineBandits mode="race" modes={false} peek="ucb" reveal title="Peek inside: what does each robot believe?" />
+
+<Dot pose="think" say="Where the café picture breaks: here the machines never change, and I see my reward at once. Real cafés change chefs, and in a maze my reward came many moves later. That is why bandits are the simplest kind of reinforcement learning: one state, no future." />
+
+<Depth level="student">
+
+After <M t="n" /> pulls of a machine with rewards <M t="R_1, \dots, R_n" />, its estimate is the average, which can be updated one pull at a time:
+
+<M display t="Q_{n+1} = Q_n + \frac{1}{n}\big(R_n - Q_n\big)" />
+
+The three rules for choosing the machine <M t="A_t" /> at time <M t="t" />:
+
+- ε-greedy: <M t="A_t = \arg\max_a Q_t(a)" /> with probability <M t="1-\varepsilon" />, otherwise a uniformly random arm.
+- UCB1: <M t="A_t = \arg\max_a \Big[ Q_t(a) + c\sqrt{\ln t \,/\, N_t(a)} \Big]" />, where <M t="N_t(a)" /> counts the pulls of <M t="a" />. Untried arms go first.
+- Thompson: with win/loss rewards, belief about arm <M t="a" /> is <M t="\mathrm{Beta}(1 + \text{wins},\, 1 + \text{losses})" />. Sample <M t="\theta_a" /> from each and play <M t="\arg\max_a \theta_a" />.
+
+**Regret** after <M t="T" /> pulls is <M t="T\mu^* - \sum_t \mu_{A_t}" />, where <M t="\mu_a" /> are the true win rates. Each pull of a worse arm adds its gap <M t="\Delta_a = \mu^* - \mu_a" />.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Setting.** A stochastic <M t="K" />-armed bandit has reward distributions <M t="\nu_1, \dots, \nu_K" /> with means <M t="\mu_a" />, <M t="\mu^* = \max_a \mu_a" /> and gaps <M t="\Delta_a = \mu^*-\mu_a" />. The (pseudo-)regret decomposes as
+
+<M display t="\bar R_T = T\mu^* - \mathbb E\Big[\sum_{t=1}^T \mu_{A_t}\Big] = \sum_{a} \Delta_a\, \mathbb E[N_a(T)]" />
+
+so every algorithm is judged by how often it pulls suboptimal arms. The chart plots exactly this quantity.
+
+**Lower bound.** For Bernoulli arms, any policy that is consistent (regret <M t="o(T^p)" /> for all <M t="p > 0" /> on every instance) satisfies
+
+<M display t="\liminf_{T\to\infty} \frac{\bar R_T}{\ln T} \;\ge\; \sum_{a:\Delta_a>0} \frac{\Delta_a}{\mathrm{KL}(\mu_a \,\|\, \mu^*)}" />
+
+(Lai & Robbins 1985). For the machines here, <M t="(0.3, 0.55, 0.7, 0.45)" />, the constant is about 6.05. Regret must grow at least logarithmically.
+
+**Upper bounds.** UCB1 with <M t="c=\sqrt 2" /> gives <M t="\mathbb E[N_a(T)] \le 8\ln T/\Delta_a^2 + 1 + \pi^2/3" />, hence <M t="O\big(\sum_a \ln T/\Delta_a\big)" /> regret (Auer, Cesa-Bianchi & Fischer 2002). That rate is right, but the constant is loose: with these gaps <M t="c = \sqrt2" /> over-explores, and in the race UCB1 loses to ε-greedy for the first few thousand pulls. KL-UCB and Thompson sampling match the Lai–Robbins constant asymptotically (Garivier & Cappé 2011; Kaufmann, Korda & Munos 2012; Agrawal & Goyal 2012). ε-greedy with a fixed ε pulls each bad arm about <M t="\varepsilon T/K" /> times, so its regret is linear. Schedules <M t="\varepsilon_t \propto 1/t" /> restore <M t="O(\ln T)" /> but need the gap to be tuned. Pure greedy has linear expected regret: with positive probability it never samples the best arm again. In the worst case over instances, the minimax regret is <M t="\Theta(\sqrt{KT})" />, which MOSS-type algorithms achieve.
+
+**Beyond.** Gradient bandits learn preferences <M t="H(a)" /> with softmax probabilities and the update <M t="H \leftarrow H + \alpha(R - \bar R)(\mathbb 1_a - \pi)" />, a stochastic gradient of expected reward. That is the rule Dot used in the treat game. Contextual bandits (LinUCB; Li et al. 2010) choose arms based on features, and adversarial bandits (EXP3) drop the stochastic assumption. A full MDP adds a state that changes with your actions, which is the next lesson.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**UCB1**: play the arm whose estimate plus optimism bonus is largest.
+
+<LinkedFormula
+  tex="A_t = \arg\max_a \Big[\, [[estimate: Q_t(a)]] + [[bonus: c\sqrt{\tfrac{\ln t}{N_t(a)}}]] \,\Big]"
+  links={{ estimate: { c: 3, label: "Q — average payout so far (yellow bars)" }, bonus: { c: 2, label: "optimism bonus: big for rarely-tried arms (green bars)" } }}
+/>
+
+<SlotMachineBandits mode="race" modes={false} peek="ucb" strategies={["ucb"]} title="Hover a symbol: UCB's two bars" />
+
+The bonus shrinks like <M t="1/\sqrt{N}" /> as an arm is tried and grows slowly with <M t="\ln t" />, so no arm is abandoned forever.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: a greedy robot's first pull of the best machine (70%) loses, while its first pull of machine B (55%) wins. What tends to happen next?" choices={["It soon switches to the best machine", "It keeps playing B, because B's average (1) beats the best machine's (0) and it never explores", "It plays all machines equally"]} answer={1} hint="Greedy plays the highest average so far and never explores." explain="With an average of 0 the best machine never looks best again, and B's average stays well above 0. Greedy can lock onto B for good. That is linear regret." />
+
+<SlotMachineBandits modes={false} task={{ prompt: "Find the best machine: make at least 20 pulls, with **at least 60%** of all your pulls on the best one. (Reveal the rates afterwards to check.)", on: "bestShare", atLeast: 0.6 }} title="Be a smart explorer" />
+
+<Exercise kind="number" prompt="Machine C has paid 3 times in 5 pulls, so $Q = 0.6$. The next pull pays 1. Using $Q_{n+1} = Q_n + \frac{1}{n}(R_n - Q_n)$ with $n = 6$, what is the new estimate?" answer={0.6667} tolerance={0.001} hint="$0.6 + \tfrac16(1 - 0.6)$." explain="$0.6 + 0.4/6 = 0.6667$, the same as 4 wins in 6 pulls. The update just keeps a running average without storing every reward." />
+
+<Exercise kind="number" prompt="UCB1 with $c = \sqrt2$: an arm has average $0.5$ after $N = 4$ pulls, at time $t = 100$. What is its UCB score $0.5 + \sqrt{2 \ln 100 / 4}$?" answer={2.0174} tolerance={0.002} hint="$\ln 100 \approx 4.605$." explain="$\sqrt{2 \times 4.605 / 4} = \sqrt{2.303} \approx 1.517$, so the score is about $2.017$. The bonus dwarfs the estimate: with only 4 pulls, UCB still says the arm could be great." />
+
+<SlotMachineBandits mode="race" modes={false} task={{ prompt: "UCB1's textbook $c = \\sqrt2$ is very cautious here. Lower **UCB c**, press **average 200 races**, and make UCB's average regret beat ε-greedy's.", on: "ucbBeatsEps", atLeast: 0.5 }} title="Tune the optimism" />
+
+<Exercise kind="number" prompt="A robot pulls a random machine every time, 100 times, on machines with win rates $0.3, 0.55, 0.7, 0.45$. What is its expected regret?" answer={20} tolerance={0.01} hint="Each pull, on average, it gets the mean rate of the four machines; the best gets $0.7$." explain="Average rate $= (0.3 + 0.55 + 0.7 + 0.45)/4 = 0.5$. Regret $= 100 \times (0.7 - 0.5) = 20$ coins. Every learning robot in the race does much better." />
+
+</Try>

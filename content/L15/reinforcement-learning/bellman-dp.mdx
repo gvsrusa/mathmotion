@@ -1,0 +1,112 @@
+---
+id: bellman-dp
+title: "Bellman Equations & Dynamic Programming"
+level: L15
+topic: reinforcement-learning
+summary: "Every square asks its neighbours one question: how good is it where you are? Answer with your best neighbour's value, minus the cost of the step, and repeat. Good news spreads out from the goal like a ripple on a pond, and the arrows that point uphill are the best plan."
+prerequisites: [mdp]
+next: [monte-carlo-rl]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Richard Bellman, Dynamic Programming, Princeton University Press 1957"
+  - "Ronald A. Howard, Dynamic Programming and Markov Processes, MIT Press 1960"
+  - "Richard S. Sutton & Andrew G. Barto, Reinforcement Learning: An Introduction, 2nd ed., MIT Press 2018, ch. 4 (http://incompleteideas.net/book/the-book-2nd.html)"
+  - "Martin L. Puterman, Markov Decision Processes: Discrete Stochastic Dynamic Programming, Wiley 1994, ch. 6"
+  - "S. P. Singh & R. C. Yee, An upper bound on the loss from approximate optimal-value functions, Machine Learning 16 (1994) 227–233 (https://doi.org/10.1007/BF00993308)"
+  - "Yinyu Ye, The simplex and policy-iteration methods are strongly polynomial for the Markov decision problem with a fixed discount rate, Math. Oper. Res. 36 (2011) 593–603 (https://doi.org/10.1287/moor.1110.0516)"
+realWorld: "Sat-navs, airline crew schedules, the spell-checker's edit distance and the Viterbi decoder in every phone modem all solve a Bellman equation. In reinforcement learning, value iteration is the exact method that Q-learning and deep RL try to imitate when the rules of the world are unknown."
+---
+
+<Hook>
+
+<Dot pose="wave" say="I'm lost in a maze. Every square will ask its neighbours: how close are YOU to the star? Press Play and watch the good news spread." />
+
+<BellmanRipple modes={false} title="Good news ripples out from the star" />
+
+Each **sweep**, every square copies its best neighbour's value, a little smaller. The first sweep only lights the squares beside the star. Then the glow spreads one ring further each time, and the green arrows end up pointing along the shortest route.
+
+</Hook>
+
+<Play>
+
+Click any square. On the right you see its **backup**: for each move, "what I get for the step" plus "γ times what my neighbour is worth". The square keeps the best of the four.
+
+<BellmanRipple modes={false} numbers title="Click a square to see its sum" />
+
+<Dot pose="oops" say="Break it: slide γ down to 0. Now only the very next reward counts, so the squares next to the star know about it and everyone else is clueless. Their arrows point anywhere. With γ = 0, I can't plan ahead at all." />
+
+</Play>
+
+<See>
+
+**Analogy:** you are looking for a treasure in a town you don't know, so you ask the neighbours. Each one says "from my house it's about this far", and you add the one block to their house. Ask again tomorrow, when the neighbours have asked *their* neighbours, and the answers get better. That's value iteration.
+
+<Dot pose="think" say="Where the analogy breaks: on ice, a step doesn't always reach the neighbour you aim for. So a square averages over where it might land, weighted by the odds, before taking the best move. And you need the whole map and the odds in advance: no exploring is involved." />
+
+There is a second way. **Policy iteration** starts from a silly plan (every arrow up), works out exactly how good that plan is, then flips every arrow that has a better option. Repeat until nothing flips.
+
+<BellmanRipple mode="policy" modes={false} title="Policy iteration: ① evaluate, ② improve, repeat" />
+
+<Depth level="student">
+
+The value of the best plan satisfies the **Bellman optimality equation**:
+
+<M display t="v_*(s) = \max_a \sum_{s', r} p(s', r \mid s, a)\,\big[r + \gamma\, v_*(s')\big]" />
+
+Value iteration turns it into an update and applies it to every square, each sweep:
+
+<M display t="v_{k+1}(s) = \max_a \sum_{s', r} p(s', r \mid s, a)\,\big[r + \gamma\, v_k(s')\big]" />
+
+For a fixed plan <M t="\pi" /> the max becomes an average over the plan's actions (the **Bellman expectation equation**), and that is what "① evaluate" solves:
+
+<M display t="v_\pi(s) = \sum_a \pi(a \mid s) \sum_{s', r} p(s', r \mid s, a)\,\big[r + \gamma\, v_\pi(s')\big]" />
+
+"② improve" then sets <M t="\pi'(s) = \arg\max_a \sum p\,[r + \gamma v_\pi(s')]" />. The new plan is never worse than the old one at any square (the policy improvement theorem), so the loop must stop, and when it stops the plan is optimal.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Contraction.** Define the Bellman optimality operator <M t="(Tv)(s) = \max_a \sum p\,[r + \gamma v(s')]" />. For any <M t="u, v" />,
+
+<M display t="\|Tu - Tv\|_\infty \le \gamma\, \|u - v\|_\infty" />
+
+because <M t="|\max_a f(a) - \max_a g(a)| \le \max_a |f(a) - g(a)|" /> and the expectation is an average. By Banach's fixed-point theorem, <M t="T" /> has a unique fixed point <M t="v_*" />, and <M t="v_k = T^k v_0 \to v_*" /> geometrically: <M t="\|v_k - v_*\|_\infty \le \gamma^k \|v_0 - v_*\|_\infty" />. The same argument bounds successive changes, which is the dashed line under the log-scale chart. In practice you stop when <M t="\|v_{k+1} - v_k\|_\infty < \varepsilon(1-\gamma)/(2\gamma)" />, which guarantees <M t="\|v_{k+1} - v_*\|_\infty < \varepsilon/2" />. If <M t="\|v - v_*\|_\infty \le \varepsilon" />, the greedy policy for <M t="v" /> loses at most <M t="2\gamma\varepsilon/(1-\gamma)" /> in value (Singh & Yee 1994). Greedy policies usually become optimal long before the values converge.
+
+**Policy iteration.** If <M t="\pi'" /> is greedy with respect to <M t="v_\pi" />, then <M t="v_{\pi'} \ge v_\pi" /> componentwise, with equality only when <M t="\pi" /> is already optimal. There are finitely many deterministic policies, so PI terminates. It is Newton's method on the Bellman equation (Puterman & Brumelle 1979) and usually needs very few iterations. For a fixed <M t="\gamma" /> it is strongly polynomial (Ye 2011): the sharpened bound is <M t="O\big(\tfrac{|\mathcal S||\mathcal A|}{1-\gamma}\log\tfrac{|\mathcal S|}{1-\gamma}\big)" /> iterations (Hansen, Miltersen & Zwick 2013).
+
+**Cost and variants.** One synchronous sweep costs <M t="O(|\mathcal S|^2 |\mathcal A|)" /> in general, and <M t="O(|\mathcal S||\mathcal A|)" /> here, where each move has at most three outcomes. In-place (Gauss–Seidel) and asynchronous sweeps also converge, provided every state keeps being updated. Prioritised sweeping updates first the states whose values changed most, which is literally following the ripple. An MDP can also be solved exactly as a linear program. Bellman's "curse of dimensionality" is the catch: the state space grows exponentially with the number of variables, which is why later lessons trade exact sweeps for sampling and approximation.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Bellman optimality backup** (value iteration does this to every square, every sweep):
+
+<LinkedFormula
+  tex="\begin{aligned} [[value: V(s)]] \leftarrow\ & [[max: \max_a]] \sum_{s'} p(s' \mid s,a) \\ & \times \big[\, [[reward: r]] + [[gamma: \gamma]]\, [[next: V(s')]] \,\big] \end{aligned}"
+  links={{ value: { c: 5, label: "V(s) — how good this square is (orange glow)" }, max: { c: 4, label: "max — keep the best move (pink box)" }, reward: { c: 3, label: "r — what the step pays" }, gamma: { c: 1, label: "γ — discount (slider)" }, next: { c: 1, label: "V(s′) — the neighbour's value" } }}
+/>
+
+<BellmanRipple modes={false} slip={0.2} numbers map="classic" rewards={{ step: -0.04 }} title="On ice: each move averages over its possible landings" />
+
+On ice the backup is a weighted sum of up to three landings, which is why the numbers in the panel come with odds like 0.8 and 0.1.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: after the **first** value-iteration sweep (starting from all zeros), which squares have a positive value?" choices={["All squares", "Only squares next to the star", "Only the start"]} answer={1} hint="A square can only see one step ahead per sweep." explain="Only a square that can step straight onto the star sees the +1 in its first backup. Each later sweep pushes the news one more step out: the ripple." />
+
+<BellmanRipple modes={false} task={{ prompt: "Sweep until the **largest change** in one sweep is below **0.001**.", on: "delta", atMost: 0.001 }} title="Sweep to convergence" />
+
+<Exercise kind="number" prompt="In the corridor S . . . G with step cost $-0.04$, $+1$ for entering G and $\gamma = 0.9$, the square next to G has value $0.96$. What is the value of the square **two** steps from G?" answer={0.824} tolerance={0.001} hint="$V = -0.04 + 0.9 \times 0.96$." explain="$-0.04 + 0.864 = 0.824$. One more step back gives $-0.04 + 0.9 \times 0.824 = 0.7016$." />
+
+<Exercise kind="number" prompt="Value iteration shrinks the error by at least a factor $\gamma$ each sweep. With $\gamma = 0.9$, how many sweeps guarantee the error is 1000 times smaller? (Smallest whole number $k$ with $0.9^k \le 0.001$.)" answer={66} tolerance={0} hint="$k \ge \ln 1000 / \ln(1/0.9)$." explain="$\ln 1000 / \ln(1/0.9) = 6.908 / 0.1054 \approx 65.6$, so $k = 66$. At $\gamma = 0.99$ you would need 688 sweeps: patient agents are slow to solve." />
+
+<BellmanRipple mode="policy" modes={false} task={{ prompt: "Run **policy iteration** until an improve step flips **no** arrows: then the plan is optimal.", on: "stable", target: 1 }} title="Evaluate, improve… done?" />
+
+</Try>

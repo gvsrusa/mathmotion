@@ -1,5 +1,6 @@
 // lib/ml/rl.ts — gridworld MDPs and the classic tabular RL algorithms (value iteration, policy evaluation,
-// policy iteration, Q-learning, SARSA) for the GridWorld kit and the L15 RL lessons. Pure and seeded.
+// policy iteration, Q-learning, SARSA, expected SARSA, Monte Carlo prediction/control, TD(λ)) for the GridWorld
+// kit and the L15 RL lessons. Pure and seeded.
 import { makeRng, type Rng } from "./nn";
 
 /**
@@ -175,13 +176,14 @@ export function envStep(m: MDP, s: number, a: number, rng: Rng): Outcome {
 
 // ---------------------------------------------------------------- tabular agents
 
-export type AgentKind = "q-learning" | "sarsa";
+export type AgentKind = "q-learning" | "sarsa" | "expected-sarsa";
 export type AgentOptions = { kind: AgentKind; alpha?: number; gamma?: number; epsilon?: number; seed?: number; maxSteps?: number };
 export type Transition = { s: number; a: number; r: number; s2: number; done: boolean; tdError: number; episodeEnd: boolean };
 
 /**
  * ε-greedy tabular agent. Q-learning (off-policy): target r + γ max_a' Q(s', a').
  * SARSA (on-policy): target r + γ Q(s', a') with a' the action it will actually take next.
+ * Expected SARSA: target r + γ Σ_a' π(a'|s') Q(s', a') under the ε-greedy policy (van Seijen et al. 2009).
  */
 export class TabularAgent {
   Q: Float64Array;
@@ -209,6 +211,14 @@ export class TabularAgent {
   maxQ(s: number) {
     return Math.max(this.Q[s * 4], this.Q[s * 4 + 1], this.Q[s * 4 + 2], this.Q[s * 4 + 3]);
   }
+  /** Σ_a π_ε(a|s) Q(s, a) for the agent's ε-greedy policy. */
+  expectedQ(s: number) {
+    const e = this.o.epsilon;
+    const g = this.greedy(s);
+    let v = 0;
+    for (let a = 0; a < 4; a++) v += (e / 4 + (a === g ? 1 - e : 0)) * this.Q[s * 4 + a];
+    return v;
+  }
   act(s: number) {
     return this.rng() < this.o.epsilon ? Math.floor(this.rng() * 4) : this.greedy(s);
   }
@@ -217,7 +227,7 @@ export class TabularAgent {
     const { s, a } = this;
     const out = envStep(this.m, s, a, this.rng);
     const a2 = out.done ? 0 : this.act(out.s);
-    const next = out.done ? 0 : this.o.kind === "q-learning" ? this.maxQ(out.s) : this.Q[out.s * 4 + a2];
+    const next = out.done ? 0 : this.o.kind === "q-learning" ? this.maxQ(out.s) : this.o.kind === "expected-sarsa" ? this.expectedQ(out.s) : this.Q[out.s * 4 + a2];
     const td = out.r + this.o.gamma * next - this.Q[s * 4 + a];
     this.Q[s * 4 + a] += this.o.alpha * td;
     this.steps++;
@@ -272,6 +282,209 @@ export function rollout(m: MDP, pi: ArrayLike<number>, from = m.start, maxLen = 
   return path;
 }
 
+/** Fewest moves from start to the goal through open cells (BFS on intended moves; pits and cliffs avoided). NaN if unreachable. */
+export function shortestPathLength(m: MDP): number {
+  const dist = new Map([[m.start, 0]]);
+  const q = [m.start];
+  for (let i = 0; i < q.length; i++) {
+    const c = q[i];
+    for (let a = 0; a < 4; a++) {
+      const outs = m.T[c][a];
+      if (!outs.length) continue;
+      const o = outs.reduce((x, y) => (y.p > x.p ? y : x));
+      if (dist.has(o.s) || m.cells[o.s] === "X" || m.cells[o.s] === "C" || o.s === c) continue;
+      dist.set(o.s, dist.get(c)! + 1);
+      if (m.cells[o.s] === "G") return dist.get(o.s)!;
+      if (!o.done) q.push(o.s);
+    }
+  }
+  return NaN;
+}
+
+// ---------------------------------------------------------------- stochastic policies, Monte Carlo, TD(λ)
+
+/** A stochastic policy as a table P[s * 4 + a] = π(a | s). Rows of walls/terminals are all zero. */
+export type PolicyTable = Float64Array;
+
+/** Uniform random policy over the given actions (default all four). */
+export function uniformPolicy(m: MDP, actions: readonly number[] = [0, 1, 2, 3]): PolicyTable {
+  const P = new Float64Array(m.cells.length * 4);
+  for (const s of liveStates(m)) for (const a of actions) P[s * 4 + a] = 1 / actions.length;
+  return P;
+}
+
+/** ε-greedy (ε-soft) version of a deterministic policy: 1 − ε + ε/4 on pi[s], ε/4 on the others. */
+export function epsilonSoft(m: MDP, pi: ArrayLike<number>, eps: number): PolicyTable {
+  const P = new Float64Array(m.cells.length * 4);
+  for (const s of liveStates(m)) for (let a = 0; a < 4; a++) P[s * 4 + a] = eps / 4 + (a === pi[s] ? 1 - eps : 0);
+  return P;
+}
+
+/** Sample a ~ π(· | s). */
+export function sampleAction(P: ArrayLike<number>, s: number, rng: Rng): number {
+  let u = rng();
+  for (let a = 0; a < 4; a++) if ((u -= P[s * 4 + a]) <= 0 && P[s * 4 + a] > 0) return a;
+  for (let a = 3; a >= 0; a--) if (P[s * 4 + a] > 0) return a;
+  return 0;
+}
+
+/** Exact V^π of a stochastic policy by iterative policy evaluation: V(s) = Σ_a π(a|s) Σ p (r + γ V(s')). */
+export function evaluatePolicyTable(m: MDP, P: ArrayLike<number>, gamma = 1, tol = 1e-10, maxSweeps = 100000): Float64Array {
+  const V = new Float64Array(m.cells.length);
+  const live = liveStates(m);
+  for (let k = 0; k < maxSweeps; k++) {
+    let d = 0;
+    for (const s of live) {
+      // in place (Gauss–Seidel): converges to the same fixed point, faster
+      let v = 0;
+      for (let a = 0; a < 4; a++) if (P[s * 4 + a] > 0) v += P[s * 4 + a] * qFromV(m, V, s, a, gamma);
+      d = Math.max(d, Math.abs(v - V[s]));
+      V[s] = v;
+    }
+    if (d < tol) break;
+  }
+  return V;
+}
+
+export type EpisodeStep = { s: number; a: number; r: number };
+export type Episode = { steps: EpisodeStep[]; end: number; terminated: boolean };
+
+/** Run one episode of π from `from` (default the start). `terminated` is false if it was cut at maxSteps. */
+export function sampleEpisode(m: MDP, P: ArrayLike<number>, rng: Rng, from = m.start, maxSteps = 1000, firstAction?: number): Episode {
+  const steps: EpisodeStep[] = [];
+  let s = from;
+  for (let t = 0; t < maxSteps; t++) {
+    const a = t === 0 && firstAction !== undefined ? firstAction : sampleAction(P, s, rng);
+    const o = envStep(m, s, a, rng);
+    steps.push({ s, a, r: o.r });
+    s = o.s;
+    if (o.done) return { steps, end: s, terminated: true };
+  }
+  return { steps, end: s, terminated: false };
+}
+
+/** Returns G_t = r_{t+1} + γ r_{t+2} + … for every step of an episode (computed backwards). */
+export function returnsOf(steps: readonly EpisodeStep[], gamma: number): Float64Array {
+  const G = new Float64Array(steps.length);
+  let g = 0;
+  for (let t = steps.length - 1; t >= 0; t--) G[t] = g = steps[t].r + gamma * g;
+  return G;
+}
+
+/**
+ * Monte Carlo prediction of V^π (Sutton & Barto §5.1). First-visit (default) or every-visit; sample averages,
+ * or a constant step size α when `alpha` is given (constant-α MC, §6.1).
+ */
+export class MCPredictor {
+  V: Float64Array;
+  N: Float64Array;
+  episodes = 0;
+  constructor(n: number, public firstVisit = true, public alpha?: number) {
+    this.V = new Float64Array(n);
+    this.N = new Float64Array(n);
+  }
+  /** Update from one finished episode; returns G_0. */
+  update(steps: readonly EpisodeStep[], gamma: number): number {
+    const G = returnsOf(steps, gamma);
+    const first = new Map<number, number>();
+    steps.forEach((x, t) => first.has(x.s) || first.set(x.s, t));
+    steps.forEach((x, t) => {
+      if (this.firstVisit && first.get(x.s) !== t) return;
+      this.N[x.s]++;
+      const step = this.alpha ?? 1 / this.N[x.s];
+      this.V[x.s] += step * (G[t] - this.V[x.s]);
+    });
+    this.episodes++;
+    return steps.length ? G[0] : 0;
+  }
+}
+
+export type TraceKind = "accumulating" | "replacing";
+/**
+ * TD(λ) prediction with eligibility traces (Sutton 1988; Sutton & Barto §12.2). λ = 0 is TD(0):
+ * V(s) ← V(s) + α δ with δ = r + γ V(s') − V(s). λ = 1 with accumulating traces matches every-visit
+ * constant-α MC in the offline (end-of-episode) limit. Call `step` for every transition.
+ */
+export class TDLambdaPredictor {
+  V: Float64Array;
+  e: Float64Array;
+  constructor(n: number, public alpha = 0.1, public gamma = 1, public lambda = 0, public trace: TraceKind = "accumulating", init = 0) {
+    this.V = new Float64Array(n).fill(init);
+    this.e = new Float64Array(n);
+  }
+  /** One transition s → s2 with reward r; returns the TD error δ. Clears the traces at episode end. */
+  step(s: number, r: number, s2: number, done: boolean): number {
+    const v2 = done ? 0 : this.V[s2];
+    const delta = r + this.gamma * v2 - this.V[s];
+    const decay = this.gamma * this.lambda;
+    if (this.trace === "replacing") {
+      for (let i = 0; i < this.e.length; i++) this.e[i] *= decay;
+      this.e[s] = 1;
+    } else {
+      for (let i = 0; i < this.e.length; i++) this.e[i] *= decay;
+      this.e[s] += 1;
+    }
+    for (let i = 0; i < this.V.length; i++) if (this.e[i] !== 0) this.V[i] += this.alpha * delta * this.e[i];
+    if (done) this.e.fill(0);
+    return delta;
+  }
+}
+
+/**
+ * On-policy first-visit Monte Carlo control with an ε-soft policy (Sutton & Barto §5.4). Each episode: act
+ * ε-greedily w.r.t. Q, then average the first-visit returns into Q(s, a).
+ */
+export class MCControlAgent {
+  Q: Float64Array;
+  N: Float64Array;
+  rng: Rng;
+  episodes = 0;
+  returns: number[] = [];
+  constructor(public m: MDP, public gamma = 1, public epsilon = 0.1, seed = 1, public maxSteps = 500) {
+    this.Q = new Float64Array(m.cells.length * 4);
+    this.N = new Float64Array(m.cells.length * 4);
+    this.rng = makeRng(seed);
+  }
+  greedy(s: number) {
+    let b = 0;
+    for (let a = 1; a < 4; a++) if (this.Q[s * 4 + a] > this.Q[s * 4 + b] + 1e-12) b = a;
+    return b;
+  }
+  policy(): Int8Array {
+    const pi = new Int8Array(this.m.cells.length).fill(-1);
+    for (const s of liveStates(this.m)) pi[s] = this.greedy(s);
+    return pi;
+  }
+  values(): Float64Array {
+    const V = new Float64Array(this.m.cells.length);
+    for (const s of liveStates(this.m)) V[s] = Math.max(this.Q[s * 4], this.Q[s * 4 + 1], this.Q[s * 4 + 2], this.Q[s * 4 + 3]);
+    return V;
+  }
+  runEpisode(): Episode {
+    const ep = sampleEpisode(this.m, epsilonSoft(this.m, this.policy(), this.epsilon), this.rng, this.m.start, this.maxSteps);
+    const G = returnsOf(ep.steps, this.gamma);
+    const seen = new Set<number>();
+    ep.steps.forEach((x, t) => {
+      const k = x.s * 4 + x.a;
+      if (seen.has(k)) return;
+      seen.add(k);
+      this.N[k]++;
+      this.Q[k] += (G[t] - this.Q[k]) / this.N[k];
+    });
+    this.episodes++;
+    this.returns.push(ep.steps.reduce((a, x) => a + x.r, 0));
+    return ep;
+  }
+}
+
+/** Sutton's random walk (Sutton & Barto Example 6.2): pit (reward 0) · A B C D E · goal (+1), start at C. */
+export function randomWalk(n = 5) {
+  const half = Math.floor(n / 2);
+  const row = "X" + ".".repeat(half) + "S" + ".".repeat(n - half - 1) + "G";
+  const m = buildMDP(parseGrid([row]), { step: 0, pit: 0, goal: 1 });
+  return { m, P: uniformPolicy(m, [1, 3]), states: Array.from({ length: n }, (_, i) => i + 1), truth: Array.from({ length: n }, (_, i) => (i + 1) / (n + 1)) };
+}
+
 /** Preset maps. */
 export const GRID_PRESETS: Record<string, string[]> = {
   // Russell & Norvig 4×3 world (use slip 0.2, step −0.04, γ = 1)
@@ -281,4 +494,6 @@ export const GRID_PRESETS: Record<string, string[]> = {
   maze: ["S..#....", ".#.#.##.", ".#...#..", ".####.#.", "......#G"],
   treats: ["S...#...", ".##.#.#.", "..*...#.", ".#.##...", "...#..*G"],
   open: ["S......", ".......", "...X...", ".......", "......G"],
+  // a kid-sized quest: two equally short 12-move routes around walls and a pit
+  quest: ["S..#...", ".#...#.", ".#.#X#.", "...#...", "##...#G"],
 };
