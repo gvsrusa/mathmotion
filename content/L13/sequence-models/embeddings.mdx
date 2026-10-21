@@ -1,0 +1,104 @@
+---
+id: embeddings
+title: "Word Embeddings"
+level: L13
+topic: sequence-models
+summary: "Give every word a list of numbers, then nudge words that keep the same company closer together. Meaning turns into geometry, and king − man + woman lands on queen."
+prerequisites: [dot-cross-product, pca-ml]
+next: [language-models-ngram, rnn, self-attention-qkv, clip-contrastive]
+tags: [ai, nlp, linear-algebra, representation-learning]
+depth: [intuition, student, rigorous]
+sources:
+  - "Tomas Mikolov, Kai Chen, Greg Corrado & Jeffrey Dean, Efficient Estimation of Word Representations in Vector Space, ICLR Workshop 2013 (https://arxiv.org/abs/1301.3781)"
+  - "Tomas Mikolov, Ilya Sutskever, Kai Chen, Greg Corrado & Jeffrey Dean, Distributed Representations of Words and Phrases and their Compositionality, NeurIPS 2013 (https://arxiv.org/abs/1310.4546)"
+  - "Omer Levy & Yoav Goldberg, Neural Word Embedding as Implicit Matrix Factorization, NeurIPS 2014"
+  - "Jeffrey Pennington, Richard Socher & Christopher Manning, GloVe: Global Vectors for Word Representation, EMNLP 2014"
+  - "Tolga Bolukbasi et al., Man is to Computer Programmer as Woman is to Homemaker? Debiasing Word Embeddings, NeurIPS 2016 (https://arxiv.org/abs/1607.06520)"
+  - "John R. Firth, A synopsis of linguistic theory 1930–1955, Studies in Linguistic Analysis, 1957"
+  - "Jay Alammar, The Illustrated Word2vec (https://jalammar.github.io/illustrated-word2vec/)"
+realWorld: "Every language model starts by looking up each token's embedding vector, and search engines, recommendation systems and RAG chatbots find 'similar' things by comparing embedding vectors. Word2vec itself made translation dictionaries, spam filters and product search smarter from 2013 on."
+---
+
+<Hook>
+
+<Dot pose="think" say="Every word here starts as 16 random numbers, so the map is a mess. Press play and the computer reads 33,000 words of little sentences. Watch what happens." />
+
+<WordMap title="Press play: words find their friends" />
+
+Words that keep the **same company** drift together: baby animals in one corner, kings and queens in another. Nobody told the computer what any word means. It only saw which words sit near which.
+
+</Hook>
+
+<Play>
+
+Now do maths with words. Pick three words: the dashed orange arrow goes from the second to the first; the blue arrow copies it onto the third. Where does it land?
+
+<WordMap trained title="Word sums: first − second + third" />
+
+<Dot pose="cheer" say="kitten − cat + dog lands on puppy! The arrow from cat to kitten means 'baby of'. Add it to dog and you get a baby dog." />
+
+</Play>
+
+<See>
+
+**The analogy:** you can tell a lot about a kid from who they sit with at lunch. A word is like that: "kitten" sits near "drank milk", "played with a toy" and "meow", so it ends up near "puppy" (milk, toy) *and* near "cat" (meow). Each kind of company becomes a **direction** in the space, and directions add up.
+
+**Where the analogy breaks:** one word, one vector. "Bat" (the animal) and "bat" (for cricket) would be squashed into a single average point. And the vectors copy whatever the text says: trained on real web text, word2vec learned unfair links between jobs and genders (Bolukbasi 2016). Modern models give each word a vector that depends on its sentence, using attention.
+
+<Depth level="student">
+
+**Why does PCA help?** Each word lives in 16 dimensions. PCA finds the 2 directions along which the words differ most and flattens everything onto them (switch to PC1·PC3 to see another slice). Distances on the map are only approximate: the word sums are computed in all 16 dimensions, then drawn.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Skip-gram with negative sampling** (word2vec). Every word <M t="w" /> gets a word vector <M t="\mathbf{v}_w" /> and a context vector <M t="\mathbf{u}_c" />. For each word and each neighbour <M t="c" /> within a small window, take a gradient step to make
+
+<LinkedFormula
+  tex="\begin{aligned} \mathcal{L} = &-\ln \sigma\big([[pos: \mathbf{u}_{c} \cdot \mathbf{v}_w]]\big) \\ &- \sum_{n=1}^{k} \ln \sigma\big(-[[neg: \mathbf{u}_{n} \cdot \mathbf{v}_w]]\big) \end{aligned}"
+  links={{ pos: { c: 2, label: "real neighbour: push this score up" }, neg: { c: 4, label: "k random words: push these scores down" } }}
+/>
+
+small, where <M t="\sigma(x) = 1/(1+e^{-x})" />. Real neighbours pull together; random words push apart. Word sums use the cosine:
+
+<LinkedFormula
+  tex="[[result: \hat w]] = \arg\max_{w} \cos\big(\mathbf{v}_w,\; [[a: \mathbf{v}_{\text{king}} - \mathbf{v}_{\text{man}}]] + [[c: \mathbf{v}_{\text{woman}}]]\big)"
+  links={{ a: { c: 5, label: "the difference arrow (dashed orange)" }, c: { c: 1, label: "the start word (blue arrow)" }, result: { c: 2, label: "nearest real word (green ring)" } }}
+/>
+
+<WordMap trained title="Hover the symbols to find their arrows" />
+
+<Depth level="student">
+
+**Why the arithmetic works here.** In our sentences, "king" appears with *he/his* (male), *castle/crown* (royal) and *went to work* (grown-up). "queen" shares royal and grown-up but has *she/her*. So <M t="\mathbf{v}_{\text{king}} - \mathbf{v}_{\text{man}}" /> cancels male and grown-up and leaves "royal"; adding "woman" puts back female and grown-up. The three input words are excluded from the answer, as in Mikolov's evaluation.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**What SGNS optimises.** Levy & Goldberg (2014) showed that at the optimum (with enough dimensions) <M t="\mathbf{u}_c \cdot \mathbf{v}_w = \operatorname{PMI}(w, c) - \ln k" />: skip-gram with <M t="k" /> negatives implicitly factorises the shifted pointwise-mutual-information matrix. That explains linear analogies when PMI decomposes additively over latent factors, which our template corpus is built to satisfy (gender × royalty × age, species × age); on real text analogies hold only approximately and benchmark scores are inflated by excluding the inputs (Linzen 2016). GloVe fits <M t="\mathbf{v}_w \cdot \mathbf{u}_c + b_w + b_c \approx \ln X_{wc}" /> by weighted least squares on co-occurrence counts.
+
+**Practicalities.** word2vec uses a dynamic window, subsampling of frequent words, the unigram<M t="^{3/4}" /> noise distribution and a linearly decaying learning rate (all used here, except subsampling); cost is <M t="O(T \cdot W \cdot k \cdot d)" /> per epoch for <M t="T" /> tokens. Embeddings are identifiable only up to rotation (only dot products matter), so individual coordinates mean nothing; PCA picks a basis for display.
+
+**Today.** Static embeddings were replaced by contextual ones (ELMo 2018, then transformers), but every transformer still begins with an embedding table, and sentence-embedding models trained contrastively power semantic search and RAG. Bias inherited from training text remains an open problem: projection-based debiasing hides but does not remove it (Gonen & Goldberg 2019).
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Before you check: what will puppy − dog + sheep land on?" choices={["lamb", "cow", "kitten"]} answer={0} hint="puppy − dog is the 'baby of' arrow." explain="The 'baby of' arrow added to sheep gives a baby sheep: lamb." />
+
+<WordMap trained analogy={["king", "man", "woman"]} task={{ prompt: "Make the sum land on **foal** (a baby horse). Which three words will you pick?", on: "hit", want: "foal", target: 1 }} title="Aim the arrow" />
+
+<Exercise kind="number" prompt="Two word vectors are $(1, 2, 2)$ and $(2, 1, 2)$. What is their cosine similarity? (2 decimals)" answer={0.89} tolerance={0.01} hint="Dot product $2 + 2 + 4$; each length is $3$." explain="$8 / (3 \cdot 3) = 8/9 \approx 0.89$." />
+
+<Exercise kind="number" prompt="In a 2-number toy space, king = (3, 1), man = (1, 1), woman = (1, 3). What is the second number of king − man + woman?" answer={3} hint="Second numbers: $1 - 1 + 3$." explain="king − man + woman = (3 − 1 + 1, 1 − 1 + 3) = (3, 3)." />
+
+<WordMap task={{ prompt: "Train the map all the way (press play or skip), then check that kitten − cat + dog really gives puppy.", on: "trained", target: 1, tolerance: 0.001 }} title="Train it yourself" />
+
+</Try>

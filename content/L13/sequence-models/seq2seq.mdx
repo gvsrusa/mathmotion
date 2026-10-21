@@ -1,0 +1,96 @@
+---
+id: seq2seq
+title: "Sequence to Sequence"
+level: L13
+topic: sequence-models
+summary: "To translate, one network reads the whole sentence and squeezes it into a single list of numbers; a second network unpacks it into the answer. It works brilliantly, until the sentence is too long for the list."
+prerequisites: [lstm-gru]
+next: [attention, self-attention-qkv]
+tags: [ai, neural-networks, sequences, translation]
+depth: [intuition, student, rigorous]
+sources:
+  - "Ilya Sutskever, Oriol Vinyals & Quoc V. Le, Sequence to Sequence Learning with Neural Networks, NeurIPS 2014 (https://arxiv.org/abs/1409.3215)"
+  - "Kyunghyun Cho et al., Learning Phrase Representations using RNN Encoder–Decoder for Statistical Machine Translation, EMNLP 2014 (https://arxiv.org/abs/1406.1078)"
+  - "Kyunghyun Cho, Bart van Merriënboer, Dzmitry Bahdanau & Yoshua Bengio, On the Properties of Neural Machine Translation: Encoder–Decoder Approaches, SSST-8 2014 (https://arxiv.org/abs/1409.1259)"
+  - "Dzmitry Bahdanau, Kyunghyun Cho & Yoshua Bengio, Neural Machine Translation by Jointly Learning to Align and Translate, ICLR 2015 (https://arxiv.org/abs/1409.0473)"
+  - "Tony A. Plate, Holographic Reduced Representations, IEEE Trans. Neural Networks 6(3), 1995"
+  - "Jay Alammar, Visualizing A Neural Machine Translation Model (https://jalammar.github.io/visualizing-neural-machine-translation-mechanics-of-seq2seq-models-with-attention/)"
+realWorld: "Google Translate switched to an encoder–decoder LSTM in 2016 and cut its translation errors by more than half on some language pairs. The same encoder → decoder shape still runs speech-to-text (Whisper), summarisers and translators, now with attention so the decoder can look back at every word."
+---
+
+<Hook>
+
+<Dot pose="think" say="Can I squeeze a whole sentence into one short list of numbers, and get it all back out? Type a sentence and see!" />
+
+<Seq2SeqBottleneck title="Squeeze a sentence through the funnel" />
+
+The **encoder** reads the letters and keeps only its final memory: a list of 64 numbers (the coloured squares). The **decoder** must rebuild every letter from that list alone. Green letters came back right; pink ones did not.
+
+</Hook>
+
+<Play>
+
+Make the sentence longer, a letter at a time. When do the pink letters appear? Then shrink the list to 8 numbers.
+
+<Seq2SeqBottleneck text="pim found a red kite" title="How much fits in the funnel?" />
+
+<Dot pose="oops" say="With 64 numbers, about ten letters come back perfectly. Then it falls off a cliff: the letters blur into each other!" />
+
+</Play>
+
+<See>
+
+**The analogy:** packing a suitcase. A short trip fits easily. For a long trip you have to cram, and things get crushed. A bigger suitcase helps, but any suitcase of fixed size fills up eventually.
+
+**How this encoder packs.** Before adding each new letter, it gives its memory a twist (a rotation). To read the letter from 5 steps ago, the decoder un-twists 5 times and checks which letter's pattern matches. The other letters don't vanish: they become **blur**. More letters, more blur, until the right answer is lost in it.
+
+**The fix: let the decoder peek.** Instead of one final list, keep the encoder's memory after *every* letter and let the decoder look back at all of them. Now even 8 numbers per step is plenty. This is the idea that became **attention**.
+
+<Seq2SeqBottleneck size={8} text="the fox hid the red hat" title="Break it, then fix it: peek at every step" />
+
+**Where the analogy breaks:** a suitcase holds objects; this vector holds an overlapping blend where every letter is spread over all 64 numbers. Nothing is in "slot 3". That is why the failure is a sudden cliff, not one item falling out.
+
+</See>
+
+<NameIt>
+
+An **encoder–decoder** (sequence-to-sequence) model reads <M t="x_{1:S}" /> and writes <M t="y_{1:T}" />, possibly of a different length:
+
+<LinkedFormula
+  tex="\begin{aligned} [[enc: \mathbf{h}_s]] &= f(\mathbf{h}_{s-1}, x_s), \quad [[z: \mathbf{c}]] = \mathbf{h}_S \\ [[dec: p(y_{1:T} \mid x_{1:S})]] &= \prod_{t=1}^{T} p(y_t \mid y_{<t}, \mathbf{c}) \end{aligned}"
+  links={{ enc: { c: 1, label: "encoder states (blue)" }, z: { c: 5, label: "the bottleneck vector (orange box)" }, dec: { c: 2, label: "decoder: one output at a time, from c (green)" } }}
+/>
+
+Here <M t="f" /> is an LSTM or GRU, and the decoder is another one whose first state is <M t="\mathbf{c}" />. The whole thing is trained end to end to maximise <M t="\ln p(y \mid x)" /> on pairs of sentences, feeding the true previous word during training ("teacher forcing"); at test time it decodes greedily or with beam search.
+
+<Seq2SeqBottleneck text="dot ran home" title="Hover the symbols above" />
+
+<Depth level="student">
+
+**The encoder in this demo** is a linear recurrence with a rotation <M t="Q" /> and a random pattern <M t="\mathbf{e}(x)" /> per letter: <M t="\mathbf{h}_s = Q\,\mathbf{h}_{s-1} + \mathbf{e}(x_s)" />. The letter <M t="k" /> steps from the end is read as <M t="\arg\max_a \langle Q^k \mathbf{e}(a), \mathbf{h}_S \rangle" />. Each other letter adds a random "blur" term of size about <M t="1/\sqrt d" />, so with <M t="L" /> letters the blur grows like <M t="\sqrt{L/d}" />. The decoder also "peels": it accepts its most confident letter first and subtracts it, which removes that letter's blur from the rest. Nothing here is trained, so the chart is the pure capacity limit.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**The models.** Sutskever, Vinyals & Le (2014) used a 4-layer LSTM with 1000 cells per layer and 8000-dimensional sentence vector (the final states), reversed the source sentence to shorten the first dependencies, and reached 34.8 BLEU on WMT'14 English→French with a 5-model ensemble and beam search. Cho et al. (2014) introduced the GRU encoder–decoder; their follow-up analysis showed translation quality dropping sharply with sentence length and with unknown words, which they attributed to the fixed-length vector.
+
+**Why a fixed vector must fail.** A <M t="d" />-dimensional vector of <M t="b" />-bit floats carries at most <M t="db" /> bits, while a length-<M t="L" /> string over <M t="A" /> symbols needs <M t="L \log_2 A" /> bits; worse, a smooth encoder learned by gradient descent uses only a small, noise-limited fraction of that. For linear superposition codes (holographic reduced representations, Plate 1995) with random codes, matched-filter decoding errs once <M t="L" /> approaches a constant times <M t="d / \ln A" />; interference cancellation (peeling, as here) moves the threshold but keeps the cliff.
+
+**Attention.** Bahdanau, Cho & Bengio (2015) let the decoder compute, at every output step, a softmax-weighted average of all encoder states <M t="\mathbf{c}_t = \sum_s \alpha_{ts} \mathbf{h}_s" />, removing the bottleneck; quality stopped degrading with length. The transformer (2017) then dropped the recurrence and kept only attention. Encoder–decoder transformers (T5, Whisper, most translation systems) are the direct descendants of this architecture.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Before you try: if you double the length of the sentence but keep the funnel the same size, what happens?" choices={["Nothing, it still fits", "More letters come back wrong", "It comes back faster"]} answer={1} hint="Every letter adds blur to the same 64 numbers." explain="Twice the letters means more interference in the same vector, so past the cliff more letters come back wrong." />
+
+<Seq2SeqBottleneck task={{ prompt: "Type a sentence long enough that at least **3 letters** come back wrong.", on: "wrong", atLeast: 3 }} title="Overflow the funnel" />
+
+<Seq2SeqBottleneck size={8} task={{ prompt: "With only **8 numbers**, rebuild all 12 letters of 'dot ran home' perfectly. (You'll need a trick.)", on: "correct", atLeast: 12 }} title="Tiny vector, full sentence" />
+
+<Exercise kind="number" prompt="How many bits does it take to write down any 20-letter string over a 27-symbol alphabet (a–z and space)? (1 decimal)" answer={95.1} tolerance={0.1} hint="$20 \cdot \log_2 27$." explain="$\log_2 27 \approx 4.755$, so $20 \cdot 4.755 \approx 95.1$ bits." />
+
+</Try>

@@ -1,0 +1,98 @@
+---
+id: lstm-gru
+title: "LSTMs & GRUs"
+level: L13
+topic: sequence-models
+summary: "Give the network's memory taps: one to let new things in, one to keep or drain what is stored, one to let it out. With the keep tap wide open, a memory can last as long as you like."
+prerequisites: [rnn]
+next: [seq2seq, attention]
+tags: [ai, neural-networks, sequences]
+depth: [intuition, student, rigorous]
+sources:
+  - "Sepp Hochreiter & Jürgen Schmidhuber, Long Short-Term Memory, Neural Computation 9(8), 1997"
+  - "Felix A. Gers, Jürgen Schmidhuber & Fred Cummins, Learning to Forget: Continual Prediction with LSTM, Neural Computation 12(10), 2000"
+  - "Kyunghyun Cho et al., Learning Phrase Representations using RNN Encoder–Decoder for Statistical Machine Translation, EMNLP 2014 (https://arxiv.org/abs/1406.1078)"
+  - "Junyoung Chung, Caglar Gulcehre, KyungHyun Cho & Yoshua Bengio, Empirical Evaluation of Gated Recurrent Neural Networks on Sequence Modeling, 2014 (https://arxiv.org/abs/1412.3555)"
+  - "Gail Weiss, Yoav Goldberg & Eran Yahav, On the Practical Computational Power of Finite Precision RNNs for Language Recognition, ACL 2018 (https://arxiv.org/abs/1805.04908)"
+  - "Christopher Olah, Understanding LSTM Networks, 2015 (https://colah.github.io/posts/2015-08-Understanding-LSTMs/)"
+realWorld: "LSTMs ran Google's speech recognition, Apple's QuickType and Siri, Amazon Alexa's voice and Google Translate around 2015–2017, and they still forecast electricity demand, read handwriting and control robots where a small, streaming model is needed."
+---
+
+<Hook>
+
+<Dot pose="wave" say="I want to count the bees in the garden. Every word of the story turns three taps on my memory tank. Press play and watch the taps!" />
+
+<LSTMValves title="Press play: Dot counts bees with a memory tank" />
+
+A bee opens the **input tap** (green) and one cup of water flows in. The **keep tap** (blue) holds the water in, until night opens the drain. When someone asks "how many?", the **output tap** (orange) opens and Dot reads the tank.
+
+</Hook>
+
+<Play>
+
+Write your own story with the buttons. Add lots of flowers and trees between the bees: does Dot ever lose count?
+
+<LSTMValves tokens={["bee", "flower", "tree", "flower", "tree", "bee", "flower", "tree", "flower", "tree", "bee", "ask"]} revealed title="A long wait between bees" />
+
+<Dot pose="cheer" say="The water just sits there while the keep tap is open. Flowers and trees don't spill a drop!" />
+
+</Play>
+
+<See>
+
+**Compare the cells.** A plain RNN (last lesson) and a GRU squash their memory into the range −1 to 1 every time they write to it. That is like a tank with a lid: after a few bees it is nearly full, and 4 bees looks almost the same as 6. Try the **bee swarm** with each cell.
+
+<LSTMValves tokens={["bee", "bee", "bee", "bee", "bee", "bee", "bee", "bee", "ask"]} cell="gru" revealed title="Break it: a bee swarm for LSTM, GRU and plain RNN" />
+
+**The analogy:** a bathtub with a tap, a plug and a jug for pouring out. **Where it breaks:** a real LSTM's taps are never fully open or shut, they are numbers between 0 and 1 that are *learned*. Here we set them by hand so you can see what training would aim for. Slide the **leak** to make the keep tap slightly less than 1, and the count drips away.
+
+<Depth level="student">
+
+**Why the keep tap fixes vanishing gradients.** In an LSTM the new memory is <M t="c_t = f_t\, c_{t-1} + i_t\, g_t" />, so <M t="\partial c_t / \partial c_{t-1} = f_t" />. When the forget gate is near 1, the gradient passes through each step almost unchanged: no repeated multiplication by a weight matrix and no squashing. With <M t="f = 0.9" /> it fades as <M t="0.9^{n}" />; the network can learn to set <M t="f \approx 1" /> exactly where it needs long memory.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+The **LSTM** cell (with the forget gate of Gers et al. 2000). Each gate is a sigmoid of the input and the previous output, so it is between 0 and 1:
+
+<LinkedFormula
+  tex="\begin{aligned} [[f: f_t]] &= \sigma(W_f [\mathbf{h}_{t-1}, \mathbf{x}_t] + \mathbf{b}_f) \\ [[i: i_t]] &= \sigma(W_i [\mathbf{h}_{t-1}, \mathbf{x}_t] + \mathbf{b}_i) \\ [[o: o_t]] &= \sigma(W_o [\mathbf{h}_{t-1}, \mathbf{x}_t] + \mathbf{b}_o) \\ [[g: g_t]] &= \tanh(W_g [\mathbf{h}_{t-1}, \mathbf{x}_t] + \mathbf{b}_g) \\ [[c: c_t]] &= f_t \odot c_{t-1} + i_t \odot g_t \\ \mathbf{h}_t &= o_t \odot \tanh(c_t) \end{aligned}"
+  links={{ f: { c: 1, label: "forget / keep gate (blue tap)" }, i: { c: 2, label: "input gate (green tap)" }, o: { c: 5, label: "output gate (orange tap)" }, g: { c: 4, label: "candidate: the new water" }, c: { c: 3, label: "the cell: the tank" } }}
+/>
+
+The **GRU** (Cho et al. 2014) merges the cell and the output and uses two gates, an update gate <M t="z_t" /> and a reset gate <M t="r_t" />:
+
+<M display t="\begin{aligned} \tilde{\mathbf{h}}_t &= \tanh\big(W [r_t \odot \mathbf{h}_{t-1}, \mathbf{x}_t]\big) \\ \mathbf{h}_t &= (1 - z_t) \odot \mathbf{h}_{t-1} + z_t \odot \tilde{\mathbf{h}}_t. \end{aligned}" />
+
+<LSTMValves tokens={["bee", "bee", "tree", "bee", "ask", "night", "bee", "ask"]} revealed title="Hover the gates in the formula" />
+
+In the tank picture the output is read from the cell directly; a real LSTM squashes it with <M t="\tanh" />, and the layer after it learns to read the squashed value.
+
+<Depth level="rigorous">
+
+**Constant error carousel.** Hochreiter & Schmidhuber (1997) designed the cell's self-connection with weight exactly 1 so that error flows back unchanged (the "CEC"); the 1997 cell had no forget gate and the state could grow without bound, which Gers et al. (2000) fixed by gating the self-loop. With <M t="f \equiv 1" />, <M t="\partial c_T / \partial c_t = \prod f = 1" /> along the cell path, so long-range credit assignment does not vanish (gradients through the gates still can). A common trick is to initialise the forget bias to 1 or more (Jozefowicz et al. 2015).
+
+**GRU vs LSTM.** Empirically comparable on many tasks (Chung et al. 2014; Greff et al. 2017, "LSTM: A Search Space Odyssey", found the forget gate and output activation the critical parts). They differ in power under finite precision: the LSTM cell is unbounded and can implement a counter (it recognises <M t="a^n b^n" />), while the GRU's state is a convex combination of values in <M t="(-1, 1)" /> and cannot count (Weiss, Goldberg & Yahav 2018), which is what the bee swarm shows. An LSTM layer has <M t="4H(H + I + 1)" /> parameters, a GRU <M t="3H(H + I + 1)" /> (some versions add a second bias).
+
+**Today.** Transformers replaced LSTMs in language modelling because they train in parallel over time and attend directly to any earlier position. Gating survives everywhere: in the GLU feed-forward blocks of modern transformers, and in recurrent revivals (xLSTM, Mamba's selective state spaces) that are again competitive for long sequences.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="The tank holds 5 cups. Then the word 'night' comes. What do the taps do?" choices={["The input tap opens and adds a cup", "The keep tap closes, the drain opens and the tank empties", "Nothing changes"]} answer={1} hint="Night means a new day of counting." explain="The forget gate drops to about 0, so $c_t = f_t c_{t-1} \approx 0$: the memory is wiped for a fresh count." />
+
+<LSTMValves cells={["gru"]} cell="gru" tokens={["bee", "ask"]} revealed task={{ prompt: "Add bees until the **GRU** gives a wrong answer. How many bees does it take?", on: "wrong", atLeast: 1 }} title="Overflow the GRU" />
+
+<LSTMValves tokens={["bee", "bee", "bee", "bee", "bee", "bee", "bee", "bee", "ask"]} cells={["lstm"]} revealed task={{ prompt: "Break it: make the LSTM's tank leak so Dot gets the count wrong.", on: "wrong", atLeast: 1 }} title="A leaky tank" />
+
+<Exercise kind="number" prompt="The keep gate is 0.9 at every step and nothing new comes in. What fraction of the memory is left after 10 steps? (2 decimals)" answer={0.35} tolerance={0.01} hint="$0.9^{10}$." explain="$0.9^{10} \approx 0.349$: about a third. With $f = 1$ it would be all of it." />
+
+<Exercise kind="number" prompt="An LSTM layer has 4 hidden units and 3 inputs. How many parameters does it have, using $4H(H + I + 1)$?" answer={128} hint="$4 \cdot 4 \cdot (4 + 3 + 1)$." explain="$4 \cdot 4 \cdot 8 = 128$: four gates, each a $4 \times 7$ weight matrix plus 4 biases." />
+
+</Try>

@@ -1,0 +1,108 @@
+---
+id: language-models-ngram
+title: "n-Gram Language Models"
+level: L13
+topic: sequence-models
+summary: "A language model guesses the next word. The simplest one just counts what came after the last few words in a big book, turns the counts into a loaded die, and rolls."
+prerequisites: [markov-chains, information-theory]
+next: [rnn, pretraining-objective, sampling-decoding]
+tags: [ai, nlp, probability, information-theory]
+depth: [intuition, student, rigorous]
+sources:
+  - "Claude E. Shannon, A Mathematical Theory of Communication, Bell System Technical Journal 27, 1948 (section 3: approximations to English)"
+  - "Claude E. Shannon, Prediction and Entropy of Printed English, Bell System Technical Journal 30(1), 1951"
+  - "Reinhard Kneser & Hermann Ney, Improved backing-off for m-gram language modeling, ICASSP 1995"
+  - "Stanley F. Chen & Joshua Goodman, An empirical study of smoothing techniques for language modeling, Harvard TR-10-98, 1998"
+  - "Yoshua Bengio, Réjean Ducharme, Pascal Vincent & Christian Jauvin, A Neural Probabilistic Language Model, JMLR 3, 2003"
+  - "Dan Jurafsky & James H. Martin, Speech and Language Processing (3rd ed. draft), ch. 3: N-gram Language Models (https://web.stanford.edu/~jurafsky/slp3/)"
+realWorld: "Phone keyboards suggested your next word with n-gram counts for years, and n-gram models ran speech recognisers and machine translators until about 2015. ChatGPT does the same job, guess the next token and roll the die, with a neural network in place of the count table."
+---
+
+<Hook>
+
+<Dot pose="wave" say="I read a whole storybook and counted what word comes after each word. Now I write stories by rolling a loaded die. Press roll!" />
+
+<NGramDice title="Roll the word die: a story, one word at a time" />
+
+The die only looks at the **last word**. Its faces are every word that ever came next in the storybook, and a face is wider if that happened more often.
+
+</Hook>
+
+<Play>
+
+Change **n**. With n = 1 the die ignores the story. With n = 3 it looks at the last two words. Push the temperature up for wild stories, down to 0 for the safest choice every time.
+
+<NGramDice n={3} perplexity title="More memory, different stories" />
+
+<Dot pose="think" say="With n = 1 I write word soup: 'the . said fox the'. With n = 3 the sentences almost make sense. Why?" />
+
+</Play>
+
+<See>
+
+**The analogy:** finishing a friend's sentence. If they say "peanut butter and…", you guess "jelly" because you've heard it a hundred times. The more of the sentence you hear, the better you guess.
+
+**Break it.** Set n = 4 and press play. The stories become perfect, too perfect: watch the "longest copy from the book" counter climb. With a long context, most contexts were seen only once, so the die has one face and the model just recites the book. Then type a start the book never had, like "the purple dragon": the long context was never seen, and the model has to **back off** to a shorter one.
+
+<NGramDice n={4} orders={[2, 3, 4, 5]} perplexity prompt="once there was a" title="Break it: too much memory" />
+
+**Where the analogy breaks:** your friend understands meaning; the counter only knows exact word strings. It has no idea that "puppy" and "dog" are similar, so everything it learns about one is useless for the other.
+
+<Depth level="student">
+
+**The surprise score.** Perplexity is how many words the model is "choosing between" on new text, on average. On held-out stories, n = 2 wins: n = 1 is too forgetful, and n = 3 or 4 has seen too few of its contexts, so it is often badly surprised. More data moves the sweet spot to longer n.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+The chain rule writes any sentence's probability as a product of next-word guesses. An **n-gram model** assumes only the last <M t="n-1" /> words matter (a Markov chain of order <M t="n-1" />):
+
+<M display t="\begin{aligned} P(w_{1:T}) &= \prod_{t=1}^{T} P(w_t \mid w_{1:t-1}) \\ &\approx \prod_{t=1}^{T} P(w_t \mid w_{t-n+1:t-1}). \end{aligned}" />
+
+The best guess from counts (the maximum-likelihood estimate) and the temperature-<M t="T" /> die are
+
+<LinkedFormula
+  tex="\begin{aligned} [[die: p(w \mid h)]] &= \frac{[[counts: C(h, w)]]}{C(h)} \\ p_T(w) &\propto p(w \mid h)^{1/[[temperature: T]]} \end{aligned}"
+  links={{ die: { c: 5, label: "the die: each face's chance (orange)" }, counts: { c: 2, label: "how often w followed context h (green outline)" }, temperature: { c: 3, label: "temperature: below 1 sharpens, above 1 flattens" } }}
+/>
+
+where <M t="h" /> is the context (blue chips). Models are scored by **perplexity** on text they did not train on:
+
+<M display t="\mathrm{PPL} = \exp\Big(-\frac{1}{N} \sum_{t=1}^{N} \ln p(w_t \mid h_t)\Big)." />
+
+<NGramDice n={2} title="Hover the symbols above to find them" />
+
+<Depth level="student">
+
+**By hand.** Book: "the cat sat. the cat ran. the dog sat." After "the" came cat, cat, dog, so <M t="p(\text{cat} \mid \text{the}) = 2/3" />. A model that is always torn between 8 equally likely words has perplexity <M t="\exp(\ln 8) = 8" />, which is <M t="2^{3}" />: 3 bits of surprise per word.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Shannon's experiment.** Shannon (1948) generated first- and second-order word approximations to English by hand from a book, the same procedure as this die; in 1951 he estimated the entropy of English at roughly 0.6–1.3 bits per character using human predictors. Perplexity is <M t="2^{H}" /> where <M t="H" /> is the cross-entropy in bits between the true process and the model; since cross-entropy upper-bounds entropy, a lower perplexity is a strictly better compressor (via arithmetic coding).
+
+**Sparsity and smoothing.** With vocabulary <M t="V" /> there are <M t="V^n" /> possible n-grams, almost all unseen, and the MLE assigns them probability 0 (infinite perplexity). Add-<M t="k" /> smoothing <M t="\frac{C(h,w) + k}{C(h) + kV}" /> (used for the chart, <M t="k = 0.01" />) is simple but poor; Katz backoff and interpolation discount seen counts (Good–Turing) and give the mass to lower orders. **Interpolated Kneser–Ney** (Kneser & Ney 1995; Chen & Goodman 1998) uses absolute discounting plus a lower-order distribution based on how many *different* contexts a word follows, and was the strongest n-gram method for two decades. The die here backs off without discounting (a sampler, not a normalised model).
+
+**Limits and what came next.** Counts share nothing between similar words or contexts, and the context length is fixed. Bengio et al. (2003) replaced the table by a neural network over word embeddings, which generalises across similar contexts; RNNs removed the fixed window and transformers made long contexts trainable. Count models survive in speech decoders, spell checkers and as the "infini-gram" baseline over trillion-token corpora.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="With n = 1 the die ignores all previous words. What will most stories look like?" choices={["Perfect sentences", "Common words in random order, lots of 'the' and '.'", "Only one word repeated"]} answer={1} hint="With no memory, the die is just 'how common is each word'." explain="An order-1 model rolls each word from overall word frequencies, so you get frequent words ('the', 'said', '.') in no sensible order." />
+
+<NGramDice n={4} orders={[2, 3, 4, 5]} task={{ prompt: "Break it: make the model copy at least **10 words in a row** straight from the storybook.", on: "copied", atLeast: 10 }} title="Catch it copying" />
+
+<Exercise kind="number" prompt="Book: 'the cat sat. the cat ran. the dog sat.' What is $p(\text{cat} \mid \text{the})$ from the counts? (2 decimals)" answer={0.67} tolerance={0.01} hint="Count what follows 'the'." explain="'the' is followed by cat, cat, dog: $2/3 \approx 0.67$." />
+
+<Exercise kind="number" prompt="The die has three faces with chances 0.5, 0.3 and 0.2. At temperature $T = 0.5$, each chance is squared and the results rescaled to add to 1. What is the new chance of the first face? (2 decimals)" answer={0.66} tolerance={0.01} hint="$0.25 / (0.25 + 0.09 + 0.04)$." explain="$0.25 / 0.38 \approx 0.658$: the favourite gets more likely when the temperature drops." />
+
+<Exercise kind="number" prompt="A model is always equally torn between 8 words. What is its perplexity?" answer={8} hint="$\exp(-\ln(1/8))$." explain="Each word gets probability $1/8$, so the perplexity is $8$ (3 bits per word)." />
+
+</Try>
