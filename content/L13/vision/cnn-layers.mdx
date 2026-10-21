@@ -1,0 +1,114 @@
+---
+id: cnn-layers
+title: "Convolutional Layers"
+level: L13
+topic: vision
+summary: "A convolutional layer slides a small stencil of weights over the image and writes down how well each patch matches. Stride and padding decide the output size; many stencils, learned from data, make a layer."
+prerequisites: [convolution]
+next: [pooling-receptive-field]
+tags: [ai]
+depth: [intuition, student, rigorous]
+sources:
+  - "Y. LeCun et al., Backpropagation applied to handwritten zip code recognition, Neural Computation 1 (1989) 541–551 (https://doi.org/10.1162/neco.1989.1.4.541)"
+  - "V. Dumoulin & F. Visin, A guide to convolution arithmetic for deep learning, arXiv:1603.07285 (2016) (https://arxiv.org/abs/1603.07285)"
+  - "R. Zhang, Making Convolutional Networks Shift-Invariant Again, ICML 2019 (https://arxiv.org/abs/1904.11486)"
+  - "I. Goodfellow, Y. Bengio & A. Courville, Deep Learning, ch. 9 (MIT Press, 2016) (https://www.deeplearningbook.org/)"
+  - "Z. J. Wang et al., CNN Explainer: Learning Convolutional Neural Networks with Interactive Visualization, IEEE TVCG 27 (2021) (https://arxiv.org/abs/2004.15004)"
+realWorld: "Phone cameras, medical scanners and self-driving cars all run stacks of convolutional layers. Even many modern vision transformers start by cutting the image into patches with a convolution."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Draw a line. These 10 little maps are the first layer of a real network. Each one lights up for a different kind of stroke." />
+
+<DrawToCNN start="lightning" show="first" title="Ten learned stencils looking at your drawing" />
+
+Draw a flat line, then a standing one. Different maps glow orange. Each map comes from one small **kernel**, a 3×3 stencil the network learned by itself. Click a map to see its 9 numbers.
+
+</Hook>
+
+<Play>
+
+Now you are the network. Type kernel weights, or pick a preset, and watch the picture below change instantly.
+
+<KernelPlayground kernel="vertical" image="plus" photo="dot" title="Build a convolution layer" />
+
+Press **Play** to slide the yellow window. **Stride** makes it jump; **padding** adds a ring of zeros so the edge pixels get a turn.
+
+<Dot pose="oops" say="Break it: pick a 5×5 kernel, padding 0, stride 3. Eight pixels become a 2×2 output. Big jumps throw information away." />
+
+</Play>
+
+<See>
+
+At each stop the layer multiplies the 9 numbers under the window by the 9 weights and adds them up, plus a **bias**. Then **ReLU** keeps positives and turns negatives into 0.
+
+Analogy: a kernel is a cookie cutter you press all over the dough, scoring how well each spot matches its shape. Where it breaks: a cookie cutter only cuts or doesn't, but kernel weights can be negative, punishing ink where the shape should be empty.
+
+<KernelPlayground kernel="horizontal" image="letter" pad={1} calculator={false} photo="apple" title="Same kernel, every position" />
+
+The kernel uses the **same 9 weights everywhere**. That sharing is why a conv layer is tiny compared with a dense layer, and why a pattern is found wherever it appears.
+
+<Depth level="student">
+
+**Output size.** With input width <M t="n" />, kernel <M t="k" />, padding <M t="p" /> and stride <M t="s" />,
+
+<M display t="n_{\text{out}} = \left\lfloor \frac{n + 2p - k}{s} \right\rfloor + 1." />
+
+"Same" padding <M t="p = (k-1)/2" /> with <M t="s = 1" /> keeps the size. AlexNet's first layer: <M t="\lfloor (224 + 4 - 11)/4 \rfloor + 1 = 55" />.
+
+**Channels.** Real inputs have <M t="C_{\text{in}}" /> channels (3 for RGB, then however many filters the last layer had). Each filter is a <M t="k \times k \times C_{\text{in}}" /> block that sums over all channels, and a layer with <M t="C_{\text{out}}" /> filters has <M t="(k^2 C_{\text{in}} + 1)\,C_{\text{out}}" /> parameters.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Definition.** For input <M t="X \in \mathbb{R}^{C_{\text{in}} \times H \times W}" />, weights <M t="\mathsf W \in \mathbb{R}^{C_{\text{out}} \times C_{\text{in}} \times k \times k}" /> and biases <M t="b" />,
+
+<M display t="Y_{o,i,j} = b_o + \sum_{c=1}^{C_{\text{in}}} \sum_{u,v=0}^{k-1} \mathsf W_{o,c,u,v}\, X_{c,\; s i + u - p,\; s j + v - p}," />
+
+with out-of-range entries of <M t="X" /> set to 0. Libraries compute this cross-correlation; the flip in true convolution is absorbed by learning. As a linear map it is a doubly block-Toeplitz matrix with <M t="k^2 C_{\text{in}}C_{\text{out}}" /> distinct entries instead of <M t="C_{\text{in}}HW \cdot C_{\text{out}}H'W'" />.
+
+**Equivariance.** With <M t="s = 1" /> and ignoring borders, translating <M t="X" /> translates <M t="Y" />: <M t="\mathrm{conv}(T_\delta X) = T_\delta\,\mathrm{conv}(X)" />. Stride <M t="s > 1" /> subsamples and breaks this; shifting the input by one pixel can change outputs a lot (aliasing). Zhang (2019) restores approximate shift invariance with a low-pass filter before subsampling.
+
+**Cost and gradients.** A forward pass costs <M t="2k^2 C_{\text{in}} C_{\text{out}} H' W'" /> FLOPs. Backprop is again convolution: <M t="\partial L/\partial \mathsf W_{o,c} = X_c \star \partial L/\partial Y_o" /> (cross-correlation of input with the output gradient) and <M t="\partial L/\partial X" /> is a full convolution of <M t="\partial L/\partial Y" /> with the flipped kernels, the "transposed convolution". Implementations lower convolution to matrix multiplication (im2col + GEMM), FFTs for large kernels, or Winograd transforms for <M t="3\times3" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+A **convolutional layer** computes, for each filter <M t="o" /> and position <M t="(i, j)" />:
+
+<LinkedFormula
+  tex="[[output: Y_{o,i,j}]] = [[bias: b_o]] + \sum_{c,u,v} [[kernel: \mathsf W_{o,c,u,v}]]\, [[input: X_{c,\,si+u-p,\,sj+v-p}]]"
+  links={{ output: { c: 5, label: "Y — output pixel" }, bias: { c: 3, label: "b — bias" }, kernel: { c: 3, label: "W — kernel weights" }, input: { c: 1, label: "X — input pixels" } }}
+/>
+
+and the output width is
+
+<LinkedFormula
+  tex="[[output: n_{\text{out}}]] = \left\lfloor \frac{[[input: n]] + 2[[pad: p]] - [[kernel: k]]}{[[stride: s]]} \right\rfloor + 1"
+  links={{ output: { c: 5, label: "output width" }, input: { c: 1, label: "n — input width" }, pad: { c: 4, label: "p — padding" }, kernel: { c: 3, label: "k — kernel size" }, stride: { c: 2, label: "s — stride" } }}
+/>
+
+<KernelPlayground kernel="sharpen" image="corner" stride={2} pad={1} calculator={false} title="Hover a symbol to see its part" />
+
+Then an activation (usually ReLU) is applied to every <M t="Y" />.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: the **Outline** kernel (8 in the middle, −1 all around) slides over a patch that is completely white (all 1s). What comes out?" choices={["8", "0", "−8", "9"]} answer={1} hint="Add up all nine weights." explain="$8 - 8 \cdot 1 = 0$. The weights sum to 0, so flat areas give 0 and only edges light up." />
+
+<KernelPlayground kernel="identity" image="plus" calculator={false} task={{ on: "out", prompt: "Change only **stride** and **padding** until the output is exactly **4×4**.", target: 4 }} title="Hit the size" />
+
+<Exercise kind="number" prompt="A $32 \times 32$ image, a $5 \times 5$ kernel, no padding, stride 1. How wide is the output?" answer={28} tolerance={0} hint="$\lfloor (n + 2p - k)/s \rfloor + 1$." explain="$(32 - 5)/1 + 1 = 28$, the size of LeNet-5's first feature maps." />
+
+<Exercise kind="number" prompt="The Outline kernel sits on a patch where only the centre pixel is 1 and the other 8 are 0. Bias 0. What is the output?" answer={8} tolerance={0} hint="Only the centre product survives." explain="$8 \cdot 1 + (-1) \cdot 0 \cdot 8 = 8$: a lone dot is the strongest possible 'edge'." />
+
+<KernelPlayground kernel="blur" image="stripes" task={{ on: "params", prompt: "Use the calculator for VGG's first layer: a **3×3** kernel, **C_in = 3** (RGB), **C_out = 64**. How many parameters?", target: 1792 }} title="Count a real layer" />
+
+</Try>

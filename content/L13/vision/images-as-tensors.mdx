@@ -1,0 +1,98 @@
+---
+id: images-as-tensors
+title: "Images as Tensors"
+level: L13
+topic: vision
+summary: "Zoom into any photo far enough and it turns into a grid of numbers, three per pixel. A computer never sees a picture, only that stack of grids, and where each number sits matters as much as what it is."
+prerequisites: [matrix-transformations]
+next: [cnn-layers]
+tags: [ai, kids, art]
+depth: [intuition, student, rigorous]
+sources:
+  - "R. C. Gonzalez & R. E. Woods, Digital Image Processing, 4th ed., ch. 2 and 6 (Pearson, 2018)"
+  - "ITU-R Recommendation BT.601-7, Studio encoding parameters of digital television (2011) (https://www.itu.int/rec/R-REC-BT.601)"
+  - "IEC 61966-2-1, Default RGB colour space: sRGB (1999)"
+  - "Y. LeCun, L. Bottou, Y. Bengio & P. Haffner, Gradient-based learning applied to document recognition, Proc. IEEE 86 (1998) 2278–2324 (https://doi.org/10.1109/5.726791)"
+  - "I. Goodfellow, Y. Bengio & A. Courville, Deep Learning, ch. 9 (MIT Press, 2016) (https://www.deeplearningbook.org/)"
+  - "Wikipedia: RGB color model (https://en.wikipedia.org/wiki/RGB_color_model)"
+realWorld: "Every photo on your phone, every frame of a video call and every X-ray a hospital AI reads is stored and processed as exactly this: height × width × 3 numbers from 0 to 255. Filters, compression and face detection are all arithmetic on that grid."
+---
+
+<Hook>
+
+<Dot pose="wave" say="This is me, drawn with 2,304 tiny squares. Slide the zoom all the way up. What am I made of?" />
+
+<PixelZoom scene="dot" zoom={1} title="What is a picture made of?" />
+
+Zoom in. The smooth picture turns into squares (**pixels**). Zoom more and every square shows three numbers: how much **red**, **green** and **blue** light it gives off, each from 0 to 255.
+
+</Hook>
+
+<Play>
+
+Tap any pixel and drag its R, G, B sliders. Turn on **Brush** and paint with your mix. Try making yellow with only red and green.
+
+<PixelZoom scene="sunset" zoom={4} mode="split" pixel={[30, 25]} title="Paint with numbers" />
+
+**RGB split** draws each pixel as three little lights, like the ones in your screen. Switch to **Red**, **Green** or **Blue**: each one is its own grid of numbers.
+
+<Dot pose="oops" say="Break it: press 'Shuffle the pixels'. Every single number is still there, just in a different place. The picture is gone." />
+
+</Play>
+
+<See>
+
+So a colour picture is three grids stacked like sheets of paper: one for red, one for green, one for blue. Mathematicians call a stack of grids a **tensor**. This one has shape height × width × 3.
+
+<PixelZoom scene="apple" zoom={9} mode="colour" pixel={[22, 26]} shuffle={false} title="Three grids, one picture" />
+
+Analogy: a pixel is a tiny lamp with three dimmer switches. Where it breaks: real cameras measure light with a curved response (sRGB gamma), so 128 is not half as bright as 255.
+
+Shuffling showed the big idea for the next lessons. A network that only looks at the list of numbers would not notice the shuffle. A network built for pictures must care about **neighbours**.
+
+<Depth level="student">
+
+**Shapes.** A grey image is a matrix <M t="X \in \mathbb{R}^{H \times W}" />. A colour image adds a channel axis: <M t="X \in \mathbb{R}^{H \times W \times 3}" /> (or <M t="3 \times H \times W" />, the order PyTorch uses). A batch of <M t="N" /> images is a 4-axis tensor <M t="N \times 3 \times H \times W" />. Storage is usually one byte per number (0–255), and networks first rescale to <M t="[0, 1]" /> and subtract a per-channel mean.
+
+**Grey from colour.** Our eyes are most sensitive to green, so the standard grey (luma) weights the channels unequally: <M t="Y = 0.299R + 0.587G + 0.114B" />. Pick a pixel above and check the grey readout.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Images as functions.** A camera samples a continuous irradiance <M t="f : \mathbb{R}^2 \to \mathbb{R}^3" /> on a lattice and quantizes it to 8 bits after a nonlinear transfer curve (sRGB, roughly <M t="v^{1/2.2}" />). Sampling below the Nyquist rate of the scene aliases (moiré); quantization adds error of at most half a step, <M t="1/510" /> of full scale. Luma <M t="Y'" /> is computed on gamma-encoded values, so it is not physical luminance, which needs linear RGB.
+
+**Why the arrangement matters.** Let <M t="P" /> be a fixed permutation matrix acting on the flattened pixels. A fully connected first layer <M t="Wx" /> on shuffled inputs equals <M t="(WP)(P^{-1}Px)" />: the class of fully connected networks is closed under <M t="W \mapsto WP" />, so training on consistently shuffled images reaches the same optimum. This is the "permutation-invariant MNIST" benchmark. A fully connected layer therefore cannot use the grid structure, and it is expensive: from a <M t="224 \times 224 \times 3" /> image to 1,000 hidden units takes 150,528,000 weights. Convolutional networks build in two priors that a shuffle destroys, **locality** (a unit sees a small neighbourhood) and **translation equivariance** (the same detector everywhere), and they need orders of magnitude fewer parameters.
+
+**Normalization in practice.** ImageNet models standardize each channel with the dataset statistics, mean <M t="(0.485, 0.456, 0.406)" /> and standard deviation <M t="(0.229, 0.224, 0.225)" /> on the <M t="[0, 1]" /> scale, which conditions the first layer's optimization problem.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+An image with <M t="H" /> rows, <M t="W" /> columns and <M t="C" /> channels is a **tensor** of <M t="H \cdot W \cdot C" /> numbers. Each pixel is a short vector, and grey is a weighted sum of it:
+
+<LinkedFormula
+  tex="X_{ij} = ([[r: R]], [[g: G]], [[b: B]]), \qquad Y = 0.299\,[[r: R]] + 0.587\,[[g: G]] + 0.114\,[[b: B]], \qquad [[shape: H \times W \times 3]]"
+  links={{ r: { c: 4, label: "R — red channel" }, g: { c: 2, label: "G — green channel" }, b: { c: 1, label: "B — blue channel" }, shape: { c: 5, label: "the tensor's shape" } }}
+/>
+
+<PixelZoom scene="dot" zoom={7} mode="split" pixel={[24, 13]} shuffle={false} title="Hover a symbol to see its part" />
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: a pixel has R = 255, G = 255, B = 0. What colour do you see?" choices={["White", "Yellow", "Purple", "Black"]} answer={1} hint="Full red light plus full green light, no blue." explain="Red and green light together look **yellow** to our eyes. (Paint mixes differently: light adds.)" />
+
+<PixelZoom scene="dot" zoom={6} pixel={[10, 10]} task={{ on: "r", prompt: "Find a pixel of Dot's orange body, or paint one, with a red value of **at least 250**.", atLeast: 250 }} title="Find the orange" />
+
+<Exercise kind="number" prompt="How many numbers does a full-HD colour photo (1920 × 1080 pixels, RGB) contain?" answer={6220800} tolerance={0} hint="Pixels times 3 channels." explain="$1920 \times 1080 \times 3 = 6{,}220{,}800$ numbers, about 6 MB at one byte each." />
+
+<Exercise kind="number" prompt="Dot's orange is R = 255, G = 122, B = 0. What is its grey value $Y = 0.299R + 0.587G + 0.114B$? (two decimals)" answer={147.86} tolerance={0.01} hint="The blue term is 0." explain="$0.299 \cdot 255 + 0.587 \cdot 122 = 76.245 + 71.614 = 147.859 \approx 147.86$, a middle grey." />
+
+<Exercise kind="number" prompt="A fully connected layer maps a $224 \times 224 \times 3$ image to 1,000 hidden units. How many weights does it need (ignore biases)?" answer={150528000} tolerance={0} hint="Inputs times outputs." explain="$224 \cdot 224 \cdot 3 = 150{,}528$ inputs, times 1,000 = 150,528,000 weights. Convolutions do the job with thousands." />
+
+</Try>
