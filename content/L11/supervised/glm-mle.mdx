@@ -1,0 +1,106 @@
+---
+id: glm-mle
+title: "Maximum Likelihood & GLMs"
+level: L11
+topic: supervised
+summary: "Most of machine learning, from a coin to GPT, trains by one rule: choose the settings under which the data you saw would have been most likely. Flip a coin, meet the likelihood and its sensible cousin MAP, then climb a likelihood landscape with Newton's method."
+prerequisites: [conditional-bayes, distributions]
+next: [logistic-regression, gaussian-processes, naive-bayes]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "R. A. Fisher, On the Mathematical Foundations of Theoretical Statistics, Phil. Trans. R. Soc. A 222, 309–368 (1922)"
+  - "J. A. Nelder & R. W. M. Wedderburn, Generalized Linear Models, J. Royal Statistical Society A 135(3), 370–384 (1972)"
+  - "P. McCullagh & J. A. Nelder, Generalized Linear Models, 2nd ed., Chapman & Hall (1989)"
+  - "A. Albert & J. A. Anderson, On the Existence of Maximum Likelihood Estimates in Logistic Regression Models, Biometrika 71(1), 1–10 (1984)"
+  - "Christopher M. Bishop, Pattern Recognition and Machine Learning, Springer (2006), ch. 1–4"
+  - "Larry Wasserman, All of Statistics, Springer (2004), ch. 9"
+realWorld: "Every logistic regression, every neural network trained with cross-entropy and every language model predicting the next token is fitted by maximum likelihood. GLMs are the daily workhorse of insurance pricing (claim counts are Poisson), epidemiology (disease odds), ecology (species counts) and A/B testing; the prior in MAP is the reason weight decay works."
+---
+
+<Hook>
+
+<Dot pose="think" say="I flipped a coin three times: heads, heads, heads. What's the chance it lands heads next time?" />
+
+<MLEvsMAP flips="HHH" title="Three heads in a row" />
+
+The **orange** curve says how well each heads-chance <M t="p" /> explains the flips. Its peak, the **MLE**, is at 1: "this coin can never land tails!" The **green** answer, MAP, also uses your hunch that coins are usually fair.
+
+</Hook>
+
+<Play>
+
+Flip! Use **Heads** and **Tails**, or **Toss** a trick coin whose real chance is hidden. Change your hunch: no hunch, probably fair, or very sure it's fair.
+
+<MLEvsMAP title="Flip and compare" />
+
+<Dot pose="point" say="With a few flips the hunch matters a lot. After a hundred, orange and green almost agree: the data win." />
+
+**Likelihood** asks: "if the coin's chance were <M t="p" />, how likely were these exact flips?" Choosing the <M t="p" /> that makes them most likely is **maximum likelihood**.
+
+</Play>
+
+<See>
+
+**Generalised linear models** use the same rule for richer data. A straight line <M t="\eta = \beta_0 + \beta_1 x" /> is fed through a **link**, so the prediction fits the kind of data you have: counts must be positive (Poisson, use <M t="e^\eta" />), yes/no needs a probability (Bernoulli, use a sigmoid).
+
+<MLEvsMAP mode="glm" title="The likelihood landscape" />
+
+Each spot on the likelihood map is one choice of <M t="(\beta_0, \beta_1)" />, and brighter means more likely. Press **Newton steps**: the IRLS algorithm climbs to the brightest point in a handful of jumps. Click the map to try your own guess.
+
+**Break it.** Choose **Bernoulli** and press **Make it separable**. A step at 0 now explains the data perfectly, so the likelihood keeps rising as the slope grows: the MLE escapes to infinity. Raise **prior λ**: the blue circles pull the **MAP** back home.
+
+**Analogy:** a detective choosing the story that makes the clues least surprising. Where it breaks: with three clues, the least surprising story can be absurd (a coin that never lands tails). A sensible prior is the detective's experience.
+
+</See>
+
+<NameIt>
+
+**Maximum likelihood** picks the parameters that maximise the probability of the data. **MAP** maximises the posterior, which is the likelihood times the prior:
+
+<LinkedFormula
+  tex="\begin{aligned} [[mle: \hat\theta_{\text{MLE}}]] &= \arg\max_\theta\ [[lik: \textstyle\sum_i \log p(y_i \mid \theta)]] \\ [[map: \hat\theta_{\text{MAP}}]] &= \arg\max_\theta\ \textstyle\sum_i \log p(y_i\mid\theta) \\ &\qquad + [[prior: \log p(\theta)]] \\ [[post: p(\theta\mid y)]] &\propto p(y\mid\theta)\,p(\theta) \\ \hat p_{\text{MLE}} &= \tfrac{h}{n},\quad \hat p_{\text{MAP}} = \tfrac{h + a - 1}{n + a + b - 2} \end{aligned}"
+  links={{ mle: { c: 5, label: "MLE (orange marker / star)" }, lik: { c: 5, label: "log-likelihood (orange curve / bright map)" }, map: { c: 2, label: "MAP (green marker / dot)" }, prior: { c: 1, label: "log-prior (blue dashed curve / circles)" }, post: { c: 2, label: "posterior (green curve)" } }}
+/>
+
+<MLEvsMAP flips="HHTH" modes title="Hover a symbol to see its part" />
+
+A **GLM** says <M t="y" /> comes from an exponential-family distribution whose mean is <M t="\mu = g^{-1}(\beta^\top x)" />. The function <M t="g" /> is the link: identity (Gaussian), logit (Bernoulli) or log (Poisson).
+
+<Depth level="student">
+
+**The coin MLE by calculus.** With <M t="h" /> heads in <M t="n" /> flips, the log-likelihood is <M t="\ell(p) = h\log p + (n-h)\log(1-p)" />. Setting <M t="\ell'(p) = h/p - (n-h)/(1-p) = 0" /> gives <M t="\hat p = h/n" />. A <M t="\mathrm{Beta}(a,b)" /> prior adds <M t="(a-1)\log p + (b-1)\log(1-p)" />. That is the same as <M t="a-1" /> imaginary heads and <M t="b-1" /> imaginary tails, so <M t="\hat p_{\text{MAP}} = (h+a-1)/(n+a+b-2)" />.
+
+**Losses are likelihoods.** Gaussian noise turns the MLE into least squares. A Bernoulli model turns it into the cross-entropy (log) loss. A Gaussian prior <M t="N(0,\lambda^{-1}I)" /> on the weights adds <M t="-\tfrac\lambda2\|\beta\|^2" />, which is L2 regularisation, or *weight decay*.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Asymptotics.** Under regularity conditions (identifiability, a true parameter in the interior, smooth log-density, finite Fisher information <M t="I(\theta)" />), the MLE is consistent and asymptotically normal: <M t="\sqrt n(\hat\theta - \theta_0) \to N(0, I(\theta_0)^{-1})" />. It attains the Cramér–Rao bound asymptotically, so it is asymptotically efficient. The MLE is invariant under reparametrisation: the MLE of <M t="g(\theta)" /> is <M t="g(\hat\theta)" />. The MAP is not, because the posterior *mode* moves under nonlinear changes of variable (the density picks up a Jacobian). With misspecification, the MLE converges to the KL projection <M t="\arg\min_\theta \mathrm{KL}(p_{\text{true}}\,\|\,p_\theta)" /> and its covariance becomes the sandwich <M t="I^{-1}JI^{-1}" />. As <M t="n\to\infty" /> the prior's influence is <M t="O(1/n)" /> and the posterior concentrates on <M t="\hat\theta" /> (Bernstein–von Mises).
+
+**GLMs and IRLS.** Write the exponential family as <M t="p(y\mid\vartheta) = h(y)\exp(y\vartheta - A(\vartheta))" /> with <M t="\mu = A'(\vartheta)" /> and <M t="\operatorname{Var}(y) = A''(\vartheta)" />. With the canonical link <M t="\vartheta = \beta^\top x" />, the log-likelihood <M t="\sum_i y_i\beta^\top x_i - A(\beta^\top x_i)" /> is concave. Its gradient is <M t="X^\top(y-\mu)" /> and its Hessian is <M t="-X^\top W X" /> with <M t="W = \operatorname{diag}(A''(\eta_i))" />. Newton's method is therefore a sequence of weighted least-squares solves,
+<M display t="\beta^{t+1} = (X^\top W X + \lambda I)^{-1}X^\top W z,\quad z = \eta + W^{-1}(y-\mu)" />
+which is iteratively reweighted least squares. It converges quadratically near the optimum. For canonical links, Newton's method coincides with Fisher scoring.
+
+**Existence.** For logistic regression the MLE exists and is unique if and only if the data are not (quasi-)completely separable (Albert & Anderson 1984). Under separation, <M t="\|\hat\beta\|\to\infty" /> and the likelihood approaches its supremum of 1 without reaching it, which is the escape in the visual. Any proper Gaussian prior (λ > 0) makes the objective strongly concave, so the MAP exists and is unique. Firth's bias-reduced likelihood is another fix.
+
+**Practice.** Training a neural network by cross-entropy, or a language model by next-token log-likelihood, is maximum likelihood. Weight decay is a Gaussian-prior MAP. Point estimates ignore uncertainty, though. Full Bayesian inference keeps the whole posterior (Gaussian processes, MCMC and variational inference come later in this level).
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Kid check: three flips, all heads. What does maximum likelihood say the chance of heads is?" choices={["0.5", "0.75", "1", "It can't say"]} answer={2} hint="MLE $= h/n$." explain="$3/3 = 1$: the flips are most likely if the coin always lands heads. It is the best fit, and a silly prediction. That is why we add a prior." />
+
+<Exercise kind="number" prompt="Same three heads, but with a Beta(4, 4) 'probably fair' prior. What is the MAP estimate? (decimal)" answer={0.6667} tolerance={0.001} hint="$(h + a - 1)/(n + a + b - 2)$ with $h = n = 3$, $a = b = 4$." explain="$(3 + 3)/(3 + 6) = 6/9 \approx 0.667$. The prior acts like 3 extra heads and 3 extra tails." />
+
+<MLEvsMAP title="Let the data win" task={{ on: "gap", prompt: "Toss the coin until the **MLE** and **MAP** are within **0.02** of each other.", atMost: 0.02 }} />
+
+<Exercise kind="number" prompt="A Poisson GLM with log link has $\beta_0 = 0.5$ and $\beta_1 = 0.3$. What is the predicted mean count at $x = 2$? (decimal)" answer={3.004} tolerance={0.005} hint="$\mu = e^{\beta_0 + \beta_1 x}$." explain="$\eta = 0.5 + 0.6 = 1.1$ and $e^{1.1} \approx 3.004$ expected counts." />
+
+<Exercise kind="choice" prompt="Logistic regression on data that a single threshold separates perfectly. What happens to the maximum-likelihood slope?" choices={["It is exactly 1", "It grows without bound", "It is 0", "IRLS returns the same answer as with a prior"]} answer={1} hint="Steeper sigmoids fit separable data ever better." explain="The likelihood keeps increasing as the sigmoid becomes a step, so no finite maximiser exists. A Gaussian prior (L2 penalty) restores a unique, finite MAP." />
+
+</Try>

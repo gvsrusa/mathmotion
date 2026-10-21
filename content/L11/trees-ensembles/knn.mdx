@@ -1,0 +1,96 @@
+---
+id: knn
+title: "k-Nearest Neighbours"
+level: L11
+topic: trees-ensembles
+summary: "The laziest learner there is: to label something new, find the k most similar things you've already seen and let them vote. Drag a probe star across the map, change k, and watch the regions melt from jagged islands to smooth continents."
+prerequisites: [supervised-setup]
+next: [naive-bayes, decision-trees, vector-search]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Evelyn Fix & Joseph L. Hodges, Discriminatory Analysis. Nonparametric Discrimination: Consistency Properties, USAF School of Aviation Medicine, Report 4 (1951)"
+  - "Thomas M. Cover & Peter E. Hart, Nearest Neighbor Pattern Classification, IEEE Transactions on Information Theory 13(1), 21–27 (1967)"
+  - "Charles J. Stone, Consistent Nonparametric Regression, Annals of Statistics 5(4), 595–620 (1977)"
+  - "Kevin Beyer, Jonathan Goldstein, Raghu Ramakrishnan & Uri Shaft, When Is “Nearest Neighbor” Meaningful?, ICDT (1999)"
+  - "Yu. A. Malkov & D. A. Yashunin, Efficient and Robust Approximate Nearest Neighbor Search Using Hierarchical Navigable Small World Graphs, IEEE TPAMI 42(4) (2020) (https://arxiv.org/abs/1603.09320)"
+  - "scikit-learn User Guide: Nearest Neighbors (https://scikit-learn.org/stable/modules/neighbors.html)"
+realWorld: "“Customers who bought this also bought…”, music and film recommendations, photo search (“find similar images”), and the retrieval step of today's AI assistants (fetch the documents whose embeddings are nearest to your question) are all nearest-neighbour searches, run over billions of items with approximate indexes like HNSW."
+---
+
+<Hook>
+
+<Dot pose="wave" say="New kid at school. Which team do they belong to? Easy: ask the 5 kids standing closest and go with the majority!" />
+
+<KNNRegions curve={false} metrics={false} title="Drag the star" />
+
+Drag the **star**. Yellow spokes reach its 5 nearest neighbours, and they vote. The whole map is coloured by what a star there would be told.
+
+</Hook>
+
+<Play>
+
+Slide **k**, the number of neighbours asked. Add points, drag them, erase them. Try the other ways of measuring distance.
+
+<KNNRegions title="How many neighbours?" />
+
+<Dot pose="point" say="Watch the yellow shape around the star: a circle for straight-line distance, a diamond for city blocks, a square for 'biggest step'." />
+
+There is no training at all: k-NN just **remembers** every point. All the work happens when you ask a question.
+
+</Play>
+
+<See>
+
+**Break it.** Press **Shuffle 15% of labels** to add mislabelled points, then set **k = 1**. Every wrong point gets its own little island: the model memorises noise. Now set **k** to the maximum: the biggest team wins almost everywhere. The leave-one-out error chart dips in the middle. That dip is the best k.
+
+<KNNRegions k={1} noise={0.35} seed={8} title="Islands or continents?" />
+
+**Analogy:** asking for directions in a new town. Ask one person and you might get a joker; ask the whole town and you get a vague answer. Ask a handful nearby. Where it breaks: in a town with 1,000 streets in every direction (high dimensions), everybody is about equally far away, so "nearest" stops meaning anything.
+
+<Depth level="student">
+
+**Distances.** Straight line: <M t="\|x-z\|_2 = \sqrt{\sum_j (x_j - z_j)^2}" />. City block: <M t="\|x-z\|_1 = \sum_j |x_j - z_j|" />. Biggest step: <M t="\|x-z\|_\infty = \max_j |x_j - z_j|" />. Their unit balls are the circle, diamond and square in the visual. Features measured in different units must be **scaled** first, or the feature with the biggest numbers decides alone.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**k-nearest neighbours** predicts the majority label among the <M t="k" /> training points closest to the query <M t="x" />:
+
+<LinkedFormula
+  tex="\begin{aligned} [[k: N_k(x)]] &= k \text{ nearest points to } x \\ &\quad \text{(distance } [[dist: d]]\text{)} \\ [[votes: \hat p(c\mid x)]] &= \tfrac1k \textstyle\sum_{i\in N_k(x)} \mathbf 1[y_i = c] \\ [[boundary: \hat y(x)]] &= \arg\max_c\ \hat p(c\mid x) \end{aligned}"
+  links={{ k: { c: 3, label: "the k neighbours: yellow ball and spokes" }, dist: { c: 4, label: "the distance d (switch)" }, votes: { c: 2, label: "vote shares (green panel)" }, boundary: { c: 5, label: "the prediction; it changes at the orange boundary" } }}
+/>
+
+<KNNRegions curve={false} title="Hover a symbol to see its part" />
+
+For regression, average the neighbours' values instead of voting. Small <M t="k" /> means low bias and high variance; large <M t="k" /> the reverse.
+
+<Depth level="rigorous">
+
+**Cover–Hart.** If <M t="(X,Y)" /> are i.i.d. and the class posteriors are continuous, then as <M t="n\to\infty" /> the 1-NN error <M t="R" /> satisfies <M t="R^* \le R \le R^*\!\left(2 - \tfrac{M}{M-1}R^*\right)" /> for <M t="M" /> classes, where <M t="R^*" /> is the Bayes error. For two classes this gives <M t="R \le 2R^*(1-R^*)" />. So half the available information is in the nearest neighbour alone. If <M t="k\to\infty" /> and <M t="k/n\to 0" />, k-NN is *universally consistent*: its risk tends to <M t="R^*" /> for every distribution (Stone 1977).
+
+**Rates and the curse of dimensionality.** For a Lipschitz regression function in <M t="d" /> dimensions, the optimal <M t="k \asymp n^{2/(d+2)}" /> gives squared error <M t="O(n^{-2/(d+2)})" />. This is minimax optimal for the class, and it is slow when <M t="d" /> is large. To capture a fraction <M t="r" /> of uniform data in the unit cube <M t="[0,1]^d" />, a sub-cube needs edge <M t="r^{1/d}" />. For <M t="r = 0.01" /> and <M t="d = 10" /> that is 0.63: the "neighbourhood" spans most of the range. Distance concentration makes it worse. For many distributions <M t="(\max_i\|x-x_i\| - \min_i\|x-x_i\|)/\min_i\|x-x_i\| \to 0" /> as <M t="d\to\infty" /> (Beyer et al. 1999). k-NN works in practice because real data lie near low-dimensional manifolds, and the rates then depend on the intrinsic dimension.
+
+**Computation.** A brute-force query costs <M t="O(nd)" />. KD-trees and ball trees help for small <M t="d" />. At scale, approximate search (locality-sensitive hashing, product quantisation, and graph indexes such as HNSW with roughly logarithmic query cost in practice) trades exactness for speed. Choose <M t="k" /> by cross-validation. Leave-one-out is cheap here because there is no model to refit.
+
+**Practice today.** Modern systems rarely apply k-NN to raw features. They apply it to learned **embeddings**, where distance means similarity of meaning: retrieval-augmented generation, recommendation, deduplication, and few-shot classification all work this way. Some language models, such as kNN-LM, even interpolate their predictions with a nearest-neighbour lookup.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Kid check: with $k = 1$, what is the accuracy on the **training** points themselves (no duplicates)?" choices={["About 50%", "100%", "Exactly the test accuracy", "0%"]} answer={1} hint="What is each training point's nearest neighbour?" explain="Each point's nearest neighbour is itself, so 1-NN gets every training point right. That is why training accuracy says nothing for k-NN: use held-out or leave-one-out error." />
+
+<Exercise kind="number" prompt="Query at $(0,0)$. Training points: A $(1,0)$ blue, B $(0,2)$ orange, C $(-1,-1)$ orange, D $(3,0)$ blue. With $k = 3$ and straight-line distance, how many **orange** votes are there?" answer={2} tolerance={0.01} hint="Distances: A 1, C $\sqrt2 \approx 1.41$, B 2, D 3." explain="The 3 nearest are A, C and B: one blue and two orange, so the prediction is orange." />
+
+<KNNRegions k={1} metrics={false} title="Find the sweet spot" task={{ on: "loo", prompt: "Slide **k** until the leave-one-out accuracy is at least **95%**.", atLeast: 0.95 }} />
+
+<Exercise kind="number" prompt="Data fill the unit cube $[0,1]^{10}$ uniformly. What edge length must a smaller cube have to contain 1% of the points? (decimal)" answer={0.631} tolerance={0.002} hint="Volume $= \text{edge}^{10} = 0.01$." explain="$0.01^{1/10} \approx 0.631$. To find just 1% of the data you must span 63% of every axis, so in 10 dimensions 'nearby' is not near at all." />
+
+</Try>

@@ -1,0 +1,105 @@
+---
+id: kernel-trick
+title: "The Kernel Trick"
+level: L11
+topic: supervised
+summary: "Blue dots trapped inside an orange ring can't be split by any straight line. Lift every dot by its distance from the centre and a flat sheet slides between them. Kernels do that lift without ever computing it."
+prerequisites: [svm]
+next: [gaussian-processes, knn, mlp]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "M. A. Aizerman, E. M. Braverman & L. I. Rozonoer, Theoretical Foundations of the Potential Function Method in Pattern Recognition Learning, Automation and Remote Control 25, 821–837 (1964)"
+  - "Bernhard E. Boser, Isabelle M. Guyon & Vladimir N. Vapnik, A Training Algorithm for Optimal Margin Classifiers, COLT (1992)"
+  - "N. Aronszajn, Theory of Reproducing Kernels, Transactions of the AMS 68(3), 337–404 (1950)"
+  - "Bernhard Schölkopf, Ralf Herbrich & Alex J. Smola, A Generalized Representer Theorem, COLT (2001)"
+  - "Ali Rahimi & Benjamin Recht, Random Features for Large-Scale Kernel Machines, NeurIPS (2007)"
+  - "Arthur Jacot, Franck Gabriel & Clément Hongler, Neural Tangent Kernel: Convergence and Generalization in Neural Networks, NeurIPS (2018) (https://arxiv.org/abs/1806.07572)"
+  - "Bernhard Schölkopf & Alexander J. Smola, Learning with Kernels, MIT Press (2002)"
+realWorld: "Kernels let a linear method draw curved boundaries: kernel SVMs classified handwritten digits and protein structures, string kernels compare DNA and text, and graph kernels compare molecules. The same idea powers Gaussian processes (next lesson) and is one of the main lenses theorists use to understand very wide neural networks."
+---
+
+<Hook>
+
+<Dot pose="think" say="Blue in the middle, orange all around. Can you draw ONE straight line that splits them? Go on, try in your head…" />
+
+<KernelLift modes={false} title="Press Lift!" />
+
+No straight line works on the flat floor. Press **Lift!** Every dot floats up by its distance from the centre, squared. Blue stays low; orange rises. Now a flat **green sheet** splits them.
+
+</Hook>
+
+<Play>
+
+Turn the 3D view by dragging it, or use **Side** and **Top**. Drag the lift slider back and forth. Move dots in the top view and watch the sheet re-fit.
+
+<KernelLift title="Lift, turn, look from above" lift={1} />
+
+<Dot pose="point" say="Look from the Top: where the green sheet cuts the bowl, you see a pink circle. A flat cut up there is a curved boundary down here!" />
+
+A straight cut in the lifted world becomes a **circle** on the floor.
+
+</Play>
+
+<See>
+
+**The trick.** Lifting needs a new height for every dot. A kernel skips that. The SVM only ever needs **inner products** between dots, and a kernel computes the inner product in the lifted world directly from the flat dots. The **RBF** kernel lifts into infinitely many dimensions, yet costs one exponential.
+
+**Break it.** Switch to **RBF kernel** and push **γ** to 100. The surface grows a spike under every dot: it memorises the training dots and is lost in between. Pull γ to 0.1 and one gentle hill can't bend around the ring.
+
+<KernelLift mode="rbf" lift={1} gamma={30} title="Too spiky, too smooth" task={{ on: "sv", prompt: "Slide **γ** until the SVM needs at most **15** support vectors.", atMost: 15 }} />
+
+**Analogy:** a crumpled sheet of paper with red and blue dots drawn on it. Lift and fold it in 3D, and one flat knife cut separates the colours. Where it breaks: the kernel never builds the folded sheet. It only knows how near each pair of dots ends up.
+
+</See>
+
+<NameIt>
+
+**A kernel** is a function <M t="k(x,z) = \langle \varphi(x), \varphi(z)\rangle" /> that equals an inner product after some feature map <M t="\varphi" />. Replacing every <M t="x_i\cdot x_j" /> in the SVM by <M t="k(x_i,x_j)" /> gives
+
+<LinkedFormula
+  tex="\begin{aligned} [[boundary: f(x)]] &= \textstyle\sum_i \alpha_i y_i\, k(x_i, x) + b \\ [[phi: \varphi(x_1,x_2)]] &= (x_1,\ x_2,\ x_1^2 + x_2^2) \\ [[plane: w\cdot\varphi(x) + b]] &= 0 \\ k_{\text{RBF}}(x,z) &= e^{-\gamma\|x-z\|^2} \end{aligned}"
+  links={{ boundary: { c: 4, label: "the boundary f(x) = 0 (pink ring)" }, phi: { c: 3, label: "φ — the lift (yellow height)" }, plane: { c: 2, label: "a flat plane in the lifted space (green)" } }}
+/>
+
+<KernelLift lift={1} modes={false} title="Hover a symbol to see its part" />
+
+The lift above is an explicit <M t="\varphi" />. The RBF kernel's <M t="\varphi" /> has infinitely many coordinates, so only the kernel form can be computed.
+
+<Depth level="student">
+
+**Check a kernel by hand.** For 2D points and <M t="k(x,z) = (x\cdot z)^2" />:
+<M display t="\begin{aligned} (x_1z_1 + x_2z_2)^2 &= x_1^2z_1^2 + 2x_1x_2z_1z_2 + x_2^2z_2^2 \\ &= \varphi(x)\cdot\varphi(z) \end{aligned}" />
+with <M t="\varphi(x) = (x_1^2,\ \sqrt2\,x_1x_2,\ x_2^2)" />. Squaring one number replaced building three features. With degree <M t="p" /> in <M t="d" /> dimensions, the explicit map has <M t="\binom{d+p-1}{p}" /> coordinates, but the kernel still costs one dot product.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Which functions are kernels?** A symmetric <M t="k" /> is a kernel, meaning <M t="k(x,z) = \langle\varphi(x),\varphi(z)\rangle_{\mathcal H}" /> for some Hilbert space <M t="\mathcal H" />, if and only if it is *positive semi-definite*: every Gram matrix <M t="K_{ij} = k(x_i,x_j)" /> satisfies <M t="c^\top K c \ge 0" />. By Moore–Aronszajn each such <M t="k" /> determines a unique reproducing kernel Hilbert space with <M t="f(x) = \langle f, k(x,\cdot)\rangle" />. Kernels are closed under sums, products, positive scaling, limits, and composition with <M t="\exp" />. That is how the RBF kernel <M t="e^{-\gamma\|x-z\|^2} = e^{-\gamma\|x\|^2}e^{-\gamma\|z\|^2}e^{2\gamma x\cdot z}" /> is proved valid.
+
+**Representer theorem.** For any loss and any strictly increasing regulariser <M t="\Omega(\|f\|_{\mathcal H})" />, a minimiser of <M t="\sum_i L(y_i, f(x_i)) + \Omega(\|f\|_{\mathcal H})" /> has the form <M t="f = \sum_i \beta_i k(x_i,\cdot)" /> (Kimeldorf & Wahba 1971; Schölkopf et al. 2001). An infinite-dimensional problem becomes an <M t="n" />-dimensional one.
+
+**Universality and bandwidth.** The Gaussian kernel is *universal* on compact sets (Steinwart 2001), so its RKHS is dense in the continuous functions. As <M t="\gamma\to\infty" />, <M t="K \to I" /> and the machine memorises. As <M t="\gamma\to 0" />, it approaches a low-degree polynomial. Bandwidth is a bias–variance knob, usually chosen by cross-validation.
+
+**Cost and scaling.** Exact kernel methods need the <M t="n\times n" /> Gram matrix: <M t="O(n^2)" /> memory and up to <M t="O(n^3)" /> time. Low-rank approximations fix this. The Nyström method samples columns. Random Fourier features use Bochner's theorem, which writes a shift-invariant kernel as the Fourier transform of a probability measure, so <M t="k(x,z) \approx \tfrac1D\sum_{j=1}^{D} 2\cos(\omega_j^\top x + b_j)\cos(\omega_j^\top z + b_j)" /> with <M t="O(D^{-1/2})" /> error.
+
+**Kernels and deep learning.** A network trained by gradient descent in the infinite-width limit with suitable scaling behaves like kernel regression with the *neural tangent kernel* (Jacot et al. 2018). Finite networks learn their features rather than fixing <M t="\varphi" /> in advance. Explaining exactly when and how that beats any fixed kernel is still an open research question.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Kid check: every dot is lifted by its distance from the centre, squared. Where do the blue dots in the middle end up?" choices={["High up", "Low down", "Exactly where the orange ones are", "They disappear"]} answer={1} hint="Close to the centre means a small distance." explain="Blue dots are near the centre, so their distance squared is small and they stay low. Orange dots on the outer ring rise high, so a flat sheet fits between them." />
+
+<Exercise kind="number" prompt="For $x = (1, 2)$ and $z = (3, 1)$, compute the quadratic kernel $k(x,z) = (x\cdot z)^2$." answer={25} tolerance={0.001} hint="$x\cdot z = 1\cdot3 + 2\cdot1$." explain="$x\cdot z = 5$ and $5^2 = 25$. Building $\varphi(x) = (1, 2\sqrt2, 4)$ and $\varphi(z) = (9, 3\sqrt2, 1)$ gives $9 + 12 + 4 = 25$ too." />
+
+<Exercise kind="number" prompt="An RBF kernel has $\gamma = 0.5$, and two points are a squared distance $\|x - z\|^2 = 4$ apart. What is $k(x,z)$? (decimal)" answer={0.1353} tolerance={0.0005} hint="$k = e^{-\gamma\|x-z\|^2}$." explain="$e^{-0.5\cdot 4} = e^{-2} \approx 0.135$. Far-apart points have a kernel near 0: they barely influence each other." />
+
+<KernelLift modes={false} title="Make the cut appear" task={{ on: "lift", prompt: "Lift the dots **all the way** (100%) so the green sheet appears.", atLeast: 0.99 }} />
+
+<Exercise kind="number" prompt="A degree-2 polynomial feature map $\varphi(x) = (x_ix_j)_{i \le j}$ on 100 input features has how many coordinates?" answer={5050} tolerance={0.5} hint="Count pairs $i \le j$ from 1 to 100: $\binom{100}{2} + 100$." explain="$100\cdot101/2 = 5050$ coordinates, yet the kernel $(x\cdot z)^2$ costs only a 100-term dot product." />
+
+</Try>

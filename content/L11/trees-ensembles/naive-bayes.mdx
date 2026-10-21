@@ -1,0 +1,102 @@
+---
+id: naive-bayes
+title: "Naive Bayes"
+level: L11
+topic: trees-ensembles
+summary: "The first spam filters were two jars of words. Count how often each word shows up in spam and in normal mail, then let every word in a new message tip a balance. It's naive, it's fast, and it works surprisingly well."
+prerequisites: [conditional-bayes]
+next: [logistic-regression, text-as-data, bayes-nets]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "M. E. Maron, Automatic Indexing: An Experimental Inquiry, Journal of the ACM 8(3), 404–417 (1961)"
+  - "Mehran Sahami, Susan Dumais, David Heckerman & Eric Horvitz, A Bayesian Approach to Filtering Junk E-Mail, AAAI Workshop on Learning for Text Categorization (1998)"
+  - "Andrew McCallum & Kamal Nigam, A Comparison of Event Models for Naive Bayes Text Classification, AAAI Workshop (1998)"
+  - "Pedro Domingos & Michael Pazzani, On the Optimality of the Simple Bayesian Classifier under Zero-One Loss, Machine Learning 29, 103–130 (1997)"
+  - "Andrew Y. Ng & Michael I. Jordan, On Discriminative vs. Generative Classifiers: A Comparison of Logistic Regression and Naive Bayes, NeurIPS (2001)"
+  - "Paul Graham, A Plan for Spam (2002) (http://www.paulgraham.com/spam.html)"
+realWorld: "Naive Bayes filtered the world's email in the early 2000s and is still the first baseline for text classification: sorting support tickets, tagging news, detecting the language of a sentence, flagging toxic comments. It trains in one pass of counting, so it works on a phone and keeps learning every time you press “mark as spam”."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Two jars. One full of words from spam, one from normal mail ('ham'). Which jar did your message come from?" />
+
+<SpamFilterBayes knobs={false} message="free" title="Which jar?" />
+
+Tap words to write a message. Each word is a weight on the balance. **free** is common in the spam jar and rare in the ham jar, so it pulls hard toward spam. Add **lunch** and **tomorrow** and watch it tip back.
+
+</Hook>
+
+<Play>
+
+Write messages and watch the bar. Then **teach** the filter: file your message into a jar, and every count updates.
+
+<SpamFilterBayes title="Two jars of words" />
+
+<Dot pose="point" say="Under each word you see its pull: ×3.6 means that word is 3.6 times as common in spam as in ham." />
+
+The filter multiplies all the pulls together, along with how common spam is overall, the **prior**.
+
+</Play>
+
+<See>
+
+**Break it, twice.** First, slide **α** to 0 and write **money now lunch**. The spam jar has never seen "lunch", so it says 0% spam, whatever the other words say: one unseen word vetoes the whole jar. Smoothing (α = 1) gives every word a small pretend count.
+
+Second, add **free** five times. The filter becomes 99% sure, because it treats every copy as brand-new evidence. That's the **naive** part: it assumes words don't depend on each other.
+
+<SpamFilterBayes message="money now lunch" alpha={0} title="Zero counts and copycat words" />
+
+**Analogy:** a judge adding up clues, each one alone. Where it breaks: if five witnesses all heard the same rumour, a judge who counts them as five clues becomes far too confident. Naive Bayes often picks the right jar but says it with too much confidence.
+
+</See>
+
+<NameIt>
+
+**Naive Bayes** applies Bayes' rule with one simplifying assumption: given the class, words are independent. For a message with words <M t="w_1,\dots,w_n" />:
+
+<LinkedFormula
+  tex="\begin{aligned} [[post: P(c\mid w_{1:n})]] &\propto [[prior: P(c)]] \textstyle\prod_{t=1}^{n} [[lik: P(w_t\mid c)]] \\ P(w\mid c) &= \frac{\text{count}(w,c) + \alpha}{\text{words}(c) + \alpha V} \end{aligned}"
+  links={{ post: { c: 5, label: "posterior: the spam bar" }, prior: { c: 3, label: "prior: share of messages in each jar" }, lik: { c: 2, label: "word likelihoods: the ×pull under each word" } }}
+/>
+
+<SpamFilterBayes knobs={false} message="win money tomorrow" title="Hover a symbol to see its part" />
+
+<M t="V" /> is the vocabulary size and <M t="\alpha" /> the smoothing. In log form every word adds its own vote, which is what the balance shows:
+<M display t="\begin{aligned} \log\tfrac{P(\text{spam}\mid w)}{P(\text{ham}\mid w)} &= \log\tfrac{P(\text{spam})}{P(\text{ham})} \\ &+ \textstyle\sum_t \log\tfrac{P(w_t\mid\text{spam})}{P(w_t\mid\text{ham})} \end{aligned}" />
+
+<Depth level="student">
+
+**By hand.** The spam jar has 18 words, 3 of them "free". The ham jar has 15 words and no "free". There are 13 vocabulary words, and <M t="\alpha = 1" />. Then <M t="P(\text{free}\mid\text{spam}) = 4/31" /> and <M t="P(\text{free}\mid\text{ham}) = 1/28" />. With 5 spam and 6 ham messages, the prior is <M t="5/11" />, so
+<M display t="P(\text{spam}\mid\text{free}) = \frac{\tfrac5{11}\cdot\tfrac4{31}}{\tfrac5{11}\cdot\tfrac4{31} + \tfrac6{11}\cdot\tfrac1{28}} \approx 0.751." />
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Model.** Multinomial naive Bayes models a document's word counts <M t="x\in\mathbb N^V" /> as <M t="p(x\mid c) \propto \prod_w \theta_{cw}^{x_w}" />. Additive smoothing is the MAP estimate under a symmetric Dirichlet prior with concentration <M t="\alpha+1" />. Equivalently, it is the posterior mean under <M t="\mathrm{Dir}(\alpha)" />, the Bayesian fix for the zero-frequency problem. The Bernoulli variant models presence or absence of each word instead, and does worse on long documents (McCallum & Nigam 1998).
+
+**It is a linear classifier.** The log-odds <M t="\log\tfrac{P(1\mid x)}{P(0\mid x)} = b + \sum_w x_w\log\tfrac{\theta_{1w}}{\theta_{0w}}" /> is linear in the counts. Naive Bayes and logistic regression share a hypothesis class and differ in how they fit it. NB maximises the *joint* likelihood <M t="p(x,y)" />; LR maximises the *conditional* likelihood <M t="p(y\mid x)" />. Ng & Jordan (2001) showed that NB approaches its (higher) asymptotic error with <M t="O(\log V)" /> examples, whereas LR needs <M t="O(V)" />. So NB often wins with little data and LR wins with a lot.
+
+**Why it works when it is wrong.** The independence assumption is false for language, which makes the posteriors badly over-confident: duplicated evidence is counted repeatedly. Under 0–1 loss only the *argmax* matters, though, and Domingos & Pazzani (1997) showed that NB remains Bayes-optimal in many cases with strong dependencies, as long as the dependencies do not change which class wins. If you need probabilities, recalibrate with Platt or isotonic scaling, or use complement NB or TF-IDF weighting (Rennie et al. 2003).
+
+**Complexity.** Training is a single counting pass, <M t="O(\text{total tokens})" />. Prediction is <M t="O(\text{message length})" />. Online updates are exact, because the counts are sufficient statistics.
+
+**Practice today.** Spam filtering moved to gradient-boosted trees and neural text models that use sender reputation, links and context. Naive Bayes remains the standard sanity-check baseline for text classification and a classic example of a generative classifier.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Kid check: you write the message **win prize**. Which way will the balance tip?" choices={["Toward ham", "Toward spam", "It stays level", "It can't decide without more words"]} answer={1} hint="Which jar are 'win' and 'prize' in?" explain="Both words appear only in the spam jar's messages, so each pulls toward spam. The filter says about 89% spam." />
+
+<Exercise kind="number" prompt="Using the jars above ($\alpha = 1$): the ham jar holds 15 words, none of them 'free', and there are $V = 13$ vocabulary words. What is $P(\text{free}\mid\text{ham})$? (decimal)" answer={0.0357} tolerance={0.0005} hint="$(0 + \alpha)/(15 + \alpha V)$." explain="$1/(15 + 13) = 1/28 \approx 0.0357$. Without smoothing it would be 0, and any message containing 'free' could never be ham." />
+
+<Exercise kind="number" prompt="Prior $P(\text{spam}) = 5/11$. A one-word message 'free' has $P(\text{free}\mid\text{spam}) = 4/31$ and $P(\text{free}\mid\text{ham}) = 1/28$. What is $P(\text{spam}\mid\text{free})$? (decimal)" answer={0.751} tolerance={0.002} hint="$\frac{5/11 \cdot 4/31}{5/11\cdot 4/31 + 6/11\cdot 1/28}$." explain="$0.0587 / (0.0587 + 0.0195) \approx 0.751$. Check it on the balance by writing just 'free'." />
+
+<SpamFilterBayes message="" title="Fool-proof spam" task={{ on: "spam", prompt: "Write a message the filter is at least **99%** sure is spam.", atLeast: 0.99 }} />
+
+</Try>
