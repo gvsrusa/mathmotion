@@ -1,0 +1,114 @@
+---
+id: superposition-sae
+title: "Superposition & Sparse Autoencoders"
+level: L15
+topic: interpretability-safety
+summary: "Networks pack more ideas than they have neurons by letting ideas share directions. Watch five features squeeze into two dimensions, then train a sparse autoencoder that pulls them back apart, in a toy and inside a real tiny GPT."
+prerequisites: [autoencoder-linear]
+next: [alignment-safety, adversarial-examples]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Nelson Elhage et al., Toy Models of Superposition, Transformer Circuits Thread 2022 (https://transformer-circuits.pub/2022/toy_model/index.html)"
+  - "Trenton Bricken et al., Towards Monosemanticity: Decomposing Language Models With Dictionary Learning, Transformer Circuits Thread 2023 (https://transformer-circuits.pub/2023/monosemantic-features)"
+  - "Hoagy Cunningham, Aidan Ewart, Logan Riggs, Robert Huben, Lee Sharkey, Sparse Autoencoders Find Highly Interpretable Features in Language Models, ICLR 2024 (https://arxiv.org/abs/2309.08600)"
+  - "Adly Templeton et al., Scaling Monosemanticity: Extracting Interpretable Features from Claude 3 Sonnet, 2024 (https://transformer-circuits.pub/2024/scaling-monosemanticity/)"
+  - "Leo Gao et al., Scaling and Evaluating Sparse Autoencoders (TopK SAEs), 2024 (https://arxiv.org/abs/2406.04093)"
+  - "Bruno A. Olshausen, David J. Field, Sparse coding with an overcomplete basis set, Vision Research 37 (1997)"
+  - "Wikipedia: Sparse dictionary learning (https://en.wikipedia.org/wiki/Sparse_dictionary_learning)"
+realWorld: "Sparse autoencoders are how researchers now look inside large language models: they have found features for things like code bugs, deception, famous landmarks and unsafe requests, and turning a feature up or down changes what the model says. This is one of the main tools AI safety teams use to audit models before release."
+---
+
+<Hook>
+
+<Dot pose="think" say="Five toys, but only two drawers. Can you fit them all? A tiny network has to do exactly that, and it finds a clever trick." />
+
+<SuperpositionToy n={5} sparsity={0.97} title="Five features, two dimensions" />
+
+Each coloured arrow is one **feature** (one idea the network wants to remember). The network has only **2 numbers** to hold them, so each arrow is a direction in a flat plane. Watch it train: the five arrows spread into a star, a **pentagon**. Five ideas fit in two dimensions!
+
+</Hook>
+
+<Play>
+
+Drag **sparsity S** down towards 0 (every feature on most of the time) and back up to 0.97 (each feature rarely on). The arrows rearrange live.
+
+<SuperpositionToy n={5} sparsity={0.3} title="Slide sparsity and watch the arrows" />
+
+<Dot pose="point" say="When features come at once, only 2 can fit, at right angles. When they're rare, they share: that's superposition." />
+
+Then use **Switch on**: turn on two features that share a direction and look at the output bars. Mistakes leak in. That **interference** is the price of sharing.
+
+</Play>
+
+<See>
+
+**Analogy.** It's like a small hotel with two rooms and five guests who almost never visit on the same night. Book them all into the two rooms and you're fine, until two guests turn up together and bump into each other. **Where it breaks:** hotel guests are either there or not. Features come in strengths, and the network uses a ReLU and a negative bias to hide small bumps, which hotels can't do.
+
+**Untangling it.** If ideas share directions, then looking at one neuron (one axis) shows a mixture of ideas. A **sparse autoencoder** (SAE) learns a bigger dictionary of directions and describes each activation with only a few of them. On the toy, the dots are the network's hidden activations. They lie along the five secret arrows (dashed). The SAE's orange arrows swing onto them:
+
+<SparseAutoencoderLab source="toy" title="A sparse autoencoder finds the hidden arrows" />
+
+**Break it.** Drag **λ** to 0 and press **Reset**: nothing forces sparsity, so several points use many arrows at once and some arrows drift off the true features. Drag it to 1: reconstruction gets worse and arrows can die (faded).
+
+Now the real thing. TinyGPT writes text; we record its residual stream (64 numbers per letter) and train an SAE with 128 features:
+
+<SparseAutoencoderLab source="gpt" autoplay={false} title="Find the features inside TinyGPT" />
+
+<Dot pose="cheer" say="Press Play, then open the cards. You'll find features like 'a quote after an exclamation mark' or 'the space after the'. Now press 'show raw neurons': much more mixed up." />
+
+<Depth level="student">
+
+**Toy model.** <M t="n" /> features <M t="x \in [0,1]^n" />, each zero with probability <M t="S" />, pass through <M t="h = Wx \in \mathbb{R}^m" /> (<M t="m < n" />) and come back as <M t="x' = \mathrm{ReLU}(W^\top W x + b)" />. The loss weights feature <M t="i" /> by its importance <M t="I_i" />: <M t="\mathcal{L} = \mathbb{E}\sum_i I_i (x_i - x_i')^2" />. The arrows are the columns <M t="W_i" />. Off-diagonal entries <M t="W_i \cdot W_j" /> are interference. When features are rare, interference rarely costs anything, and the ReLU with a negative bias filters small leaks, so packing more features than dimensions lowers the loss.
+
+**SAE.** Given activations <M t="x \in \mathbb{R}^d" />, learn <M t="k > d" /> features: <M t="f = \mathrm{ReLU}(W_e(x - b_d) + b_e)" /> and <M t="\hat x = W_d f + b_d" />, with unit-norm decoder columns and loss <M t="\lVert x - \hat x\rVert^2 + \lambda \lVert f\rVert_1" />. The L1 term makes most <M t="f_i" /> exactly 0, so each activation is explained by a few dictionary directions. The visual reports the fraction of variance unexplained and <M t="L_0" />, the average number of active features.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Superposition (Elhage et al. 2022).** In the <M t="n = 5, m = 2" /> toy, the optimum moves through phases as <M t="S" /> grows. Dense features: only the <M t="m" /> most important are kept, in orthogonal directions. Then antipodal pairs (*digons*). Then, for very sparse features, a pentagon. Feature dimensionality <M t="D_i = \lVert W_i\rVert^2 / \sum_j (\hat W_i \cdot W_j)^2" /> takes the values 1, ½ and ⅖ in these phases, and the visual computes it live (the right-hand numbers). The transitions are sharp phase changes in the <M t="(S, I)" /> plane. The geometry follows from the loss: interference costs scale like <M t="(1-S)^2" /> (two features on together) while omitting a feature costs <M t="\propto (1-S)" />. In high dimension, the Johnson–Lindenstrauss lemma allows <M t="e^{\Theta(\varepsilon^2 m)}" /> almost-orthogonal directions, so real models can hold vastly more sparse features than neurons. That is the *superposition hypothesis* for polysemantic neurons.
+
+**Dictionary learning (Bricken et al. 2023; Cunningham et al. 2024).** The SAE above is sparse coding (Olshausen & Field 1997) with an amortised (one-layer) encoder. Bricken et al. trained it on a one-layer transformer's 512-neuron MLP with dictionaries of 512 to 131,072 features, and found monosemantic features (Arabic script, DNA, base64) that neurons did not isolate. Cunningham et al. applied it to residual streams of Pythia models and showed the features beat PCA and ICA on automated interpretability. Templeton et al. (2024) scaled to 34M features on Claude 3 Sonnet, and *steering* a feature (clamping <M t="f_i" />) causally changes behaviour.
+
+**What the visual measures.** "Purity" is the share of a latent's top 10 distinct contexts whose current character is its most common one: a crude, character-level stand-in for monosemanticity. With <M t="\lambda = 2" />, about 128 live features and <M t="L_0 \approx 6" />, mean purity is around 0.7 for SAE features versus about 0.4 for raw residual dimensions. The residual stream is a dense basis with no privileged axes, so low neuron purity is expected.
+
+**Known problems.** L1 *shrinks* active magnitudes (fixed by TopK, gated or JumpReLU SAEs). Dead latents need resampling. Larger dictionaries *split* features into finer ones, so "the" features are not unique. Reconstructions leave unexplained "dark matter" that measurably hurts the model's loss when spliced back in. Whether SAE features are the model's true units of computation, and how to connect them into faithful circuits, are open questions.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Superposition and its untangler.** The toy packs <M t="n" /> features into <M t="m" /> dimensions; the sparse autoencoder unpacks activations into many sparse features:
+
+<LinkedFormula
+  tex="\begin{aligned} [[xhat: x']] &= \mathrm{ReLU}\big([[W: W]]^\top [[W: W]]\, [[x: x]] + [[b: b]]\big) \\ [[interf: W_i\cdot W_j]] &\ne 0 \ \ (i \ne j) \end{aligned}"
+  links={{ xhat: { c: 2, label: "x' — the output bars" }, W: { c: 5, label: "W — feature arrows" }, x: { c: 1, label: "x — input features" }, b: { c: 3, label: "b — bias (hides small leaks)" }, interf: { c: 4, label: "interference (Gram matrix, off-diagonal)" } }}
+/>
+
+<SuperpositionToy n={5} sparsity={0.97} probe={false} title="Hover a symbol to see its part" />
+
+<LinkedFormula
+  tex="\begin{aligned} [[act: f]] &= \mathrm{ReLU}\big([[enc: W_e]](x - b_d) + b_e\big) \\ \hat x &= [[dec: W_d]]\, f + b_d \\ \mathcal{L} &= [[recon: \lVert x - \hat x \rVert^2]] + [[l1: \lambda]]\, \lVert f \rVert_1 \end{aligned}"
+  links={{ act: { c: 4, label: "f — active features (L0)" }, enc: { c: 1, label: "encoder" }, dec: { c: 5, label: "decoder — the dictionary arrows" }, recon: { c: 2, label: "reconstruction error" }, l1: { c: 3, label: "λ — sparsity penalty" } }}
+/>
+
+Today, SAEs (L1, TopK and JumpReLU variants), transcoders and crosscoders are the main tools for finding features in large models, and the features feed attribution graphs that trace circuits.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: 5 features, 2 dimensions, and **every feature is on almost all the time** (sparsity 0). How many features get their own arrow?" choices={["All 5", "2", "0", "1"]} answer={1} hint="If features are always on together, any sharing causes interference every time." explain="Only the 2 most important features get arrows, at right angles. The rest are dropped: sharing would cost too much." />
+
+<SuperpositionToy n={5} sparsity={0.3} probe={false} task={{ on: "represented", prompt: "Make **all 5 features** get their own arrow (slide sparsity and let it train).", atLeast: 5 }} />
+
+<Exercise kind="number" prompt="In the pentagon, neighbouring arrows are 72° apart. If both are unit length, what is their overlap $W_i \cdot W_j$? (3 decimals)" answer={0.309} tolerance={0.002} hint="The dot product of unit vectors is the cosine of the angle between them." explain="$\cos 72^\circ \approx 0.309$. That's the interference neighbouring features cause when they fire together." />
+
+<Exercise kind="number" prompt="Elhage et al. measure 'dimensions per feature' as $m / \lVert W\rVert_F^2$. For the pentagon, with 5 unit arrows in $m = 2$ dimensions, what is it?" answer={0.4} tolerance={0.001} hint="$\lVert W\rVert_F^2$ is the sum of the squared arrow lengths." explain="$\lVert W\rVert_F^2 = 5$, so $2/5 = 0.4$: each feature gets two-fifths of a dimension." />
+
+<SparseAutoencoderLab source="toy" task={{ on: "matched", prompt: "Train the SAE until it finds **all 5** hidden arrows ($|\\cos| > 0.95$).", atLeast: 5 }} />
+
+</Try>

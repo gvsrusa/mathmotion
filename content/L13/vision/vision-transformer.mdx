@@ -1,0 +1,105 @@
+---
+id: vision-transformer
+title: "Vision Transformers"
+level: L13
+topic: vision
+summary: "Cut a picture into squares, line the squares up like words, and a transformer can read it. Paint a picture, chop it into patches and train a real tiny vision transformer in your browser."
+prerequisites: [transformer-block]
+next: [clip-contrastive, multimodal-llm, self-supervised]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Alexey Dosovitskiy et al., An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale, ICLR 2021 (https://arxiv.org/abs/2010.11929)"
+  - "Hugo Touvron et al., Training data-efficient image transformers & distillation through attention (DeiT), ICML 2021 (https://arxiv.org/abs/2012.12877)"
+  - "Ze Liu et al., Swin Transformer: Hierarchical Vision Transformer using Shifted Windows, ICCV 2021 (https://arxiv.org/abs/2103.14030)"
+  - "Kaiming He et al., Masked Autoencoders Are Scalable Vision Learners, CVPR 2022 (https://arxiv.org/abs/2111.06377)"
+  - "Timothée Darcet et al., Vision Transformers Need Registers, ICLR 2024 (https://arxiv.org/abs/2309.16588)"
+  - "Lucas Beyer, Xiaohua Zhai, Alexander Kolesnikov, Better plain ViT baselines for ImageNet-1k (https://arxiv.org/abs/2205.01580)"
+  - "Wikipedia: Vision transformer (https://en.wikipedia.org/wiki/Vision_transformer)"
+realWorld: "The image side of almost every modern AI system that looks at pictures is a vision transformer: photo search, the cameras in phones that sort your pictures, medical-scan readers, self-driving perception stacks, and the 'eyes' of chatbots that can read a screenshot. The same patch trick also works on video (patches in space and time), satellite images and audio spectrograms."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Transformers read words. Can one read a picture? Let's cut it into squares and line the squares up like a sentence." />
+
+<PatchTokenizer train={false} title="A picture, chopped into a sentence of patches" />
+
+A transformer only knows how to read a **row of tokens**. So we cut the picture into squares called **patches**, read them left to right, top to bottom, like words on a page, and give each one a little pink **position tag**.
+
+</Hook>
+
+<Play>
+
+Pick a colour and **paint** on the picture, or press **New picture**. Then press **▶ Play**: a real vision transformer starts learning, right here, from thousands of random pictures, to say which shape it sees.
+
+<PatchTokenizer patch={8} title="Teach a tiny vision transformer" />
+
+<Dot pose="point" say="Watch the glow on the picture: that's where the [CLS] token is looking. After a few seconds it looks at the shape, not the empty sky." />
+
+Try the **patch size** buttons. Small patches make a long sentence; one big patch makes a sentence of one word.
+
+</Play>
+
+<See>
+
+**Analogy.** A vision transformer reads a picture like you read a comic strip: panel by panel, in a fixed order, and every panel can glance at every other panel to work out the story. **Where it breaks:** you know panels next to each other belong together. The transformer doesn't. Nothing tells it which patches are neighbours except the position tags, and it has to *learn* what those tags mean.
+
+**Break it.** The copy below has its position tags switched **off**. Train it for a few seconds, then press **shuffle patches**. The picture becomes a jigsaw, yet the answer bars do not move *at all*. Without position tags a transformer sees a **bag of pieces**: it can't tell a shuffled picture from the real one.
+
+<PatchTokenizer patch={8} positions={false} title="No position tags: shuffle and compare" />
+
+Now try **3 px** patches: 65 tokens, so 4,225 attention pairs, every one computed for every picture. Then try **24 px**: one token, no attention left to do.
+
+<Depth level="student">
+
+A picture of height <M t="H" />, width <M t="W" /> and <M t="C" /> colour channels is cut into <M t="N = HW/P^2" /> patches of <M t="P \times P" /> pixels. Each patch is flattened into a vector <M t="x_p^i \in \mathbb{R}^{P^2 C}" /> and multiplied by one shared **patch-embedding** matrix <M t="E \in \mathbb{R}^{P^2C \times D}" />. A learned [CLS] vector goes in front and a learned **position embedding** is added:
+
+<M display t="\begin{aligned} z_0 &= [\,x_{\text{cls}};\ x_p^1E;\ \dots;\ x_p^NE\,] \\ &\quad + E_{\text{pos}} \\ E_{\text{pos}} &\in \mathbb{R}^{(N+1)\times D} \end{aligned}" />
+
+From there it is a plain transformer encoder (no causal mask). The class is read from the [CLS] token's final vector. Multiplying a flattened patch by <M t="E" /> is the same as a convolution with kernel size and stride both <M t="P" />, which is how real code implements it. Self-attention costs <M t="O(N^2 D)" /> per layer, so halving <M t="P" /> makes <M t="N" /> four times longer and attention about sixteen times dearer.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Architecture (Dosovitskiy et al. 2021).** With pre-LayerNorm blocks, <M t="z'_\ell = \mathrm{MSA}(\mathrm{LN}(z_{\ell-1})) + z_{\ell-1}" />, <M t="z_\ell = \mathrm{MLP}(\mathrm{LN}(z'_\ell)) + z'_\ell" /> for <M t="\ell = 1..L" />, and <M t="y = \mathrm{LN}(z_L^0)" />. ViT-B/16 has <M t="L = 12" />, <M t="D = 768" />, 12 heads and about 86M parameters. On a 224×224 image it sees 196 patches plus [CLS]. Each layer costs <M t="O(N^2D + ND^2)" />. For moderate <M t="N" /> the <M t="ND^2" /> MLP and projection term dominates, and the quadratic term takes over at high resolution.
+
+**Symmetry.** Self-attention without position information is *permutation-equivariant*: for any permutation matrix <M t="\Pi" />, <M t="\mathrm{MSA}(\Pi Z) = \Pi\,\mathrm{MSA}(Z)" />, because softmax rows are permuted consistently, and LayerNorm and the MLP act token-wise. A [CLS] readout of an equivariant map is *invariant*, which is exactly what the shuffle experiment shows. The visual's toy model (one block, two heads, <M t="D = 24" />, 24×24 pictures) gives the same logits, up to rounding, after a shuffle when positions are off.
+
+**Inductive bias and data.** A CNN hard-wires locality and translation equivariance. A ViT has only the patch grid and a learned <M t="E_{\text{pos}}" />, so it must learn 2-D structure from data. Trained on ImageNet-1k alone, the original ViTs trailed ResNets of similar size. Pre-trained on JFT-300M they surpassed them. Later work closed the small-data gap with stronger augmentation and regularisation (DeiT, Beyer et al. 2022), distillation, hierarchical windows that reintroduce locality (Swin), and self-supervised pre-training (MAE masks 75% of patches and reconstructs them; DINOv2). Learned position embeddings of a model trained at one resolution are bicubically interpolated to fine-tune at another.
+
+**What is still open.** Attention maps are only a partial explanation of a ViT's decision. Large ViTs grow high-norm "artifact" tokens that hijack background patches as scratch space, and adding a few spare *register* tokens fixes this (Darcet et al. 2024). Efficient attention at high resolution (windows, token merging, linear attention) and the right balance of built-in bias versus scale remain active research.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The patch embedding.** A picture with <M t="HW" /> pixels becomes <M t="N" /> tokens, each a patch times <M t="E" /> plus its position:
+
+<LinkedFormula
+  tex="\begin{aligned} [[tokens: N]] &= \frac{HW}{P^2} \\ z_0 &= \big[\,[[cls: x_{\text{cls}}]];\ [[patch: x_p^{1}]]\,[[embed: E]];\ \dots \\ &\qquad [[patch: x_p^{N}]]\,[[embed: E]]\,\big] + [[pos: E_{\text{pos}}]] \end{aligned}"
+  links={{ tokens: { c: 3, label: "N — number of patch tokens" }, cls: { c: 5, label: "the [CLS] token (its glow and its answer)" }, patch: { c: 1, label: "one patch's pixel numbers" }, embed: { c: 2, label: "E — the shared patch matrix" }, pos: { c: 4, label: "position embedding (pink tags)" } }}
+/>
+
+<PatchTokenizer patch={6} title="Hover a symbol to see its part" />
+
+Today, plain ViTs and their descendants (DeiT, Swin, EVA, DINOv2, SigLIP) are the standard image backbones for classification, detection and segmentation, and the vision encoder of nearly every multimodal language model. CNNs remain strong on small data and on phones.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="The model has **no** position tags. You shuffle the patches of a fish picture. What happens to its answer?" choices={["It changes a lot", "It does not change at all", "It always says fish", "It gets more confident"]} answer={1} hint="Without position tags, what does the model know about where each piece came from?" explain="Nothing. Self-attention treats the tokens as a set, so a shuffled picture and the real one give exactly the same answer." />
+
+<PatchTokenizer patch={8} task={{ on: "accuracy", prompt: "Train the tiny ViT until it names **at least 80%** of new pictures correctly.", atLeast: 0.8 }} />
+
+<Exercise kind="number" prompt="ViT-B/16 reads a 224×224 colour image with 16×16 patches. How many numbers are in one flattened patch?" answer={768} tolerance={0} hint="$16 \times 16$ pixels, 3 colours each." explain="$16 \cdot 16 \cdot 3 = 768$, which happens to equal ViT-B's width $D$." />
+
+<Exercise kind="number" prompt="Same 224×224 image, but patch size 14. How many tokens enter the transformer, counting [CLS]?" answer={257} tolerance={0} hint="$N = (224/14)^2$, then add one." explain="$224/14 = 16$, so $N = 256$ patches, plus [CLS] makes 257." />
+
+<PatchTokenizer patch={8} train={false} task={{ on: "pairs", prompt: "Find the patch size that gives **4,225 attention pairs**.", target: 4225 }} />
+
+</Try>
