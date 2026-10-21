@@ -1,0 +1,106 @@
+---
+id: multimodal-llm
+title: "Multimodal LLMs"
+level: L14
+topic: llm-apps
+summary: "How does a chatbot 'see' your photo? The picture is turned into tokens that sit in the same line as your words. Train a tiny one live, ask it questions, and blindfold it."
+prerequisites: [vision-transformer, llm-walkthrough]
+next: [clip-contrastive, agents-tools]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Haotian Liu, Chunyuan Li, Qingyang Wu, Yong Jae Lee, Visual Instruction Tuning (LLaVA), NeurIPS 2023 (https://arxiv.org/abs/2304.08485)"
+  - "Haotian Liu et al., Improved Baselines with Visual Instruction Tuning (LLaVA-1.5), CVPR 2024 (https://arxiv.org/abs/2310.03744)"
+  - "Jean-Baptiste Alayrac et al., Flamingo: a Visual Language Model for Few-Shot Learning, NeurIPS 2022 (https://arxiv.org/abs/2204.14198)"
+  - "Junnan Li et al., BLIP-2: Bootstrapping Language-Image Pre-training with Frozen Image Encoders and Large Language Models, ICML 2023 (https://arxiv.org/abs/2301.12597)"
+  - "Rohan Bavishi et al., Fuyu-8B: A Multimodal Architecture for AI Agents, Adept 2023 (https://www.adept.ai/blog/fuyu-8b)"
+  - "Chameleon Team, Chameleon: Mixed-Modal Early-Fusion Foundation Models, 2024 (https://arxiv.org/abs/2405.09818)"
+  - "Yifan Li et al., Evaluating Object Hallucination in Large Vision-Language Models (POPE), EMNLP 2023 (https://arxiv.org/abs/2305.10355)"
+  - "Wikipedia: Multimodal learning (https://en.wikipedia.org/wiki/Multimodal_learning)"
+realWorld: "Chat assistants that read a photo of your homework, describe a chart, explain an error in a screenshot, or help a blind person read a menu all work this way: picture tokens, then words, in one stream. The same idea feeds video frames, audio and robot camera views into language models."
+---
+
+<Hook>
+
+<Dot pose="wave" say="A language model only reads tokens. So how can a chatbot answer 'what colour is the boat?' about a photo? We turn the photo into tokens too!" />
+
+<ImageIntoTokens question="colour" title="Picture tokens join the words" />
+
+The 9 blue squares are **picture tokens**: pieces of the photo, each turned into a list of numbers like a word. They sit in **the same line** as the green word tokens "what colour". The model reads the whole line and answers in pink. Right now it is untrained, so its answer is a guess.
+
+</Hook>
+
+<Play>
+
+Press **▶ Play** to teach it with random pictures and questions. Then press the question buttons and **New picture**. Watch the orange ribbons: they show which tokens the answer is listening to.
+
+<ImageIntoTokens question="shape" autoplay title="Teach it, then ask" />
+
+<Dot pose="point" say="Ask 'which side?' and then 'what colour?'. The answer looks at different pieces of the picture depending on the question." />
+
+</Play>
+
+<See>
+
+**Analogy.** It's like describing a photo over the phone. You can't send the photo, so you send a few short descriptions of its pieces, and your friend reasons with those descriptions plus your question. **Where it breaks:** the descriptions are lists of numbers, not words. No human could read them; only the model learns what they mean. And it can only ever know what those few pieces carry.
+
+**Break it.** Press **Blindfold**: every picture token is replaced by zeros. The question is still there, but the answers fall to guessing (about 1 in 6 for colour, 1 in 2 for side). Everything the model knows about the photo flows through those 9 tokens.
+
+<ImageIntoTokens question="colour" autoplay blind title="Blindfolded: can it still answer?" />
+
+<Depth level="student">
+
+A frozen vision encoder (often a CLIP ViT) turns the image <M t="X_v" /> into patch features <M t="Z_v" />. A **projector** <M t="W" /> maps them into the language model's embedding space, giving visual tokens <M t="H_v = W Z_v" />. They are placed in front of the text tokens <M t="H_q" />, and the language model is trained on the usual next-token loss, counted only on the answer tokens:
+
+<M display t="\begin{aligned} &p(X_a \mid X_v, X_q) \\ &= \prod_{i=1}^{L} p_\theta\big(x_i \mid H_v, H_q, x_{<i}\big) \end{aligned}" />
+
+The token count is set by the patch grid. A 336×336 image with 14-pixel patches gives <M t="24 \times 24 = 576" /> visual tokens, before a single word. In the toy above the "vision encoder" is just the patch projector (192 pixel numbers → 48) and the "language model" is one attention block trained from scratch.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Three ways to connect the modalities.**
+(1) *Projector / early fusion of embeddings*: visual tokens enter the decoder's input sequence. LLaVA uses a linear map, LLaVA-1.5 a two-layer MLP, from CLIP ViT-L/14 features. Fuyu skips the vision encoder and linearly projects raw patches straight into the decoder, which is what the toy does.
+(2) *Cross-attention*: Flamingo keeps the language model frozen and interleaves new gated cross-attention layers, <M t="y = x + \tanh(\alpha)\,\mathrm{XAttn}(x, V)" /> with <M t="\alpha = 0" /> at initialisation, so training starts from the unchanged LM. A Perceiver resampler compresses any number of image or video features into 64 latent tokens.
+(3) *Query transformers*: BLIP-2's Q-Former learns 32 query vectors that read a frozen image encoder and feed a frozen LLM.
+Natively multimodal models (Chameleon) instead tokenise images into discrete codes and train one transformer on interleaved image and text tokens from scratch.
+
+**Training (LLaVA).** Stage 1 trains only the projector on about 558K image–caption pairs, aligning the features with the frozen LLM's embedding space. Stage 2 fine-tunes projector and LLM on visual instruction data (158K GPT-generated conversations in LLaVA, 665K mixed in LLaVA-1.5) with the autoregressive loss on assistant tokens only. The vision encoder stays frozen in both stages.
+
+**Costs.** Attention over <M t="T = T_v + T_q" /> tokens costs <M t="O(T^2 d)" /> per layer, so high-resolution "AnyRes" tiling multiplies <M t="T_v" />: a 2×2 grid plus a global view is <M t="5 \times 576 = 2{,}880" /> tokens. Resamplers, pooling and token merging trade detail for context.
+
+**Failure modes and open questions.** Models describe objects that are not there (object hallucination), measured by yes/no probes such as POPE. They often lean on language priors rather than the image: the blindfold experiment is the extreme case. Fine spatial reasoning, counting and reading small text depend on resolution and on how many tokens survive compression. How best to fuse modalities (late projection vs early fusion), and how to ground answers in the image, remain open.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Picture tokens in the stream.** Project the image's patch features into word space, put them before the question, and generate the answer:
+
+<LinkedFormula
+  tex="\begin{aligned} [[vis: H_v]] &= [[proj: W]]\,Z_v \\ p(X_a \mid \cdot) &= \prod_{i} p_\theta\big([[answer: x_i]] \mid \\ &\qquad [[vis: H_v]], [[txt: H_q]], x_{<i}\big) \\ [[attn: A]] &= [[attn: \mathrm{softmax}(QK^\top/\sqrt{d})]] \end{aligned}"
+  links={{ vis: { c: 1, label: "picture tokens" }, proj: { c: 3, label: "W — the projector" }, answer: { c: 4, label: "answer token" }, txt: { c: 2, label: "word tokens (the question)" }, attn: { c: 5, label: "attention over picture and word tokens (orange ribbons)" } }}
+/>
+
+<ImageIntoTokens question="side" title="Hover a symbol to see its part" />
+
+Today, LLaVA-style projectors over a CLIP or SigLIP encoder are the most common open recipe; frontier assistants also take audio and video, and several are trained natively multimodal from the start.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="You blindfold the model (all picture tokens set to zero) and ask 'which side is the boat?'. About how often will it be right?" choices={["Almost always", "About half the time", "Never", "Exactly as often as before"]} answer={1} hint="There are two possible answers, and it can no longer see." explain="With no picture information it can only guess between left and right, so about 50%." />
+
+<ImageIntoTokens task={{ on: "accuracy", prompt: "Train until it answers **at least 85%** of held-out questions correctly (average of the four).", atLeast: 0.85 }} />
+
+<Exercise kind="number" prompt="LLaVA-1.5 feeds a 336×336 image to a ViT with 14×14 patches. How many visual tokens is that?" answer={576} tolerance={0} hint="$(336/14)^2$." explain="$336/14 = 24$, so $24^2 = 576$ tokens, before the question even starts." />
+
+<Exercise kind="number" prompt="A model has a 4,096-token context. With 576 tokens per image and no room left for words, how many whole images fit?" answer={7} tolerance={0} hint="$4096 / 576 \approx 7.1$." explain="Only 7 whole images. That's why long videos and big screenshots need token compression." />
+
+<ImageIntoTokens question="colour" task={{ on: "blind", prompt: "Switch on the **Blindfold** and watch the colour accuracy drop to guessing.", target: 1 }} />
+
+</Try>

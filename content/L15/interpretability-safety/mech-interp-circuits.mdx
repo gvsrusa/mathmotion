@@ -1,0 +1,107 @@
+---
+id: mech-interp-circuits
+title: "Mechanistic Interpretability: Circuits"
+level: L15
+topic: interpretability-safety
+summary: "Open up a real tiny GPT and find the two attention heads that let it copy a word it has never seen. Knock one out and watch the copying break."
+prerequisites: [multi-head-attention]
+next: [superposition-sae, alignment-safety]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Nelson Elhage et al., A Mathematical Framework for Transformer Circuits, Transformer Circuits Thread 2021 (https://transformer-circuits.pub/2021/framework/index.html)"
+  - "Catherine Olsson et al., In-context Learning and Induction Heads, Transformer Circuits Thread 2022 (https://arxiv.org/abs/2209.11895)"
+  - "Kevin Wang et al., Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small, ICLR 2023 (https://arxiv.org/abs/2211.00593)"
+  - "Nicholas Goldowsky-Dill et al., Localizing Model Behavior with Path Patching, 2023 (https://arxiv.org/abs/2304.05969)"
+  - "Arthur Conmy et al., Towards Automated Circuit Discovery for Mechanistic Interpretability (ACDC), NeurIPS 2023 (https://arxiv.org/abs/2304.14997)"
+  - "Thomas McGrath et al., The Hydra Effect: Emergent Self-repair in Language Model Computations, 2023 (https://arxiv.org/abs/2307.15771)"
+  - "Chris Olah et al., Zoom In: An Introduction to Circuits, Distill 2020 (https://distill.pub/2020/circuits/zoom-in/)"
+realWorld: "If we can read the mechanisms inside a model, we can check why it gives an answer instead of only trusting that it does: spotting shortcuts, finding where a fact or a bias is stored, and catching unsafe behaviour before deployment. AI labs run circuit analyses like this one on large language models today, and the induction heads you'll find here also appear in every large language model studied so far."
+---
+
+<Hook>
+
+<Dot pose="think" say="Pim makes up a secret code nobody has ever heard: 'bilo zemu'. Tavi says it back. Can a tiny GPT guess each letter of the copy? It has never seen these words!" />
+
+<InductionCircuit stage={3} pathTest={false} title="A tiny GPT copies a word it has never seen" />
+
+The top row is the code the first time; the bottom row is the copy. The green letters underneath are the model's guesses for the copy, one letter at a time. Nearly all green: it copies a word it was never taught.
+
+</Hook>
+
+<Play>
+
+Type your own **secret code**, or press **New code**. Then tap the head buttons to **knock out** a head (switch it off) and watch the guesses turn red.
+
+<InductionCircuit pathTest={false} title="Knock out heads and watch the copying" />
+
+<Dot pose="oops" say="Knock out L2·H3. One head out of eight, and the copying falls apart!" />
+
+</Play>
+
+<See>
+
+The trick takes **two heads working together**. Use the **show** buttons to step through them.
+
+<InductionCircuit stage={1} pathTest={false} title="Step through the copying trick" />
+
+**Step 1.** In the first layer, heads like L1·H4 look one or two letters back. They write "my left neighbour was **l**" into the letter **o**.
+**Step 2.** In the second layer, the **induction head** L2·H3 sits on the letter **l** in the copy and asks "who had **l** as their left neighbour?" The answer is the **o** in the first copy.
+**Step 3.** It copies what it found: the next letter must be **o**.
+
+**Analogy.** It's like singing along to a song you just heard once: "last time, after *'twinkle twinkle'* came *'little'*, so sing *'little'* now." **Where it breaks:** you remember the tune. The model remembers nothing between conversations. It only copies what is in front of it right now, and only because a pattern repeats.
+
+**Break it.** Knock out the two look-left heads (L1·H2 and L1·H4): the induction head still runs but can no longer find the match, and the copy breaks too. Neither layer works alone. The circuit is the *combination*.
+
+<Depth level="student">
+
+Each head adds its output to a shared **residual stream**. A head's attention score between positions <M t="i" /> and <M t="j" /> is <M t="q_i \cdot k_j" />, where <M t="q_i = x_i W_Q" /> and <M t="k_j = x_j W_K" /> are read from that stream. After layer 1, the stream at <M t="j" /> contains <M t="x_j" /> **plus** what the look-left head wrote: a copy of <M t="x_{j-1}" /> (through its output map <M t="W_{OV}" />). So the induction head's key can match on the *previous* token:
+
+<M display t="\begin{aligned} q_i \cdot k_j \;&\ni\; x_i W_Q W_K^\top \big(W_{OV}^{\text{prev}}\big)^{\!\top} x_{j-1}^\top \\ &\text{(large when } x_{j-1} = x_i) \end{aligned}" />
+
+It attends to the position right after an earlier copy of the current token, and its value/output path copies that token into the prediction. That is **K-composition**: one head's output feeding another head's keys. With every head on, the model guesses about 88% of letters of fresh two-word codes correctly. Knock out L2·H3 and it drops to about 21%; knock out L1·H2 and L1·H4 and it drops to about 27% (measured on 40 invented codes).
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Framework (Elhage et al. 2021).** For attention-only transformers, the logits are a sum over *paths* through the residual stream. Head <M t="h" /> has a QK circuit <M t="W_{QK}^h = W_Q^h W_K^{h\top}" />, which decides where to look, and an OV circuit <M t="W_{OV}^h = W_V^h W_O^h" />, which decides what gets moved. A second-layer head can compose with a first-layer head through its queries (Q-composition), keys (K-composition) or values (V-composition). A one-layer attention-only model can only implement skip-trigrams. Induction requires composition, so it needs at least two layers.
+
+**Induction heads (Olsson et al. 2022).** On a repeated random sequence, an induction head at <M t="t" /> attends to <M t="j+1" />, where <M t="j < t" /> is an earlier position with <M t="x_j = x_t" /> and <M t="x_{j-1} = x_{t-1}" />, and increases the logit of <M t="x_{j+1}" />. They appear abruptly during training, at the same time as a bump in the loss curve and a jump in in-context learning (loss falls with token index). Olsson et al. give six lines of evidence that they drive much of in-context learning in small models.
+
+**Evidence here.** TinyGPT has 2 layers × 4 heads, <M t="d = 64" />, and was trained on invented stories. On fresh codes, L2·H3's mean attention to the induction target is 0.37. *Zero-ablation* of its output cuts next-character accuracy from 88% to 21%. *Path ablation* recomputes only L2·H3's attention, with layer-1 heads L1·H2 and L1·H4 removed from the residual stream that feeds its **keys**: target attention falls to 0.09. Removing them from its **queries** only gives 0.23. So the composition is mainly through the keys, as the K-composition story predicts. The visual's "Path test" computes these numbers live. Weight-based composition scores <M t="\lVert W_{QK}^{h_2} W_{OV}^{h_1\top}\rVert_F / (\lVert W_{QK}^{h_2}\rVert_F \lVert W_{OV}^{h_1}\rVert_F)" /> do *not* single out these heads in this model. Activation-based tests are the stronger evidence here.
+
+**Methods and caveats.** Zero-ablation moves activations off-distribution; mean- or resample-ablation and *activation/path patching* (swap activations from a corrupted prompt) are more faithful (Wang et al. 2023, the IOI circuit in GPT-2 small; Goldowsky-Dill et al. 2023). Automated circuit discovery (ACDC) prunes edges by patching effect. Models can *self-repair*: downstream heads partly compensate for an ablation (the hydra effect), so ablation effects understate importance. And neurons and heads are often polysemantic, which is why circuits research moved towards sparse-autoencoder features (next lesson). Scaling these methods to frontier models, and proving that a found circuit is the *whole* mechanism, are open problems.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**An induction circuit.** A previous-token head writes <M t="x_{j-1}" /> into position <M t="j" />. The induction head's query from <M t="x_i" /> matches that key, so it attends to the token after the earlier copy and copies it forward:
+
+<LinkedFormula
+  tex="\begin{aligned} \text{look left: } & x_j \mathrel{+}= [[prev: W_{OV}^{\text{prev}}\, x_{j-1}]] \\ \text{find: } & a_{ij} \propto \exp\big([[query: q_i]]\cdot k_j\big) \\ & [[copy: j^\star = \text{the } j \text{ with } x_{j-1} = x_i]] \\ \text{copy: } & [[guess: \hat x_{i+1} = x_{j^\star}]] \end{aligned}"
+  links={{ prev: { c: 4, label: "look-left heads (pink hops)" }, query: { c: 1, label: "the current letter (blue)" }, copy: { c: 5, label: "induction head L2·H3 (orange)" }, guess: { c: 2, label: "the model's guess (green)" } }}
+/>
+
+<InductionCircuit title="Hover a symbol to see its part" />
+
+Today, circuit analysis is done with activation patching, attribution graphs and sparse-autoencoder features. Induction heads have been found in every large language model examined, from small models to frontier ones.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: you knock out **L2·H3**, the copy head. What happens to the green guesses?" choices={["Nothing changes", "Most turn red: it stops copying", "They all become the letter e", "The model copies even better"]} answer={1} hint="Which head finds the earlier copy?" explain="L2·H3 is the head that looks back at the first copy. Without it the model falls back on general spelling habits, and most guesses go wrong." />
+
+<InductionCircuit pathTest={false} task={{ on: "copyHead", prompt: "Find the copy head and **knock it out** (tap its button).", target: 1 }} />
+
+<Exercise kind="number" prompt="In the token list a b c x a b, positions are 0–5. The second b is at position 5. Which position does an induction head attend to from there?" answer={2} tolerance={0} hint="Find the earlier b whose left neighbour was a, then step one to the right." explain="The earlier 'a b' sits at positions 0–1, so the induction target is position 2 (c): the model predicts c next." />
+
+<Exercise kind="number" prompt="With every head on, the model guessed 8 of the 9 letters of a code right. What is its copy accuracy? (2 decimals)" answer={0.89} tolerance={0.005} hint="$8/9$." explain="$8/9 \approx 0.89$." />
+
+<Exercise kind="choice" prompt="Why can't a transformer with only **one** attention layer (and no MLPs) be an induction head?" choices={["It has too few weights", "Its keys only contain the token itself, so it can't match on the token before", "Softmax needs two layers", "It can, if trained longer"]} answer={1} hint="What does position $j$'s key know about position $j-1$ in layer 1?" explain="In the first layer, the key at $j$ is computed from $x_j$ (and its position) alone. Matching on $x_{j-1}$ needs an earlier head to have copied it there: composition across two layers." />
+
+</Try>

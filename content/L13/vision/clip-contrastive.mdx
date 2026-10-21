@@ -1,0 +1,103 @@
+---
+id: clip-contrastive
+title: "CLIP & Contrastive Learning"
+level: L13
+topic: vision
+summary: "Teach pictures and captions to meet in one shared space by playing a matching game: pull each picture towards its own caption, push it away from everyone else's. Train it live, then search pictures it has never seen."
+prerequisites: [embeddings, vision-transformer]
+next: [multimodal-llm, self-supervised]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Alec Radford et al., Learning Transferable Visual Models From Natural Language Supervision (CLIP), ICML 2021 (https://arxiv.org/abs/2103.00020)"
+  - "Aaron van den Oord, Yazhe Li, Oriol Vinyals, Representation Learning with Contrastive Predictive Coding (InfoNCE), 2018 (https://arxiv.org/abs/1807.03748)"
+  - "Chao Jia et al., Scaling Up Visual and Vision-Language Representation Learning With Noisy Text Supervision (ALIGN), ICML 2021 (https://arxiv.org/abs/2102.05918)"
+  - "Xiaohua Zhai et al., Sigmoid Loss for Language Image Pre-Training (SigLIP), ICCV 2023 (https://arxiv.org/abs/2303.15343)"
+  - "Tongzhou Wang, Phillip Isola, Understanding Contrastive Representation Learning through Alignment and Uniformity on the Hypersphere, ICML 2020 (https://arxiv.org/abs/2005.10242)"
+  - "Mert Yuksekgonul et al., When and Why Vision-Language Models Behave like Bags-of-Words, and What to Do About It?, ICLR 2023 (https://arxiv.org/abs/2210.01936)"
+  - "Wikipedia: Contrastive Language-Image Pre-training (https://en.wikipedia.org/wiki/Contrastive_Language-Image_Pre-training)"
+realWorld: "When you type 'dog on a beach' into your phone's photo app and it finds the picture, a CLIP-style model is usually doing the matching. The same shared space ranks images for web search, filters unsafe images, scores how well a generated image matches its prompt, and steers text-to-image models like Stable Diffusion, whose text encoder is a CLIP text tower."
+---
+
+<Hook>
+
+<Dot pose="think" say="Six pictures, six captions, all mixed up. Who belongs with whom? The computer starts out knowing nothing at all." />
+
+<ContrastiveMatrix batch={6} title="Who goes with whom?" />
+
+Each square compares one **caption** (row) with one **picture** (column). Bright means "these two look alike to the computer". The right partners sit on the dashed **diagonal**. Right now everything is dim: it hasn't learned anything yet.
+
+</Hook>
+
+<Play>
+
+Press **▶ Play**. Every step the computer gets a fresh pile of pictures with their captions and plays a matching game. Watch the diagonal light up and the dots turn green.
+
+<ContrastiveMatrix batch={6} autoplay title="Play the matching game" />
+
+<Dot pose="cheer" say="It never got a list of rules like 'red means this colour'. It only learned which caption goes with which picture, and still worked out red, fish, big and small." />
+
+</Play>
+
+<See>
+
+**Analogy.** It's like a party game where everyone wears a name badge and holds a photo. Each person has to find the photo that is theirs among a crowd of strangers' photos. Get it right and you move closer together; get it wrong and you step apart. **Where it breaks:** at a party, two people never share one photo. In real data, many captions fit a picture ("a dog", "a happy pet"), yet the game still treats every other caption in the batch as wrong. Those *false negatives* push things apart that belong together.
+
+**Break it.** Slide **batch N** to 2. With one stranger per person the game is too easy: the loss drops fast but the model learns lazy tricks. Then push **τ** to 1: the scores get too soft for the game to care who wins. Contrastive learning needs many negatives and a sharp temperature.
+
+Now the big payoff. The model below never saw these colour + shape pairs while it trained: no green fish, no purple tree, no blue sun. Type what to find.
+
+<ContrastiveMatrix mode="search" query="a green fish" title="Search pictures it has never seen" />
+
+<Depth level="student">
+
+Two encoders map a picture to <M t="u_i" /> and its caption to <M t="v_i" />, both scaled to length 1. Their cosine similarity is <M t="s_{ij} = u_i \cdot v_j" />. With temperature <M t="\tau" />, each row of the <M t="N \times N" /> matrix is a softmax classification over the <M t="N" /> captions, and each column is one over the <M t="N" /> pictures. The right answer is the diagonal:
+
+<M display t="\begin{aligned}\mathcal{L} = -\frac{1}{2N}\sum_{i=1}^{N}\Big[&\log\frac{e^{s_{ii}/\tau}}{\sum_j e^{s_{ij}/\tau}} \\ &+ \log\frac{e^{s_{ii}/\tau}}{\sum_j e^{s_{ji}/\tau}}\Big]\end{aligned}" />
+
+A model that knows nothing scores every pair the same and pays <M t="\ln N" />. Its gradient is <M t="\partial\mathcal{L}/\partial s_{ij} = \frac{1}{2N\tau}(p^{\text{row}}_{ij} + p^{\text{col}}_{ij} - 2\delta_{ij})" />. Every caption the model wrongly likes gets pushed away, in proportion to how much it likes it. **Zero-shot** classification is retrieval: embed one caption per class, then pick the class whose caption is closest to the picture.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Objective.** CLIP minimises the symmetric InfoNCE loss above with a learned logit scale <M t="1/\tau" />, initialised at <M t="1/0.07" /> and clipped at 100, over 400M web image–text pairs, with batch <M t="N = 32{,}768" />. The image tower is a ResNet or ViT and the text tower is a transformer. Each tower ends in a linear projection to a shared space and <M t="\ell_2" /> normalisation. The visual trains the same objective with a one-block ViT image tower and a bag-of-words text tower (a mean of word vectors) on invented pictures.
+
+**Why it works.** InfoNCE is a lower bound on mutual information: <M t="I(U;V) \ge \ln N - \mathcal{L}" /> (van den Oord et al. 2018). The bound saturates at <M t="\ln N" />, which is one reason large batches help. As <M t="N\to\infty" /> the loss splits into an *alignment* term, which pulls positives together, and a *uniformity* term, which spreads embeddings over the sphere (Wang & Isola 2020). The temperature sets how hard negatives are weighted: small <M t="\tau" /> focuses the gradient on the most confusable negatives.
+
+**Zero-shot transfer.** For a label set <M t="\{c_k\}" />, predict <M t="\arg\max_k u\cdot v(\text{“a photo of a } c_k\text{”})" />. CLIP ViT-L/14@336 reaches 76.2% ImageNet top-1 with no ImageNet training labels, and it is far more robust under distribution shift than ImageNet-trained models. Prompt templates and ensembling over templates matter by several points. In the visual, the held-out colour–shape pairs work because the bag-of-words text vector is additive, so "green" and "fish" compose even though "green fish" never appeared.
+
+**Limits and successors.** Embeddings largely ignore word order and relations ("the horse eats the grass" vs "the grass eats the horse"): Yuksekgonul et al. (2023) show CLIP behaves like a bag of words, and our toy text tower is literally one. Image and text embeddings occupy separated cones on the sphere (the *modality gap*). Captions on noisy web data contain false negatives and biases. ALIGN scaled to 1.8B noisy pairs. SigLIP replaces the batch softmax with an independent sigmoid per pair, which removes the global normalisation and works at small and huge batches. CLIP-style towers are the vision encoders of LLaVA and many other multimodal LLMs, and the text encoders of several diffusion models.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The contrastive (InfoNCE) loss.** Make the matching pairs the most similar in their row and in their column:
+
+<LinkedFormula
+  tex="\begin{aligned} s_{ij} &= [[img: u_i]] \cdot [[txt: v_j]] \\ \mathcal{L} &= -\tfrac{1}{2N}\sum_{i}\Big[\log \frac{e^{[[diag: s_{ii}]]/[[tau: \tau]]}}{\sum_{j} e^{s_{ij}/\tau}} \\ &\qquad + \log \frac{e^{s_{ii}/\tau}}{\sum_{j} e^{s_{ji}/\tau}}\Big] \\ &\text{with } [[neg: s_{ij},\ i \ne j]] \text{ pushed down} \end{aligned}"
+  links={{ img: { c: 1, label: "u — picture embedding" }, txt: { c: 2, label: "v — caption embedding" }, diag: { c: 5, label: "matching pairs (the diagonal)" }, tau: { c: 3, label: "τ — temperature" }, neg: { c: 4, label: "negatives (off-diagonal)" } }}
+/>
+
+<ContrastiveMatrix batch={5} title="Hover a symbol to see its part" />
+
+Today this recipe, with softmax (CLIP, OpenCLIP) or sigmoid (SigLIP) losses, trains the image–text encoders behind photo search, zero-shot classifiers, content filters and the "eyes" of multimodal chatbots.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="The model has never seen a **purple tree** while training, but it has seen purple boats and green trees. You type 'a purple tree'. What do you predict?" choices={["It cannot find it: it never saw one", "It can probably find it: purple and tree were each learned", "It finds a green tree instead, always", "It crashes"]} answer={1} hint="Did it learn whole captions, or words?" explain="It learned what 'purple' and 'tree' each look like, and its text side adds word meanings together. That lets it handle new combinations: zero-shot." />
+
+<ContrastiveMatrix batch={6} task={{ on: "matched", prompt: "Train until **all 6 captions** find their own picture.", atLeast: 6 }} />
+
+<Exercise kind="number" prompt="Before training, all 6 × 6 similarities are equal. What is the loss? (nats, 2 decimals)" answer={1.79} tolerance={0.01} hint="Each row and column is a softmax over 6 equal numbers, so the right answer gets probability $1/6$." explain="$-\log(1/6) = \ln 6 \approx 1.79$: exactly the 'knowing nothing' line in the visual." />
+
+<Exercise kind="number" prompt="Batch of 2. After dividing by τ, the matching scores are 2 and the mismatched ones 0. What is the symmetric loss? (3 decimals)" answer={0.127} tolerance={0.002} hint="Each row: $-\log\frac{e^2}{e^2 + e^0}$. Rows and columns are the same here." explain="$\log(1 + e^{-2}) \approx 0.127$ for every row and column, so the average is 0.127." />
+
+<Exercise kind="number" prompt="CLIP used batches of 32,768. What is the most information (in nats) InfoNCE can certify about the picture–caption link, $\ln N$? (1 decimal)" answer={10.4} tolerance={0.05} hint="$\ln 32768 = 15 \ln 2$." explain="$15 \times 0.693 \approx 10.4$ nats. That ceiling is one reason contrastive models use huge batches." />
+
+</Try>
