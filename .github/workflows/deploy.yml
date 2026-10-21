@@ -22,6 +22,8 @@ jobs:
       - run: npm test
       - run: npm run check:content
       - run: npm run build
+        env:
+          NEXT_PUBLIC_LLM: "1"
       # ponytail: e2e (Playwright + axe) stays local; add it here if a broken deploy ever slips through
       - uses: cloudflare/wrangler-action@v3
         with:

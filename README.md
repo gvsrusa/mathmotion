@@ -6,8 +6,9 @@ guide. Every lesson is built around a live visual you can drag, and follows the 
 **Hook → Play → See → Name it → Try → Connect**.
 
 > **Status & how to continue:** see [`docs/ROADMAP.md`](docs/ROADMAP.md) — phase status, what is
-> pending and exact resume steps. All four phases are done: 215 lessons from counting (L0) to
-> quantum computing and the Langlands program (L9), 200+ live visuals.
+> pending and exact resume steps. All five phases are done: 357 lessons, from counting (L0) to
+> quantum computing and the Langlands program (L9), then 142 AI lessons (L10–L15) from search and
+> decision trees to transformers, RLHF and diffusion. 362 live visuals.
 
 ## Run it
 
@@ -38,7 +39,7 @@ components/
   lesson/                6-step template, depth toggle, exercises, tasks, lesson context
   ui/                    header, search (⌘K), Explain This, map, hero, providers
 content/
-  curriculum.json        ALL topics L0–L9 (215 nodes, prerequisite edges) — the map's source
+  curriculum.json        ALL topics L0–L15 (357 nodes, prerequisite edges) — the map's source
   <level>/<topic>/<id>.mdx  built lessons; frontmatter must match curriculum.json
   symbols.json history.json paths.json
 lib/                     math modules (unit-tested), curriculum graph, search, explain, i18n

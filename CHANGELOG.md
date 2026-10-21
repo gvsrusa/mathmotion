@@ -1,5 +1,43 @@
 # Changelog
 
+## 2.0.0: Phase 5, AI levels L10–L15 (2026-10-21)
+
+The plan and the research behind it are in `docs/AI-PLAN.md`. The quality bar and the kits are
+documented in `docs/ai-brief.md`.
+
+- **142 new lessons in six new levels.** Every lesson has a live visual that runs the real
+  algorithm, a "break it" moment, and Intuition, Student and Rigorous depths. Every lesson cites
+  its original papers.
+  - **L10 Classical AI:** agents, search, games, CSP, SAT, logic, planning, Bayes nets and
+    decision theory.
+  - **L11 Machine Learning:** foundations and evaluation, linear models, SVM and kernels,
+    Gaussian processes, trees and ensembles, clustering, PCA/t-SNE/autoencoders and
+    probabilistic models.
+  - **L12 Neural Networks:** perceptron through autodiff, deep-net training tricks, and
+    optimizers.
+  - **L13 Vision & Language:** CNNs (draw a doodle and watch the network), detection and
+    segmentation, ViT and CLIP, tokens, embeddings, RNNs and transformers.
+  - **L14 Large Language Models:** walkthrough, sampling, scaling laws, KV cache, MoE, LoRA,
+    SFT, RLHF and DPO (real fine-tuning in the browser), prompting, chain-of-thought, RAG,
+    HNSW and agents.
+  - **L15 Generative, RL & Safety:** VAE, GAN, flows, diffusion and flow matching (exact),
+    tabular and deep RL, MCTS, GNNs, interpretability (induction circuits, superposition,
+    SAEs), adversarial examples, fairness, calibration, alignment and evals.
+- **ML core with no dependencies:**
+  - an MLP with a trainer Web Worker (`lib/ml/nn.ts`)
+  - TinyGPT, a 106k-parameter character model trained offline on original stories. It has a
+    real induction head. (`lib/ml/gpt.ts`)
+  - a tiny CNN (9.6 KB) and BPE
+- **Kits:** NetworkDiagram, DecisionBoundary, Dataset2D, TrainingCurve, GridWorld, SearchTree,
+  LatentGrid, TokenStrip, AttentionMatrix, NextTokenBars, TinyGPTPlayground and LiveLLM.
+- **Free LLMs:** a Worker route `/api/*` serving Workers AI (Google Gemma 4, NVIDIA Nemotron 3,
+  bge-m3, Llama Guard) with Groq as a fallback.
+  - Safety: Turnstile, rate limits, a daily neuron budget, and PII stripping.
+  - Ask Dot answers by preset buttons only on kids' levels.
+  - Recorded fixtures keep everything working offline.
+- New paths: Road to Transformers, Road to LLMs, Road to Diffusion, Road to RL, and AI for Kids.
+
+
 ## 1.1.0 — Learning loop & graphics — 2026-10-18
 
 Plan and research: `docs/IMPROVEMENT-PLAN.md`.

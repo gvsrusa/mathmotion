@@ -1,6 +1,6 @@
 # MathMotion — status, plan & how to continue
 
-_Last updated: 2026-10-18 (1.0.0). Source spec: `~/Desktop/math-visual-website-prompt.md` (the original
+_Last updated: 2026-10-21 (2.0.0). Phase 5 (AI) plan and status: `docs/AI-PLAN.md`. Source spec: `~/Desktop/math-visual-website-prompt.md` (the original
 brief; §8 defines Phases 1–4)._
 
 ## Quality audit (2026-10-18, after 1.1.0)
@@ -17,9 +17,10 @@ Every lesson and feature reviewed in a real browser and fixed: see `docs/audit/S
 | 3 | L6 discrete/logic/computation, L7 applied, L8 pure (81 lessons) | ✅ done, tested (447 e2e incl. per-lesson axe), pushed |
 | 1.1 | review (spaced repetition), daily challenge, progress page, badges, level emblems, 3 playground tools — see `docs/IMPROVEMENT-PLAN.md` | ✅ done on branch `v1.1-features` |
 | 4 | L9 frontier & quantum (33 lessons) + quantum circuit simulator + paths polish | ✅ done, tested (523 e2e incl. per-lesson axe on all 215), pushed — 1.0.0 |
+| 5 | AI levels L10–L15 (142 lessons) + ML core, TinyGPT, AI kits, free-LLM Worker (`docs/AI-PLAN.md`) | ✅ done, tested, pushed — 2.0.0 |
 
 Built lessons are whatever MDX exists under `content/` (`npm run gen` prints the count).
-Total nodes: 215.
+Total nodes: 357 (215 math + 142 AI).
 
 ### Phase 3 packages (all merged; branches and worktrees removed)
 

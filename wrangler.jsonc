@@ -23,7 +23,7 @@
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LlmBudget"] }],
   "vars": {
     // Kill switch: "1" = live answers, "0" = every /api generation returns 503 → recorded fixtures.
-    "LLM_ENABLED": "0",
+    "LLM_ENABLED": "1",
     // Leave ~2k of the free 10k neurons/day as headroom (Workers AI dashboard usage is the truth).
     "LLM_DAILY_NEURONS": "8000",
     "LLM_DAILY_PER_IP": "60",
