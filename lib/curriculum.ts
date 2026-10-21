@@ -1,7 +1,10 @@
 import data from "@/content/curriculum.json";
 import { BUILT_IDS } from "@/lib/built.gen";
 
-export type LevelId = "L0" | "L1" | "L2" | "L3" | "L4" | "L5" | "L6" | "L7" | "L8" | "L9";
+export type LevelId =
+  | "L0" | "L1" | "L2" | "L3" | "L4" | "L5" | "L6" | "L7" | "L8" | "L9"
+  // AI levels (docs/AI-PLAN.md): classical AI, ML, neural nets, vision & language, LLMs, generative/RL/safety
+  | "L10" | "L11" | "L12" | "L13" | "L14" | "L15";
 export type Level = { id: LevelId; title: string; blurb: string };
 export type Topic = { id: string; level: LevelId; title: string };
 export type Node = {
@@ -13,7 +16,7 @@ export type Node = {
   prerequisites: string[];
   visual: string;
   tags: string[];
-  phase: 1 | 2 | 3 | 4;
+  phase: 1 | 2 | 3 | 4 | 5;
   built: boolean;
 };
 
@@ -25,6 +28,7 @@ function phaseOf(level: LevelId, tags: string[], id: string): Node["phase"] {
   const n = Number(level.slice(1));
   if (n <= 5) return 2;
   if (n === 6 && ["probability", "statistics"].some((t) => tags.includes(t))) return 2;
+  if (n >= 10) return 5; // AI levels (Phase 5)
   return n <= 8 ? 3 : 4;
 }
 
@@ -95,5 +99,14 @@ export function pathTo(target: string, done: Set<string> = new Set(), all = node
   return order;
 }
 
-/** Knowledge-map galaxy: radius of a level's ring (L0 at the core). */
-export const ringRadius = (level: string) => 90 + Number(level.slice(1)) * 170;
+/** True for the AI levels L10–L15 (the outer rings of the map). */
+export const isAiLevel = (level: string) => Number(level.slice(1)) >= 10;
+
+/**
+ * Knowledge-map galaxy: radius of a level's ring (L0 at the core). Math rings L0–L9 are 128 apart;
+ * the AI rings L10–L15 continue outward a little tighter (their circumference is already large).
+ */
+export const ringRadius = (level: string) => {
+  const n = Number(level.slice(1));
+  return 80 + Math.min(n, 9) * 128 + Math.max(0, n - 9) * 110;
+};
