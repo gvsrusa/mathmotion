@@ -1,0 +1,99 @@
+---
+id: policy-gradients
+title: "Policy Gradients"
+level: L15
+topic: deep-rl
+summary: "Skip the value table: give Dot dice for every move and nudge the dice after each try. Moves followed by good news get more likely, moves followed by bad news less. Then see why a baseline makes those nudges far less noisy."
+prerequisites: [gradient-descent, mdp]
+next: [actor-critic-ppo, multi-agent-rl]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Ronald J. Williams, Simple statistical gradient-following algorithms for connectionist reinforcement learning, Machine Learning 8, 229–256 (1992) (https://doi.org/10.1007/BF00992696)"
+  - "Richard S. Sutton, David McAllester, Satinder Singh, Yishay Mansour, Policy Gradient Methods for Reinforcement Learning with Function Approximation, NeurIPS 1999 (https://papers.nips.cc/paper/1713-policy-gradient-methods-for-reinforcement-learning-with-function-approximation)"
+  - "Evan Greensmith, Peter L. Bartlett, Jonathan Baxter, Variance Reduction Techniques for Gradient Estimates in Reinforcement Learning, JMLR 5 (2004) (https://www.jmlr.org/papers/v5/greensmith04a.html)"
+  - "Alekh Agarwal, Sham Kakade, Jason Lee, Gaurav Mahajan, On the Theory of Policy Gradient Methods, JMLR 22 (2021) (https://arxiv.org/abs/1908.00261)"
+  - "Richard S. Sutton, Andrew G. Barto, Reinforcement Learning: An Introduction, 2nd ed., ch. 13 (http://incompleteideas.net/book/the-book-2nd.html)"
+realWorld: "Policy gradients train robots that walk and grasp, the chess-and-Go programs that learn from self-play, and the fine-tuning step that makes chat assistants follow instructions (RLHF). Whenever the actions are continuous or the policy itself is the thing you want, people reach for a policy gradient."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Every square has four little arrows. Thick arrow = I'll probably go that way. Watch what happens to the arrows after I find the star… or the pit." />
+
+<PolicyNudge darts={false} toggle={false} title="Press ▶ 1 episode a few times" />
+
+Press **▶ 1 episode**. Dot rolls dice at every square and wanders. When the trip ends, each move Dot made gets a **+** (do it more) or a **−** (do it less), and the arrows grow or shrink. No map of values, no plan: just *more of what worked*.
+
+</Hook>
+
+<Play>
+
+Press **Play** and let Dot practise. The orange line is Dot's *expected* score from the start, computed exactly from the dice.
+
+<PolicyNudge darts={false} title="Practice makes the arrows point the way" />
+
+<Dot pose="think" say="Sometimes I reach the star but still get minus signs. That's because I took the scenic route: every step costs a little, so a slow win scores below zero." />
+
+</Play>
+
+<See>
+
+**Analogy.** Training a puppy: it tries something, you give a treat, and it does that thing more often. **Where it breaks:** the treat arrives at the end of the whole trip, and *every* move of the trip gets the credit, including the silly detours. Only the average over many trips points the right way.
+
+That's the catch: one trip is a **noisy** guess of the right nudge. Press **Throw 80 darts**. Each dart is the nudge one single trip would give the start square's arrows.
+
+<PolicyNudge baseline title="Darts: one trip's nudge, 80 times" />
+
+Pink darts use the raw score. Blue darts subtract a **baseline**: what Dot expected to score from that square anyway. Both clouds are centred on the true direction (✚). The blue cloud is much tighter, so learning is faster and steadier.
+
+<Depth level="student">
+
+Let the policy be a softmax over logits: <M t="\pi_\theta(a\mid s) = e^{\theta_{s,a}} / \sum_b e^{\theta_{s,b}}" />. We want to climb <M t="J(\theta) = \mathbb E_\pi[G_0]" />. The **log-derivative trick** <M t="\nabla \pi = \pi\, \nabla \log \pi" /> gives
+
+<M display t="\begin{aligned} \nabla_\theta J = \mathbb E_\pi\Big[\sum_t \gamma^t\, &\big(G_t - b(s_t)\big) \\ &\cdot \nabla_\theta \log \pi_\theta(a_t \mid s_t)\Big] \end{aligned}" />
+
+For a softmax, <M t="\partial \log\pi(a\mid s)/\partial\theta_{s,a'} = \mathbf 1[a'=a] - \pi(a'\mid s)" />. So the taken move's logit goes up by <M t="\alpha\gamma^t(G_t-b)(1-\pi)" /> and the other three go down a little. The baseline <M t="b(s)" /> can be any function of the state: since <M t="\sum_a \pi \nabla\log\pi = \nabla \sum_a \pi = 0" />, subtracting it changes nothing on average.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Policy-gradient theorem** (Sutton et al. 1999). For the discounted objective <M t="J(\theta)=V^{\pi_\theta}(s_0)" />, <M t="\nabla J = \sum_s d^\pi_\gamma(s)\sum_a \pi(a\mid s)\,Q^\pi(s,a)\,\nabla\log\pi(a\mid s)" />, with <M t="d^\pi_\gamma(s)=\sum_t\gamma^t\Pr(s_t=s)" />. No derivative of the state distribution is needed, which is what makes model-free estimation possible. REINFORCE (Williams 1992) estimates it by Monte Carlo with <M t="G_t" /> in place of <M t="Q^\pi" />. The visual computes <M t="V^\pi" />, <M t="Q^\pi" /> and <M t="d_\gamma^\pi" /> exactly by linear-system iteration, so the ✚ is the exact gradient and the darts can be checked against it. Many implementations drop the <M t="\gamma^t" /> factor; the result is no longer the gradient of any objective (Nota & Thomas 2020), though it often works.
+
+**Variance.** The estimator is unbiased for any state-dependent baseline. The variance-minimising baseline is a <M t="\|\nabla\log\pi\|^2" />-weighted average of returns (Greensmith et al. 2004); <M t="b=V^\pi" /> is the standard near-optimal choice and turns <M t="G_t-b" /> into an advantage estimate. Using a learned critic for <M t="b" /> or for <M t="Q" /> gives actor-critic methods.
+
+**Convergence.** <M t="J" /> is non-concave in <M t="\theta" />, yet for tabular softmax policies exact gradient ascent converges to a global optimum, at an <M t="O(1/t)" /> rate that can be exponentially slow in the size of the state space; natural-gradient and entropy-regularised variants have dimension-free linear rates (Agarwal et al. 2021; Mei et al. 2020). With sampled gradients, step sizes and exploration matter: the policy can collapse onto a deterministic choice before it has seen the alternatives. Open problems include sample efficiency, credit assignment over long horizons and off-policy correction (importance weights explode with horizon).
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**REINFORCE.** After each episode, for every step <M t="t" />:
+
+<LinkedFormula
+  tex="\begin{aligned} \theta \leftarrow \theta &+ \alpha\, \gamma^t \big([[return: G_t]] - [[baseline: b(s_t)]]\big) \\ &\cdot [[nudge: \nabla_\theta]] \log [[policy: \pi_\theta(a_t\mid s_t)]] \end{aligned}"
+  links={{ return: { c: 3, label: "G_t — the score that followed" }, baseline: { c: 1, label: "b — what was expected anyway" }, nudge: { c: 2, label: "∇ log π — the +/− nudge on the move taken" }, policy: { c: 5, label: "π — the arrows (move probabilities)" } }}
+/>
+
+<PolicyNudge darts={false} title="Hover a symbol to see its part" />
+
+Plain REINFORCE is mostly a teaching tool today. Its idea lives on in actor-critic methods (A2C, PPO) and in RLHF for language models, where the policy is a whole network.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Dot reaches the star, but only after 60 slow steps. Every step costs −0.02 and there is no baseline. Will the very first move of that trip most likely get a + or a −?" choices={["+, it reached the star", "−, a very late, discounted star doesn't cover 60 step costs", "Nothing, only the last move is changed"]} answer={1} hint="The star's +1 is discounted by $0.95^{60} \approx 0.05$." explain="$G_0 \approx 0.05 - 0.02\cdot(1-0.95^{60})/0.05 \approx 0.05 - 0.38 < 0$, so the first move is nudged down. That's why a baseline, or a lot of averaging, is needed." />
+
+<PolicyNudge darts={false} task={{ on: "startValue", prompt: "Train until Dot's expected score from the start $J$ is **at least 0.5**.", atLeast: 0.5 }} />
+
+<Exercise kind="number" prompt="At one square the logits are $(1, 0, 0, 0)$ for up, right, down, left. What is $\pi(\text{up})$? (3 decimals)" answer={0.475} tolerance={0.001} hint="$\pi(\text{up}) = e^1/(e^1 + 3e^0)$." explain="$e/(e+3) = 2.718/5.718 \approx 0.475$." />
+
+<Exercise kind="number" prompt="Same square. Dot went up, the return was $G = 2$ (no baseline, $t = 0$), and $\alpha = 0.5$. By how much does the up-logit grow? (3 decimals)" answer={0.525} tolerance={0.002} hint="The change is $\alpha \cdot G \cdot (1 - \pi(\text{up}))$." explain="$0.5 \times 2 \times (1 - 0.4754) \approx 0.525$. The other three logits each drop by $0.5 \cdot 2 \cdot 0.1749 \approx 0.175$." />
+
+<PolicyNudge task={{ on: "varianceRatio", prompt: "Before training, press **Throw 80 darts**. Is the baseline cloud **at least 3× tighter**?", atLeast: 3 }} />
+
+</Try>

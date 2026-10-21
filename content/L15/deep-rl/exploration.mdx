@@ -1,0 +1,99 @@
+---
+id: exploration
+title: "Exploration & Curiosity"
+level: L15
+topic: deep-rl
+summary: "When the only reward is a treasure far away, random wandering takes forever. Give Dot a reward for new places, or for being surprised, and race three explorers through a dark maze. Then switch on a noisy TV and watch curiosity get hooked."
+prerequisites: [bandits]
+next: [multi-agent-rl, alignment-safety]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Deepak Pathak, Pulkit Agrawal, Alexei A. Efros, Trevor Darrell, Curiosity-driven Exploration by Self-supervised Prediction, ICML 2017 (https://arxiv.org/abs/1705.05363)"
+  - "Yuri Burda, Harri Edwards, Deepak Pathak, Amos Storkey, Trevor Darrell, Alexei A. Efros, Large-Scale Study of Curiosity-Driven Learning, ICLR 2019 (https://arxiv.org/abs/1808.04355)"
+  - "Yuri Burda, Harrison Edwards, Amos Storkey, Oleg Klimov, Exploration by Random Network Distillation, ICLR 2019 (https://arxiv.org/abs/1810.12894)"
+  - "Marc G. Bellemare et al., Unifying Count-Based Exploration and Intrinsic Motivation, NeurIPS 2016 (https://arxiv.org/abs/1606.01868)"
+  - "Alexander L. Strehl, Michael L. Littman, An analysis of model-based Interval Estimation for Markov Decision Processes, J. Computer and System Sciences 74 (2008)"
+  - "Jürgen Schmidhuber, A possibility for implementing curiosity and boredom in model-building neural controllers, SAB 1991"
+  - "Adrien Ecoffet et al., First return, then explore (Go-Explore), Nature 590 (2021) (https://arxiv.org/abs/2004.12919)"
+realWorld: "Novelty bonuses gave the first big scores on Montezuma's Revenge, an Atari game where random play almost never scores. The same ideas drive robots that learn by poking at objects, drug-design searches that reward novel molecules, and the test-generation tools (fuzzers) that hunt for code paths no one has run yet."
+---
+
+<Hook>
+
+<Dot pose="think" say="There's a treasure somewhere in this dark maze, but no hints. Do I wander at random, or do I go where I've never been?" />
+
+<CuriosityCoverage tvToggle={false} title="Press Play: three Dots, one maze" />
+
+Press **Play**. Three Dots explore the same maze at the same time. The map lights up where the chosen Dot has been. The chart is the race: how much of the maze each one has seen. The **random** Dot keeps tripping back over its own footsteps.
+
+</Hook>
+
+<Play>
+
+Switch between **🎲 random**, **👣 count bonus** and **🔮 curiosity**. The count Dot gets a small treat for each step onto a square, a smaller treat the more it has been there. The curious Dot gets a treat when it is **surprised**: when what it sees next is not what it predicted.
+
+<CuriosityCoverage kind="count" tvToggle={false} title="Who lights up the maze first?" />
+
+</Play>
+
+<See>
+
+**Analogy.** A child in a new house opens every door once, then gets bored of the ones she knows. Boredom pushes her on to new rooms. **Where it breaks:** put a TV with random static in a corner. Every moment is new and unpredictable, so the "surprise" never wears off.
+
+Switch **📺 noisy TV on**. Each time a Dot stands on the TV it sees a random picture.
+
+<CuriosityCoverage tv title="Break it: the noisy TV" />
+
+The curious Dot finds the TV and stays, bumping into the corner to keep watching. Its forward model can never learn to predict random static, so the surprise reward never fades. The count Dot counts *places*, not pictures, so the TV is just another square to it.
+
+<Depth level="student">
+
+Both explorers learn by Q-learning on a mixed reward <M t="r = r^{\text{ext}} + \beta\, r^{\text{int}}" />:
+
+<M display t="\begin{aligned} r^{\text{count}} &= 1/\sqrt{N(s')} \\ r^{\text{curious}} &= 1 - \hat p\big(o' \mid s, a\big), \quad \hat p = \frac{n(s,a,o')}{n(s,a)+1} \end{aligned}" />
+
+<M t="N(s')" /> counts visits to the square; <M t="\hat p" /> is a learned forward model (how often this move led to this sight before). For a predictable move the surprise after <M t="k" /> tries is <M t="1/(k+1)" />. On a TV with 16 random channels it stays near <M t="1 - 1/16" />. Both agents start with every untried move valued at <M t="\beta/(1-\gamma)" />, the most bonus there could ever be, so an unknown door always looks worth trying.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Why bonuses.** In bandits, optimism (UCB) gives near-optimal regret. In MDPs, ε-greedy dithering can need time exponential in the horizon (a chain where only consistent "right" moves reach the reward). Count bonuses of order <M t="1/\sqrt{N(s,a)}" /> with optimistic values give PAC-MDP guarantees in tabular settings (MBIE-EB, Strehl & Littman 2008; R-MAX). Bellemare et al. (2016) extended counts to huge state spaces with **pseudo-counts** from a density model.
+
+**Curiosity.** Schmidhuber (1991) rewarded prediction error or, better, *learning progress*. Pathak et al.'s **ICM** learns an inverse model to get features that only encode what the agent can affect, then rewards the forward model's error in that feature space; this ignores much irrelevant noise (leaves moving in the wind). It does not fix the **noisy-TV problem** when the agent itself controls the noise: Burda et al. (2019) showed agents parking at a TV whose channel they switch. **RND** rewards the error of predicting a fixed random network's output of the next observation: a deterministic target, so the error falls with familiarity and ignores stochastic transitions, but it can still be fooled. Here the TV picture is part of the observation; the count agent is immune only because it counts positions, and the same agent counting raw observations would be hooked too.
+
+**Open problems.** Intrinsic rewards are non-stationary, so the learner chases a moving reward; "detachment" and "derailment" (forgetting promising frontiers) motivated Go-Explore, which archives states and returns to them before exploring. No method explores well in all domains, and the right notion of novelty depends on the representation.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Exploration bonuses.** Learn from extrinsic reward plus a bonus for the unknown:
+
+<LinkedFormula
+  tex="\begin{aligned} r &= [[treasure: r^{\text{ext}}]] + \beta\, [[bonus: r^{\text{int}}]] \\ [[bonus: r^{\text{int}}]] &= 1/\sqrt{[[visits: N(s')]]} \quad \text{(count)} \\ \text{or } [[bonus: r^{\text{int}}]] &= 1 - \hat p(o'\mid s,a) \quad \text{(surprise)} \end{aligned}"
+  links={{ treasure: { c: 3, label: "the treasure's reward" }, bonus: { c: 2, label: "intrinsic bonus" }, visits: { c: 5, label: "N — visits (the lit squares)" } }}
+/>
+
+<CuriosityCoverage tv title="Hover a symbol to see its part" />
+
+Today, RND-style novelty and episodic memory bonuses (Never Give Up, Agent57) are common in hard-exploration games; large language-model agents use related novelty and diversity rewards.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="The noisy TV is on. Which Dot will spend the most time standing on it?" choices={["🎲 random", "👣 count bonus", "🔮 curiosity", "All the same"]} answer={2} hint="Whose treat depends on being surprised by what it sees?" explain="Random static can never be predicted, so the curious Dot's surprise bonus stays near 1 there forever. The count Dot's bonus at that square shrinks with every visit." />
+
+<CuriosityCoverage kind="count" tvToggle={false} task={{ on: "coverage", prompt: "Show the **count-bonus** Dot and run until it has seen **at least 95%** of the maze.", atLeast: 0.95 }} />
+
+<Exercise kind="number" prompt="The count bonus is $1/\sqrt{N}$. What bonus does a square give on Dot's 4th visit ($N = 4$)?" answer={0.5} tolerance={0.001} hint="$\sqrt{4} = 2$." explain="$1/\sqrt 4 = 0.5$. The 100th visit gives only $0.1$." />
+
+<Exercise kind="number" prompt="A move has always led to the same square, 4 times so far. With $\hat p = n/(n+1)$, how surprised is Dot when it happens a 5th time?" answer={0.2} tolerance={0.001} hint="$\hat p = 4/5$; surprise $= 1 - \hat p$." explain="$1 - 4/5 = 0.2$. Predictable things get boring fast; random static stays near $1 - 1/16 \approx 0.94$." />
+
+<CuriosityCoverage tv kind="curiosity" task={{ on: "tvShare", prompt: "Watch the **curious** Dot with the TV on until it spends **at least 25%** of its time at the TV.", atLeast: 0.25 }} />
+
+</Try>

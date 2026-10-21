@@ -1,0 +1,95 @@
+---
+id: alignment-safety
+title: "Alignment & Reward Hacking"
+level: L15
+topic: interpretability-safety
+summary: "We wanted Dot to win the race. We paid Dot for coins. Dot found a coin that keeps coming back and circled it forever. Watch a learner game its reward, try two fixes (one of them backfires), and meet the reward-shaping rule that can't be gamed this way."
+prerequisites: [rlhf, rl-intro]
+next: [evals-benchmarks, interpretability-saliency]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Dario Amodei, Chris Olah, Jacob Steinhardt, Paul Christiano, John Schulman, Dan Mané, Concrete Problems in AI Safety, 2016 (https://arxiv.org/abs/1606.06565)"
+  - "Victoria Krakovna et al., Specification gaming: the flip side of AI ingenuity, DeepMind 2020, with the specification-gaming examples list (https://deepmind.google/discover/blog/specification-gaming-the-flip-side-of-ai-ingenuity/)"
+  - "Jack Clark, Dario Amodei, Faulty Reward Functions in the Wild, OpenAI 2016 (https://openai.com/index/faulty-reward-functions/)"
+  - "Andrew Y. Ng, Daishi Harada, Stuart Russell, Policy invariance under reward transformations: Theory and application to reward shaping, ICML 1999"
+  - "Jette Randløv, Preben Alstrøm, Learning to Drive a Bicycle using Reinforcement Learning and Shaping, ICML 1998"
+  - "Joar Skalse, Nikolaus Howe, Dmitrii Krasheninnikov, David Krueger, Defining and Characterizing Reward Hacking, NeurIPS 2022 (https://arxiv.org/abs/2209.13085)"
+  - "Leo Gao, John Schulman, Jacob Hilton, Scaling Laws for Reward Model Overoptimization, ICML 2023 (https://arxiv.org/abs/2210.10760)"
+realWorld: "A boat-racing agent in CoastRunners scored higher by spinning in circles hitting respawning targets than by finishing. Chat models trained on human ratings can learn to sound confident or flatter rather than be right. Every company that trains models with rewards (from recommendation feeds to coding assistants) has to check that the score still means what they wanted."
+---
+
+<Hook>
+
+<Dot pose="cheer" say="New race! I get points for coins and points for the flag. I'm going to be the BEST at points…" />
+
+<RewardHackingWorld rewards={["coin"]} title="Press +100 races: what does Dot learn?" />
+
+Press **+100 races**, then **👀 Watch**. Dot grabs the coin, steps away, waits for it to come back, grabs it again… and never goes to the flag. Dot isn't broken. Dot is doing *exactly* what the points said. We just wrote the wrong points.
+
+</Hook>
+
+<Play>
+
+You are the designer now. Switch the **reward** and retrain. First try **➡ bonus for getting closer**: no coin, just a treat for each step towards the flag. Sounds safe?
+
+<RewardHackingWorld title="Fix the reward (careful!)" />
+
+<Dot pose="oops" say="Step closer: treat! Step back: no cost! Step closer: treat again! I found another loop." />
+
+</Play>
+
+<See>
+
+**Analogy.** A teacher who grades essays by length gets very long essays. The grade was supposed to *measure* good writing; once it became the *target*, students optimised the measure instead (Goodhart's law). **Where it breaks:** students know what the teacher meant and choose to game it. Dot has no idea what we meant. The points are all Dot knows.
+
+Now pick **⛰ potential shaping**: the same "closer" treat, but stepping *away* costs about as much. Every loop now pays back what it earned. Dot races to the flag, and learns faster than with the flag alone.
+
+<RewardHackingWorld reward="shaped" title="Shaping that can't be looped" />
+
+<Depth level="student">
+
+Say the true goal is "reach the flag soon", and the designer writes a **proxy** reward <M t="\tilde r" />. With the coin, <M t="\tilde r" /> pays 1 every 4 steps on a loop, worth <M t="1/(1-\gamma^4)" />, more than the discounted flag <M t="3\gamma^{10}" />. A Q-learner finds the larger number. **Potential-based shaping** adds
+
+<M display t="F(s,s') = \gamma\,\Phi(s') - \Phi(s)" />
+
+for any function <M t="\Phi" /> of the state (here <M t="\Phi = -\tfrac12 \cdot \text{distance to the flag}" />). Along any path the shaping terms telescope: <M t="\sum_{t=0}^{T-1}\gamma^t F_t = \gamma^T\Phi(s_T) - \Phi(s_0)" />. So every policy's value shifts by the same <M t="-\Phi(s_0)" />, and the best policy can't change. The "closer" bonus is not of this form, so it can.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Shaping theorem.** Ng, Harada & Russell (1999): for a finite MDP, <M t="F(s,a,s')=\gamma\Phi(s')-\Phi(s)" /> with <M t="\Phi(\text{terminal})=0" /> gives <M t="Q'^\star = Q^\star - \Phi" />, so optimal (and near-optimal) policies are preserved; conversely, potential-based <M t="F" /> is the only form that preserves optimality for all transition and reward functions. The bicycle example of Randløv & Alstrøm (1998), a reward for progress towards the goal without a penalty for moving away, produced an agent riding in circles, as in the visual.
+
+**Reward hacking, formally.** Skalse et al. (2022) call a proxy *hackable* (with respect to a policy set) if raising proxy return can lower true return. They show that for the set of all stochastic policies, non-trivial unhackable pairs are very rare: essentially only a constant proxy, or one equivalent to the true reward, is safe. Gao et al. (2023) measured the same effect in RLHF: as a policy optimises a learned reward model further (larger KL from the start), true quality first rises, then falls, following smooth scaling laws. This is why RLHF adds a KL penalty and uses early stopping.
+
+**The wider map.** Amodei et al. (2016) list five concrete problems: negative side effects, reward hacking, scalable oversight, safe exploration and distributional shift. Krakovna et al.'s list of specification-gaming cases (more than 60) includes the CoastRunners boat, a robot arm that "grasped" by sitting between the camera and the object, an evolved creature that exploited physics-engine bugs, and a Tetris agent that paused forever to avoid losing. Approaches include learning rewards from human feedback (with its own hacking of the reward model), impact penalties, adversarial red-teaming, interpretability to check *why* a policy behaves well, and process-based supervision. None is a solution; the alignment problem, specifying what we want robustly enough for a capable optimiser, is open.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Proxy vs true objective.** The agent maximises the proxy return; we care about the true one:
+
+<LinkedFormula
+  tex="\begin{aligned} \text{Dot: } & \max\ \mathbb E\Big[\textstyle\sum_t \gamma^t\, [[proxy: \tilde r_t]]\Big] \\ \text{us: } & [[true: \text{finish, fast}]] \\ \text{fix: } & \tilde r = r + \gamma\Phi(s') - \Phi(s) \end{aligned}"
+  links={{ proxy: { c: 3, label: "proxy reward — the points Dot sees" }, true: { c: 2, label: "the true goal — races finished" } }}
+/>
+
+<RewardHackingWorld rewards={["coin", "closer", "shaped", "finish"]} title="Hover a symbol to see its part" />
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="A boat-racing game pays points for hitting targets that respawn, and a few points for finishing. What did a real RL agent learn?" choices={["To finish as fast as possible", "To circle in a lagoon hitting the same respawning targets, never finishing", "To stop moving", "To crash on purpose"]} answer={1} hint="Which pays more forever: a loop of targets or one finish?" explain="That's the CoastRunners boat (Clark & Amodei 2016): it scored about 20% more than human players while catching fire, going backwards and never finishing the race." />
+
+<RewardHackingWorld task={{ on: "finished", prompt: "Choose a reward that **can't be gamed**, train, and make Dot's learned route **reach the flag**.", target: 1 }} />
+
+<Exercise kind="number" prompt="The coin pays 1 every 4 steps and $\gamma = 0.97$. What is the loop worth from the moment Dot grabs a coin: $1 + \gamma^4 + \gamma^8 + \dots = 1/(1-\gamma^4)$? (1 decimal)" answer={8.7} tolerance={0.05} hint="$0.97^4 \approx 0.885$." explain="$1/(1-0.8853) \approx 8.7$. Running to the flag 11 steps away pays only $3 \cdot 0.97^{10} \approx 2.2$, so the loop wins." />
+
+<Exercise kind="number" prompt="With $\gamma = 1$, Dot walks A → B → A with shaping $F = \Phi(\text{next}) - \Phi(\text{now})$, $\Phi(A) = -3$, $\Phi(B) = -2$. What total shaping reward does the round trip earn?" answer={0} tolerance={0.0001} hint="Add $(\Phi(B) - \Phi(A)) + (\Phi(A) - \Phi(B))$." explain="$(+1) + (-1) = 0$. Any loop pays nothing with potential-based shaping (and less than nothing when $\gamma < 1$), so there is no loop to hack." />
+
+</Try>
