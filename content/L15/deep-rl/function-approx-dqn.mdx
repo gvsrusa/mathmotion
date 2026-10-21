@@ -1,0 +1,101 @@
+---
+id: function-approx-dqn
+title: "Function Approximation & DQN"
+level: L15
+topic: deep-rl
+summary: "A Q-table can't list every position and speed of a rolling ball. Swap the table for a small neural network, give it a memory to replay, and watch Dot learn to balance live, then break it on purpose."
+prerequisites: [q-learning, mlp]
+next: [policy-gradients, exploration]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Volodymyr Mnih et al., Human-level control through deep reinforcement learning, Nature 518, 529–533 (2015) (https://www.nature.com/articles/nature14236)"
+  - "Volodymyr Mnih et al., Playing Atari with Deep Reinforcement Learning, NeurIPS Deep Learning Workshop 2013 (https://arxiv.org/abs/1312.5602)"
+  - "Long-Ji Lin, Self-improving reactive agents based on reinforcement learning, planning and teaching, Machine Learning 8, 293–321 (1992)"
+  - "John N. Tsitsiklis, Benjamin Van Roy, An analysis of temporal-difference learning with function approximation, IEEE Trans. Automatic Control 42(5), 1997"
+  - "Hado van Hasselt, Arthur Guez, David Silver, Deep Reinforcement Learning with Double Q-learning, AAAI 2016 (https://arxiv.org/abs/1509.06461)"
+  - "Hado van Hasselt et al., Deep Reinforcement Learning and the Deadly Triad, 2018 (https://arxiv.org/abs/1812.02648)"
+  - "Richard S. Sutton, Andrew G. Barto, Reinforcement Learning: An Introduction, 2nd ed., ch. 9–11 (http://incompleteideas.net/book/the-book-2nd.html)"
+realWorld: "DQN was the first program to learn dozens of Atari games from raw pixels with one set of settings. Its two tricks, replaying memories and learning against a slowly-updated copy of itself, are still inside today's deep-RL agents, from game players to robot controllers trained in simulation."
+---
+
+<Hook>
+
+<Dot pose="think" say="A ball can sit at any spot on my beam, rolling at any speed. That's infinitely many situations. My old Q-table had one box per situation. Now what?" />
+
+<ReplayBufferDQN title="Press Play: a tiny brain learns to balance" />
+
+Press **Play**. At first Dot tilts at random and the ball rolls off fast. Every moment goes into a **memory** (the blue dots). A small **neural network** studies random handfuls of memories and paints a map of safe (orange) and doomed (blue) situations. Within a few hundred games the ball stays on.
+
+</Hook>
+
+<Play>
+
+The map's sideways axis is **where** the ball is, the up axis is **how fast** it rolls. The big orange dot is the ball right now. The little arrows are what the network would do there.
+
+<ReplayBufferDQN speed={20} title="Watch the safe band grow" />
+
+<Dot pose="point" say="Look at the orange band: it slants. A ball near the right edge is safe only if it's already rolling left. The network worked that out by itself." />
+
+</Play>
+
+<See>
+
+**Analogy.** A Q-table is a notebook with one page per situation. A network is a **rule of thumb**: learn about one ball position and you also learn about the positions next to it. **Where it breaks:** change your rule of thumb for one situation and you may quietly change it for others you never meant to. That's both the power and the danger.
+
+Now **break it**. Switch **target network off** and press Play. Watch Q(centre).
+
+<ReplayBufferDQN target={false} speed={20} title="Break it: no target network" />
+
+The true value of any state here is between −1 and 0. Without a frozen target, the network's guesses for the next state move every time it learns. It chases its own tail, and the numbers run off to millions. Switch **replay off** instead: the network now learns only from the newest moment, which looks like the moment before, so its skill wobbles and is forgotten.
+
+<Depth level="student">
+
+Tabular Q-learning moves one entry towards the **TD target** <M t="y = r + \gamma \max_{a'} Q(s',a')" />. DQN replaces the table with a network <M t="Q_\theta(s,a)" /> and does gradient descent on
+
+<M display t="\begin{aligned} L(\theta) &= \mathbb{E}_{(s,a,r,s') \sim \mathcal{D}} \Big[\, \ell\big(y - Q_\theta(s,a)\big) \Big] \\ y &= r + \gamma \max_{a'} Q_{\theta^-}(s',a') \end{aligned}" />
+
+where <M t="\mathcal D" /> is the replay memory, <M t="\theta^-" /> is a copy of the weights refreshed every few hundred updates, and <M t="\ell" /> is the Huber loss (squared for small errors, linear for big ones). The gradient flows only through <M t="Q_\theta(s,a)" />; the target is treated as a constant. Here the network is 2 → 24 → 24 → 3 with ReLU and Adam; it sees the position and the speed.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Why naive Q-learning with a network can diverge.** Tabular Q-learning converges because the Bellman optimality operator <M t="\mathcal T" /> is a <M t="\gamma" />-contraction in sup norm. With function approximation the update is <M t="\Pi \mathcal T" />, where <M t="\Pi" /> projects onto the representable functions in a data-weighted norm. <M t="\Pi" /> is not a sup-norm non-expansion, so <M t="\Pi\mathcal T" /> need not contract. Even linear TD(0) diverges off-policy (Baird's counterexample; Tsitsiklis & Van Roy 1997 prove convergence only on-policy with linear features). Bootstrapping, function approximation and off-policy data together form Sutton's **deadly triad**.
+
+**The two stabilisers.** (1) *Experience replay* (Lin 1992): sampling uniformly from a buffer of the last <M t="N" /> transitions breaks the strong temporal correlation of consecutive states, reuses data, and averages the behaviour distribution over many past policies. (2) A *target network* <M t="\theta^-" /> turns each phase between copies into a supervised regression with a fixed target, which damps the feedback loop. Mnih et al. (2015) also clipped rewards to <M t="[-1,1]" />, stacked four frames, and used ε annealed from 1 to 0.1. Neither trick restores a convergence guarantee; van Hasselt et al. (2018) measured how often "soft divergence" still happens.
+
+**Known biases and fixes.** The max in the target is an upward-biased estimate of the max of expectations (it overestimates under noise); **Double DQN** picks the action with <M t="\theta" /> and scores it with <M t="\theta^-" />. Further fixes include prioritised replay, dueling heads, distributional RL (C51, QR-DQN), n-step returns and noisy nets; Rainbow (Hessel et al. 2018) combines six of them. One detail matters for this visual: games here are cut at 200 steps. That cut is a time limit, not a failure, so the code keeps bootstrapping through it (Pardo et al. 2018); only falling off is terminal. Today, value-based deep RL is used mainly for discrete actions; continuous control uses actor-critic methods (DDPG, TD3, SAC) whose critics reuse both tricks.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Deep Q-learning.** Learn a network <M t="Q_\theta" /> by regressing it, on replayed memories, towards a target computed with a frozen copy <M t="\theta^-" />:
+
+<LinkedFormula
+  tex="\begin{aligned} [[td: \delta]] &= r + \gamma \max_{a'} [[target: Q_{\theta^-}(s',a')]] - [[q: Q_\theta(s,a)]] \\ \theta &\leftarrow \theta + \alpha\, \mathrm{clip}([[td: \delta]], -1, 1)\, \nabla_\theta [[q: Q_\theta(s,a)]] \\ (s,a,r,s') &\sim [[buffer: \mathcal D]] \end{aligned}"
+  links={{ td: { c: 4, label: "δ — TD error (its average is the loss)" }, target: { c: 2, label: "the frozen target network" }, q: { c: 5, label: "Q_θ — the network's guess (the map)" }, buffer: { c: 1, label: "𝒟 — the replay memory (blue dots)" } }}
+/>
+
+<ReplayBufferDQN toggles={false} title="Hover a symbol to see its part" />
+
+What's used today: DQN-style agents (often Rainbow variants) for discrete actions, and replay plus target networks inside SAC and TD3 for continuous control.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="You switch the target network off and press Play. What will happen to Q(centre)?" choices={["It settles near −1", "It stays between −1 and 0, just learns slower", "It climbs far outside the possible range", "It becomes exactly 0"]} answer={2} hint="The target moves every time the network learns. What happens when you chase something that runs away from you?" explain="Each update raises the guess for the next state too, so the target rises, so the guess rises again. In the visual Q(centre) runs into the thousands and beyond, although real values lie in [−1, 0]." />
+
+<ReplayBufferDQN speed={30} task={{ on: "balanced", prompt: "Train until Dot balances **at least 150 steps** on average over 10 games.", atLeast: 150 }} />
+
+<Exercise kind="number" prompt="Dot gets reward $r = 0$, $\gamma = 0.97$, and the target network says $Q(s', \cdot) = (-0.2, -0.1, -0.4)$ for the three moves. What is the TD target $y$? (3 decimals)" answer={-0.097} tolerance={0.0005} hint="$y = r + \gamma \max_{a'} Q(s', a')$. The max of the three is $-0.1$." explain="$y = 0 + 0.97 \times (-0.1) = -0.097$." />
+
+<Exercise kind="number" prompt="How many weights and biases does the 2 → 24 → 24 → 3 network have?" answer={747} hint="Each layer has (inputs × outputs) weights plus one bias per output." explain="$(2\cdot24+24) + (24\cdot24+24) + (24\cdot3+3) = 72 + 600 + 75 = 747$. A table chopping position and speed into 100 slices each would need $100 \cdot 100 \cdot 3 = 30{,}000$ entries, and it couldn't generalise between them." />
+
+<ReplayBufferDQN replay={false} speed={30} task={{ on: "episodes", prompt: "Break it the gentle way: with **replay off**, play **100 games** and compare the curve with the one above.", atLeast: 100 }} />
+
+</Try>

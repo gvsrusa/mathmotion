@@ -1,0 +1,101 @@
+---
+id: actor-critic-ppo
+title: "Actor-Critic & PPO"
+level: L15
+topic: deep-rl
+summary: "An actor tries things, a critic says how much better than usual each try was, and PPO lets the actor learn a lot from every batch without leaping off a cliff. Drag the ratio, train two throwers, and watch the one without a trust band fall off the table."
+prerequisites: [policy-gradients]
+next: [model-based-mcts, multi-agent-rl]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "John Schulman, Filip Wolski, Prafulla Dhariwal, Alec Radford, Oleg Klimov, Proximal Policy Optimization Algorithms, 2017 (https://arxiv.org/abs/1707.06347)"
+  - "John Schulman, Sergey Levine, Philipp Moritz, Michael Jordan, Pieter Abbeel, Trust Region Policy Optimization, ICML 2015 (https://arxiv.org/abs/1502.05477)"
+  - "John Schulman, Philipp Moritz, Sergey Levine, Michael Jordan, Pieter Abbeel, High-Dimensional Continuous Control Using Generalized Advantage Estimation, ICLR 2016 (https://arxiv.org/abs/1506.02438)"
+  - "Vijay R. Konda, John N. Tsitsiklis, Actor-Critic Algorithms, NeurIPS 1999 (https://papers.nips.cc/paper/1786-actor-critic-algorithms)"
+  - "Sham Kakade, John Langford, Approximately Optimal Approximate Reinforcement Learning, ICML 2002"
+  - "Logan Engstrom et al., Implementation Matters in Deep Policy Gradients: A Case Study on PPO and TRPO, ICLR 2020 (https://arxiv.org/abs/2005.12729)"
+  - "OpenAI Spinning Up: Proximal Policy Optimization (https://spinningup.openai.com/en/latest/algorithms/ppo.html)"
+realWorld: "PPO trained OpenAI Five to play Dota 2, teaches simulated robots to walk, and was the reinforcement-learning step in the first instruction-following chat models (InstructGPT). It is the default first choice in most RL libraries because it is simple and hard to break."
+---
+
+<Hook>
+
+<Dot pose="point" say="I throw a ball at a target. Too soft and it falls short; too hard and it flies off the end of the table. I have a coach who tells me which throws were better than usual." />
+
+<PPOClipPlot mode="train" title="Press 🎾 1 round a few times" />
+
+Dot's throws spread like a hill (the orange bell). Each round Dot throws 16 balls. Green bars were **better than usual**, pink bars **worse**. Dot shifts towards the green ones, but only **a little each round**. The pink dashed thrower is Dot's twin with no limit. Watch it.
+
+</Hook>
+
+<Play>
+
+Slide **epochs** up: each batch of throws gets studied more times. Press Play. Orange (PPO) creeps forward safely. The pink twin, with no clipping, often overshoots off the table, or flies backwards, and then has nothing to learn from.
+
+<PPOClipPlot mode="train" epochs={20} title="More study per batch: who survives?" />
+
+<Dot pose="oops" say="My twin learned too much from one handful of throws. It stopped trying the throws it was guessing about, so it never found out it was wrong." />
+
+</Play>
+
+<See>
+
+**Analogy.** The *actor* is a player, the *critic* a coach who knows the usual score. "That throw was 0.3 better than usual" is far more useful than "you scored 0.6". PPO is a coach who also says: "change your style by at most 20% per practice." **Where it breaks:** the 20% limit is per throw, not a real guarantee about the whole style; with enough study the policy can still creep past it.
+
+Here is the rule for one throw. Drag the ratio <M t="r" />: how much more (or less) likely the new style makes that throw.
+
+<PPOClipPlot mode="objective" title="The clipped objective, one throw at a time" />
+
+With a good throw (<M t="A>0" />), raising <M t="r" /> pays until <M t="1+\varepsilon" />, then the line goes **flat**: no more push. Set <M t="A" /> negative: now it is lowering <M t="r" /> that stops paying below <M t="1-\varepsilon" />. Past the band the gradient is switched off.
+
+<Depth level="student">
+
+**Actor-critic.** The critic learns <M t="V_\phi(s)" />; the actor uses the advantage <M t="\hat A_t = G_t - V_\phi(s_t)" />, or the one-step version <M t="\delta_t = r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s_t)" />. GAE blends these: <M t="\hat A_t = \sum_k (\gamma\lambda)^k \delta_{t+k}" />.
+
+**PPO-clip.** Collect a batch with <M t="\pi_{\text{old}}" />, then take several epochs of gradient ascent on
+
+<M display t="\begin{aligned} L^{\text{CLIP}}(\theta) = \hat{\mathbb E}_t\Big[\min\big(&r_t(\theta)\hat A_t, \\ &\mathrm{clip}(r_t(\theta), 1-\varepsilon, 1+\varepsilon)\hat A_t\big)\Big] \end{aligned}" />
+
+with <M t="r_t = \pi_\theta(a_t\mid s_t)/\pi_{\text{old}}(a_t\mid s_t)" />. At <M t="\theta=\theta_{\text{old}}" /> its gradient equals the policy gradient. The full loss adds a critic regression term and an entropy bonus. In the throwing game there is one state, so the critic is a running average of rewards.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Why a trust region.** The performance-difference lemma (Kakade & Langford 2002) gives <M t="J(\pi') - J(\pi) = \frac{1}{1-\gamma}\mathbb E_{s\sim d^{\pi'}, a\sim\pi'}[A^\pi(s,a)]" />. The surrogate replaces <M t="d^{\pi'}" /> by <M t="d^{\pi}" />, which is accurate only while <M t="\pi'" /> stays close to <M t="\pi" />; TRPO bounds the error by a term in <M t="\max_s D_{\mathrm{KL}}(\pi\|\pi')" /> and solves a KL-constrained step with conjugate gradients. PPO replaces the constraint with the clip, a first-order heuristic: <M t="L^{\text{CLIP}}" /> is a pessimistic (lower) bound on the importance-weighted surrogate <M t="r\hat A" /> that removes the incentive to move <M t="r" /> beyond <M t="[1-\varepsilon, 1+\varepsilon]" />. It does not bound the ratio itself; ratios and KL do drift past the band over many epochs, which is why many implementations also stop early on a KL threshold.
+
+**What the twin shows.** Without the clip, maximising <M t="\frac1n\sum_i r_i \hat A_i" /> on a fixed batch is unbounded: pushing <M t="\mu" /> away from negative-advantage samples sends their <M t="r_i\to 0" /> and lets the positive ones grow without limit. The importance-sampling estimate's variance explodes as the policies separate, and the step leaves the region where the batch says anything. Once the policy is far off, new batches carry no signal, a model of performance collapse.
+
+**Practice.** Engstrom et al. (2020) found much of PPO's edge over TRPO comes from "code-level" choices: advantage normalisation (used here), value clipping, reward scaling, learning-rate annealing, orthogonal init. PPO's guarantees are weak; monotonic-improvement theorems hold only for exact advantages and small steps. Open questions: off-policy reuse beyond a few epochs, and why clipping beats a KL penalty empirically. In RLHF for language models, a per-token KL penalty to the reference model is added to the reward, and newer methods (DPO, GRPO) remove the learned critic or the RL loop altogether.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**PPO with a critic.** Advantages from the critic, a clipped ratio for the actor:
+
+<LinkedFormula
+  tex="\begin{aligned} [[adv: \hat A]] &= R - V_\phi \\ L(\theta) &= \hat{\mathbb E}\Big[\min\big([[ratio: r]]\,[[adv: \hat A]],\ [[clip: \mathrm{clip}_{\varepsilon}(r)]]\,[[adv: \hat A]]\big)\Big] \\ [[ratio: r]] &= [[policy: \pi_\theta(a)]] \,/\, \pi_{\text{old}}(a) \end{aligned}"
+  links={{ adv: { c: 2, label: "Â — advantage (green and pink bars)" }, ratio: { c: 1, label: "r — new/old probability ratio" }, clip: { c: 5, label: "the clip and its trust band" }, policy: { c: 4, label: "π_θ — the throwing bell" } }}
+/>
+
+<PPOClipPlot title="Hover a symbol to see its part" />
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Set epochs to 30 and press Play many times. Which thrower is more likely to end up in trouble?" choices={["PPO (orange)", "The no-clip twin (pink)", "Both the same", "Neither, more epochs is always better"]} answer={1} hint="Which one is allowed to keep pushing after the ratio has left the band?" explain="The twin keeps squeezing the same 16 throws, overshoots, and can land where every throw scores the same and no gradient is left. PPO's clip switches the push off." />
+
+<PPOClipPlot mode="objective" task={{ on: "objective", prompt: "Set the advantage to $A = -1$ and drag the ratio to $r = 0.5$. The clipped objective should read $-0.8$.", target: -0.8, tolerance: 0.01 }} />
+
+<Exercise kind="number" prompt="One throw has advantage $A = 2$, ratio $r = 1.5$ and $\varepsilon = 0.2$. What is $\min(rA,\ \mathrm{clip}(r)A)$?" answer={2.4} tolerance={0.001} hint="$\mathrm{clip}(1.5, 0.8, 1.2) = 1.2$." explain="$\min(3,\ 1.2\cdot 2) = 2.4$, and the gradient with respect to $r$ is 0 here." />
+
+<Exercise kind="number" prompt="The critic says $V(s) = 2.5$ and $V(s') = 2$. Dot gets $r = 1$ and $\gamma = 0.9$. What is the one-step advantage $\delta = r + \gamma V(s') - V(s)$?" answer={0.3} tolerance={0.001} hint="$1 + 0.9 \cdot 2 - 2.5$." explain="$1 + 1.8 - 2.5 = 0.3$: a bit better than the critic expected, so the actor makes that move slightly more likely." />
+
+<PPOClipPlot mode="train" task={{ on: "J", prompt: "Train PPO until Dot's expected reward is **at least 0.6**.", atLeast: 0.6 }} />
+
+</Try>

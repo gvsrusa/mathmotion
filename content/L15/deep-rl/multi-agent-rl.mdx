@@ -1,0 +1,98 @@
+---
+id: multi-agent-rl
+title: "Multi-Agent RL & Self-Play"
+level: L15
+topic: deep-rl
+summary: "When your opponent learns too, the target keeps moving. Dot plays rock–paper–scissors against her own clone: they chase each other round and round, yet their average play settles on the unbeatable mix. Then meet a learner that settles for real, and a game where nothing settles."
+prerequisites: [game-theory, policy-gradients]
+next: [alignment-safety, model-based-mcts]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "George W. Brown, Iterative solution of games by fictitious play, in Activity Analysis of Production and Allocation (1951)"
+  - "Julia Robinson, An iterative method of solving a game, Annals of Mathematics 54 (1951)"
+  - "Lloyd S. Shapley, Some topics in two-person games, Advances in Game Theory, Annals of Mathematics Studies 52 (1964)"
+  - "Constantinos Daskalakis, Ioannis Panageas, Last-Iterate Convergence: Zero-Sum Games and Constrained Min-Max Optimization, ITCS 2019 (https://arxiv.org/abs/1807.04252)"
+  - "James P. Bailey, Georgios Piliouras, Multiplicative Weights Update in Zero-Sum Games, EC 2018 (https://arxiv.org/abs/1806.05425)"
+  - "Marc Lanctot et al., A Unified Game-Theoretic Approach to Multiagent Reinforcement Learning (PSRO), NeurIPS 2017 (https://arxiv.org/abs/1711.00832)"
+  - "David Silver et al., Mastering the game of Go without human knowledge, Nature 550 (2017) (https://www.nature.com/articles/nature24270)"
+  - "Oriol Vinyals et al., Grandmaster level in StarCraft II using multi-agent reinforcement learning, Nature 575 (2019) (https://www.nature.com/articles/s41586-019-1724-z)"
+realWorld: "AlphaGo Zero became the strongest Go player by playing only against itself. AlphaStar trained a whole league of StarCraft agents against each other so none could be cheaply exploited. The same maths decides how bidding bots in ad auctions, traffic-signal controllers and poker programs settle down, or don't."
+---
+
+<Hook>
+
+<Dot pose="cheer" say="Rock–paper–scissors against my clone! Whenever I find a trick, my clone learns the counter-trick. And then I learn the counter to that…" />
+
+<SelfPlayArena title="Press Play: Dot (orange) vs her clone (blue)" />
+
+The triangle holds every way to play: each corner is "always rock", "always paper" or "always scissors", and the middle is "a third each". Orange and blue are Dot's and the clone's current habits. Press **Play**: they swirl around each other and never stop.
+
+</Hook>
+
+<Play>
+
+Drag Dot's starting point anywhere in the triangle and Play again. The **rings** are each player's **average** play so far. The swirl never ends, but the green ring drifts to the ★ in the middle.
+
+<SelfPlayArena clone title="Pure self-play: the clone starts in the same spot" />
+
+<Dot pose="think" say="When we start in the same spot, my clone and I make exactly the same moves forever. That's self-play: one brain playing both sides." />
+
+</Play>
+
+<See>
+
+**Analogy.** Two kids in a playground copying and countering each other's favourite move. The favourites go round in circles, but if you tally all their games, they've used each move about equally. **Where it breaks:** the tally being fair doesn't mean today's play is fair. If you meet Dot today, you can still beat her.
+
+Pick the **optimistic** learner: it reacts to where the opponent is *heading*, not where it was. Now the current play itself spirals in. Then try **Rock wins double**: rock beats scissors for two points. Guess where the ★ moves.
+
+<SelfPlayArena games={["rps", "rock2", "shapley"]} learners={["pg", "optimistic", "fictitious"]} learner="optimistic" title="Three learners, three games" />
+
+Last, **break it**: **Shapley's game** with **fictitious play**. It isn't a pure win-lose game, and the players chase each other in longer and longer loops. Even the average never settles.
+
+<Depth level="student">
+
+Mixed strategies <M t="x, y" /> live in the simplex; the row player gets <M t="x^\top A y" />. Each softmax policy-gradient step is
+
+<M display t="\theta_i \leftarrow \theta_i + \eta\, x_i\big((Ay)_i - x^\top A y\big)" />
+
+the same rule as in single-agent policy gradients, except that <M t="y" /> is learning too. **Exploitability** (NashConv) is the total any player could gain by switching to a best response, <M t="\max_i (Ay)_i - x^\top A y + \max_j (B^\top x)_j - x^\top B y" />. It is 0 exactly at a Nash equilibrium. For a skew-symmetric zero-sum game with <M t="A_{PR}=a,\ A_{RS}=b,\ A_{SP}=c" />, the equilibrium is <M t="(c, b, a)/(a+b+c)" /> in (rock, paper, scissors) order.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**No-regret and averages.** In a two-player zero-sum game, if both players run a no-regret algorithm (Hedge, online gradient ascent), the time-averaged strategies form an <M t="\varepsilon" />-Nash equilibrium with <M t="\varepsilon = O(\text{avg regret}) = O(1/\sqrt T)" />. The last iterate need not converge: continuous replicator dynamics conserve a KL divergence to the interior equilibrium and cycle, and discrete multiplicative weights moves outward towards the boundary (Bailey & Piliouras 2018), as the orange trail shows. **Optimistic** hedge, <M t="\theta \mathrel{+}= \eta(2u_t - u_{t-1})" />, converges in the last iterate for zero-sum games with a unique equilibrium (Daskalakis & Panageas 2019); extragradient methods do the same.
+
+**Fictitious play** best-responds to the empirical average. Robinson (1951) proved its averages converge in zero-sum games (at a rate that can be slow). Shapley (1964) gave a 3×3 general-sum game where play cycles through six action profiles with geometrically growing run lengths, so the averages never converge. In general-sum games, no-regret dynamics converge only to *coarse correlated* equilibria, and computing a Nash equilibrium is PPAD-complete.
+
+**From matrices to deep MARL.** Each agent's environment is non-stationary because the others learn, which breaks the Markov assumptions behind single-agent convergence results. Practical systems therefore train against **populations**: fictitious self-play, PSRO (a meta-solver over a growing set of policies), and AlphaStar's league with exploiters. Self-play suits symmetric zero-sum games (Go, chess). In cooperative and mixed games, centralised-critic methods (MADDPG, QMIX, MAPPO) and opponent shaping (LOLA) are active research areas.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Self-play with policy gradients.** Both players climb their own payoff while the other moves:
+
+<LinkedFormula
+  tex="\begin{aligned} [[dot: x]] &\leftarrow \mathrm{softmax}\big(\theta_x + \eta\, \nabla_{\theta_x} x^\top A [[clone: y]]\big) \\ [[avg: \bar x_T]] &= \tfrac1T \textstyle\sum_t x_t \ \longrightarrow\ [[nash: x^\star]] \quad \text{(zero-sum)} \\ [[exploit: \mathrm{NashConv}]] &= 0 \iff \text{Nash} \end{aligned}"
+  links={{ dot: { c: 5, label: "x — Dot's current mix" }, clone: { c: 1, label: "y — the clone's mix" }, avg: { c: 2, label: "x̄ — Dot's average (green ring)" }, nash: { c: 3, label: "x* — the equilibrium (★)" }, exploit: { c: 4, label: "exploitability (pink curve)" } }}
+/>
+
+<SelfPlayArena title="Hover a symbol to see its part" />
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="In 'Rock wins double', rock beats scissors for 2 points (everything else is worth 1). At the equilibrium, which move is played most?" choices={["Rock: it got stronger", "Paper: it beats the stronger rock", "Scissors", "All three equally"]} answer={1} hint="Use $(c, b, a)/(a+b+c)$ with $a = 1$ (paper beats rock), $b = 2$ (rock beats scissors), $c = 1$ (scissors beats paper)." explain="The equilibrium is $(1, 2, 1)/4$: 25% rock, 50% paper, 25% scissors. Making rock stronger makes rock's counter more popular." />
+
+<SelfPlayArena games={["rps", "rock2"]} learners={["pg", "optimistic", "fictitious"]} task={{ on: "exploit", prompt: "Find a learner whose **current** play (not just the average) ends up exploitable by **at most 0.1**. Run to the end.", atMost: 0.1 }} />
+
+<Exercise kind="number" prompt="Dot plays 50% rock, 50% paper, never scissors. The clone picks the best counter. What is the clone's expected score per game? (win = 1, loss = −1, tie = 0)" answer={0.5} tolerance={0.001} hint="Try each pure counter: rock scores $0.5\cdot0 + 0.5\cdot(-1)$, paper $0.5\cdot1 + 0.5\cdot0$, scissors $0.5\cdot(-1) + 0.5\cdot1$." explain="Paper scores $0.5$, rock $-0.5$, scissors $0$. So Dot's mix is exploitable by $0.5$ per game." />
+
+<SelfPlayArena games={["shapley"]} learners={["fictitious"]} learner="fictitious" game="shapley" task={{ on: "round", prompt: "Shapley's game with fictitious play: run **all 1500 rounds** and watch the average (green) keep wandering.", atLeast: 1500 }} />
+
+</Try>
