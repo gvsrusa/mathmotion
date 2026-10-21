@@ -94,7 +94,7 @@ Halfway through the decay, <M t="\cos(\pi/2) = 0" />, so the rate is exactly mid
 
 <Exercise kind="number" prompt="Cosine decay from $\eta_{\max} = 0.1$ to $\eta_{\min} = 0$ over $T = 100$ steps, no warmup. What is $\eta$ at step $t = 50$?" answer={0.05} tolerance={0.0001} hint="$\eta_t = \tfrac{0.1}{2}(1 + \cos(\pi t/T))$." explain="$\cos(\pi/2) = 0$, so $\eta_{50} = 0.05$." />
 
-<Exercise kind="number" prompt="Linear warmup to a peak of $0.002$ over 100 steps. What is the learning rate on the 25th step?" answer={0.0005} tolerance={0.000001} hint="It rises in equal steps from $0.002/100$ to $0.002$." explain="$0.002 \times 25/100 = 0.0005$." />
+<Exercise kind="number" prompt="Linear warmup to a peak of $0.002$ over 100 steps. What is the learning rate on the 25th step?" answer={0.0005} tolerance={0.000001} hint="It rises in equal steps from $0.002/100$ to $0.002$." explain="$0.002 \times 25/100 = 0.0005$." figure={{ alt: "Learning rate against steps: a straight ramp from 0 at step 0 up to the peak 0.002 at step 100, with step 25 marked by a dashed line", x: [-0.7, 8], y: [-0.75, 2.7], shapes: [{ seg: [[0, 0], [8, 0]], color: 3 }, { seg: [[0, 0], [5, 2]], color: 5 }, { seg: [[5, 2], [7.8, 2]], color: 5 }, { seg: [[1.25, 0], [1.25, 0.5]], color: 1, dashed: true }, { pt: [1.25, 0.5], color: 1 }, { seg: [[5, 0], [5, 2]], color: 3, dashed: true }, { text: "0", at: [0, -0.4] }, { text: "25", at: [1.25, -0.4] }, { text: "100", at: [5, -0.4] }, { text: "steps", at: [7.1, -0.4] }, { text: "0.002", at: [5, 2.35] }] }} />
 
 <ScheduleLab schedule="constant" warmup={0} bowls={false} task={{ prompt: "This run explodes. Change the schedule and the warmup until the **final loss is below 0.002**.", on: "final", atMost: 0.002 }} title="Rescue the run" />
 

@@ -100,7 +100,7 @@ Row <M t="i" /> of <M t="A" /> is word <M t="i" />'s attention over all words; e
 
 <AttentionMatrix query={31} layer={0} head={0} task={{ prompt: "Find a head where the second **bilo**'s **i** (query 31) listens most to the **l** at position 2.", on: "argmax", target: 2 }} />
 
-<Exercise kind="number" prompt="Query $q = (1, 2)$, keys $k_1 = (1, 0)$ and $k_2 = (0, 1)$, with $d_k = 2$. What softmax weight goes to $k_2$? (2 decimals)" answer={0.67} tolerance={0.01} hint="Scores are $1/\sqrt2$ and $2/\sqrt2$. The weight on $k_2$ is $1/(1 + e^{-(2-1)/\sqrt2})$." explain="Scores $0.707$ and $1.414$. $w_2 = 1/(1 + e^{-0.707}) = 1/(1 + 0.493) \approx 0.67$." />
+<Exercise kind="number" prompt="Query $q = (1, 2)$, keys $k_1 = (1, 0)$ and $k_2 = (0, 1)$, with $d_k = 2$. What softmax weight goes to $k_2$? (2 decimals)" answer={0.67} tolerance={0.01} hint="Scores are $1/\sqrt2$ and $2/\sqrt2$. The weight on $k_2$ is $1/(1 + e^{-(2-1)/\sqrt2})$." explain="Scores $0.707$ and $1.414$. $w_2 = 1/(1 + e^{-0.707}) = 1/(1 + 0.493) \approx 0.67$." figure={{ alt: "Arrows from the origin: the query q = (1, 2) and the two keys k1 = (1, 0) and k2 = (0, 1)", x: [-0.5, 2.6], y: [-0.5, 2.7], axes: true, shapes: [{ seg: [[0, 0], [1, 2]], arrow: true, color: 1, label: "q" }, { seg: [[0, 0], [1, 0]], arrow: true, color: 2, label: "k1" }, { seg: [[0, 0], [0, 1]], arrow: true, color: 2, label: "k2" }] }} />
 
 <Exercise kind="number" prompt="A causal head reads $T = 10$ tokens. How many attention weights are not masked out (including each token attending to itself)?" answer={55} tolerance={0} hint="Row $i$ sees tokens $1 \dots i$." explain="$1 + 2 + \dots + 10 = 10 \cdot 11 / 2 = 55$ of the $100$ entries." />
 

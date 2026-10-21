@@ -98,7 +98,7 @@ So the gradient loses its components along "shift everything" and "scale everyth
 
 <Exercise kind="choice" prompt="Predict: BatchNorm with a batch of **one** example. What does it output?" choices={["The input unchanged", "Exactly 0 for every neuron (before γ and β)", "Random noise", "The input doubled"]} answer={1} hint="Each value is compared with the average of itself." explain="With one value, $\mu = x$ and $x - \mu = 0$. Every neuron outputs $\beta$, whatever the input was." />
 
-<Exercise kind="number" prompt="BatchNorm on one neuron with batch values 2, 4, 6, 8 (ignore $\epsilon$). What is $\hat x$ for the value 8?" answer={1.342} tolerance={0.002} hint="Mean 5; variance $(9 + 1 + 1 + 9)/4 = 5$." explain="$\hat x = (8 - 5)/\sqrt5 \approx 1.342$." />
+<Exercise kind="number" prompt="BatchNorm on one neuron with batch values 2, 4, 6, 8 (ignore $\epsilon$). What is $\hat x$ for the value 8?" answer={1.342} tolerance={0.002} hint="Mean 5; variance $(9 + 1 + 1 + 9)/4 = 5$." explain="$\hat x = (8 - 5)/\sqrt5 \approx 1.342$." figure={{ alt: "A number line with the four batch values 2, 4, 6 and 8 marked as dots", x: [-0.5, 10], y: [-1, 1.5], axes: true, shapes: [{ pt: [2, 0], color: 2 }, { pt: [4, 0], color: 2 }, { pt: [6, 0], color: 2 }, { pt: [8, 0], color: 2 }] }} />
 
 <Exercise kind="number" prompt="LayerNorm on one example with neuron values (1, 2, 3) (ignore $\epsilon$). What is $\hat x$ for the value 3?" answer={1.225} tolerance={0.002} hint="Mean 2; variance $(1 + 0 + 1)/3 = 2/3$." explain="$\hat x = 1/\sqrt{2/3} = \sqrt{1.5} \approx 1.225$." />
 

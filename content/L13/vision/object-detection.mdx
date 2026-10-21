@@ -94,7 +94,7 @@ NMS is a cleanup rule, not learning. It runs after the network has made its gues
 
 <IoUNMSLab mode="iou" modes={["iou"]} task={{ on: "iou", prompt: "Drag the boxes until **IoU ≥ 0.7**.", atLeast: 0.7 }} />
 
-<Exercise kind="number" prompt="Box A has corners $(0,0)$ and $(4,3)$. Box B has corners $(2,1)$ and $(6,4)$. What is their IoU?" answer={0.2} tolerance={0.001} hint="The overlap is 2 wide and 2 tall. Each box has area 12." explain="$|A\cap B| = 2\times 2 = 4$ and $|A\cup B| = 12 + 12 - 4 = 20$, so IoU $= 4/20 = 0.2$. Not a hit at the usual 0.5 threshold." />
+<Exercise kind="number" prompt="Box A has corners $(0,0)$ and $(4,3)$. Box B has corners $(2,1)$ and $(6,4)$. What is their IoU?" answer={0.2} tolerance={0.001} hint="The overlap is 2 wide and 2 tall. Each box has area 12." explain="$|A\cap B| = 2\times 2 = 4$ and $|A\cup B| = 12 + 12 - 4 = 20$, so IoU $= 4/20 = 0.2$. Not a hit at the usual 0.5 threshold." figure={{ alt: "Two boxes on a grid: box A from (0, 0) to (4, 3) and box B from (2, 1) to (6, 4), partly overlapping", x: [-0.5, 6.6], y: [-0.5, 4.5], axes: true, shapes: [{ poly: [[0, 0], [4, 0], [4, 3], [0, 3]], color: 5, fill: true }, { poly: [[2, 1], [6, 1], [6, 4], [2, 4]], color: 1, fill: true }, { text: "A", at: [0.5, 2.5], color: 5 }, { text: "B", at: [5.5, 3.5], color: 1 }] }} />
 
 <IoUNMSLab mode="nms" modes={["nms"]} seed={4} task={{ on: "falsePositives", prompt: "Run NMS and finish with **zero false alarms** (try the min score, or class-agnostic NMS).", atMost: 0 }} />
 

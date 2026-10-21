@@ -96,7 +96,7 @@ Today, plain ViTs and their descendants (DeiT, Swin, EVA, DINOv2, SigLIP) are th
 
 <PatchTokenizer patch={8} task={{ on: "accuracy", prompt: "Train the tiny ViT until it names **at least 80%** of new pictures correctly.", atLeast: 0.8 }} />
 
-<Exercise kind="number" prompt="ViT-B/16 reads a 224×224 colour image with 16×16 patches. How many numbers are in one flattened patch?" answer={768} tolerance={0} hint="$16 \times 16$ pixels, 3 colours each." explain="$16 \cdot 16 \cdot 3 = 768$, which happens to equal ViT-B's width $D$." />
+<Exercise kind="number" prompt="ViT-B/16 reads a 224×224 colour image with 16×16 patches. How many numbers are in one flattened patch?" answer={768} tolerance={0} hint="$16 \times 16$ pixels, 3 colours each." explain="$16 \cdot 16 \cdot 3 = 768$, which happens to equal ViT-B's width $D$." figure={{ alt: "One image patch, 16 by 16 pixels, drawn as three stacked colour layers R, G and B", x: [-0.9, 3.8], y: [-0.8, 3.7], shapes: [{ poly: [[0.9, 0.9], [3.4, 0.9], [3.4, 3.4], [0.9, 3.4]], color: 1, fill: true }, { poly: [[0.45, 0.45], [2.95, 0.45], [2.95, 2.95], [0.45, 2.95]], color: 2, fill: true }, { poly: [[0, 0], [2.5, 0], [2.5, 2.5], [0, 2.5]], color: 4, fill: true }, { text: "R", at: [0.35, 2.15], color: 4 }, { text: "G", at: [1.8, 2.72], color: 2 }, { text: "B", at: [2.2, 3.17], color: 1 }, { text: "16", at: [1.25, -0.4] }, { text: "16", at: [-0.45, 1.25] }] }} />
 
 <Exercise kind="number" prompt="Same 224×224 image, but patch size 14. How many tokens enter the transformer, counting [CLS]?" answer={257} tolerance={0} hint="$N = (224/14)^2$, then add one." explain="$224/14 = 16$, so $N = 256$ patches, plus [CLS] makes 257." />
 
