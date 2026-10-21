@@ -104,7 +104,7 @@ Ask the live model yourself (recordings play when it's off). Try the swapped-lab
 
 <Try>
 
-<Exercise kind="choice" prompt="You show a model: **cat → kitten**, **dog → puppy**, then **cow →**. What will it most likely write?" choices={["moo", "calf", "milk", "cat"]} answer={1} hint="What game do the two cards play?" explain="Both cards map an animal to its baby, so the most likely continuation of the pattern is 'calf'." />
+<Exercise kind="choice" prompt="You show a model: **cat → kitten**, **dog → puppy**, then **cow →**. What will it most likely write?" choices={["moo", "calf", "milk", "cat"]} answer={1} hint="What game do the two cards play?" explain="Both cards map an animal to its baby, so the most likely continuation of the pattern is 'calf'." figure={{ alt: "Three cards: cat → kitten, dog → puppy, and cow → with a question mark", x: [0, 10], y: [0, 6.5], shapes: [{ poly: [[1.5, 4.5], [8.5, 4.5], [8.5, 6], [1.5, 6]], fill: true, color: 1 }, { text: "cat  →  kitten", at: [5, 5.25] }, { poly: [[1.5, 2.5], [8.5, 2.5], [8.5, 4], [1.5, 4]], fill: true, color: 1 }, { text: "dog  →  puppy", at: [5, 3.25] }, { poly: [[1.5, 0.5], [8.5, 0.5], [8.5, 2], [1.5, 2]], fill: true, color: 5 }, { text: "cow  →  ?", at: [5, 1.25] }] }} />
 
 <FewShotShift game="language" games={["capital", "language", "food"]} task={{ prompt: "Make the model at least **90%** sure the answer is **Japanese**.", on: "target", atLeast: 90 }} />
 

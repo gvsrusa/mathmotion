@@ -97,7 +97,7 @@ Today, LLaVA-style projectors over a CLIP or SigLIP encoder are the most common 
 
 <ImageIntoTokens task={{ on: "accuracy", prompt: "Train until it answers **at least 85%** of held-out questions correctly (average of the four).", atLeast: 0.85 }} />
 
-<Exercise kind="number" prompt="LLaVA-1.5 feeds a 336×336 image to a ViT with 14×14 patches. How many visual tokens is that?" answer={576} tolerance={0} hint="$(336/14)^2$." explain="$336/14 = 24$, so $24^2 = 576$ tokens, before the question even starts." />
+<Exercise kind="number" prompt="LLaVA-1.5 feeds a 336×336 image to a ViT with 14×14 patches. How many visual tokens is that?" answer={576} tolerance={0} hint="$(336/14)^2$." explain="$336/14 = 24$, so $24^2 = 576$ tokens, before the question even starts." figure={{ alt: "A square picture 336 pixels on each side, with one small 14 by 14 patch in its corner shaded", x: [-1.3, 7.4], y: [-1, 6.9], shapes: [{ poly: [[0, 0], [6, 0], [6, 6], [0, 6]], color: 1 }, { poly: [[0, 5.75], [0.25, 5.75], [0.25, 6], [0, 6]], fill: true, color: 1 }, { text: "336", at: [3, -0.5] }, { text: "336", at: [-0.75, 3] }, { seg: [[2.3, 6.45], [0.4, 6.05]], arrow: true, color: 1 }, { text: "one 14 × 14 patch", at: [4.6, 6.45] }] }} />
 
 <Exercise kind="number" prompt="A model has a 4,096-token context. With 576 tokens per image and no room left for words, how many whole images fit?" answer={7} tolerance={0} hint="$4096 / 576 \approx 7.1$." explain="Only 7 whole images. That's why long videos and big screenshots need token compression." />
 

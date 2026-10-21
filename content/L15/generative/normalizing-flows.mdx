@@ -109,7 +109,7 @@ Training pushes the warped density toward the target <M t="p" /> by shrinking th
 
 <Try>
 
-<Exercise kind="choice" prompt="A flow stretches a pinch of dough to **3 times** its area. What happens to the density there?" choices={["It triples", "It stays the same", "It drops to a third", "It becomes zero"]} answer={2} hint="The same amount of dough now covers more ground." explain="Mass is conserved, so density × area stays fixed: $q = N(z)/|\det J| = N(z)/3$." />
+<Exercise kind="choice" prompt="A flow stretches a pinch of dough to **3 times** its area. What happens to the density there?" choices={["It triples", "It stays the same", "It drops to a third", "It becomes zero"]} answer={2} hint="The same amount of dough now covers more ground." explain="Mass is conserved, so density × area stays fixed: $q = N(z)/|\det J| = N(z)/3$." figure={{ alt: "A square of dough with area 1 is stretched by the flow into a rectangle with area 3", x: [-0.5, 6.5], y: [-0.9, 1.8], shapes: [{ poly: [[0, 0], [1, 0], [1, 1], [0, 1]], fill: true, color: 1 }, { text: "area 1", at: [0.5, -0.45], color: 1 }, { seg: [[1.3, 0.5], [2.7, 0.5]], arrow: true }, { text: "flow", at: [2, 0.9] }, { poly: [[3, 0], [6, 0], [6, 1], [3, 1]], fill: true, color: 5 }, { text: "area 3", at: [4.5, -0.45], color: 5 }] }} />
 
 <FlowWarp target="ring" targets={["ring", "moons"]} task={{ prompt: "Press Play and train until the mismatch $\\mathrm{KL}(q\\|p)$ drops below 0.25 nats.", on: "kl", atMost: 0.25 }} />
 

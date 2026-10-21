@@ -89,7 +89,7 @@ With <M t="k" /> dials, the whole table is described by <M t="k\,(m + n)" /> num
 
 <RatingsMatrixFill task={{ on: "youRated", prompt: "Rate **at least 3 snacks** in the You row and read your top pick.", atLeast: 3 }} />
 
-<Exercise kind="number" prompt="Average rating $\mu = 3$, a person's taste vector $u = (1, 0.5)$ and a snack's vector $v = (0.8, -0.4)$. What rating does the model predict?" answer={3.6} tolerance={0.001} hint="$\mu + u_1 v_1 + u_2 v_2$." explain="$3 + 1\times 0.8 + 0.5 \times (-0.4) = 3 + 0.8 - 0.2 = 3.6$." />
+<Exercise kind="number" prompt="Average rating $\mu = 3$, a person's taste vector $u = (1, 0.5)$ and a snack's vector $v = (0.8, -0.4)$. What rating does the model predict?" answer={3.6} tolerance={0.001} hint="$\mu + u_1 v_1 + u_2 v_2$." explain="$3 + 1\times 0.8 + 0.5 \times (-0.4) = 3 + 0.8 - 0.2 = 3.6$." figure={{ alt: "Two arrows: the person's taste u = (1, 0.5) and the snack's vector v = (0.8, −0.4)", x: [-0.4, 1.5], y: [-0.65, 0.8], axes: true, shapes: [{ seg: [[0, 0], [1, 0.5]], arrow: true, color: 1, label: "u" }, { seg: [[0, 0], [0.8, -0.4]], arrow: true, color: 2, label: "v" }, { text: "μ = 3", at: [-0.2, 0.68] }] }} />
 
 <RatingsMatrixFill map={false} task={{ on: "testRmse", prompt: "Train until the error on **hidden** ratings drops below **0.8** stars.", atMost: 0.8 }} />
 

@@ -90,7 +90,7 @@ Plain REINFORCE is mostly a teaching tool today. Its idea lives on in actor-crit
 
 <PolicyNudge darts={false} task={{ on: "startValue", prompt: "Train until Dot's expected score from the start $J$ is **at least 0.5**.", atLeast: 0.5 }} />
 
-<Exercise kind="number" prompt="At one square the logits are $(1, 0, 0, 0)$ for up, right, down, left. What is $\pi(\text{up})$? (3 decimals)" answer={0.475} tolerance={0.001} hint="$\pi(\text{up}) = e^1/(e^1 + 3e^0)$." explain="$e/(e+3) = 2.718/5.718 \approx 0.475$." />
+<Exercise kind="number" prompt="At one square the logits are $(1, 0, 0, 0)$ for up, right, down, left. What is $\pi(\text{up})$? (3 decimals)" answer={0.475} tolerance={0.001} hint="$\pi(\text{up}) = e^1/(e^1 + 3e^0)$." explain="$e/(e+3) = 2.718/5.718 \approx 0.475$." figure={{ alt: "One square with four arrows, up, right, down and left, labelled with the logits 1, 0, 0 and 0", x: [-2.5, 2.5], y: [-2.2, 2.2], shapes: [{ poly: [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]], color: 5 }, { seg: [[0, 0.6], [0, 1.5]], arrow: true, color: 5 }, { text: "up: 1", at: [0, 1.85] }, { seg: [[0.6, 0], [1.5, 0]], arrow: true, color: 5 }, { text: "0", at: [1.8, 0] }, { seg: [[0, -0.6], [0, -1.5]], arrow: true, color: 5 }, { text: "0", at: [0, -1.85] }, { seg: [[-0.6, 0], [-1.5, 0]], arrow: true, color: 5 }, { text: "0", at: [-1.8, 0] }] }} />
 
 <Exercise kind="number" prompt="Same square. Dot went up, the return was $G = 2$ (no baseline, $t = 0$), and $\alpha = 0.5$. By how much does the up-logit grow? (3 decimals)" answer={0.525} tolerance={0.002} hint="The change is $\alpha \cdot G \cdot (1 - \pi(\text{up}))$." explain="$0.5 \times 2 \times (1 - 0.4754) \approx 0.525$. The other three logits each drop by $0.5 \cdot 2 \cdot 0.1749 \approx 0.175$." />
 
