@@ -1,0 +1,101 @@
+---
+id: data-augmentation
+title: "Data Augmentation"
+level: L12
+topic: training
+summary: "Six pictures of a triangle are not enough to learn 'triangle'. Six pictures shown slightly shifted, tilted and dimmed every time are much better. Free extra data, as long as each change keeps the right answer."
+prerequisites: [train-test-split]
+next: [hyperparameter-search, dropout]
+tags: [ai]
+depth: [intuition, student, rigorous]
+sources:
+  - "P. Simard, D. Steinkraus & J. Platt, Best Practices for Convolutional Neural Networks Applied to Visual Document Analysis, ICDAR 2003 (https://doi.org/10.1109/ICDAR.2003.1227801)"
+  - "A. Krizhevsky, I. Sutskever & G. Hinton, ImageNet Classification with Deep Convolutional Neural Networks, NeurIPS 2012 (https://papers.nips.cc/paper/4824)"
+  - "C. Bishop, Training with Noise is Equivalent to Tikhonov Regularization, Neural Computation 7 (1995) 108–116 (https://doi.org/10.1162/neco.1995.7.1.108)"
+  - "O. Chapelle, J. Weston, L. Bottou & V. Vapnik, Vicinal Risk Minimization, NeurIPS 2000 (https://papers.nips.cc/paper/1876)"
+  - "S. Chen, E. Dobriban & J. Lee, A Group-Theoretic Framework for Data Augmentation, JMLR 21 (2020) (https://arxiv.org/abs/1907.10905)"
+  - "E. D. Cubuk, B. Zoph, J. Shlens & Q. V. Le, RandAugment: Practical automated data augmentation with a reduced search space, CVPR Workshops 2020 (https://arxiv.org/abs/1909.13719)"
+  - "H. Zhang, M. Cisse, Y. Dauphin & D. Lopez-Paz, mixup: Beyond Empirical Risk Minimization, ICLR 2018 (https://arxiv.org/abs/1710.09412)"
+realWorld: "Every image model you use was trained on randomly cropped, flipped and colour-jittered photos. Speech models hear their training audio sped up, slowed down and mixed with noise. Self-driving cars learn from camera frames with simulated rain and glare."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Two small networks learn rings, squares and triangles from the same 18 pictures. One sees them exactly as they are. The orange one sees each picture shifted a few pixels, differently every time. Watch the test scores." />
+
+<AugmentGrid set="shapes" ops={["shift"]} autoplay title="Same pictures, new angles" />
+
+Both learn the 18 pictures perfectly. But the test pictures wander around the frame, and the plain net gets about **4 in 10** of them right. The shifted-practice net gets about **7 in 10**.
+
+</Hook>
+
+<Play>
+
+Switch augmentations on and off and retrain. Which ones help? Which do nothing?
+
+<AugmentGrid set="shapes" ops={[]} title="Pick your edits" />
+
+<Dot pose="oops" say="Break it: switch to the arrows and turn on 'mirror flip'. A flipped left arrow is a right arrow, but its label still says 'left'. The network is told the same picture means two things, and drops to a coin toss." />
+
+<AugmentGrid set="arrows" ops={["shift", "flip"]} title="When an edit changes the answer" />
+
+</Play>
+
+<See>
+
+A teacher shows you **flashcards**. If every card shows the same cat photo, you might learn "this photo" instead of "cat". So the teacher shows it nearer, further, tilted, darker. You learn what stays the same: the cat. Augmentation does this automatically, with fresh random edits on every pass.
+
+<Dot pose="think" say="Where the analogy breaks: the network does not know which edits are safe. Turn a 6 upside down and it becomes a 9; flip a 'b' and you get a 'd'. You have to choose edits that keep the right answer, and that takes knowledge about the task." />
+
+<Depth level="student">
+
+Ordinary training minimizes the average loss on the training examples. Augmented training also averages over a family <M t="\mathcal T" /> of random transformations:
+
+<M display t="\min_\theta\;\frac1n\sum_{i=1}^n\;\mathbb E_{T\sim\mathcal T}\;\ell\big(f_\theta(T x_i),\,y_i\big)" />
+
+Every epoch draws a new <M t="T" /> for every picture, so the network sees many versions of each one. The edits must be **label-preserving**: <M t="y(Tx) = y(x)" />. Shifting a shape keeps its name. Mirroring an arrow does not.
+
+Small random noise is a special case. Expanding <M t="\ell(f(x+\varepsilon))" /> to second order with <M t="\varepsilon \sim \mathcal N(0,\sigma^2 I)" /> gives roughly <M t="\ell(f(x)) + \tfrac{\sigma^2}{2}\,\mathrm{tr}\,\nabla_x^2\,\ell" />: a penalty on how sharply the loss changes with the input (Bishop 1995).
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Vicinal risk.** Empirical risk minimization puts a point mass at each <M t="x_i" />. Augmentation replaces each point mass with a *vicinity distribution*, the law of <M t="(Tx_i, y_i)" />. This is vicinal risk minimization (Chapelle et al. 2000). Gaussian vicinities give noise injection. Mixup takes vicinities on the segments between pairs, <M t="(\lambda x_i + (1-\lambda)x_j,\ \lambda y_i + (1-\lambda)y_j)" />, which also mixes labels.
+
+**Invariance and variance reduction.** Suppose the transformations form a group <M t="G" /> and the data distribution is invariant: <M t="(gx, y) \overset{d}{=} (x, y)" /> for every <M t="g \in G" />. Chen, Dobriban & Lee (2020) show that the augmented loss is the *orbit average* <M t="\bar\ell(\theta; x, y) = \mathbb E_g\,\ell(\theta; gx, y)" />, which is a conditional expectation of the original loss. By Rao–Blackwell its variance is never larger, so the augmented empirical risk is a lower-variance estimate of the same population risk. Under the usual regularity conditions it is asymptotically more efficient, with strict gains when the loss is not already invariant. If the distribution is *not* invariant (flipping arrows), the orbit average targets the wrong population. Then the bias can outweigh the variance reduction, as the arrows demo shows.
+
+**Augment or build it in?** An architecture can be *equivariant* by construction: convolutions are translation-equivariant, and group-equivariant CNNs (Cohen & Welling 2016) handle rotations and reflections. The network in this visual is a plain MLP on 144 pixels, with no notion that pixel (3, 4) is next to pixel (3, 5). So it can only learn shift invariance from augmentation, and the effect is large. CNNs still gain from augmentation, because real invariances (pose, lighting, occlusion) are not exact group actions.
+
+**Practice.** On ImageNet the standard recipe is random-resized crops and horizontal flips. Stronger policies include AutoAugment and RandAugment (random operations at a shared magnitude), Cutout, Mixup and CutMix. Speech uses SpecAugment (masking time and frequency bands); text uses back-translation and token dropout. Contrastive self-supervised learning (SimCLR) is built entirely on augmentation: two random views of the same image should map to nearby embeddings. Test-time augmentation averages predictions over several edits.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Data augmentation**: train on randomly transformed copies, keeping the label.
+
+<LinkedFormula
+  tex="\min_\theta\;\frac1n\sum_{i}\;\mathbb E_{[[T: T\sim\mathcal T]]}\;\ell\big([[aug: f_\theta(T x_i)]],\,y_i\big), \qquad y([[T: T]]x) = y(x)"
+  links={{ T: { c: 2, label: "T — a random edit (the toggles)" }, aug: { c: 5, label: "f(Tx) — the network on the edited picture (orange tiles and curve)" } }}
+/>
+
+<AugmentGrid set="shapes" ops={["shift", "rotate"]} picker={false} title="Hover a symbol to see its part" />
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: you are training a digit reader. Is 'turn the picture upside down' a safe augmentation?" choices={["Yes, always", "No: it turns 6 into 9 and back", "Only for even digits", "Yes, if you also blur it"]} answer={1} hint="Does the right answer stay the same?" explain="An upside-down 6 looks like a 9, so the edit changes the label for some digits. Small tilts (a few degrees) are safe; a half turn is not." />
+
+<Exercise kind="number" prompt="Three classes with 6 pictures each, trained for 300 epochs, with a fresh random edit of every picture in every epoch. How many edited pictures does the network see in total?" answer={5400} tolerance={0} hint="Pictures per epoch × epochs." explain="$18 \times 300 = 5400$ pictures, all made from the same 18." />
+
+<Exercise kind="number" prompt="A shift moves a picture by a whole number of pixels from −3 to 3, separately left–right and up–down. How many different shifts are there?" answer={49} tolerance={0} hint="7 choices each way." explain="$7 \times 7 = 49$, including no shift at all. Add a mirror flip and you get 98 versions of each picture." />
+
+<AugmentGrid set="shapes" ops={[]} task={{ prompt: "Choose augmentations and train until the augmented net beats the plain one by at least **15 points** on the test pictures.", on: "delta", atLeast: 15 }} title="Beat the plain net" />
+
+<AugmentGrid set="arrows" ops={["shift", "flip"]} picker={false} task={{ prompt: "This arrow classifier is stuck near 50%. Fix the augmentations so it reaches at least **90%** test accuracy.", on: "augAcc", atLeast: 0.9 }} title="Fix the arrows" />
+
+</Try>

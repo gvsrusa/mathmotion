@@ -1,0 +1,110 @@
+---
+id: loss-landscape-geometry
+title: "Sharp & Flat Minima"
+level: L12
+topic: training
+summary: "Two valleys can be equally deep. A marble in a narrow crack and a marble in a wide bowl both sit at the bottom, until the floor shifts a little. Wide valleys survive new data, and big noisy training steps cannot stay in narrow ones."
+prerequisites: [loss-surfaces]
+next: [data-augmentation, lr-schedules]
+tags: [ai]
+depth: [intuition, student, rigorous]
+sources:
+  - "S. Hochreiter & J. Schmidhuber, Flat Minima, Neural Computation 9 (1997) 1–42 (https://doi.org/10.1162/neco.1997.9.1.1)"
+  - "N. S. Keskar, D. Mudigere, J. Nocedal, M. Smelyanskiy & P. T. P. Tang, On Large-Batch Training for Deep Learning: Generalization Gap and Sharp Minima, ICLR 2017 (https://arxiv.org/abs/1609.04836)"
+  - "L. Dinh, R. Pascanu, S. Bengio & Y. Bengio, Sharp Minima Can Generalize For Deep Nets, ICML 2017 (https://arxiv.org/abs/1703.04933)"
+  - "Y. Jiang, B. Neyshabur, H. Mobahi, D. Krishnan & S. Bengio, Fantastic Generalization Measures and Where to Find Them, ICLR 2020 (https://arxiv.org/abs/1912.02178)"
+  - "J. Cohen, S. Kaur, Y. Li, J. Z. Kolter & A. Talwalkar, Gradient Descent on Neural Networks Typically Occurs at the Edge of Stability, ICLR 2021 (https://arxiv.org/abs/2103.00065)"
+  - "P. Foret, A. Kleiner, H. Mobahi & B. Neyshabur, Sharpness-Aware Minimization for Efficiently Improving Generalization, ICLR 2021 (https://arxiv.org/abs/2010.01412)"
+  - "Z. Zhu, J. Wu, B. Yu, L. Wu & J. Ma, The Anisotropic Noise in Stochastic Gradient Descent: Its Behavior of Escaping from Sharp Minima and Regularization Effects, ICML 2019 (https://arxiv.org/abs/1803.00195)"
+  - "S. Smith & Q. Le, A Bayesian Perspective on Generalization and Stochastic Gradient Descent, ICLR 2018 (https://arxiv.org/abs/1710.06451)"
+realWorld: "Google's SAM optimizer, which deliberately looks for flat valleys, improved the best published results on several image benchmarks. The batch size and learning rate you choose push training towards sharper or flatter places, which is one reason big-batch training needs retuning."
+---
+
+<Hook>
+
+<Dot pose="wave" say="The orange curve is a training loss with two valleys: a narrow crack on the left, a wide bowl on the right. Both bottoms are about as low. The marble is in the crack. Now look at the dashed blue curve: that is the test data." />
+
+<SharpFlatMinima title="Crack or bowl?" />
+
+The test curve is the training curve **shifted** a little, because new data never looks exactly like old data. In the crack, the shift leaves the marble high up a wall. Drag it into the bowl and compare the gap. Then press **Shake**.
+
+</Hook>
+
+<Play>
+
+Press **Drop 20 marbles** and watch them roll with real mini-batch SGD. Then turn the **step size η** up and drop them again.
+
+<SharpFlatMinima swarm lr={0.02} title="Where do marbles end up?" />
+
+<Dot pose="oops" say="Break it: set batch to 'all 40' and η to 0.005. The steps are tiny and noise-free, so every marble stays wherever it first fell, cracks included. Big, noisy steps are what kick marbles out of cracks." />
+
+</Play>
+
+<See>
+
+A marble in a **crack** and a marble in a **bowl**. During an earthquake the floor shifts a little. The crack's walls are steep, so a small shift leaves the marble high up a wall. The bowl barely notices. A flat minimum is a set of weights that still works when the data is a bit different.
+
+<Dot pose="think" say="Where the analogy breaks: a real network has millions of weights, so a valley can be sharp in some directions and flat in others. And 'sharp' depends on how you measure: you can rescale a network's weights so that the same function looks sharper, without changing a single prediction." />
+
+<LossLandscape surface="valleys" picker={false} curves={false} title="Two valleys in 3D" />
+
+<Depth level="student">
+
+Near a minimum <M t="w^*" /> a second-order Taylor expansion gives
+
+<M display t="L(w^* + \varepsilon) \approx L(w^*) + \tfrac12\,\varepsilon^\top H\,\varepsilon" />
+
+where <M t="H" /> is the Hessian. In one dimension that is <M t="\tfrac12 L''\varepsilon^2" />: the yellow parabola. **Sharpness** is how fast the loss rises when you move away, measured by the curvature <M t="L''" /> (or by <M t="\lambda_{\max}(H)" />), or by the worst rise within a radius <M t="\rho" />: the pink bar.
+
+If the test loss is the training loss shifted by <M t="\delta" />, the gap at the minimum is about <M t="\tfrac12 L''\delta^2" />: proportional to the curvature.
+
+Gradient descent with step <M t="\eta" /> on <M t="\tfrac12\lambda x^2" /> gives <M t="x \leftarrow (1-\eta\lambda)x" />. That only shrinks if <M t="\eta\lambda < 2" />. A valley with <M t="\lambda > 2/\eta" /> is too sharp to settle in: the marble overshoots and is thrown out.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**The model in the visual.** Each of 40 examples has loss <M t="\ell(w - s_i)" />, with <M t="s_i \sim \mathcal N(0, 0.06^2)" />, so the training loss is <M t="L(w) = \tfrac1{40}\sum_i \ell(w - s_i)" />. Mini-batch gradients are unbiased estimates of <M t="L'" />. Their variance near a minimum is about <M t="\ell''^2\,\mathrm{Var}(s)/B" />, so it is **largest in the sharp valley**. That is a real property of SGD: gradient noise lines up with the curvature (Zhu et al. 2019). The test set uses shifts <M t="s_i \sim \mathcal N(\delta, 0.06^2)" />.
+
+**Two mechanisms favour flatness.** (1) Linear stability: GD cannot stay where <M t="\lambda_{\max} > 2/\eta" />. In full-batch training of real networks, <M t="\lambda_{\max}" /> first rises to about <M t="2/\eta" /> and then hovers there, while the loss keeps falling non-monotonically: the "edge of stability" (Cohen et al. 2021). (2) Noise: SGD behaves roughly like a diffusion with temperature <M t="\propto \eta/B" /> (Smith & Le 2018). Its stationary distribution concentrates on wide basins, which have more volume. This is why the swarm, at <M t="\eta = 0.1, B = 1" />, ends up entirely in the bowl.
+
+**Does flatness cause generalization?** Hochreiter & Schmidhuber (1997) argued from minimum description length: a flat minimum needs fewer bits to specify. Keskar et al. (2017) linked the large-batch generalization gap to sharper minima. Dinh et al. (2017) showed that for ReLU networks the map <M t="(W_1, W_2) \mapsto (\alpha W_1, W_2/\alpha)" /> leaves the function unchanged but makes <M t="\lambda_{\max}" /> arbitrarily large. So raw Hessian sharpness cannot be the explanation by itself. Scale-aware measures avoid this, such as filter-normalized sharpness, or PAC-Bayes bounds that ask how much *noise* the weights tolerate. For a loss in <M t="[0,1]" />, a Gaussian posterior <M t="Q = \mathcal N(w, \sigma^2 I)" /> and prior <M t="P = \mathcal N(w_0, \sigma^2 I)" />, with probability at least <M t="1-\delta" /> over <M t="n" /> training examples (Maurer 2004, with Pinsker's inequality):
+
+<M display t="\mathbb E_{\varepsilon\sim\mathcal N(0,\sigma^2 I)}[L_{\text{test}}(w+\varepsilon)] \le \mathbb E_\varepsilon[L_{\text{train}}(w+\varepsilon)] + \sqrt{\frac{\frac{\|w-w_0\|^2}{2\sigma^2} + \ln\frac{2\sqrt n}{\delta}}{2n}}" />
+
+A flat minimum allows a large <M t="\sigma" /> with a small first term, which makes the bound tight. In a large study, sharpness-based measures were among the best predictors of generalization (Jiang et al. 2020). The causal story is still open.
+
+**SAM.** Sharpness-Aware Minimization solves <M t="\min_w \max_{\|\varepsilon\|\le\rho} L(w+\varepsilon)" />. To first order <M t="\varepsilon^* = \rho\,\nabla L/\|\nabla L\|" />, so each step costs two gradients: one to find the worst nearby point, one evaluated there. It improves test accuracy across many vision and language tasks.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Sharpness and the stability limit.** Near a minimum,
+
+<LinkedFormula
+  tex="[[L: L(w + \varepsilon)]] \approx L(w) + \tfrac12\,[[curv: L''(w)]]\;[[rho: \varepsilon^2]], \qquad \text{gradient descent can settle only if } [[eta: \eta]]\,[[curv: L''(w)]] < 2"
+  links={{ L: { c: 5, label: "L — training loss (orange curve, marble)" }, curv: { c: 3, label: "L″ — curvature (yellow parabola)" }, rho: { c: 4, label: "ε — the shake (pink window and bar)" }, eta: { c: 2, label: "η — step size" } }}
+/>
+
+<SharpFlatMinima title="Hover a symbol to see its part" />
+
+A **sharp** minimum has large <M t="L''" />. A **flat** one has small <M t="L''" />.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: an earthquake shifts the floor a little to the right. Which marble ends up higher above the floor?" choices={["The one in the narrow crack", "The one in the wide bowl", "Both the same", "Neither moves"]} answer={0} hint="Steep walls rise fast." explain="In the crack a small shift puts the marble on a steep wall. In the bowl the floor is almost level for a long way. The test-minus-train gap is about $\tfrac12 L''\delta^2$." />
+
+<Exercise kind="number" prompt="A valley has curvature $L'' = 50$. What is the largest step size $\eta$ with which gradient descent can still settle in it?" answer={0.04} tolerance={0.0005} hint="Settling needs $\eta L'' < 2$." explain="$\eta < 2/50 = 0.04$. Any bigger step overshoots the bottom by more each time." />
+
+<Exercise kind="number" prompt="The test loss is the training loss shifted by $\delta = 0.1$. At a minimum with curvature $L'' = 40$, about how much higher is the test loss? Use $\tfrac12 L''\delta^2$." answer={0.2} tolerance={0.005} hint="$\delta^2 = 0.01$." explain="$\tfrac12 \times 40 \times 0.01 = 0.2$. A valley with curvature 4 would give only 0.02." />
+
+<SharpFlatMinima swarm task={{ prompt: "Choose **η** and the **batch** so that at least **18 of 20** marbles end up in the wide bowl.", on: "flat", atLeast: 18 }} title="Herd the marbles" />
+
+<SharpFlatMinima task={{ prompt: "Drag the marble to a spot where the test loss is almost the same as the training loss: gap within **±0.02**.", on: "gap", target: 0, tolerance: 0.02 }} title="Find a safe spot" />
+
+</Try>

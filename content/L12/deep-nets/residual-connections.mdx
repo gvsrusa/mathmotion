@@ -1,0 +1,111 @@
+---
+id: residual-connections
+title: "Residual Connections"
+level: L12
+topic: deep-nets
+summary: "Instead of asking each layer to rebuild the whole picture, let it add a small change on top: h + F(h). That one plus sign gives the gradient an express highway and turned 20-layer networks into 1000-layer ones."
+prerequisites: [vanishing-gradients, loss-surfaces]
+next: [cnn-architectures, transformer-block]
+tags: [ai]
+depth: [intuition, student, rigorous]
+sources:
+  - "K. He, X. Zhang, S. Ren & J. Sun, Deep Residual Learning for Image Recognition, CVPR 2016 (https://arxiv.org/abs/1512.03385)"
+  - "K. He, X. Zhang, S. Ren & J. Sun, Identity Mappings in Deep Residual Networks, ECCV 2016 (https://arxiv.org/abs/1603.05027)"
+  - "H. Li, Z. Xu, G. Taylor, C. Studer & T. Goldstein, Visualizing the Loss Landscape of Neural Nets, NeurIPS 2018 (https://arxiv.org/abs/1712.09913)"
+  - "A. Veit, M. Wilber & S. Belongie, Residual Networks Behave Like Ensembles of Relatively Shallow Networks, NeurIPS 2016 (https://arxiv.org/abs/1605.06431)"
+  - "D. Balduzzi et al., The Shattered Gradients Problem: If resnets are the answer, then what is the question?, ICML 2017 (https://arxiv.org/abs/1702.08591)"
+  - "S. De & S. Smith, Batch Normalization Biases Residual Blocks Towards the Identity Function in Deep Networks, NeurIPS 2020 (https://arxiv.org/abs/2002.10444)"
+  - "R. T. Q. Chen, Y. Rubanova, J. Bettencourt & D. Duvenaud, Neural Ordinary Differential Equations, NeurIPS 2018 (https://arxiv.org/abs/1806.07366)"
+realWorld: "ResNet won ImageNet 2015 with 152 layers. Today every transformer is a 'residual stream': each attention and MLP block reads the stream and adds its result back on. Without that plus sign there would be no GPT."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Two networks with the same 30 green blocks. The bottom one also has orange arcs: skip roads that carry the signal straight past each block. The pink pulse is the learning signal running back from the output. Watch." />
+
+<SkipHighway depth={30} autoplay title="Take the highway" />
+
+Within a few epochs the plain network's pulse dies before it reaches block 1, and its loss sits flat at 0.69: it is guessing. The one with skips learns the circle in a few dozen epochs.
+
+</Hook>
+
+<Play>
+
+Drag the **blocks** slider. At which depth does the plain network stop learning? Does the residual one ever stop?
+
+<SkipHighway depth={12} landscape={false} title="How deep can each one go?" />
+
+<Dot pose="oops" say="Break it: at 30 blocks press Play, then 'Map the landscape'. The plain network sits on a flat plateau, with nothing downhill in any direction. The residual network sits at the bottom of a clean funnel." />
+
+</Play>
+
+<See>
+
+Think of **editing a draft** instead of rewriting it. A plain layer has to copy out the whole essay again, and every copy adds mistakes. A residual layer only writes the corrections in the margin, and the original text travels through untouched. Here the "text" is the signal going forward and the gradient coming back.
+
+<Dot pose="think" say="Where the analogy breaks: the corrections pile up. Thirty blocks that each add something make the signal grow, so real networks shrink each block at the start, or normalize. And the plus sign only works when the input and output have the same size." />
+
+The idea in 3D: with two valleys, a ball can get stuck. Skip connections make the landscape around good solutions smoother and wider.
+
+<LossLandscape surface="valleys" picker={false} curves={false} title="Landscapes decide where training can go" />
+
+<Depth level="student">
+
+A residual block computes <M t="h_{l+1} = h_l + F(h_l)" />. Backprop through it:
+
+<M display t="\frac{\partial h_{l+1}}{\partial h_l} = I + \frac{\partial F}{\partial h_l}" />
+
+Through many blocks the gradient picks up a product of these:
+
+<M display t="\frac{\partial h_L}{\partial h_l} = \prod_{k=l}^{L-1}\Big(I + \frac{\partial F_k}{\partial h_k}\Big) = I + \sum_k \frac{\partial F_k}{\partial h_k} + \cdots" />
+
+Expanding the product always leaves the identity <M t="I" />: one path from the output straight down to layer <M t="l" /> that goes through no block at all. In a plain network that term does not exist, and the product of small factors vanishes. For example, if each block's derivative is 0.1, four plain blocks give <M t="0.1^4 = 0.0001" /> and four residual blocks give <M t="1.1^4 \approx 1.46" />.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**The degradation problem.** He et al. (2016) found that a 56-layer plain CNN had *higher training error* than a 20-layer one. The problem was optimization, not overfitting: the deeper network could represent the shallower one (extra layers set to identity) but SGD did not find that solution. With the identity built in, a block only has to learn the residual <M t="F(h) = H(h) - h" />, and <M t="F = 0" /> is easy to reach.
+
+**Gradient structure.** In the pre-activation form <M t="h_{l+1} = h_l + F(h_l)" /> (with no ReLU after the addition), <M t="\partial L/\partial h_l = \partial L/\partial h_L\,(I + \sum\cdots)" />. The gradient of any block contains the direct term <M t="\partial L/\partial h_L" />, so it cannot vanish through depth alone (He et al. 2016b). Balduzzi et al. (2017) showed that in plain deep ReLU nets the gradients of nearby inputs decorrelate like white noise ("shattered gradients"). Residual nets keep them correlated much longer.
+
+**Ensembles of paths.** Unrolling <M t="L" /> blocks gives <M t="2^L" /> paths, and <M t="\binom{L}{k}" /> of them pass through exactly <M t="k" /> blocks. Veit et al. (2016) found that most of the gradient flows through short paths, and that deleting a single block from a trained ResNet barely hurts it. Deleting a layer from a plain network destroys it.
+
+**Landscape.** Using filter-normalized random directions (rescale each filter of the direction to the norm of the matching filter of the weights), Li et al. (2018) found that a deep network without skips goes from nearly convex landscapes to chaotic, non-convex ones as depth grows. Skip connections prevent that transition. The maps in the visual use the same normalization on a 17×17 grid, with training loss on a 67-point subset.
+
+**What the visual shows.** At initialization the plain 30-block net is healthy: its backward signal is about the same size at every block. In the first few epochs of SGD it collapses into a degenerate state. The output becomes nearly constant, the backward signal at block 1 drops to about <M t="10^{-5}" /> of its value at the output, and the loss stays at <M t="\ln 2" />. The residual net, with the same blocks and optimizer, does not collapse, because the identity path keeps carrying the signal.
+
+**Scaling the branches.** If each branch adds independent variance <M t="c\,\mathrm{Var}(h)" />, the stream grows like <M t="(1+c)^L" />. The fixes keep the branches small at the start. One option is to scale branch weights by <M t="1/\sqrt{L}" />, which this visual does (its blocks are <M t="F(h) = \mathrm{relu}(h)W + b" /> with He init times <M t="1/\sqrt D" />). Others zero-initialize the last layer of each branch (Fixup, SkipInit) or normalize the input of every branch (pre-LN transformers). De & Smith (2020) show that BatchNorm itself shrinks the branches relative to the skip, which is part of why BN ResNets train.
+
+**Continuous depth.** <M t="h_{l+1} = h_l + \tfrac1L F(h_l)" /> is Euler's method for <M t="\dot h = F(h)" />. This is the neural-ODE view (E 2017; Chen et al. 2018). It explains why very deep residual networks behave smoothly, and it underlies continuous-time generative models.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Residual connection**: each block adds a correction to an identity path.
+
+<LinkedFormula
+  tex="h_{l+1} = [[skip: h_l]] + [[block: F(h_l)]], \qquad [[grad: \frac{\partial h_{l+1}}{\partial h_l}]] = [[skip: I]] + \frac{\partial F}{\partial h_l}"
+  links={{ skip: { c: 5, label: "h_l, I — the skip (orange arcs)" }, block: { c: 2, label: "F — the block (green squares)" }, grad: { c: 4, label: "the gradient through one block (pink pulse)" } }}
+/>
+
+<SkipHighway depth={20} landscape={false} title="Hover a symbol to see its part" />
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: you take a trained 50-block residual network and delete **one** block from the middle. What happens?" choices={["It breaks completely", "It still works almost as well", "It gets much better", "It can no longer take input"]} answer={1} hint="Most information travels along the skip roads." explain="The other blocks still receive the signal along the skips, so the network barely changes (Veit et al. 2016). Deleting a layer from a plain network breaks it." />
+
+<Exercise kind="number" prompt="Unroll 3 residual blocks: every path from input to output either goes through a block or skips it. How many different paths are there?" answer={8} tolerance={0} hint="Two choices at each block." explain="$2^3 = 8$ paths. With 30 blocks there are $2^{30} \approx 10^9$." />
+
+<Exercise kind="number" prompt="Each block has derivative 0.1 (a number, for simplicity). What is the gradient factor through 4 **residual** blocks, $(1 + 0.1)^4$?" answer={1.4641} tolerance={0.001} hint="Plain blocks would give $0.1^4 = 0.0001$." explain="$1.1^4 = 1.4641$. The plain stack shrinks the gradient 10,000-fold; the residual stack keeps it about the same size." />
+
+<SkipHighway depth={30} landscape={false} task={{ prompt: "Train until the **residual** network reaches at least **95%** accuracy.", on: "resAcc", atLeast: 0.95 }} title="Highway to the answer" />
+
+<SkipHighway depth={30} landscape={false} task={{ prompt: "Find a depth where the **plain** network also learns: get it to **95%** accuracy.", on: "plainAcc", atLeast: 0.95 }} title="When are skips optional?" />
+
+</Try>

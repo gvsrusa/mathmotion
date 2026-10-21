@@ -1,0 +1,110 @@
+---
+id: initialization
+title: "Weight Initialization"
+level: L12
+topic: deep-nets
+summary: "Before a network learns anything, its random starting weights decide whether a signal survives eight layers or fades to grey. One number, the weight size, picked as 1/√n or √2/√n, makes the difference."
+prerequisites: [vanishing-gradients, distributions]
+next: [normalization, residual-connections]
+tags: [ai]
+depth: [intuition, student, rigorous]
+sources:
+  - "X. Glorot & Y. Bengio, Understanding the difficulty of training deep feedforward neural networks, AISTATS 2010 (https://proceedings.mlr.press/v9/glorot10a.html)"
+  - "K. He, X. Zhang, S. Ren & J. Sun, Delving Deep into Rectifiers: Surpassing Human-Level Performance on ImageNet Classification, ICCV 2015 (https://arxiv.org/abs/1502.01852)"
+  - "A. Saxe, J. McClelland & S. Ganguli, Exact solutions to the nonlinear dynamics of learning in deep linear neural networks, ICLR 2014 (https://arxiv.org/abs/1312.6120)"
+  - "B. Poole, S. Lahiri, M. Raghu, J. Sohl-Dickstein & S. Ganguli, Exponential expressivity in deep neural networks through transient chaos, NeurIPS 2016 (https://arxiv.org/abs/1606.05340)"
+  - "S. Schoenholz, J. Gilmer, S. Ganguli & J. Sohl-Dickstein, Deep Information Propagation, ICLR 2017 (https://arxiv.org/abs/1611.01232)"
+  - "H. Zhang, Y. Dauphin & T. Ma, Fixup Initialization: Residual Learning Without Normalization, ICLR 2019 (https://arxiv.org/abs/1901.09321)"
+  - "Stanford CS231n, Neural Networks Part 2: Setting up the Data and the Loss (https://cs231n.github.io/neural-networks-2/)"
+realWorld: "Every deep-learning library sets this for you: PyTorch's layers start with weights scaled by 1/√n, and GPT-2 starts its weights at size 0.02, shrinking the ones feeding the residual stream. Get it wrong and a billion-dollar training run can stall on the first step."
+---
+
+<Hook>
+
+<Dot pose="wave" say="This is a real network that has not learned anything yet. 200 random inputs go in at the top. Each card is one layer: the bars show what its 64 neurons output, the little square is one input's 'photocopy'." />
+
+<InitHistograms init="small" act="tanh" title="Photocopy of a photocopy" />
+
+With **tiny** weights each copy is a faint copy of the last. Within two layers the bars squeeze into one spike at 0 and the square turns flat grey. Tap **Xavier** and the picture stays alive all the way down.
+
+</Hook>
+
+<Play>
+
+Try every setting, with **tanh** and then with **ReLU**. Which choice keeps the bars the same width from layer 1 to layer 8?
+
+<InitHistograms init="large" act="tanh" title="Too small, too big, just right" />
+
+<Dot pose="oops" say="Break it: choose 'all zeros'. Every neuron in a layer gives exactly the same answer. They also get exactly the same update, so they stay identical twins forever. Random starting weights are what make the neurons different." />
+
+</Play>
+
+<See>
+
+A **photocopier** with a brightness knob. Too dark, and a copy of a copy of a copy fades to grey. Too bright, and it burns to pure black and white. At the right setting the tenth copy still looks like the first. The weight size is that knob, and each layer is one copy.
+
+<Dot pose="think" say="Where the analogy breaks: a photocopier never learns, and its knob is fixed. A network only uses the starting weights for step one, then training moves them. But a bad start can stop training before it begins." />
+
+Now set the knob yourself. The gain slider sets <M t="\sigma = g/\sqrt n" />. Look for the gain where the blue line stays flat for ReLU.
+
+<InitHistograms init="custom" inits={["custom", "xavier", "he"]} act="relu" gain={0.8} title="Find the knob setting" />
+
+<Depth level="student">
+
+One neuron adds up <M t="n" /> inputs: <M t="z = \sum_{i=1}^{n} w_i a_i" />. If the weights are independent with mean 0 and variance <M t="\sigma^2" />, and independent of the inputs,
+
+<M display t="\mathrm{Var}(z) = n\,\sigma^2\,\mathbb E[a^2]" />
+
+To keep the size steady from layer to layer we need <M t="n\sigma^2\,\mathbb E[a^2] = \mathrm{Var}(z_{\text{prev}})" />.
+
+- **tanh** acts like <M t="a \approx z" /> near 0, so <M t="\mathbb E[a^2] \approx \mathrm{Var}(z)" /> and we need <M t="\sigma^2 = 1/n" />. The backward pass asks for <M t="1/n_{\text{out}}" />, and **Xavier/Glorot** splits the difference: <M t="\sigma^2 = 2/(n_{\text{in}} + n_{\text{out}})" />.
+- **ReLU** zeroes half its inputs, so <M t="\mathbb E[a^2] = \tfrac12\mathrm{Var}(z)" />. That needs twice the variance: **He/Kaiming** <M t="\sigma^2 = 2/n" />.
+
+With <M t="\sigma = 0.01" /> and <M t="n = 64" />, each tanh layer multiplies the spread by <M t="\sigma\sqrt n = 0.08" />. The cards show exactly that.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Mean-field recursion.** For width <M t="n \to \infty" />, i.i.d. <M t="W_{ij} \sim \mathcal N(0, \sigma_w^2/n)" /> and biases <M t="\mathcal N(0, \sigma_b^2)" />, the pre-activations at each layer become Gaussian, with variance
+
+<M display t="q_l = \sigma_w^2\,\mathbb E_{u\sim\mathcal N(0,1)}\big[\phi(\sqrt{q_{l-1}}\,u)^2\big] + \sigma_b^2" />
+
+The dashed line in the chart is this recursion, computed by quadrature. The solid line is the measured spread at <M t="n = 64" />. They agree to within a few per cent. For ReLU, <M t="\mathbb E[\mathrm{relu}(\sqrt q u)^2] = q/2" />, so <M t="q_l = (\sigma_w^2/2)\,q_{l-1}" />. Every <M t="q" /> is a fixed point exactly when <M t="\sigma_w^2 = 2" />. For tanh, <M t="q^* = 0" /> is attracting when <M t="\sigma_w \le 1" />, so with Xavier the spread slowly drifts down. You can see this in the visual.
+
+**Correlations and the edge of chaos.** A second recursion tracks the correlation <M t="c_l" /> of two inputs. The slope of that map at <M t="c = 1" /> is <M t="\chi_1 = \sigma_w^2\,\mathbb E[\phi'(z)^2]" />. If <M t="\chi_1 < 1" />, all inputs collapse to the same representation (order). If <M t="\chi_1 > 1" />, nearby inputs decorrelate (chaos), and gradients explode. Information and gradients travel to a depth scale <M t="\xi \sim -1/\ln\chi_1" />, which diverges at <M t="\chi_1 = 1" /> (Schoenholz et al. 2017). These are statements about random networks at initialization. They predict which networks can be trained, not how well they generalize.
+
+**Beyond variance.** Matching the variance controls the average squared singular value of the Jacobian, but not its spread. **Orthogonal** initialization gives deep *linear* networks exact dynamical isometry and depth-independent learning times (Saxe et al. 2014). **Zero init never breaks symmetry**: hidden units with equal incoming weights receive equal gradients for ever (biases alone cannot fix this).
+
+**Practice.** PyTorch's `nn.Linear` draws from <M t="\mathcal U(\pm 1/\sqrt n)" />, a variance of <M t="1/(3n)" />. Normalization layers make the network far less sensitive to this choice. Residual networks shrink or zero the last layer of each branch (Fixup, SkipInit), and GPT-2 scales its residual projections by <M t="1/\sqrt{2L}" />. Data-dependent schemes (LSUV) rescale each layer until its output variance on a real batch is 1.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Variance-preserving initialization.** Choose the weight spread so each layer passes on a signal of the same size:
+
+<LinkedFormula
+  tex="\mathrm{Var}([[var: z_l]]) = [[n: n]]\,[[sigma: \sigma^2]]\,\mathbb E[[[acts: a_{l-1}]]^2] \;\Rightarrow\; [[sigma: \sigma]] = \frac{g}{\sqrt{[[n: n]]}},\quad g = 1\ \text{(Xavier, tanh)},\ \ g = \sqrt2\ \text{(He, ReLU)}"
+  links={{ var: { c: 1, label: "z_l — the spread of each layer (blue line)" }, n: { c: 3, label: "n — inputs per neuron (64 here)" }, sigma: { c: 2, label: "σ — weight size (the knob)" }, acts: { c: 5, label: "a — the activations (orange histograms)" } }}
+/>
+
+<InitHistograms init="he" act="relu" title="Hover a symbol to see its part" />
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: every weight starts at exactly **0**. What happens to the 64 neurons of a layer during training?" choices={["They each learn something different", "They stay identical copies of each other", "They become random", "They explode"]} answer={1} hint="Same weights → same output → same gradient → same update." explain="With equal weights every neuron computes the same thing and gets the same gradient, so they stay identical. The layer acts like one neuron. Random starting weights break this symmetry." />
+
+<Exercise kind="number" prompt="He initialization for a ReLU layer with $n = 512$ inputs per neuron: what is the weight standard deviation $\sigma = \sqrt{2/n}$?" answer={0.0625} tolerance={0.0005} hint="$2/512 = 1/256$." explain="$\sqrt{1/256} = 1/16 = 0.0625$." />
+
+<Exercise kind="number" prompt="Xavier initialization for a tanh layer with 300 inputs and 100 outputs: $\sigma = \sqrt{2/(n_{in} + n_{out})}$. Give $\sigma$ to 3 decimals." answer={0.0707} tolerance={0.001} hint="$2/400 = 0.005$." explain="$\sqrt{0.005} \approx 0.0707$." />
+
+<Exercise kind="number" prompt="A tanh layer with $n = 64$ inputs and tiny weights $\sigma = 0.01$ multiplies the spread by about $\sigma\sqrt n$. What is that factor?" answer={0.08} tolerance={0.001} hint="$\sqrt{64} = 8$." explain="$0.01 \times 8 = 0.08$. After 8 layers the spread is $0.08^8 \approx 1.7\times10^{-9}$ of the input's." />
+
+<InitHistograms init="custom" inits={["custom"]} act="relu" actPicker={false} gain={0.6} task={{ prompt: "Move the gain until the ReLU signal keeps its size: the last layer's spread within **25%** of the first layer's (ratio between 0.75 and 1.25).", on: "ratio", target: 1, tolerance: 0.25 }} title="Tune the knob" />
+
+</Try>

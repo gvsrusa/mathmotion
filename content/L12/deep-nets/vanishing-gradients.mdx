@@ -1,0 +1,114 @@
+---
+id: vanishing-gradients
+title: "Vanishing & Exploding Gradients"
+level: L12
+topic: deep-nets
+summary: "Backprop passes a message from the output back to the first layer. In a deep sigmoid network the message fades to a whisper before it arrives, so the first layers never learn. In others it grows into a scream."
+prerequisites: [computational-graphs]
+next: [initialization, residual-connections, rnn]
+tags: [ai]
+depth: [intuition, student, rigorous]
+sources:
+  - "S. Hochreiter, Untersuchungen zu dynamischen neuronalen Netzen, Diploma thesis, TU München (1991)"
+  - "Y. Bengio, P. Simard & P. Frasconi, Learning long-term dependencies with gradient descent is difficult, IEEE Trans. Neural Networks 5 (1994) 157–166 (https://doi.org/10.1109/72.279181)"
+  - "X. Glorot & Y. Bengio, Understanding the difficulty of training deep feedforward neural networks, AISTATS 2010 (https://proceedings.mlr.press/v9/glorot10a.html)"
+  - "R. Pascanu, T. Mikolov & Y. Bengio, On the difficulty of training recurrent neural networks, ICML 2013 (https://arxiv.org/abs/1211.5063)"
+  - "J. Pennington, S. Schoenholz & S. Ganguli, Resurrecting the sigmoid in deep learning through dynamical isometry, NeurIPS 2017 (https://arxiv.org/abs/1711.04735)"
+  - "Goodfellow, Bengio & Courville, Deep Learning, §8.2.5 and §10.7 (MIT Press, 2016; https://www.deeplearningbook.org/)"
+realWorld: "Deep learning stalled for about 15 years partly because of this problem. The fixes it forced (ReLU, careful initialization, normalization, skip connections, LSTM gates) are inside every modern network, from phone cameras to chatbots."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Two networks, twelve layers each, same data. The orange pulse is the 'you were wrong, change this much' message running backwards from the answer. Watch how much of it reaches the first layer." />
+
+<GradientHeatStrip acts={["sigmoid", "relu"]} depth={12} autoplay title="Who hears the message?" />
+
+In the **sigmoid** network the squares fade from orange to almost blank: the first layer gets about a billionth of the push the last one gets. In the **ReLU** network every square glows. Watch which one learns.
+
+</Hook>
+
+<Play>
+
+Your turn. Change the **number of layers** and the **activation**, then train. How deep can a sigmoid network go before it stops learning?
+
+<GradientHeatStrip depth={6} title="How deep can you go?" />
+
+<Dot pose="oops" say="Break it the other way: pick ReLU and push the weight size up. The squares turn red. Now the message gets louder at every layer, and the training steps become wild jumps." />
+
+<GradientHeatStrip acts={["relu"]} depth={12} gainSlider title="Make it scream" />
+
+</Play>
+
+<See>
+
+Think of the **whisper game**. A line of kids passes a message from the back to the front, and every kid repeats it at a quarter of the volume. Ten kids later it is a millionth as loud. That is backprop through ten sigmoid layers: each layer multiplies the message by the sigmoid's slope, which is never more than ¼.
+
+<Dot pose="think" say="Where the analogy breaks: the message is not one number but a whole vector, and each layer also multiplies it by its weight matrix. Big weights can make it louder, so it can explode as well as vanish." />
+
+Here is the same effect in the Playground-style network. Add hidden layers with sigmoid, train, and watch the early neurons' pictures stay blurry while the late ones change.
+
+<NetworkDiagram hidden={[6, 6, 6, 6, 6]} activation="sigmoid" lr={0.3} preset="circle" title="A deep sigmoid network, Playground style" />
+
+<Depth level="student">
+
+Write the network as <M t="h_l = \phi(z_l)" /> with <M t="z_l = W_l h_{l-1}" />. The chain rule sends the gradient backwards one layer at a time:
+
+<M display t="\frac{\partial L}{\partial h_{l-1}} = W_l^{\top}\Big(\phi'(z_l)\odot\frac{\partial L}{\partial h_l}\Big)" />
+
+So from layer <M t="L" /> down to layer 1 the gradient is multiplied by <M t="L-1" /> factors of the form <M t="W_l^\top\,\mathrm{diag}\,\phi'(z_l)" />. For the sigmoid <M t="\sigma'(z) = \sigma(z)(1-\sigma(z)) \le \tfrac14" />, with the maximum at <M t="z = 0" />. If the weights are about size 1, each layer shrinks the gradient by at least 4: after 10 layers by <M t="4^{10} \approx 10^6" />.
+
+The weight gradient is <M t="\partial L/\partial W_l = \delta_l\, h_{l-1}^\top" />. Its size is the backward signal times the forward signal, which is what the strip colours.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Jacobian products.** With <M t="J_l = \mathrm{diag}(\phi'(z_l))\,W_l" />, the input–output Jacobian is <M t="J = J_L\cdots J_1" />. Gradients reaching layer <M t="k" /> are <M t="(J_L\cdots J_{k+1})^\top g" />, so
+
+<M display t="\Big\|\frac{\partial L}{\partial h_k}\Big\| \le \prod_{l=k+1}^{L}\|W_l\|_2\,\max_z|\phi'(z)|\;\Big\|\frac{\partial L}{\partial h_L}\Big\|" />
+
+If <M t="\|W_l\|_2\,\gamma < 1" /> with <M t="\gamma = \sup|\phi'|" /> (¼ for sigmoid, 1 for tanh), the gradient vanishes at least geometrically. This is the sufficient condition of Pascanu, Mikolov & Bengio (2013), proved for RNNs, where the same <M t="W" /> repeats at every time step. A spectral norm above <M t="1/\gamma" /> is necessary for explosion, but it is not sufficient.
+
+**Mean-field view.** For wide random networks with <M t="W_{ij} \sim \mathcal N(0, \sigma_w^2/n)" />, the squared gradient norm changes per layer by the factor
+
+<M display t="\chi = \sigma_w^2\,\mathbb E_{z\sim\mathcal N(0,q^*)}\big[\phi'(z)^2\big]" />
+
+where <M t="q^*" /> is the fixed point of the forward variance. If <M t="\chi < 1" /> gradients vanish exponentially, and if <M t="\chi > 1" /> they explode. <M t="\chi = 1" /> is the "edge of chaos" (Poole et al. 2016; Schoenholz et al. 2017). ReLU with <M t="\sigma_w^2 = 2" /> (He init) sits exactly at <M t="\chi = 1" />, because <M t="\mathbb E[\mathbf 1_{z>0}] = \tfrac12" />. For sigmoid, <M t="\chi = 1" /> needs large weights and also a careful bias. Even then the singular values of <M t="J" /> spread out with depth unless the weights are orthogonal (dynamical isometry; Pennington, Schoenholz & Ganguli 2017).
+
+**What the strip measures.** It shows <M t="\|\partial L/\partial W_l\|_F" /> for a real 12-wide network on a real loss, not the mean-field prediction. Width 12 is small, so the numbers fluctuate around the theory.
+
+**Fixes, historical and modern.** These include ReLU/GELU instead of sigmoid/tanh in hidden layers, variance-preserving initialization, normalization layers, and residual connections. Recurrent nets add gated memory (LSTM, Hochreiter & Schmidhuber 1997), and transformers replaced recurrence. Exploding gradients are usually handled by **gradient clipping** <M t="g \leftarrow g\,\min(1, c/\|g\|)" />. Clipping cannot fix vanishing. Sigmoids survive as gates and output probabilities, but not as hidden activations.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Vanishing and exploding gradients.** The gradient that reaches layer 1 is a product of one factor per layer:
+
+<LinkedFormula
+  tex="[[grad: \frac{\partial L}{\partial h_1}]] = \Big(\prod_{l=2}^{[[depth: L]]} W_l^{\top}\,[[deriv: \mathrm{diag}\,\phi'(z_l)]]\Big)\,[[loss: \frac{\partial L}{\partial h_L}]]"
+  links={{ grad: { c: 5, label: "∂L/∂h₁ — what reaches the first layer (the strip)" }, depth: { c: 3, label: "L — number of layers (slider)" }, deriv: { c: 2, label: "φ′ — the activation's slope, ≤ ¼ for sigmoid (per-layer factor)" }, loss: { c: 1, label: "∂L/∂h_L — the message at the output (loss curve)" } }}
+/>
+
+<GradientHeatStrip acts={["sigmoid"]} depth={10} title="Hover a symbol to see its part" />
+
+If every factor is a bit below 1, the product **vanishes**. If every factor is a bit above 1, it **explodes**. Deep networks only train when the factors stay close to 1.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: a message is passed down a line of 20 kids, and each kid whispers it **half** as loud. How loud is it at the end?" choices={["About half as loud", "About a tenth as loud", "About a millionth as loud", "Just as loud"]} answer={2} hint="Halve it 20 times: $(1/2)^{20}$." explain="$(1/2)^{20} = 1/1{,}048{,}576$, about a millionth. Twenty layers that each halve the gradient do the same thing." />
+
+<Exercise kind="number" prompt="The sigmoid's slope is $\sigma'(z) = \sigma(z)\,(1 - \sigma(z))$. What is its largest possible value?" answer={0.25} tolerance={0.001} hint="It is largest where $\sigma(z) = 1/2$, at $z = 0$." explain="$\tfrac12\cdot\tfrac12 = \tfrac14$. Every sigmoid layer can at best pass on a quarter of the gradient (times the weights)." />
+
+<Exercise kind="number" prompt="Each layer shrinks the gradient by a factor of 4. After how many layers is it smaller than one thousandth of where it started?" answer={5} tolerance={0} hint="Find the smallest $k$ with $4^k > 1000$." explain="$4^4 = 256$ is not enough; $4^5 = 1024 > 1000$. So 5 layers." />
+
+<GradientHeatStrip depth={12} task={{ prompt: "This sigmoid network is stuck at 50%. Change **only the activation or the number of layers** and train it to at least **95%** accuracy.", on: "accuracy", atLeast: 0.95 }} title="Rescue the network" />
+
+<GradientHeatStrip acts={["relu"]} depth={12} gainSlider task={{ prompt: "Make the gradient **explode**: get the first layer's gradient above $10^{1.5}$ (a red square).", on: "first", atLeast: 1.5 }} title="Explode it" />
+
+</Try>
