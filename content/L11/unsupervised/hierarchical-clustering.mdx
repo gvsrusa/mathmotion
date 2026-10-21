@@ -1,0 +1,100 @@
+---
+id: hierarchical-clustering
+title: "Hierarchical Clustering & DBSCAN"
+level: L11
+topic: unsupervised
+summary: "Two ways to find groups without saying how many first: build a family tree by joining the closest groups over and over, then cut it at any height; or blow a bubble around every dot and let touching crowds fuse."
+prerequisites: [k-means]
+next: [density-estimation, anomaly-detection, pca-ml, tsne-umap]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Martin Ester, Hans-Peter Kriegel, Jörg Sander & Xiaowei Xu, A Density-Based Algorithm for Discovering Clusters in Large Spatial Databases with Noise, KDD-96, 226–231 (1996) (https://cdn.aaai.org/KDD/1996/KDD96-037.pdf)"
+  - "Joe H. Ward Jr., Hierarchical Grouping to Optimize an Objective Function, J. American Statistical Association 58(301), 236–244 (1963)"
+  - "G. N. Lance & W. T. Williams, A General Theory of Classificatory Sorting Strategies: 1. Hierarchical Systems, The Computer Journal 9(4), 373–380 (1967)"
+  - "Robin Sibson, SLINK: An Optimally Efficient Algorithm for the Single-Link Cluster Method, The Computer Journal 16(1), 30–34 (1973)"
+  - "Ricardo J. G. B. Campello, Davoud Moulavi & Jörg Sander, Density-Based Clustering Based on Hierarchical Density Estimates (HDBSCAN), PAKDD (2013)"
+  - "Trevor Hastie, Robert Tibshirani & Jerome Friedman, The Elements of Statistical Learning, 2nd ed., §14.3.12 (Springer, 2009)"
+realWorld: "Biologists draw family trees of genes and species with hierarchical clustering, and gene-expression heatmaps are sorted by dendrograms. DBSCAN finds hot spots in maps of crimes, taxi pick-ups or earthquakes, and its noise label is a ready-made outlier detector."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Start with every dot alone. Join the two closest. Then the next two closest groups. Keep going until everyone is one big family. Then: snip!" />
+
+<DendrogramCut modes={["tree"]} cut={0} title="Press ▶ to raise the cut" />
+
+The tree on the right is a **dendrogram**: each joint is a merge, drawn at the distance where it happened. The orange line is the **cut**: every branch below it becomes one colour.
+
+</Hook>
+
+<Play>
+
+Drag the cut up and down (or focus it and use ↑/↓). Low cuts give many small groups; high cuts give a few big ones. One tree, every number of groups.
+
+<DendrogramCut presets={["blobs", "four", "uneven", "bridge"]} title="Cut the family tree anywhere" />
+
+<Dot pose="think" say="Where is the cut least fussy? Look for a long stretch of height where no merges happen: that number of groups is the most natural." />
+
+</Play>
+
+<See>
+
+"Closest groups" needs a rule. **Single** linkage uses the two nearest members; **complete** uses the two farthest; **average** averages all pairs; **Ward** asks how much the k-means score would grow if the groups merged.
+
+**Break it: chaining.** On the **Bridge** data, a thin line of dots links two blobs. Choose **single** linkage and cut for two groups: one giant group and a straggler, because the bridge hands the merge along dot by dot. Ward ignores the bridge.
+
+<DendrogramCut preset="bridge" linkage="single" modes={["tree"]} cut={0.75} title="Single linkage chains across the bridge" />
+
+Now a different idea: **DBSCAN**. Blow a bubble of radius ε around every dot. A dot whose bubble holds at least minPts dots is a **core** dot. Core dots whose bubbles overlap join one cluster; dots in a core's bubble join too; anyone left over is **noise** (×).
+
+<DendrogramCut preset="moons" n={80} mode="dbscan" eps={0.12} title="Grow the bubbles until the moons appear" />
+
+**Analogy:** a family tree, and crowds at a festival. Where it breaks: a family tree never undoes a merge, so one early mistake stays forever; and one ε cannot suit a dense crowd and a sparse crowd at the same time (try **Dense & sparse**).
+
+<Depth level="student">
+
+**Linkages** between groups <M t="A" /> and <M t="B" />, with point distance <M t="d" />:
+<M display t="\begin{aligned} d_{\text{single}} &= \min_{a\in A,\,b\in B} d(a,b), \qquad d_{\text{complete}} = \max_{a,b} d(a,b), \\ d_{\text{avg}} &= \tfrac{1}{|A||B|}\textstyle\sum_{a,b} d(a,b), \qquad \Delta_{\text{Ward}} = \tfrac{|A||B|}{|A|+|B|}\,\|\mu_A - \mu_B\|^2 . \end{aligned}" />
+After a merge, distances to the new group follow from the old ones (the Lance–Williams update), so the whole tree costs <M t="O(n^2)" /> memory and at most <M t="O(n^3)" /> time naively.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Agglomerative clustering** repeats "merge the two groups at the smallest linkage distance" and records the heights; **cutting** the dendrogram at height <M t="h" /> keeps every merge below <M t="h" />. **DBSCAN** defines a dot <M t="x" /> as core when
+
+<LinkedFormula
+  tex="\big|\{\, y : \|y - x\| \le [[eps: \varepsilon]] \,\}\big| \ \ge\ [[core: \text{minPts}]]"
+  links={{ eps: { c: 1, label: "ε — bubble radius (blue bubbles)" }, core: { c: 2, label: "minPts — how crowded a core dot must be (green)" }, noise: { c: 4, label: "noise dots (pink ×)" }, cut: { c: 5, label: "the dendrogram cut (orange)" }, merge: { c: 3, label: "merges (yellow lines)" } }}
+/>
+
+<DendrogramCut preset="moons" n={80} mode="dbscan" eps={0.2} title="Hover ε, minPts or noise" />
+
+and a cluster is everything reachable from a core dot through chains of overlapping core bubbles.
+
+<Depth level="rigorous">
+
+**Hierarchies.** Single linkage is the minimum spanning tree in disguise: cutting the MST's longest edges gives exactly its clusters, and SLINK computes it in <M t="O(n^2)" /> time and <M t="O(n)" /> memory. Jardine & Sibson (1971) showed it is the unique method satisfying their axioms for hierarchical classification, yet for density clusters it is consistent in one dimension and only "fractionally" consistent in higher dimensions (Hartigan 1981): chaining makes it fragile to noise. Complete, average and Ward have <M t="O(n^2)" /> nearest-neighbour-chain algorithms because they are *reducible* (merging cannot bring a third group closer), which also guarantees monotone heights. Centroid and median linkage are not monotone and can produce inversions. Ward minimises the increase in within-cluster sum of squares at every step, a greedy proxy for the k-means objective. Kleinberg's impossibility theorem (2002) shows no clustering function satisfies scale invariance, richness and consistency at once; hierarchical methods sidestep it by returning a whole nested family of partitions instead of one.
+
+**Density.** DBSCAN finds clusters of any shape and labels noise, needing <M t="O(n\log n)" /> time with a spatial index (worst case <M t="O(n^2)" />). Its clusters are connected components of the ε-neighbourhood graph on core points; border points touching two clusters go to whichever is reached first, so the result is unique only up to border points. A single ε cannot handle varying densities. OPTICS orders points by reachability distance, and HDBSCAN (Campello et al. 2013) builds the whole hierarchy over ε using mutual-reachability distances and keeps the most *stable* clusters, removing ε as a parameter. Statistically these methods estimate the cluster tree of the level sets of the density (Chaudhuri & Dasgupta 2010).
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: in DBSCAN you make ε enormous, bigger than the whole field. How many clusters do you get?" choices={["None: everything is noise", "Exactly one", "One per dot", "The same as before"]} answer={1} hint="Every bubble now contains every dot." explain="Every dot becomes core and all bubbles overlap, so everything fuses into one cluster. Too small an ε makes almost everything noise instead." />
+
+<DendrogramCut preset="blobs" modes={["tree"]} cut={0.1} title="Find the natural groups" task={{ on: "clusters", prompt: "Move the cut so the field splits into exactly **3 groups**.", target: 3 }} />
+
+<Exercise kind="number" prompt="Dots on a line at 0, 1, 3 and 7. With **single** linkage, merges happen at heights 1, 2 and 4. How many groups do you get if you cut at height 3?" answer={2} tolerance={0} hint="Keep only merges with height ≤ 3." explain="Merges at 1 and 2 join {0, 1, 3}; the merge at 4 (with 7) is above the cut. Two groups: {0, 1, 3} and {7}." />
+
+<Exercise kind="number" prompt="Same dots, **complete** linkage. At what height does the final merge (everything into one group) happen?" answer={7} tolerance={0} hint="Complete linkage uses the farthest pair: after {0, 1} and then {0, 1, 3} form, the last merge is with 7." explain="{0,1} at 1; {0,1} with 3 at max(3, 2) = 3; then {0,1,3} with 7 at max(7, 6, 4) = 7." />
+
+<DendrogramCut preset="moons" n={80} mode="dbscan" modes={["dbscan"]} eps={0.12} title="Find both moons" task={{ on: "clusters", prompt: "Choose ε and minPts so DBSCAN finds exactly **2 clusters** (the two moons).", target: 2 }} />
+
+</Try>

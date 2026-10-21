@@ -1,0 +1,101 @@
+---
+id: k-means
+title: "k-Means Clustering"
+level: L11
+topic: unsupervised
+summary: "Picking teams in the playground: captains stand somewhere, every kid joins the nearest captain, each captain walks to the middle of their team, repeat. That is the whole algorithm, and it finds groups nobody labelled."
+prerequisites: [inner-products]
+next: [gmm-em, hierarchical-clustering, pca-ml, vector-search]
+tags: [kids]
+depth: [intuition, student, rigorous]
+sources:
+  - "Stuart P. Lloyd, Least Squares Quantization in PCM, IEEE Transactions on Information Theory 28(2), 129–137 (1982; Bell Labs memo 1957)"
+  - "James MacQueen, Some Methods for Classification and Analysis of Multivariate Observations, Proc. 5th Berkeley Symposium 1, 281–297 (1967)"
+  - "David Arthur & Sergei Vassilvitskii, k-means++: The Advantages of Careful Seeding, SODA (2007) (https://dl.acm.org/doi/10.5555/1283383.1283494)"
+  - "Andrea Vattani, k-means Requires Exponentially Many Iterations Even in the Plane, Discrete & Computational Geometry 45, 596–616 (2011)"
+  - "Christopher M. Bishop, Pattern Recognition and Machine Learning, §9.1 (Springer, 2006)"
+realWorld: "Shops group customers into 'types' with k-means, image apps squeeze a photo down to a small palette of colours with it, and vector databases use it to file millions of embeddings into buckets so a search only looks in the nearest few."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Playground time! Three captains, a crowd of kids, nobody knows the teams yet. Press 1 · Pick teams, then 2 · Captains move. Again. And again!" />
+
+<KMeansTeams title="Pick teams, move captains, repeat" />
+
+Every kid runs to the **nearest** captain (the lines). Then each captain walks to the **middle** of their team (the dotted trail). Soon nobody wants to switch.
+
+</Hook>
+
+<Play>
+
+Drag a captain somewhere silly, or click empty ground to add more kids, and run it again. Change **k**, the number of teams, or try a different playground.
+
+<KMeansTeams presets={["blobs", "four", "uneven", "stretched"]} init="plusplus" title="Your playground" />
+
+<Dot pose="think" say="The pink score adds up every kid's squared distance to their captain. Does it ever go UP after a step? Watch the little chart." />
+
+</Play>
+
+<See>
+
+Each half-step can only lower the score, never raise it. Joining your nearest captain can't make your distance bigger, and the middle of a team is the single spot closest (in squared distance) to all of its members. A score that only falls must eventually stop. So k-means always settles.
+
+**Break it, part 1: a bad start.** Choose **bad start**: two captains begin in the same group and one stands between two groups. Run it to the end. It settles, but on a plainly wrong answer, and the score stays far above the best one in the elbow chart.
+
+<KMeansTeams init="bad" assigned title="Stuck: settled is not the same as best" />
+
+**Break it, part 2: the wrong shape.** k-means cuts the field into patches with straight borders around each captain. Two curved moons cannot be separated that way, whatever the start.
+
+<KMeansTeams preset="moons" k={2} init="plusplus" title="Moons: straight borders can't follow curves" />
+
+**Analogy:** picking teams. Where it breaks: real kids choose friends, not the nearest captain; k-means only knows distance, so it wants round, similar-sized teams and needs you to say how many.
+
+<Depth level="student">
+
+**Why the middle is the mean.** For a team <M t="C" />, the point <M t="\mu" /> that minimises <M t="\sum_{x \in C}\|x - \mu\|^2" /> is found by setting the gradient <M t="-2\sum_{x\in C}(x - \mu)" /> to zero, which gives <M t="\mu = \tfrac{1}{|C|}\sum_{x \in C} x" />, the average. That is the update step.
+
+**Why the borders are straight.** A point is equally close to captains <M t="\mu_a" /> and <M t="\mu_b" /> when <M t="\|x-\mu_a\|^2 = \|x-\mu_b\|^2" />. Expand with inner products: the <M t="\|x\|^2" /> terms cancel, leaving <M t="2x\cdot(\mu_b - \mu_a) = \|\mu_b\|^2 - \|\mu_a\|^2" />, a straight line (a hyperplane in higher dimensions). The shaded patches are a **Voronoi diagram**.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**k-means** looks for <M t="k" /> centres and an assignment that minimise the **within-cluster sum of squares**
+
+<LinkedFormula
+  tex="[[J: J]] = \sum_{j=1}^{k}\ \sum_{i\,:\,c(i) = j} \big\| [[x: x_i]] - [[mu: \mu_j]] \big\|^2"
+  links={{ J: { c: 4, label: "J — the score (pink)" }, x: { c: 2, label: "xᵢ — a kid / data point (green)" }, mu: { c: 5, label: "μⱼ — a captain / centroid" }, dist: { c: 3, label: "squared distances (yellow spokes)" } }}
+/>
+
+<KMeansTeams k={3} init="plusplus" assigned title="Hover J, x or μ" />
+
+Lloyd's algorithm alternates the two moves you made by hand: **assign** <M t="c(i) = \arg\min_j \|x_i - \mu_j\|^2" />, then **update** each <M t="\mu_j" /> to the mean of its points.
+
+<Depth level="rigorous">
+
+**What is guaranteed.** Each step does not increase <M t="J" /> and there are finitely many partitions, so Lloyd's algorithm terminates at a fixed point: a partition whose centroids are its means and where each point is nearest its own centroid. That is only a local minimum. Minimising <M t="J" /> exactly is NP-hard, even for <M t="k = 2" /> in general dimension (Aloise et al. 2009) and for general <M t="k" /> in the plane (Mahajan, Nimbhorkar & Varadarajan 2009). Lloyd can need exponentially many iterations in the worst case even in 2D (Vattani 2011), yet its smoothed complexity is polynomial (Arthur, Manthey & Röglin 2011), which matches the few iterations seen in practice. Each iteration costs <M t="O(nkd)" />.
+
+**Seeding.** k-means++ picks the first centre uniformly and each next one with probability proportional to <M t="D(x)^2" />, the squared distance to the nearest centre chosen so far. Its expected cost is within <M t="O(\log k)" /> of optimal before Lloyd even runs (Arthur & Vassilvitskii 2007). In practice one also restarts several times and keeps the lowest <M t="J" />.
+
+**Model view and limits.** k-means is the zero-variance limit of a Gaussian mixture with equal, spherical covariances (next lesson): hard assignments, round clusters of similar spread. It is not invariant to rescaling features. Choosing <M t="k" /> has no single right answer: the "elbow" in <M t="J(k)" />, silhouette scores, the gap statistic or a penalised likelihood (BIC on the mixture model) are heuristics. Mini-batch k-means (Sculley 2010) and product quantisation in vector search scale it to billions of points.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: after an **update** step the captains move. Can the score $J$ be higher than before that step?" choices={["Yes, often", "Only with a bad start", "No, it can only go down or stay the same", "It always stays the same"]} answer={2} hint="The mean is the closest possible spot to a team, in squared distance." explain="Moving each captain to its team's mean minimises that team's sum of squares, so $J$ cannot rise. The assign step cannot raise it either." />
+
+<KMeansTeams title="Play until it settles" task={{ on: "converged", prompt: "Run k-means until **nobody switches teams**.", target: 1 }} />
+
+<Exercise kind="number" prompt="A team has three kids at $(1, 2)$, $(3, 4)$ and $(5, 0)$. Where does the captain walk? Give the **x** coordinate." answer={3} tolerance={0.001} hint="Average the x coordinates." explain="$(1 + 3 + 5)/3 = 3$, and $y = (2 + 4 + 0)/3 = 2$. The captain walks to $(3, 2)$." />
+
+<Exercise kind="number" prompt="A kid at $(2, 1)$ has captains at $(0, 0)$ and $(4, 4)$. What is the squared distance to the captain they join?" answer={5} tolerance={0.001} hint="Compare $2^2 + 1^2$ with $2^2 + 3^2$." explain="To $(0,0)$: $4 + 1 = 5$. To $(4,4)$: $4 + 9 = 13$. The kid joins the first captain and adds 5 to $J$." />
+
+<KMeansTeams presets={["blobs", "four", "uneven"]} init="bad" title="Escape the trap" task={{ on: "inertia", prompt: "Starting from a bad start, get the score **J ≤ 4.0** on the 3 blobs. (Drag captains, or try a new start.)", atMost: 4 }} />
+
+</Try>

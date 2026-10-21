@@ -1,0 +1,98 @@
+---
+id: gradient-boosting
+title: "Gradient Boosting"
+level: L11
+topic: trees-ensembles
+summary: "Build a model like a golfer sinks a putt: a first rough shot, then many small shots, each aimed at whatever distance is still left. Every new tree fits the mistakes of all the trees before it."
+prerequisites: [decision-trees, gradient-descent]
+next: [random-forests, interpretability-saliency, feature-engineering]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Jerome H. Friedman, Greedy Function Approximation: A Gradient Boosting Machine, Annals of Statistics 29(5), 1189–1232 (2001) (https://doi.org/10.1214/aos/1013203451)"
+  - "Yoav Freund & Robert E. Schapire, A Decision-Theoretic Generalization of On-Line Learning and an Application to Boosting, J. Computer and System Sciences 55(1), 119–139 (1997)"
+  - "Llew Mason, Jonathan Baxter, Peter Bartlett & Marcus Frean, Boosting Algorithms as Gradient Descent, NeurIPS 12 (1999)"
+  - "Tianqi Chen & Carlos Guestrin, XGBoost: A Scalable Tree Boosting System, KDD (2016) (https://arxiv.org/abs/1603.02754)"
+  - "Guolin Ke et al., LightGBM: A Highly Efficient Gradient Boosting Decision Tree, NeurIPS 30 (2017)"
+  - "Trevor Hastie, Robert Tibshirani & Jerome Friedman, The Elements of Statistical Learning, 2nd ed., ch. 10 (Springer, 2009)"
+realWorld: "Gradient-boosted trees (XGBoost, LightGBM, CatBoost) win most data-science competitions on table-shaped data and run inside search ranking, ad-click prediction, insurance pricing and credit scoring. When the data lives in a spreadsheet rather than in images or text, boosting is often the first thing experts try."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Golf time! My first shot lands short. Each next shot only has to fix what's LEFT. Watch tiny trees do the same thing to fit a wiggly curve." />
+
+<BoostingStages title="Press ➕ Next tree" />
+
+Each press adds one tiny tree, a **stump** that asks a single question. Alone it can only draw one step. Together, the steps trace the dashed curve.
+
+</Hook>
+
+<Play>
+
+The pink stems are the **leftovers**: how far each dot still is from the orange model. The blue staircase is the next tree, fitted to those leftovers, not to the dots.
+
+<BoostingStages stage={2} title="Each tree fixes the leftovers" />
+
+<Dot pose="point" say="Drag a dot far up to make it an outlier. Then press Play and see which trees chase it." />
+
+</Play>
+
+<See>
+
+Two knobs steer the team. The **learning rate** ν says how much of each tree's advice we take: small ν means small, careful shots and many trees. **Tree depth** says how clever each tree may be.
+
+**Break it.** Set ν = 1 and depth 3, then press Play. Training error (orange) drops to zero almost at once, but test error on fresh dots (yellow dashed) climbs: the trees are now fitting the noise. The yellow ring marks the best place to stop.
+
+<BoostingStages lr={1} depth={3} stage={1} title="Too eager: ν = 1, depth 3" />
+
+**Analogy:** golf putts that each fix the remaining distance. Where it breaks: a golfer can see the hole. Boosting only sees the training dots, so after the real curve is matched it keeps "putting" towards random noise. Hence small ν and early stopping.
+
+<Depth level="student">
+
+**Why "gradient"?** With squared loss <M t="L = \tfrac12 (y - F)^2" />, the derivative with respect to the model's output is <M t="\partial L/\partial F = -(y - F)" />. So the leftover <M t="y_i - F(x_i)" /> is exactly the **negative gradient**. Fitting a tree to it and taking a step of size <M t="\nu" /> is gradient descent, but in the space of functions, with each step restricted to "something a small tree can draw".
+
+**Other losses.** For absolute loss <M t="|y - F|" /> the negative gradient is <M t="\operatorname{sign}(y - F)" />: the trees see only "too low" or "too high", so one wild outlier cannot pull hard. Turn on the loss switch below and compare. For classification the leftovers become <M t="y - p" /> under log-loss.
+
+</Depth>
+
+<BoostingStages lossSwitch stage={5} title="Squared vs absolute loss: drag a dot far away" />
+
+</See>
+
+<NameIt>
+
+**Gradient boosting** builds <M t="F_M" /> from a constant <M t="F_0" /> by adding trees, each fitted to the current negative gradient:
+
+<LinkedFormula
+  tex="\begin{aligned} [[residual: r_i]] &= -\frac{\partial L(y_i, F)}{\partial F}\Big|_{F = F_{m-1}(x_i)} \\ [[model: F_m(x)]] &= F_{m-1}(x) + [[lr: \nu]]\, [[tree: h_m(x)]] \end{aligned}"
+  links={{ residual: { c: 4, label: "leftovers (pink); for squared loss rᵢ = yᵢ − F(xᵢ)" }, model: { c: 5, label: "the model so far (orange)" }, lr: { c: 2, label: "ν — learning rate (green)" }, tree: { c: 1, label: "the new tree, fitted to the leftovers (blue)" }, test: { c: 3, label: "test error (yellow)" } }}
+/>
+
+<BoostingStages stage={4} title="Hover a symbol" />
+
+Each <M t="h_m" /> is a small regression tree with its leaf values re-optimised for the loss. The number of stages <M t="M" /> is chosen by watching held-out error.
+
+<Depth level="rigorous">
+
+**Functional gradient descent.** Friedman (2001) and Mason et al. (1999) view boosting as steepest descent on the empirical risk <M t="\sum_i L(y_i, F(x_i))" /> over the span of a weak-learner class. Each stage projects the negative gradient vector <M t="(r_1,\dots,r_n)" /> onto trees by least squares, then solves a line search per leaf: <M t="\gamma_j = \arg\min_\gamma \sum_{x_i \in R_j} L(y_i, F_{m-1}(x_i) + \gamma)" />. For absolute loss this gives leaf medians (LAD-TreeBoost, used here); AdaBoost is the same procedure with exponential loss <M t="e^{-yF}" />. XGBoost uses a second-order Taylor step, leaf weights <M t="-G_j/(H_j + \lambda)" />, plus an explicit penalty on the number of leaves.
+
+**Shrinkage and stopping.** Small <M t="\nu" /> (0.01 to 0.1) with many stages almost always generalises better than <M t="\nu = 1" />. One explanation: as <M t="\nu \to 0" />, forward stagewise fitting traces a path close to the <M t="\ell_1" />-regularised (lasso) path over the tree basis (Efron et al. 2004; Rosset, Zhu & Hastie 2004). Row subsampling per stage (stochastic gradient boosting) adds variance reduction. Unlike a random forest, boosting **does** overfit as <M t="M \to \infty" /> on noisy data; under early stopping it is consistent (Zhang & Yu 2005).
+
+**Today.** Histogram binning (LightGBM, XGBoost "hist"), leaf-wise growth, ordered target statistics for categories (CatBoost) and GPU training make boosted trees the strongest standard model for tabular data; deep networks still struggle to match them on medium-sized tables (Grinsztajn et al. 2022). They are weak on raw images, audio and text, where learned representations win.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: you halve the learning rate ν. To reach the same training error, how many trees will you roughly need?" choices={["Half as many", "About the same", "About twice as many", "Exactly one"]} answer={2} hint="Each tree's step is scaled by ν." explain="Smaller steps mean more steps. That is the usual trade: smaller ν and more trees for a better test error." />
+
+<BoostingStages title="Find a good stopping point" task={{ on: "testMSE", prompt: "Reach a **test error ≤ 0.04** (yellow). Try the stage and ν controls.", atMost: 0.04 }} />
+
+<Exercise kind="number" prompt="Three dots have $y = 2, 4, 9$. Squared-loss boosting starts from their mean. What is $F_0$?" answer={5} tolerance={0.001} hint="Add and divide by 3." explain="$(2 + 4 + 9)/3 = 5$. The leftovers are then $-3, -1, 4$." />
+
+<Exercise kind="number" prompt="Continuing: the first tree predicts the third dot's leftover exactly ($h_1 = 4$ there) and $\nu = 0.5$. What is $F_1$ at the third dot?" answer={7} tolerance={0.001} hint="$F_1 = F_0 + \nu h_1$." explain="$5 + 0.5 \times 4 = 7$: halfway from 5 towards 9. The next tree fixes part of the remaining 2." />
+
+</Try>

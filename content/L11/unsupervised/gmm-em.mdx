@@ -1,0 +1,101 @@
+---
+id: gmm-em
+title: "Gaussian Mixtures & EM"
+level: L11
+topic: unsupervised
+summary: "k-means with soft edges: each group is a stretchy blob, and every dot belongs a little to each blob. Two alternating steps, 'who belongs where?' and 'reshape the blobs', climb to the best fit."
+prerequisites: [k-means, distributions]
+next: [hierarchical-clustering, density-estimation, variational-inference, hmm]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Arthur P. Dempster, Nan M. Laird & Donald B. Rubin, Maximum Likelihood from Incomplete Data via the EM Algorithm, J. Royal Statistical Society B 39(1), 1–38 (1977) (https://doi.org/10.1111/j.2517-6161.1977.tb01600.x)"
+  - "C. F. Jeff Wu, On the Convergence Properties of the EM Algorithm, Annals of Statistics 11(1), 95–103 (1983)"
+  - "Radford M. Neal & Geoffrey E. Hinton, A View of the EM Algorithm that Justifies Incremental, Sparse, and Other Variants, in Learning in Graphical Models (1998)"
+  - "Christopher M. Bishop, Pattern Recognition and Machine Learning, §9.2–9.4 (Springer, 2006)"
+  - "Geoffrey McLachlan & David Peel, Finite Mixture Models (Wiley, 2000)"
+realWorld: "Speaker recognition used Gaussian mixtures over voice features for two decades; astronomers separate star populations with them; banks model 'normal' transactions as a mixture and flag points with low likelihood. EM itself fits hidden Markov models for speech and genes, and is the ancestor of the variational methods inside modern generative AI."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Some kids sit right between two teams. Instead of forcing a choice, let's say 'you're 70% blue and 30% orange'. And let the teams be stretchy blobs!" />
+
+<EMEllipses title="Press E, then M, then E, then M…" />
+
+**E** paints each dot with a mix of blob colours: a dot between two blobs turns an in-between colour. **M** moves each blob to the weighted middle of its dots and stretches and turns it to match their spread.
+
+</Hook>
+
+<Play>
+
+Drag a blob's centre to a silly place and press Play. Change the number of blobs, or try other data.
+
+<EMEllipses presets={["stretched", "blobs", "uneven", "moons"]} title="Fit blobs to the dots" />
+
+<Dot pose="point" say="Notice the long thin groups. k-means' round patches would chop them up; the ellipses can stretch to fit." />
+
+</Play>
+
+<See>
+
+Each blob is a **Gaussian**, the bell curve from the distributions lesson but in 2D. Its ellipse can be round, long or tilted. The whole picture is a **mixture**: to make a dot, first pick a blob (blob <M t="k" /> with chance <M t="\pi_k" />), then draw the dot from that blob's bell. EM runs this story backwards.
+
+The yellow number, the **log-likelihood**, says how well the blobs explain the dots. EM guarantees it never goes down.
+
+**Break it.** Turn the **variance floor off** and press **💥 Collapse a blob**, then Play. One blob shrinks onto a single dot. A bell with zero width is infinitely tall there, so the likelihood heads to infinity even though the fit is nonsense.
+
+<EMEllipses floor={false} title="Turn the floor off and collapse a blob" />
+
+**Analogy:** soft teams, where a kid can be 70% on one team and 30% on another. Where it breaks: real dots are not always bell-shaped; two moons or a ring get covered by several blobs glued together, and EM only finds a nearby peak of the likelihood, not always the highest.
+
+<Depth level="student">
+
+**E-step** (responsibilities, by Bayes' rule): for each dot,
+<M display t="r_{ik} = \frac{\pi_k\,\mathcal N(x_i\mid\mu_k,\Sigma_k)}{\sum_j \pi_j\,\mathcal N(x_i\mid\mu_j,\Sigma_j)}." />
+**M-step** (weighted averages), with <M t="N_k = \sum_i r_{ik}" />:
+<M display t="\begin{aligned} \pi_k &= N_k/n, \qquad \mu_k = \tfrac{1}{N_k}\textstyle\sum_i r_{ik}\,x_i, \\ \Sigma_k &= \tfrac{1}{N_k}\textstyle\sum_i r_{ik}\,(x_i-\mu_k)(x_i-\mu_k)^\top. \end{aligned}" />
+If every <M t="r_{ik}" /> were 0 or 1 and every <M t="\Sigma_k" /> the same tiny circle, this would be k-means exactly.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+A **Gaussian mixture model** says the data density is a weighted sum of bells, and EM fits it by maximising the log-likelihood
+
+<LinkedFormula
+  tex="[[ll: \ell(\theta)]] = \sum_{i=1}^n \log \sum_{k=1}^K [[pi: \pi_k]]\; \mathcal N\big(x_i \,\big|\, [[mu: \mu_k]], [[sigma: \Sigma_k]]\big)"
+  links={{ ll: { c: 3, label: "log-likelihood (yellow)" }, pi: { c: 2, label: "πₖ — blob weights (green bars)" }, mu: { c: 5, label: "μₖ — blob centres" }, sigma: { c: 1, label: "Σₖ — blob shape: the ellipses" }, resp: { c: 4, label: "rᵢₖ — soft memberships (dot colours)" } }}
+/>
+
+<EMEllipses k={3} title="Hover a symbol" />
+
+There is no formula for the best <M t="\theta" /> because of the log of a sum. EM alternates the E-step (guess the hidden memberships) and the M-step (refit as if those guesses were true).
+
+<Depth level="rigorous">
+
+**Why EM climbs.** For any distribution <M t="q_i" /> over the hidden blob label <M t="z_i" />, Jensen's inequality gives the evidence lower bound
+<M display t="\begin{aligned} \ell(\theta) &\ge \sum_i \mathbb E_{q_i}\big[\log p(x_i, z_i\mid\theta)\big] + \sum_i H(q_i) \\ &= \ell(\theta) - \sum_i \mathrm{KL}\big(q_i \,\|\, p(z_i\mid x_i,\theta)\big). \end{aligned}" />
+The E-step sets <M t="q_i" /> to the posterior, closing the gap; the M-step maximises the bound over <M t="\theta" />. So <M t="\ell" /> never decreases (Dempster, Laird & Rubin 1977), and under regularity conditions the iterates converge to a stationary point (Wu 1983, correcting the original proof). Convergence is linear, with a rate set by the fraction of missing information; it is slow when blobs overlap. This coordinate-ascent view (Neal & Hinton 1998) is the root of variational inference and of the VAE's ELBO.
+
+**Degeneracy and choices.** The likelihood is unbounded: put <M t="\mu_k = x_i" /> and let <M t="\Sigma_k \to 0" />. A maximum-likelihood GMM is therefore a *local* maximiser away from these singularities; practice adds a variance floor (as here, <M t="\Sigma_k + \epsilon I" />), a conjugate prior (MAP-EM), or restarts. The likelihood is also invariant to relabelling the blobs (<M t="K!" /> symmetric modes) and non-convex, so initialisation (often k-means) matters. <M t="K" /> is commonly chosen by BIC. Each iteration costs <M t="O(nKd^2 + Kd^3)" /> with full covariances; diagonal or tied covariances trade flexibility for speed. Under strong separation conditions EM provably recovers the true components (Balakrishnan, Wainwright & Yu 2017), but in general learning mixtures needs sample sizes and algorithms (method of moments) studied in a large theory literature.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: you switch the variance floor off and a blob shrinks onto one dot. What happens to the log-likelihood?" choices={["It drops to $-\\infty$", "It shoots up towards $+\\infty$", "It stays the same", "EM refuses to run"]} answer={1} hint="How tall is a bell curve of almost zero width at its centre?" explain="The density at that dot grows like $1/\sigma^2$ in 2D, so the log-likelihood is unbounded above. The fit is useless; this is why a floor or prior is used." />
+
+<EMEllipses title="Climb the likelihood" task={{ on: "loglik", prompt: "Run EM until the **log-likelihood per dot ≥ 0.14**.", atLeast: 0.14 }} />
+
+<Exercise kind="number" prompt="Two blobs with equal weights $\pi_1 = \pi_2 = 0.5$. At a dot, blob 1's density is 0.3 and blob 2's is 0.1. What is the responsibility $r_{1}$ of blob 1?" answer={0.75} tolerance={0.001} hint="$\frac{0.5 \times 0.3}{0.5\times0.3 + 0.5\times0.1}$." explain="$0.15 / 0.2 = 0.75$: the dot is 75% blob 1." />
+
+<Exercise kind="number" prompt="Same densities, but now $\pi_1 = 0.2$ and $\pi_2 = 0.8$. What is $r_1$? (3 decimals)" answer={0.429} tolerance={0.002} hint="$\frac{0.2 \times 0.3}{0.2\times0.3 + 0.8\times0.1}$." explain="$0.06 / 0.14 \approx 0.429$. A more popular blob wins more of the in-between dots." />
+
+<Exercise kind="number" prompt="Dots at $x = 0, 1, 2, 3$ have responsibilities $0.9, 0.5, 0.1, 0.5$ for blob 1. After the M-step, where is its mean $\mu_1$?" answer={1.1} tolerance={0.001} hint="$N_1 = 2$; weighted sum $= 0 + 0.5 + 0.2 + 1.5$." explain="$\mu_1 = 2.2 / 2 = 1.1$, and its weight is $\pi_1 = 2/4 = 0.5$." />
+
+</Try>

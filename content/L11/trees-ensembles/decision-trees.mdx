@@ -1,0 +1,107 @@
+---
+id: decision-trees
+title: "Decision Trees"
+level: L11
+topic: trees-ensembles
+summary: "Sort a crowd of dots by asking yes/no questions, one cut at a time. Each question is chosen to make the groups as pure as possible, and the questions together form a tree."
+prerequisites: [information-theory]
+next: [random-forests, gradient-boosting, anomaly-detection]
+tags: [kids]
+depth: [intuition, student, rigorous]
+sources:
+  - "Leo Breiman, Jerome Friedman, Richard Olshen & Charles Stone, Classification and Regression Trees (Wadsworth, 1984)"
+  - "J. Ross Quinlan, Induction of Decision Trees, Machine Learning 1, 81–106 (1986) (https://doi.org/10.1007/BF00116251)"
+  - "Laurent Hyafil & Ronald L. Rivest, Constructing Optimal Binary Decision Trees is NP-complete, Information Processing Letters 5(1), 15–17 (1976)"
+  - "Trevor Hastie, Robert Tibshirani & Jerome Friedman, The Elements of Statistical Learning, 2nd ed., §9.2 (Springer, 2009) (https://hastie.su.domains/ElemStatLearn/)"
+  - "Léo Grinsztajn, Edouard Oyallon & Gaël Varoquaux, Why do tree-based models still outperform deep learning on tabular data? NeurIPS Datasets & Benchmarks (2022) (https://arxiv.org/abs/2207.08815)"
+realWorld: "Doctors' triage checklists, bank loan rules and the 'Is it a bird?' keys in a nature guide are all decision trees. Inside software, trees (and forests of them) still run much of the world's spreadsheet-style prediction: fraud checks, credit scores, sales forecasts."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Let's play Guess Who with dots! I may only ask yes/no questions like 'Is it left of here?'. Can you sort the orange dots from the blue ones?" />
+
+<TreeSplitter preset="boxes" title="Sort the dots with yes/no questions" />
+
+Move over the field: the orange line is a question, such as "is x below 0.3?". **Click to ask it.** The field splits into two boxes, and the tree diagram grows a branch.
+
+</Hook>
+
+<Play>
+
+Each box is a **leaf**. A leaf guesses whichever colour it holds most of. Keep cutting until every box is (nearly) one colour.
+
+<TreeSplitter preset="boxes" presets={["boxes", "steps", "circle", "moons"]} hint title="You against the computer" />
+
+<Dot pose="point" say="Press 💡 to see the computer's favourite cut in the box you are pointing at (green). Can you find a cut that is just as good before you peek?" />
+
+</Play>
+
+<See>
+
+How does the computer score a question? It measures how **mixed** each box is. A box that is half orange and half blue is maximally mixed; a box of one colour is pure. A good question leaves two boxes that are, on average, purer than the box you started with. That improvement is the **gain**.
+
+<TreeSplitter preset="boxes" start={2} hint title="Read the gain" />
+
+The readout under the field shows the mix of the box (yellow), of the **yes** side (green) and of the **no** side (pink).
+
+**Break it, part 1: the short-sighted chooser.** The computer always grabs the best *single* next question. On the XOR checkerboard no single cut helps much, so its first choice is nearly random. Two cuts together would solve everything.
+
+<TreeSplitter preset="xor" n={140} hint title="XOR: no first question looks useful" />
+
+**Break it, part 2: memorising.** Here a few dots carry the wrong colour (noise), and hollow dots are a test set the tree never trains on. Press **🌳 Grow it all** and watch training accuracy hit nearly 100% while test accuracy falls. The tree has drawn tiny boxes around single noisy dots.
+
+<TreeSplitter preset="boxes" n={160} noise={0.15} testFraction={0.3} title="Grow too far and the tree memorises noise" />
+
+**Analogy:** a tree is a game of twenty questions, or the "key" in a field guide: "Does it have feathers? Yes → does it swim?…". Where it breaks: a field guide is written by an expert who sees all the animals at once; the tree picks each question greedily from the data in that box alone, and it can only ask about one feature at a time, so a slanted border becomes a staircase.
+
+<Depth level="student">
+
+**Two measures of mix.** For a box whose dots have class proportions <M t="p_1,\dots,p_K" />:
+<M display t="H = -\sum_k p_k \log_2 p_k \qquad G = 1 - \sum_k p_k^2" />
+Entropy <M t="H" /> is the average number of yes/no questions needed to name a random dot's class (see information theory); the Gini index <M t="G" /> is the chance that two dots drawn at random (with replacement) have different classes. Both are 0 for a pure box and largest for an even mix.
+
+**Finding the best cut.** Sort the box's dots along one feature; only thresholds halfway between neighbouring values can change the split. Sweep left to right, updating class counts, and score each threshold in one pass. Do this for every feature, keep the best.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Information gain** of asking question <M t="q" /> in box <M t="S" />, which sends <M t="S_{\text{yes}}" /> one way and <M t="S_{\text{no}}" /> the other:
+
+<LinkedFormula
+  tex="[[gain: \mathrm{IG}(S, q)]] = [[parent: H(S)]] - [[yes: \tfrac{|S_{\text{yes}}|}{|S|}\,H(S_{\text{yes}})]] - [[no: \tfrac{|S_{\text{no}}|}{|S|}\,H(S_{\text{no}})]]"
+  links={{ gain: { c: 5, label: "gain — how much purer (orange)" }, parent: { c: 3, label: "mix of the box being cut (yellow)" }, yes: { c: 2, label: "weighted mix of the yes side (green)" }, no: { c: 4, label: "weighted mix of the no side (pink)" } }}
+/>
+
+<TreeSplitter preset="boxes" start={1} criterion="entropy" fixedCriterion title="Hover a symbol to light up its part" />
+
+A decision tree (CART, ID3, C4.5) grows by repeating one move: in some leaf, pick the question with the largest gain, split, and stop when leaves are pure, too small, or too deep.
+
+<Depth level="rigorous">
+
+**Greedy is a heuristic, not an optimiser.** Finding the smallest tree consistent with the data is NP-complete (Hyafil & Rivest 1976), so CART and C4.5 split greedily: each node costs <M t="O(d\,n\log n)" /> for <M t="n" /> points and <M t="d" /> features (sorting), or <M t="O(dn)" /> with pre-sorted indices, giving roughly <M t="O(d\,n\log n \cdot \text{depth})" /> in total. Recent exact methods (mixed-integer programming, branch-and-bound such as GOSDT) find provably optimal sparse trees for small problems, and the gap to greedy is sometimes large: the XOR example above is the textbook failure, since every single axis-aligned cut has gain near zero.
+
+**Controlling size.** A fully grown tree has zero training error (when no two identical inputs disagree) and high variance. CART grows big and then prunes by **cost-complexity**: minimise <M t="R(T) + \alpha |T|" /> over subtrees, where <M t="R" /> is training error and <M t="|T|" /> the number of leaves. The optimal subtrees for all <M t="\alpha" /> are nested and found by "weakest-link" pruning; <M t="\alpha" /> is picked by cross-validation. Gini and entropy are both strictly concave in <M t="p" />, which guarantees a split never *increases* the weighted impurity; misclassification error is only piecewise linear, so many useful splits show zero gain under it, which is why it is used for pruning rather than growing.
+
+**Theory and practice.** Trees whose leaves shrink while holding more and more points are universally consistent (Devroye, Györfi & Lugosi, ch. 20). Trees are invariant to monotone rescaling of each feature and handle mixed and missing data well, but a single tree is unstable: a small change in data can change the root question and everything below it. Today single trees are used mainly where a human must read the model; for accuracy, ensembles of trees (random forests, gradient boosting such as XGBoost and LightGBM) remain the strongest default on tabular data, often beating deep networks there (Grinsztajn et al. 2022).
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: a box holds 5 orange and 5 blue dots. A question splits it into (5 orange, 0 blue) and (0 orange, 5 blue). What is the gain in bits?" choices={["0", "0.5", "1", "2"]} answer={2} hint="Start: an even mix is 1 bit. End: two pure boxes." explain="The parent has entropy 1 bit; both children are pure (0 bits). Gain $= 1 - 0 - 0 = 1$ bit, the most a two-class split can gain." />
+
+<TreeSplitter preset="boxes" title="Beat 95%" task={{ on: "accuracy", prompt: "Grow a tree with **training accuracy ≥ 95%**. Try to use as few questions as you can.", atLeast: 0.95 }} />
+
+<Exercise kind="number" prompt="A box has 6 orange and 2 blue dots. What is its entropy in bits? (3 decimals)" answer={0.811} tolerance={0.002} hint="$-(0.75\log_2 0.75 + 0.25\log_2 0.25)$." explain="$0.75 \times 0.415 + 0.25 \times 2 = 0.311 + 0.5 = 0.811$ bits." />
+
+<Exercise kind="number" prompt="A box of 4 orange + 4 blue is split into (3 orange, 1 blue) and (1 orange, 3 blue). What is the information gain in bits? (3 decimals)" answer={0.189} tolerance={0.002} hint="Each child has entropy 0.811 and holds half the dots." explain="$1 - \tfrac12(0.811) - \tfrac12(0.811) = 0.189$ bits: a modest improvement." />
+
+<TreeSplitter preset="boxes" n={160} noise={0.15} testFraction={0.3} title="Stop at the right size" task={{ on: "testAccuracy", prompt: "Make the **test** accuracy (hollow dots) at least **84%**. Hint: a small tree may beat a huge one.", atLeast: 0.84 }} />
+
+</Try>

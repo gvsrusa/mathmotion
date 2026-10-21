@@ -1,0 +1,97 @@
+---
+id: random-forests
+title: "Random Forests"
+level: L11
+topic: trees-ensembles
+summary: "One deep tree is jumpy. Grow a whole forest, each tree from a different random sample of the data, and let them vote: the wobbles cancel and the boundary turns smooth."
+prerequisites: [decision-trees, clt]
+next: [gradient-boosting, anomaly-detection, interpretability-saliency]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Leo Breiman, Random Forests, Machine Learning 45, 5–32 (2001) (https://doi.org/10.1023/A:1010933404324)"
+  - "Leo Breiman, Bagging Predictors, Machine Learning 24, 123–140 (1996)"
+  - "Tin Kam Ho, Random Decision Forests, Proc. 3rd ICDAR, 278–282 (1995)"
+  - "Gérard Biau & Erwan Scornet, A Random Forest Guided Tour, TEST 25, 197–227 (2016) (https://arxiv.org/abs/1511.05741)"
+  - "Trevor Hastie, Robert Tibshirani & Jerome Friedman, The Elements of Statistical Learning, 2nd ed., ch. 15 (Springer, 2009)"
+realWorld: "Random forests are the 'just works' model of applied machine learning: they rank genes in biology, flag fraudulent card payments, predict which customers will leave, and power the body-part recognition in Microsoft's Kinect depth camera. They need little tuning and come with a free error estimate."
+---
+
+<Hook>
+
+<Dot pose="wave" say="One tree drew this map of the spiral. It's jagged and a bit silly. What if we asked sixty trees and let them vote?" />
+
+<ForestVote trees={1} title="One tree… then press ▶" />
+
+Press **▶ Play**. Every new tree pops into the gallery, then joins the vote on the big map. Watch the zig-zag boundary melt into a smooth spiral.
+
+</Hook>
+
+<Play>
+
+Every tree is grown from its own **lucky dip** of the dots: draw dots at random, with replacement, so some appear twice and others not at all. At each question a tree may also look at only one randomly chosen direction.
+
+<ForestVote trees={5} presets={["spiral", "moons", "circle", "xor"]} title="Add trees one at a time" />
+
+<Dot pose="point" say="Compare the orange line (the forest) with the pink dashed line (one tree on its own). The more trees vote, the lower the orange line sinks… up to a point." />
+
+</Play>
+
+<See>
+
+Why does voting help? Each tree makes mistakes, but **different** mistakes in different places. When they vote, the random errors partly cancel, like averaging many people's guesses of the number of sweets in a jar.
+
+**Break it.** Switch off both 🎲 buttons. Now every tree sees the same data and the same choices, so every tree is the **same tree**. Sixty copies vote exactly as one: the orange line goes flat and "trees agree" jumps to 100%.
+
+<ForestVote trees={20} bootstrap={false} randomFeatures={false} title="Sixty identical trees = one tree" />
+
+**Analogy:** a jury. Twelve independent jurors are much less likely to be wrong together than one. Where it breaks: if all jurors read the same newspaper (correlated trees), adding more of them barely helps, and no number of jurors can fix a question none of them can see, such as a feature that was never measured.
+
+<Depth level="student">
+
+**Averaging correlated guesses.** Suppose each tree's prediction at a point has variance <M t="\sigma^2" /> and any two trees have correlation <M t="\rho" />. The average of <M t="B" /> trees has
+<M display t="\operatorname{Var}\Big(\tfrac1B\sum_{b=1}^B T_b\Big) = \rho\sigma^2 + \frac{1-\rho}{B}\,\sigma^2." />
+The second term vanishes as <M t="B" /> grows (the law of large numbers you met with the CLT), but the first stays. The two random tricks, bootstrap rows and random features, exist to push <M t="\rho" /> down.
+
+**Out-of-bag error.** A bootstrap sample of size <M t="n" /> misses a given point with probability <M t="(1-1/n)^n \to e^{-1} \approx 0.368" />. Each point is therefore unseen by about a third of the trees; let only those trees vote on it and you get a nearly free estimate of test error (blue dotted line).
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+A **random forest** averages <M t="B" /> trees, each grown on a bootstrap sample with <M t="m" /> random candidate features per split. Its variance is
+
+<LinkedFormula
+  tex="\operatorname{Var}[\hat f_{\text{forest}}] = [[agreement: \rho]]\,\sigma^2 + \frac{1-[[agreement: \rho]]}{[[trees: B]]}\,\sigma^2"
+  links={{ agreement: { c: 3, label: "ρ — how alike the trees are (yellow)" }, trees: { c: 2, label: "B — number of trees (green)" }, vote: { c: 5, label: "the forest's vote (orange)" }, single: { c: 4, label: "one tree on average (pink)" } }}
+/>
+
+<ForestVote trees={30} title="Hover ρ or B" />
+
+Adding trees never makes the forest overfit more; it only removes the <M t="1/B" /> part. To shrink the <M t="\rho" /> part you need the trees to differ.
+
+<Depth level="rigorous">
+
+**Bias and variance.** Each tree is grown deep (low bias, high variance). Bagging leaves the bias of a single bootstrapped tree essentially unchanged and attacks variance; random feature selection with <M t="m < d" /> lowers <M t="\rho" /> at the cost of slightly higher per-tree variance and bias. Common defaults are <M t="m = \lfloor\sqrt d\rfloor" /> for classification and <M t="d/3" /> for regression. Here <M t="d = 2" />, so <M t="m = 1" />. Breiman (2001) bounds the generalisation error of a voting forest by <M t="\bar\rho(1-s^2)/s^2" />, where <M t="s" /> is the strength (expected margin) of the trees and <M t="\bar\rho" /> their mean correlation: accuracy needs strong yet decorrelated trees.
+
+**Convergence and consistency.** As <M t="B \to \infty" /> the forest converges almost surely to the expectation over the randomisation, so more trees cannot overfit in <M t="B" />; overfitting is governed by tree depth and leaf size. Consistency is subtle: Breiman's original algorithm resisted analysis for a decade. Scornet, Biau & Vert (2015) proved consistency for additive regression models, and Wager & Athey (2018) gave asymptotic normality for "honest" forests (split and leaf estimates use different subsamples), enabling confidence intervals and causal forests.
+
+**Practice and caveats.** Training is embarrassingly parallel, <M t="O(B\, m\, n\log n \cdot \text{depth})" />. Impurity-based feature importance is biased towards features with many split points; permutation importance or SHAP is preferred. Out-of-bag error is close to leave-one-out cross-validation for large <M t="B" />. On many tabular benchmarks random forests are matched or beaten by gradient boosting, but remain the most robust default with the least tuning.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: you switch off both random tricks, so all trees are identical. What happens to test accuracy as you go from 1 tree to 60?" choices={["It rises a lot", "It stays exactly the same", "It falls", "It becomes 100%"]} answer={1} hint="What does a vote of 60 identical voters equal?" explain="Identical trees ($\rho = 1$) give $\operatorname{Var} = \sigma^2$ for every $B$: the vote is just the one tree." />
+
+<ForestVote trees={1} title="Grow a winning forest" task={{ on: "testAccuracy", prompt: "Add trees until the forest's **test accuracy ≥ 85%**.", atLeast: 0.85 }} />
+
+<Exercise kind="number" prompt="Trees with variance $\sigma^2 = 1$ and correlation $\rho = 0.3$. What is the variance of the average of $B = 10$ trees?" answer={0.37} tolerance={0.001} hint="$\rho\sigma^2 + (1-\rho)\sigma^2/B$." explain="$0.3 + 0.7/10 = 0.37$. Even with infinitely many trees it cannot drop below $0.3$." />
+
+<Exercise kind="number" prompt="With $n = 100$ dots, what is the chance that a particular dot is left out of one bootstrap sample, $(1 - 1/100)^{100}$? (3 decimals)" answer={0.366} tolerance={0.002} hint="Each of the 100 draws misses it with probability 0.99." explain="$0.99^{100} \approx 0.366$, close to $1/e \approx 0.368$. About a third of the trees never see each dot, so they can test on it." />
+
+</Try>
