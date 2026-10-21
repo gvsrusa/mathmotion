@@ -123,7 +123,7 @@ with <M t="z_k" /> a fresh standard Gaussian each step. For small <M t="\eta" />
 
 <LangevinSwarm preset="one" annealToggle={false} task={{ prompt: "Tap empty ground to dig valleys until there are at least 3.", on: "wells", atLeast: 3 }} />
 
-<Exercise kind="number" prompt="The energy is $E(x) = x^2/2$. A marble at $x = 2$ takes one Langevin step with $\eta = 0.1$ and the kick happens to be $z = 0$. Where does it land?" answer={1.8} tolerance={0.001} hint="$\nabla E(x) = x$, so the downhill push is $-\eta x$." explain="$x \leftarrow 2 - 0.1 \cdot 2 + 0 = 1.8$." />
+<Exercise kind="number" prompt="The energy is $E(x) = x^2/2$. A marble at $x = 2$ takes one Langevin step with $\eta = 0.1$ and the kick happens to be $z = 0$. Where does it land?" answer={1.8} tolerance={0.001} hint="$\nabla E(x) = x$, so the downhill push is $-\eta x$." explain="$x \leftarrow 2 - 0.1 \cdot 2 + 0 = 1.8$." figure={{ alt: "The energy curve E(x) = x²/2 with a marble sitting on it at x = 2", x: [-3, 3], y: [-0.5, 4.3], axes: true, plot: [{ fn: "x^2/2", color: 1 }], shapes: [{ pt: [2, 2], color: 5, label: "marble" }] }} />
 
 <Exercise kind="number" prompt="With $p \propto e^{-E}$, point A has energy 1 and point B has energy 3. How many times more likely is A than B? (2 decimals)" answer={7.39} tolerance={0.02} hint="The ratio is $e^{-E_A}/e^{-E_B}$, and the unknown $Z$ cancels." explain="$e^{-(1-3)} = e^{2} \approx 7.39$. Ratios never need $Z$, and neither does Langevin." />
 

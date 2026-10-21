@@ -94,7 +94,7 @@ with <M t="r_t = \pi_\theta(a_t\mid s_t)/\pi_{\text{old}}(a_t\mid s_t)" />. At <
 
 <Exercise kind="number" prompt="One throw has advantage $A = 2$, ratio $r = 1.5$ and $\varepsilon = 0.2$. What is $\min(rA,\ \mathrm{clip}(r)A)$?" answer={2.4} tolerance={0.001} hint="$\mathrm{clip}(1.5, 0.8, 1.2) = 1.2$." explain="$\min(3,\ 1.2\cdot 2) = 2.4$, and the gradient with respect to $r$ is 0 here." />
 
-<Exercise kind="number" prompt="The critic says $V(s) = 2.5$ and $V(s') = 2$. Dot gets $r = 1$ and $\gamma = 0.9$. What is the one-step advantage $\delta = r + \gamma V(s') - V(s)$?" answer={0.3} tolerance={0.001} hint="$1 + 0.9 \cdot 2 - 2.5$." explain="$1 + 1.8 - 2.5 = 0.3$: a bit better than the critic expected, so the actor makes that move slightly more likely." />
+<Exercise kind="number" prompt="The critic says $V(s) = 2.5$ and $V(s') = 2$. Dot gets $r = 1$ and $\gamma = 0.9$. What is the one-step advantage $\delta = r + \gamma V(s') - V(s)$?" answer={0.3} tolerance={0.001} hint="$1 + 0.9 \cdot 2 - 2.5$." explain="$1 + 1.8 - 2.5 = 0.3$: a bit better than the critic expected, so the actor makes that move slightly more likely." figure={{ alt: "Two states: s, where the critic says V = 2.5, and s′, where it says V = 2, joined by an arrow labelled r = 1 and γ = 0.9", x: [-0.5, 8.5], y: [-1.5, 2], shapes: [{ circle: [1.2, 0.5, 0.9] }, { text: "s", at: [1.2, 0.5] }, { text: "V = 2.5", at: [1.2, -1] }, { circle: [6.8, 0.5, 0.9] }, { text: "s′", at: [6.8, 0.5] }, { text: "V = 2", at: [6.8, -1] }, { seg: [[2.2, 0.5], [5.8, 0.5]], arrow: true, color: 2 }, { text: "r = 1", at: [4, 1] }, { text: "γ = 0.9", at: [4, 0] }] }} />
 
 <PPOClipPlot mode="train" task={{ on: "J", prompt: "Train PPO until Dot's expected reward is **at least 0.6**.", atLeast: 0.6 }} />
 
