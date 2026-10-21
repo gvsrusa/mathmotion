@@ -1,0 +1,124 @@
+---
+id: normalizing-flows
+title: "Normalizing Flows"
+level: L15
+topic: generative
+summary: "Knead a blob of Gaussian dough into any shape, one gentle bend at a time, while keeping exact track of how thin or thick the dough gets."
+prerequisites: [jacobian, determinant]
+next: [diffusion, flow-matching]
+tags: [ai, generative]
+depth: [intuition, student, rigorous]
+sources:
+  - "Rezende & Mohamed 2015, Variational Inference with Normalizing Flows (https://arxiv.org/abs/1505.05770)"
+  - "Dinh, Sohl-Dickstein & Bengio 2017, Density estimation using Real NVP (https://arxiv.org/abs/1605.08803)"
+  - "Kingma & Dhariwal 2018, Glow: Generative Flow with Invertible 1×1 Convolutions (https://arxiv.org/abs/1807.03039)"
+  - "Papamakarios et al. 2021, Normalizing Flows for Probabilistic Modeling and Inference, JMLR (https://arxiv.org/abs/1912.02762)"
+  - "Chen et al. 2018, Neural Ordinary Differential Equations (https://arxiv.org/abs/1806.07366)"
+  - "Cornish et al. 2020, Relaxing Bijectivity Constraints with Continuously Indexed Normalising Flows (https://arxiv.org/abs/1909.13833)"
+  - "Eric Jang 2018, Normalizing Flows Tutorial (https://blog.evjang.com/2018/01/nf1.html)"
+realWorld: "Flows give an exact probability for every data point, which is rare among generative models. They are used to model particle-physics collisions and molecule shapes, to speed up physics simulations, in audio synthesis (WaveGlow), and as the continuous-time idea behind today's flow-matching image generators."
+---
+
+<Hook>
+
+<Dot pose="wave" say="This orange blob is soft dough. Watch sixteen gentle bends knead it into a ring!" />
+
+<FlowWarp target="ring" autoplay targets={["ring", "smiley"]} title="Sixteen bends turn a blob into a ring" />
+
+The dough starts as the most boring shape in statistics, a round **Gaussian** blob. Each bend is simple and can be undone. Stack enough of them and the blob becomes any shape you like.
+
+</Hook>
+
+<Play>
+
+Your turn. Pick a target, press **Play** to train, and drag the little yellow square in the blue panel.
+
+<FlowWarp target="moons" targets={["ring", "moons", "smiley", "two"]} title="Train the bends, then poke the dough" />
+
+The yellow square is a pinch of dough. Watch where the flow sends it. Where the dough gets **stretched** it turns pale. Where it gets **squeezed** it glows.
+
+<Dot pose="think" say="The same amount of dough is in the square before and after. So if it covers twice the area, how thick must it be?" />
+
+</Play>
+
+<See>
+
+**The dough rule.** Dough is never created or destroyed. If a patch is stretched to twice its area, it gets half as thick. Probability works the same way. The "thickness" is the **density**, and the area factor is the **determinant of the Jacobian**, <M t="|\det J|" />.
+
+<FormulaMorph
+  title="One bend at a time"
+  frames={["z | \\to | f_1(z)", "z | \\to | f_2(f_1(z))", "z | \\to | f_K(\\cdots f_1(z))", "\\log q(x) | = | \\log N(z) | - | \\sum_k \\log|\\det J_k|"]}
+  captions={["Bend once: the area changes by |det J₁|.", "Bend again: the factors multiply…", "…through all K layers…", "…so the log-density loses one log-det per layer."]}
+/>
+
+Press **Replay the warp** below, or drag **Layers shown**, to watch the bends one at a time.
+
+<FlowWarp target="ring" targets={["ring", "smiley"]} pretrain={250} title="Replay the warp layer by layer" />
+
+**Analogy and where it breaks.** Kneading dough is a good picture: no tearing, no gluing, and the total amount stays fixed. Real dough is 3-D and can fold over itself. A flow is never allowed to fold, because then one output point would come from two inputs and the rule could not be undone.
+
+<Depth level="student">
+
+Each layer here is a **planar flow**: it pushes points along a direction <M t="\hat u" />, by an amount that depends on which side of a line <M t="w^\top z + b = 0" /> they sit:
+
+<M display t="f(z) = z + \hat u \,\tanh(w^\top z + b)" />
+
+Its Jacobian is the identity plus a rank-one matrix, so the **matrix determinant lemma** gives the determinant in one line:
+
+<M display t="\det J = 1 + \tanh'(w^\top z + b)\,\hat u^\top w" />
+
+That costs <M t="O(d)" /> instead of the <M t="O(d^3)" /> of a general determinant. Training here minimises the **reverse KL** <M t="\mathrm{KL}(q\,\|\,p)" />, estimated on 256 dough samples, with Adam and exact backpropagation through all layers.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Change of variables.** If <M t="x = f(z)" /> with <M t="f" /> smooth and invertible, and <M t="z" /> has density <M t="N(z)" />, then
+
+<LinkedFormula
+  tex="\log [[x: q(x)]] = \log [[z: N(z)]] - \sum_{k=1}^{K} \log \big|[[det: \det J_k]]\big|"
+  links={{ x: { c: 5, label: "q(x) — warped density" }, z: { c: 1, label: "N(z) — Gaussian dough" }, det: { c: 3, label: "det J — area factor" } }}
+/>
+
+Training pushes the warped density toward the target <M t="p" /> by shrinking the mismatch
+
+<LinkedFormula
+  tex="[[kl: \mathrm{KL}(q\,\|\,p)]] = \mathbb{E}_{z}\big[\log [[x: q(x)]] - \log p(x)\big]"
+  links={{ kl: { c: 4, label: "KL — mismatch to the target" }, x: { c: 5, label: "q(x) — warped density" } }}
+/>
+
+<FlowWarp target="ring" pretrain={250} title="Hover a symbol to light up its part" />
+
+<Depth level="rigorous">
+
+**Theorem (change of variables).** Let <M t="f:\mathbb{R}^d\to\mathbb{R}^d" /> be a <M t="C^1" /> diffeomorphism and <M t="Z\sim p_Z" />. Then <M t="X=f(Z)" /> has density <M t="p_X(x)=p_Z(f^{-1}(x))\,|\det J_{f^{-1}}(x)| = p_Z(z)\,|\det J_f(z)|^{-1}" />. For <M t="f=f_K\circ\cdots\circ f_1" /> the chain rule makes the log-determinants add.
+
+**Invertibility.** With <M t="h=\tanh" />, <M t="h'\in(0,1]" />, so <M t="\det J>0" /> whenever <M t="\hat u^\top w > -1" />. Rezende & Mohamed enforce it with <M t="\hat u = u + (m(w^\top u)-w^\top u)\,w/\|w\|^2" />, <M t="m(r) = -1+\log(1+e^r)" />, which this visual uses. The inverse exists but has no closed form, so planar flows evaluate densities of their **own samples** cheaply. That suits variational inference and reverse-KL fitting to an unnormalised target. Maximum-likelihood training on data needs <M t="f^{-1}" />. **Coupling layers** (RealNVP, Glow) make the Jacobian triangular and the inverse explicit. This is why they, not planar flows, became the standard for images.
+
+**Topology.** A homeomorphism preserves connectedness. A flow from a Gaussian therefore cannot put all its mass on two disjoint islands; it must leave a low-density bridge with large <M t="|\det J|" />. Reverse KL is *mode-seeking*. If <M t="q" /> matches one of two equal, disjoint islands exactly, then <M t="\log q - \log p = \log 2" /> on its support, so <M t="\mathrm{KL}(q\|p)=\ln 2" />. Try the "Two islands" target. Continuously indexed flows (Cornish et al. 2020) relax bijectivity to fix this.
+
+**Continuous time.** Letting the layers become infinitesimal gives an ODE <M t="\dot x = v(x,t)" /> with <M t="\frac{d}{dt}\log p(x(t)) = -\nabla\!\cdot v" /> (Chen et al. 2018). Flow matching trains exactly such a <M t="v" /> without simulating the ODE.
+
+**Practice today.** Discrete flows were state of the art for exact likelihoods around 2017–2019. They are now rarely used for images, where diffusion and flow matching win on sample quality. They remain common in physics, simulation-based inference and as components inside other models. An open question is how much expressivity per parameter invertibility costs.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="A flow stretches a pinch of dough to **3 times** its area. What happens to the density there?" choices={["It triples", "It stays the same", "It drops to a third", "It becomes zero"]} answer={2} hint="The same amount of dough now covers more ground." explain="Mass is conserved, so density × area stays fixed: $q = N(z)/|\det J| = N(z)/3$." />
+
+<FlowWarp target="ring" targets={["ring", "moons"]} task={{ prompt: "Press Play and train until the mismatch $\\mathrm{KL}(q\\|p)$ drops below 0.25 nats.", on: "kl", atMost: 0.25 }} />
+
+<FlowWarp target="ring" pretrain={250} probe={[0.5, 0.5]} task={{ prompt: "Drag the yellow square to a spot where the trained flow **squeezes** the dough to under a fifth of its area ($\\det J \\le 0.2$).", on: "det", atMost: 0.2 }} />
+
+<Exercise kind="number" prompt="A 1-D flow is $x = 2z + 1$ with $z \sim N(0,1)$. What is the density $q(x)$ at $x = 1$? (3 decimals)" answer={0.199} tolerance={0.003} hint="$x = 1$ comes from $z = 0$, where $N(0) = 1/\sqrt{2\pi} \approx 0.399$. The flow stretches lengths by 2." explain="$q(1) = N(0)/|dx/dz| = 0.3989/2 \approx 0.199$." />
+
+<Exercise kind="number" prompt="One planar layer $f(z) = z + u\tanh(w^\top z)$ has $u = (1, 0)$, $w = (1, 0)$. What is $\det J$ at $z = (0,0)$?" answer={2} tolerance={0.001} hint="Use $\det J = 1 + \tanh'(w^\top z)\,u^\top w$, and $\tanh'(0) = 1$." explain="$u^\top w = 1$ and $\tanh'(0) = 1$, so $\det J = 1 + 1 = 2$: areas near the origin double." />
+
+<Exercise kind="number" prompt="The target is two equal, far-apart islands. A flow puts **all** its dough exactly onto one island. What is $\mathrm{KL}(q\|p)$ in nats? (2 decimals)" answer={0.69} tolerance={0.01} hint="On its island, $q$ is twice $p$, because $p$ spreads the same mass over two islands." explain="$\log q - \log p = \log 2$ everywhere $q$ lives, so $\mathrm{KL} = \ln 2 \approx 0.69$. That is what training on the Two-islands target gets stuck at." />
+
+</Try>

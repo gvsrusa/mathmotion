@@ -1,0 +1,127 @@
+---
+id: diffusion
+title: "Diffusion Models"
+level: L15
+topic: diffusion-models
+summary: "Turn a picture into static one tiny sprinkle of noise at a time, then learn to run the film backwards. Here the backwards film is computed exactly, live, for any shape you draw."
+prerequisites: [energy-models, markov-chains]
+next: [guidance-latent-diffusion, flow-matching]
+tags: [ai, generative, art, flagship]
+depth: [intuition, student, rigorous]
+sources:
+  - "Ho, Jain & Abbeel 2020, Denoising Diffusion Probabilistic Models (https://arxiv.org/abs/2006.11239)"
+  - "Song, Sohl-Dickstein, Kingma, Kumar, Ermon & Poole 2021, Score-Based Generative Modeling through Stochastic Differential Equations (https://arxiv.org/abs/2011.13456)"
+  - "Sohl-Dickstein, Weiss, Maheswaranathan & Ganguli 2015, Deep Unsupervised Learning using Nonequilibrium Thermodynamics (https://arxiv.org/abs/1503.03585)"
+  - "Song, Meng & Ermon 2021, Denoising Diffusion Implicit Models (https://arxiv.org/abs/2010.02502)"
+  - "Nichol & Dhariwal 2021, Improved Denoising Diffusion Probabilistic Models (cosine schedule) (https://arxiv.org/abs/2102.09672)"
+  - "Vincent 2011, A Connection Between Score Matching and Denoising Autoencoders, Neural Computation 23(7)"
+  - "Efron 2011, Tweedie's Formula and Selection Bias, JASA 106(496)"
+  - "Chen, Chewi, Li, Li, Salim & Zhang 2023, Sampling is as easy as learning the score (https://arxiv.org/abs/2209.11215)"
+  - "Kadkhodaie, Guth, Simoncelli & Mallat 2024, Generalization in diffusion models arises from geometry-adaptive harmonic representations (https://arxiv.org/abs/2310.02557)"
+  - "Lilian Weng 2021, What are Diffusion Models? (https://lilianweng.github.io/posts/2021-07-11-diffusion-models/)"
+realWorld: "Diffusion is the engine behind most modern image, video and audio generators (Stable Diffusion, DALL·E 3, Imagen, Sora-style video models). The same idea also designs proteins (RFdiffusion), predicts weather (GenCast) and plans robot motions."
+---
+
+<Hook>
+
+<Dot pose="cheer" say="Watch: the shape dissolves into static… and then the static rebuilds a shape from nothing!" />
+
+<DiffusionSwarm autoplay compact arrows={false} draw={false} title="Noise in, shape out" />
+
+Every white dot is a particle. Going forward, each one gets nudged by random noise until the shape is pure static. Going backward, a **denoiser** pulls the static back into a shape. That backward trip is how AI image generators paint.
+
+</Hook>
+
+<Play>
+
+Pick a shape, or press **✎ Draw your own** and scribble one. Then press **Add noise**, and **Denoise**.
+
+<DiffusionSwarm shape="smiley" title="Your turn: noise it, then un-noise it" />
+
+Drag the **Noise t** slider back and forth. Stop halfway and press **Denoise**: the shape comes back, but the dots land in new places.
+
+<Dot pose="point" say="The orange dots leave trails. On the way back they wiggle a lot at first, then settle onto the shape." />
+
+</Play>
+
+<See>
+
+**Forward: add a little noise, many times.** At noise level <M t="t" />, each particle is a blend of its clean position <M t="x_0" /> and a fixed random step <M t="\varepsilon" />:
+
+<M display t="x_t = \sqrt{\bar\alpha_t}\,x_0 + \sqrt{1-\bar\alpha_t}\,\varepsilon" />
+
+<M t="\bar\alpha_t" /> slides from 1 (all signal) to 0 (all noise), as the yellow-and-blue bar shows.
+
+**Backward: guess, then step.** For a noisy dot, the best guess of its origin is an average of the data points, weighted by closeness. The arrows, the **score** <M t="\nabla\log p_t" />, show where to move: at high noise toward the middle, at low noise toward the nearest bit of shape.
+
+<DiffusionSwarm shape="swiss" compact title="Turn on the score arrows and scrub the noise level" />
+
+<Depth level="student">
+
+For this toy, the data is a set of points, each blurred by a tiny Gaussian. Adding Gaussian noise to a Gaussian mixture gives another Gaussian mixture, so the ideal denoiser has a formula:
+
+<M display t="\hat x_0(x_t) = \mathbb{E}[x_0 \mid x_t] = \sum_i r_i(x_t)\Big(\mu_i + \tfrac{\sqrt{\bar\alpha}\,s^2}{v}\big(x_t - \sqrt{\bar\alpha}\,\mu_i\big)\Big)" />
+
+Here <M t="v = \bar\alpha s^2 + 1 - \bar\alpha" /> and <M t="r_i" /> is a softmax of <M t="-\|x_t - \sqrt{\bar\alpha}\mu_i\|^2/2v" />. A real model trains a neural network to approximate exactly this function, from millions of images instead of 240 points.
+
+**Two ways back.** *DDPM* (Ho et al. 2020) steps toward <M t="\hat x_0" /> and then adds fresh noise. *DDIM* (Song et al. 2021) takes the same step with no new dice, so a given starting static always gives the same picture.
+
+</Depth>
+
+**Break it, part 1.** Set **Steps** to 1 and denoise. Every particle lands on the shape's *average*, one blurry blob: from pure noise, the best single guess is the mean.
+
+**Break it, part 2.** Press **Few exact points** and denoise. Nearly every particle lands *exactly* on one of the 40 training points. A perfect denoiser of a small training set can only copy it.
+
+<DiffusionSwarm shape="dot" memorize title="Break it: too few steps, or a perfect memoriser" />
+
+**Analogy and where it breaks.** Think of a sandcastle eroded grain by grain by wind, then rebuilt by someone who has studied thousands of eroded sandcastles. The analogy breaks because real erosion loses information for good. Here every noisy picture still points, on average, back toward the data.
+
+</See>
+
+<NameIt>
+
+**Denoising diffusion.** The forward process adds Gaussian noise; the reverse process repeatedly predicts the clean data and steps toward it.
+
+<LinkedFormula
+  tex="[[xt: x_t]] = [[abar: \sqrt{\bar\alpha_t}]]\,[[data: x_0]] + \sqrt{1-\bar\alpha_t}\;\varepsilon"
+  links={{ xt: { c: 5, label: "x_t — the swarm at noise level t" }, abar: { c: 3, label: "√ᾱ — signal kept" }, data: { c: 2, label: "x₀ — training data" } }}
+/>
+
+The network learns the score, the arrow field that points back toward the data:
+
+<LinkedFormula
+  tex="[[score: \nabla_x \log p_t(x)]] = \frac{\sqrt{\bar\alpha_t}\,\mathbb{E}[[[data: x_0]] \mid [[xt: x_t]] = x] - x}{1-\bar\alpha_t}"
+  links={{ score: { c: 1, label: "score — the arrows" }, data: { c: 2, label: "x₀ — training data" }, xt: { c: 5, label: "x_t — noisy point" } }}
+/>
+
+<DiffusionSwarm shape="heart" compact title="Hover a symbol to light up its part" />
+
+<Depth level="rigorous">
+
+**Model.** Fix a schedule <M t="\bar\alpha_t" /> (cosine, Nichol & Dhariwal 2021, here). The forward Markov chain has marginals <M t="q(x_t\mid x_0)=N(\sqrt{\bar\alpha_t}x_0,(1-\bar\alpha_t)I)" />. Ho et al. train <M t="\varepsilon_\theta" /> with <M t="\mathbb{E}\|\varepsilon-\varepsilon_\theta(x_t,t)\|^2" />. This is denoising score matching (Vincent 2011): the minimiser satisfies <M t="\varepsilon^*(x_t,t)=-\sqrt{1-\bar\alpha_t}\,\nabla\log p_t(x_t)" />. **Tweedie's formula** gives <M t="\mathbb{E}[x_0\mid x_t]=(x_t+(1-\bar\alpha_t)\nabla\log p_t(x_t))/\sqrt{\bar\alpha_t}" />.
+
+**Continuous time** (Song et al. 2021). The forward SDE <M t="dx=f\,dt+g\,dW" /> is reversed by <M t="dx=[f-g^2\nabla\log p_t]\,dt+g\,d\bar W" /> (Anderson 1982). The *probability-flow ODE* <M t="dx=[f-\tfrac12 g^2\nabla\log p_t]\,dt" /> has the same marginals. DDIM with <M t="\eta=0" /> is a discretisation of it; <M t="\eta=1" /> recovers the ancestral DDPM step. In this lesson <M t="p_0" /> is a Gaussian mixture, so <M t="p_t" />, its score and <M t="\mathbb{E}[x_0\mid x_t]" /> are exact and every sampler shown is the real algorithm.
+
+**Guarantees.** If the learned score has <M t="L^2" /> error <M t="\epsilon" /> at every noise level, DDPM-type samplers reach the data distribution within <M t="\tilde O(\epsilon)" /> in total variation. The number of steps grows polynomially in dimension and accuracy, with no log-concavity assumption (Chen et al. 2023). Sampling costs one network call per step, typically 20–1000; distillation and consistency models cut this to 1–4.
+
+**Memorisation and generalisation.** On a finite training set the *exact* minimiser of the objective is the empirical score. Sampling with it returns training points, as "Few exact points" shows. Real models generalise because a network trained on finite data cannot represent this sharp empirical score and settles on smoother functions. Kadkhodaie et al. (2024) relate this to geometry-adaptive inductive biases. When it fails, models do reproduce training images, a documented privacy and copyright risk. Why the smoothing is so often the *right* smoothing is an open question.
+
+**Practice today.** Pixel-space DDPM (2020) gave way to latent diffusion, better schedules and parameterisations (<M t="v" />-prediction, EDM), and flow-matching objectives. The core idea is unchanged: learn to denoise at every noise level.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="You keep adding noise to the swiss roll for a very long time. What does the swarm look like at the end?" choices={["A tighter swiss roll", "A round fuzzy blob of static", "Nothing: the dots disappear", "A perfect square"]} answer={1} hint="Look at the picture at t = 1." explain="All the signal is gone ($\bar\alpha \to 0$), so every particle is just Gaussian noise: a round blob centred on 0." />
+
+<DiffusionSwarm shape="draw" compact task={{ prompt: "Draw your own shape with at least 40 points (a long squiggle works), then press Add noise and Denoise.", on: "drawn", atLeast: 40 }} />
+
+<DiffusionSwarm shape="swiss" memorize compact task={{ prompt: "Press **Few exact points**, then denoise until at least 90% of the samples are copies of training points.", on: "copies", atLeast: 0.9 }} />
+
+<Exercise kind="number" prompt="A data point $x_0 = 2$ is noised with $\varepsilon = -1$ at a level where $\bar\alpha = 0.36$. What is $x_t$?" answer={0.4} tolerance={0.001} hint="$\sqrt{0.36} = 0.6$ and $\sqrt{1 - 0.36} = 0.8$." explain="$x_t = 0.6 \cdot 2 + 0.8 \cdot (-1) = 1.2 - 0.8 = 0.4$." />
+
+<Exercise kind="number" prompt="The data is two points, $-1$ and $+1$, equally likely. You see $x = x_0 + \varepsilon$ with standard Gaussian noise and observe $x = 1$. What is the ideal denoiser's guess $\mathbb{E}[x_0 \mid x = 1]$? (2 decimals)" answer={0.76} tolerance={0.01} hint="Weight each data point by $e^{-(x - x_0)^2/2}$: $e^0$ for $+1$ and $e^{-2}$ for $-1$." explain="$\frac{1 \cdot 1 + (-1)e^{-2}}{1 + e^{-2}} = \tanh(1) \approx 0.76$. The guess is pulled toward $+1$ but hedges a little toward $-1$." />
+
+</Try>

@@ -1,0 +1,130 @@
+---
+id: energy-models
+title: "Energy-Based Models & Langevin Dynamics"
+level: L15
+topic: diffusion-models
+summary: "Describe what is likely as a landscape of valleys, then let marbles roll downhill with a little shaking. Where the marbles pile up is a sample."
+prerequisites: [mcmc, gradient]
+next: [diffusion]
+tags: [ai, generative]
+depth: [intuition, student, rigorous]
+sources:
+  - "LeCun, Chopra, Hadsell, Ranzato & Huang 2006, A Tutorial on Energy-Based Learning (http://yann.lecun.com/exdb/publis/pdf/lecun-06.pdf)"
+  - "Song & Ermon 2019, Generative Modeling by Estimating Gradients of the Data Distribution (https://arxiv.org/abs/1907.05600)"
+  - "Song & Kingma 2021, How to Train Your Energy-Based Models (https://arxiv.org/abs/2101.03288)"
+  - "Roberts & Tweedie 1996, Exponential convergence of Langevin distributions and their discrete approximations, Bernoulli 2(4)"
+  - "Hinton 2002, Training Products of Experts by Minimizing Contrastive Divergence, Neural Computation 14(8)"
+  - "Hyvärinen 2005, Estimation of Non-Normalized Statistical Models by Score Matching, JMLR 6"
+  - "Welling & Teh 2011, Bayesian Learning via Stochastic Gradient Langevin Dynamics, ICML"
+  - "Du & Mordatch 2019, Implicit Generation and Generalization in Energy-Based Models (https://arxiv.org/abs/1903.08689)"
+  - "Yang Song 2021, Generative Modeling by Estimating Gradients of the Data Distribution (blog) (https://yang-song.net/blog/2021/score/)"
+realWorld: "The same 'roll downhill plus noise' rule samples protein shapes in molecular dynamics, trains Bayesian neural networks (stochastic-gradient Langevin dynamics), and is the engine inside score-based diffusion models that make images, audio and video."
+---
+
+<Hook>
+
+<Dot pose="point" say="These glowing dips are valleys. Every white dot is a marble. Watch them roll downhill and jiggle!" />
+
+<LangevinSwarm preset="three" mode="anneal" annealToggle={false} title="Marbles on an energy landscape" />
+
+Hundreds of marbles, two simple rules: **roll downhill** and **get a random kick**. That's enough to turn a map of valleys into samples from a probability distribution.
+
+</Hook>
+
+<Play>
+
+Tap empty ground to dig a new valley. Drag a valley to move it. Use the **Width** slider to make the selected valley wide and shallow or narrow and deep.
+
+<LangevinSwarm preset="two" annealToggle={false} title="Dig valleys, shake the marbles" />
+
+<Dot pose="think" say="Each valley gets the same share of marbles, even a narrow one. Check the bars: can you guess why?" />
+
+Now press **Drop swarm**. All the marbles start in valley 1. Do any of them ever reach valley 2?
+
+</Play>
+
+<See>
+
+**The landscape is the model.** An energy-based model gives every point <M t="x" /> an energy <M t="E(x)" />. Low energy means likely. The probability is
+
+<M display t="p(x) = \frac{e^{-E(x)}}{Z}" />
+
+where <M t="Z" /> adds up <M t="e^{-E}" /> over the whole map so the total is 1. For real models <M t="Z" /> is hopeless to compute, so we use the slope of the landscape instead.
+
+**Langevin dynamics** never needs <M t="Z" />, because the slope <M t="\nabla E" /> ignores it. Each step does two things:
+
+<FormulaMorph
+  title="One Langevin step"
+  frames={["x | \\leftarrow | x", "x | \\leftarrow | x | - \\eta\\nabla E(x)", "x | \\leftarrow | x | - \\eta\\nabla E(x) | + \\sqrt{2\\eta T}\\,z"]}
+  captions={["Start where the marble is.", "Roll a little way downhill (orange arrow).", "Add a random kick, z from a standard Gaussian (pink arrow)."]}
+/>
+
+**Break it.** Set the temperature **T to 0**: no kicks. Every marble slides to a valley floor and stops, which is just gradient descent. Now set **step η** to its maximum. The marbles overshoot the valley floors and fly to the edges.
+
+<LangevinSwarm preset="three" annealToggle={false} temp={0} title="Break it: no noise, or giant steps" />
+
+**Analogy and where it breaks.** Marbles on a shaken tray are a fair picture, but real marbles have momentum. Langevin marbles have no memory: each step depends only on where they are now, which makes it a **Markov chain**.
+
+<Dot pose="oops" say="Uh-oh: far-apart valleys need a lucky run of kicks to cross. That can take longer than the age of the universe!" />
+
+**The fix: annealing.** Start on a *blurred* landscape, where the valleys merge into one big bowl, then sharpen it step by step.
+
+<LangevinSwarm preset="two" mode="anneal" title="Annealed Langevin: blur first, then sharpen" />
+
+<Depth level="student">
+
+The blurred landscape is the energy of <M t="p" /> after adding Gaussian noise of size <M t="\sigma" />. Its slope is the **score** <M t="\nabla \log p_\sigma(x)" />. When <M t="p" /> is a mixture of Gaussians, so is <M t="p_\sigma" />, with every variance increased by <M t="\sigma^2" />. That is why this page can compute it exactly. The annealed sampler (Song & Ermon 2019) runs Langevin at <M t="\sigma = 2.5" />, then at smaller and smaller noise levels, down to 0.02, with step size <M t="\eta \propto \sigma^2" />.
+
+Why equal shares? A valley's share is its **total** probability, its weight. This page gives every valley weight <M t="1/K" />. A narrow valley is deeper so it packs the same mass into less room.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Langevin dynamics.** To sample from <M t="p(x) \propto e^{-E(x)}" />, repeat
+
+<LinkedFormula
+  tex="x_{k+1} = x_k - [[eta: \eta]]\,[[grad: \nabla E(x_k)]] + [[noise: \sqrt{2\eta T}\,z_k]]"
+  links={{ eta: { c: 3, label: "η — step size" }, grad: { c: 5, label: "∇E — slope (downhill push)" }, noise: { c: 4, label: "random kick" } }}
+/>
+
+with <M t="z_k" /> a fresh standard Gaussian each step. For small <M t="\eta" /> and many steps, the marbles end up spread as
+
+<LinkedFormula
+  tex="p(x) \propto e^{-[[energy: E(x)]]/T}"
+  links={{ energy: { c: 1, label: "E — the energy landscape" } }}
+/>
+
+<LangevinSwarm preset="two" annealToggle={false} title="Hover a symbol to light up its part" />
+
+<Depth level="rigorous">
+
+**Continuous time.** The overdamped Langevin SDE <M t="dX_t = -\nabla E(X_t)\,dt + \sqrt{2}\,dW_t" /> has generator <M t="\mathcal{L}f = -\nabla E\cdot\nabla f + \Delta f" />. Its Fokker–Planck equation <M t="\partial_t \rho = \nabla\cdot(\rho\nabla E) + \Delta\rho" /> has <M t="\pi\propto e^{-E}" /> as stationary solution. If <M t="E" /> is strongly convex, convergence is exponential (Bakry–Émery). Only <M t="\nabla E = -\nabla\log\pi" /> appears, so <M t="Z" /> is never needed.
+
+**Discretisation.** The Euler–Maruyama scheme above, the *unadjusted* Langevin algorithm (ULA), has an <M t="O(\eta)" /> bias in its stationary law. For <M t="E = x^2/(2s^2)" />, ULA's stationary variance is <M t="s^2/(1-\eta/(2s^2))" />. With <M t="\eta \ge 2s^2" /> it diverges, which is the "giant steps" failure above. Adding a Metropolis–Hastings accept/reject step (MALA) removes the bias (Roberts & Tweedie 1996).
+
+**Metastability.** For a double well with barrier <M t="\Delta E" />, the expected crossing time grows like <M t="e^{\Delta E/T}" /> (Eyring–Kramers). In the two-valley preset <M t="\Delta E \approx 13" /> nats, so plain ULA effectively never balances the valleys. Annealing through <M t="p_\sigma = p * N(0,\sigma^2 I)" /> lowers barriers at large <M t="\sigma" />. It is a heuristic, not an exact sampler; exact alternatives include tempering and sequential Monte Carlo.
+
+**Learning E.** The maximum-likelihood gradient is <M t="\nabla_\theta \log p_\theta(x) = -\nabla_\theta E_\theta(x) + \mathbb{E}_{x'\sim p_\theta}[\nabla_\theta E_\theta(x')]" />. The second term needs model samples, which is why contrastive divergence (Hinton 2002) and short-run Langevin chains (Du & Mordatch 2019) exist. **Score matching** (Hyvärinen 2005) fits <M t="\nabla_x \log p" /> directly, with no samples and no <M t="Z" />. Its denoising version (Vincent 2011) at many noise levels is exactly how diffusion models are trained. Hence the next lesson.
+
+**Practice today.** EBMs over raw pixels are rarely used now because sampling is slow and training unstable. The energy and score viewpoint lives on in diffusion models, in Bayesian sampling (SGLD) and in physics-based modelling.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="You turn the random kick **off** (T = 0). Where do the marbles end up?" choices={["Spread evenly over the whole map", "Piled at the very bottom of the valleys", "In the valleys, spread the right amount", "They fly off the map"]} answer={1} hint="Without kicks, each step only goes downhill." explain="With T = 0 Langevin is plain gradient descent: every marble stops at a valley floor. You get the most likely points, not a sample." />
+
+<LangevinSwarm preset="two" task={{ prompt: "All marbles start in valley 1. Get both valleys to their fair share: balance gap below 0.1. (Hint: try the other sampler.)", on: "balance", atMost: 0.1 }} />
+
+<LangevinSwarm preset="one" annealToggle={false} task={{ prompt: "Tap empty ground to dig valleys until there are at least 3.", on: "wells", atLeast: 3 }} />
+
+<Exercise kind="number" prompt="The energy is $E(x) = x^2/2$. A marble at $x = 2$ takes one Langevin step with $\eta = 0.1$ and the kick happens to be $z = 0$. Where does it land?" answer={1.8} tolerance={0.001} hint="$\nabla E(x) = x$, so the downhill push is $-\eta x$." explain="$x \leftarrow 2 - 0.1 \cdot 2 + 0 = 1.8$." />
+
+<Exercise kind="number" prompt="With $p \propto e^{-E}$, point A has energy 1 and point B has energy 3. How many times more likely is A than B? (2 decimals)" answer={7.39} tolerance={0.02} hint="The ratio is $e^{-E_A}/e^{-E_B}$, and the unknown $Z$ cancels." explain="$e^{-(1-3)} = e^{2} \approx 7.39$. Ratios never need $Z$, and neither does Langevin." />
+
+</Try>
