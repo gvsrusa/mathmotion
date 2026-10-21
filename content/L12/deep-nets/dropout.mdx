@@ -1,0 +1,114 @@
+---
+id: dropout
+title: "Dropout"
+level: L12
+topic: deep-nets
+summary: "Switch off a random half of the neurons on every training step. Nobody can rely on one star player, so the whole network learns sturdier patterns, and it quietly becomes an average of billions of smaller networks."
+prerequisites: [regularization, mlp]
+next: [residual-connections, data-augmentation]
+tags: [ai]
+depth: [intuition, student, rigorous]
+sources:
+  - "N. Srivastava, G. Hinton, A. Krizhevsky, I. Sutskever & R. Salakhutdinov, Dropout: A Simple Way to Prevent Neural Networks from Overfitting, JMLR 15 (2014) 1929–1958 (https://jmlr.org/papers/v15/srivastava14a.html)"
+  - "G. Hinton et al., Improving neural networks by preventing co-adaptation of feature detectors (2012) (https://arxiv.org/abs/1207.0580)"
+  - "S. Wager, S. Wang & P. Liang, Dropout Training as Adaptive Regularization, NeurIPS 2013 (https://arxiv.org/abs/1307.1493)"
+  - "Y. Gal & Z. Ghahramani, Dropout as a Bayesian Approximation: Representing Model Uncertainty in Deep Learning, ICML 2016 (https://arxiv.org/abs/1506.02142)"
+  - "X. Li, S. Chen, X. Hu & J. Yang, Understanding the Disharmony between Dropout and Batch Normalization by Variance Shift, CVPR 2019 (https://arxiv.org/abs/1801.05134)"
+  - "Goodfellow, Bengio & Courville, Deep Learning, §7.12 (MIT Press, 2016; https://www.deeplearningbook.org/)"
+realWorld: "AlexNet, the 2012 network that started the deep-learning boom, used dropout to stop it memorising ImageNet. The original transformer used it on every layer (p = 0.1), and fine-tuning a big model on a small data set still relies on it."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Watch the network on the left flicker. On every training step half of its neurons are told to stay home (the pink crosses). Its twin on the right always has everyone. Watch: who learns the moons better?" />
+
+<DropoutFlicker p={0.5} autoplay title="The team that never knows who shows up" />
+
+After a few hundred epochs the twin with no dropout gets **100%** on the filled training dots and draws a wiggly border around the noise. The flickering network scores lower on training, but **higher on the hollow test dots**.
+
+</Hook>
+
+<Play>
+
+Slide **p** and retrain. Find the value where the test loss is lowest.
+
+<DropoutFlicker p={0.2} twin={false} title="How many should stay home?" />
+
+<Dot pose="oops" say="Break it: push p to 0.7. With most of the team missing on every step, the network cannot even fit the training dots, and both scores drop. Too much dropout underfits, just as too little overfits." />
+
+</Play>
+
+<See>
+
+A football coach makes random players sit out every practice. No pass can rely on the star striker always being there, so **everyone** learns to play. On match day the whole team plays together.
+
+<Dot pose="think" say="Where the analogy breaks: on match day each player has to tone it down. Training scaled the survivors up by 1/(1 − p), so at test time a full team, with no scaling, plays at the same strength. And the 'team' is really an average of 2⁴⁸ different teams that share players." />
+
+Turn on **Ensemble view**: six random thinned sub-networks, their average, and the full network. The average and the full net nearly agree.
+
+<DropoutFlicker p={0.5} ensemble twin={false} title="An ensemble in disguise" />
+
+The same story as loss curves. Without dropout the test loss turns upward while the training loss keeps falling. With dropout the gap stays small.
+
+<TrainingCurve live preset="moons" n={120} noise={0.5} hidden={[24, 24]} dropout={0} title="No dropout: the test curve turns up" />
+
+<TrainingCurve live preset="moons" n={120} noise={0.5} hidden={[24, 24]} dropout={0.5} title="Dropout 0.5: the curves stay together" />
+
+<Depth level="student">
+
+During training each hidden unit gets an independent mask <M t="m_j \sim \mathrm{Bernoulli}(1-p)" /> and outputs <M t="\tilde a_j = m_j a_j/(1-p)" /> (**inverted dropout**). Then
+
+<M display t="\mathbb E[\tilde a_j] = \frac{(1-p)\,a_j}{1-p} = a_j" />
+
+so at test time you switch dropout off and change nothing else. Backprop multiplies the gradient by the same mask: dropped units get no update on that step.
+
+For linear regression with dropout on the inputs, average the squared error over the masks:
+
+<M display t="\mathbb E_m\Big[\big(y - \textstyle\sum_j \tfrac{m_j}{1-p} w_j x_j\big)^2\Big] = (y - w^\top x)^2 + \frac{p}{1-p}\sum_j w_j^2 x_j^2" />
+
+That is an L2 penalty, scaled by how big each input is.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Ensemble view.** A network with <M t="n" /> droppable units defines <M t="2^n" /> sub-networks that share weights. Each step trains one sub-network on one mini-batch. At test time we would like the ensemble prediction <M t="\mathbb E_m[f(x; m)]" />. The **weight-scaling rule** (use every unit, scaled by its keep probability; inverted dropout builds this in) is exact for a single linear layer. For a softmax layer it gives the normalized *geometric* mean of the sub-networks' predictions. For deep nonlinear networks it is an approximation, but an empirically good one (Srivastava et al. 2014). Averaging the predictions of <M t="T" /> random masks at test time (**MC dropout**) estimates the arithmetic mean instead, at <M t="T" /> times the cost.
+
+**Regularization.** For generalized linear models, a second-order expansion of the dropout objective gives the penalty <M t="\tfrac{p}{2(1-p)}\sum_j w_j^2 \sum_i A''(x_i^\top w)\,x_{ij}^2" />. That is an L2 penalty made adaptive by the Fisher information (Wager, Wang & Liang 2013). For squared error the curvature <M t="A''" /> is 1, and this is the exact identity above (the ½ comes from writing the Gaussian log-likelihood as half the squared error). Dropout also discourages co-adaptation: a feature is only useful if it helps in many random contexts.
+
+**Bayesian reading.** Gal & Ghahramani (2016) show that a network trained with dropout and L2 is a variational approximation to a deep Gaussian process. The approximate posterior over weights is a mixture of point masses at 0 and at the learned values. MC-dropout predictive variance is then a (crude) uncertainty estimate. How well calibrated it is depends heavily on <M t="p" /> and the architecture.
+
+**Practice today.** Placing dropout before BatchNorm causes a train/test *variance shift*: the masks change the variance BN sees during training (Li et al. 2019). Modern CNNs therefore rarely use it and rely on augmentation and weight decay instead. Transformers apply <M t="p \approx 0.1" /> to attention weights and residual branches. Many large language models pretrain with <M t="p = 0" /> because a single pass over huge data barely overfits, then use dropout when fine-tuning on small data. Relatives: DropConnect (drop weights), stochastic depth / DropPath (drop whole residual blocks), and dropout on input tokens.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**(Inverted) dropout**, for every hidden unit <M t="j" />, on every training step:
+
+<LinkedFormula
+  tex="[[mask: m_j]] \sim \mathrm{Bernoulli}(1 - [[p: p]]), \qquad \tilde a_j = \frac{[[mask: m_j]]\; a_j}{[[keep: 1 - p]]}"
+  links={{ mask: { c: 4, label: "m_j — 0 = stays home (pink cross), 1 = plays" }, p: { c: 5, label: "p — the drop probability (slider)" }, keep: { c: 2, label: "1 − p — survivors are scaled by 1/(1 − p)" } }}
+/>
+
+<DropoutFlicker p={0.5} twin={false} title="Hover a symbol to see its part" />
+
+At test time: <M t="m_j = 1 - p" /> for everyone, so <M t="\tilde a_j = a_j" />. Nothing is dropped.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: a layer has 16 neurons and $p = 0.5$. About how many are switched off on a training step?" choices={["None", "About 4", "About 8", "All 16"]} answer={2} hint="Each neuron is switched off with probability one half." explain="On average $16 \times 0.5 = 8$, but it varies from step to step (it is a coin flip for each neuron)." />
+
+<Exercise kind="number" prompt="With drop probability $p = 0.2$, by what factor does inverted dropout scale the surviving activations?" answer={1.25} tolerance={0.001} hint="Survivors are divided by $1 - p$." explain="$1/(1 - 0.2) = 1/0.8 = 1.25$. Then each activation's average stays the same." />
+
+<Exercise kind="number" prompt="How many different thinned sub-networks can dropout create from 10 droppable neurons?" answer={1024} tolerance={0} hint="Each neuron is either in or out." explain="$2^{10} = 1024$. The network in the visual has 48 hidden neurons: $2^{48} \approx 2.8 \times 10^{14}$ sub-networks." />
+
+<Exercise kind="number" prompt="Linear regression with input dropout $p = 0.5$: the extra penalty is $\frac{p}{1-p} w^2 x^2$. What is it for weight $w = 1$ and input $x = 2$?" answer={4} tolerance={0.001} hint="$\frac{p}{1-p} = 1$." explain="$1 \times 1^2 \times 2^2 = 4$. Big inputs make their weights expensive, which is why this L2 is called adaptive." />
+
+<DropoutFlicker p={0} task={{ prompt: "Choose **p** and train for at least **300 epochs** so that the dropout network's test loss stays **below 0.7**. (The twin without dropout climbs above 1.)", on: "lateTestLoss", atMost: 0.7 }} title="Stop the memorising" />
+
+</Try>

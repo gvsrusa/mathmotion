@@ -1,0 +1,109 @@
+---
+id: normalization
+title: "BatchNorm & LayerNorm"
+level: L12
+topic: deep-nets
+summary: "Grade on a curve. BatchNorm re-centres each neuron across the batch; LayerNorm re-centres each example across its own neurons. Two lines of arithmetic that let very deep networks train fast, and one batch size that breaks them."
+prerequisites: [initialization]
+next: [dropout, residual-connections, transformer-block]
+tags: [ai]
+depth: [intuition, student, rigorous]
+sources:
+  - "S. Ioffe & C. Szegedy, Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift, ICML 2015 (https://arxiv.org/abs/1502.03167)"
+  - "J. L. Ba, J. R. Kiros & G. E. Hinton, Layer Normalization (2016) (https://arxiv.org/abs/1607.06450)"
+  - "S. Santurkar, D. Tsipras, A. Ilyas & A. Madry, How Does Batch Normalization Help Optimization?, NeurIPS 2018 (https://arxiv.org/abs/1805.11604)"
+  - "Y. Wu & K. He, Group Normalization, ECCV 2018 (https://arxiv.org/abs/1803.08494)"
+  - "B. Zhang & R. Sennrich, Root Mean Square Layer Normalization, NeurIPS 2019 (https://arxiv.org/abs/1910.07467)"
+  - "R. Xiong et al., On Layer Normalization in the Transformer Architecture, ICML 2020 (https://arxiv.org/abs/2002.04745)"
+  - "Goodfellow, Bengio & Courville, Deep Learning, §8.7.1 (MIT Press, 2016; https://www.deeplearningbook.org/)"
+realWorld: "Image networks such as ResNet put a BatchNorm after nearly every layer. Every transformer, including the chatbots you use, applies LayerNorm or its cousin RMSNorm dozens of times on every word it reads or writes."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Eight inputs, four neurons. Each lane is one neuron, each dot one input. Look how messy it is: one lane sits far right, one is squashed, the orange input is louder than the rest. Now tap BatchNorm, then LayerNorm." />
+
+<NormRecenter mode="raw" batch={8} race={false} title="Grading on a curve" />
+
+**BatchNorm** slides every lane to the same starting line: centred at 0, spread 1. **LayerNorm** does it the other way round: the four orange dots of one input get centred.
+
+</Hook>
+
+<Play>
+
+Here are three real 10-layer networks whose starting weights are 2.5 times too big. They differ only in normalization. Press Play, then change the **batch size**.
+
+<NormRecenter mode="batch" batch={16} title="The normalization race" />
+
+<Dot pose="oops" say="Break it: set the batch size to 1. Every value equals its own average, so BatchNorm turns everything into 0, and its loss shoots up to about 8. LayerNorm never looks at the other inputs, so its arithmetic is the same for a batch of one, even though such tiny batches make every training step noisy." />
+
+</Play>
+
+<See>
+
+A teacher **grades on a curve**. For each question, compare every student with the class average: that is BatchNorm, per neuron, across the batch. Or compare each student's subjects with their own average: that is LayerNorm, per example, across neurons. Press **New batch-mates**: input #1's BatchNorm value changes, its LayerNorm value stays.
+
+<NormRecenter mode="batch" batch={4} race={false} affine title="Who are you compared with?" />
+
+<Dot pose="think" say="Where the analogy breaks: after grading, the network rescales the curve with two learned numbers, γ and β, so it can undo the normalization if that helps. And at test time BatchNorm has no class to compare with, so it uses averages it remembered during training." />
+
+<Depth level="student">
+
+For one neuron and a batch of <M t="B" /> values <M t="x_1,\dots,x_B" />, BatchNorm computes
+
+<M display t="\mu = \frac1B\sum_i x_i,\qquad \sigma^2 = \frac1B\sum_i (x_i-\mu)^2,\qquad \hat x_i = \frac{x_i-\mu}{\sqrt{\sigma^2+\epsilon}},\qquad y_i = \gamma\hat x_i + \beta" />
+
+LayerNorm uses the same formulas, but sums over the <M t="d" /> neurons of one example instead of the batch. Backprop has to pass through <M t="\mu" /> and <M t="\sigma" /> too, because they depend on every <M t="x_i" />. The result is short:
+
+<M display t="\frac{\partial L}{\partial x_i} = \frac{1}{\sigma}\Big(g_i - \overline{g} - \hat x_i\,\overline{g\hat x}\Big),\qquad g_i = \gamma\frac{\partial L}{\partial y_i}" />
+
+where bars are means over the group. With <M t="B = 1" />, <M t="\hat x = 0" /> for every input, and the gradient into <M t="x" /> is exactly 0.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Why it helps.** The original paper credited the reduction of *internal covariate shift*: each layer's input distribution changes during training. Santurkar et al. (2018) injected noise after BatchNorm to *create* shift, and training was still fast. They argued instead that BatchNorm makes the loss and its gradient smoother (smaller Lipschitz constants) in the directions that matter. The backward formula above already shows the mechanism. Since <M t="\hat x" /> has mean 0 and mean square 1, the vectors <M t="\mathbf 1" /> and <M t="\hat x" /> are orthogonal, and
+
+<M display t="\frac{\partial L}{\partial x} = \frac{\gamma}{\sigma}\,P^{\perp}\frac{\partial L}{\partial y},\qquad P^{\perp} = \text{projection onto } \{\mathbf 1, \hat x\}^{\perp}" />
+
+So the gradient loses its components along "shift everything" and "scale everything", and its size is at most <M t="\gamma/\sigma" /> times the gradient at the output. Santurkar et al. turn this into bounds on the loss's Lipschitz constant and curvature, and so on how large a learning rate is safe. It is the leading explanation today, but not the whole story.
+
+**Scale invariance.** For <M t="y = \mathrm{BN}(Wx)" />, rescaling <M t="W \mapsto cW" /> changes nothing (up to <M t="\epsilon" />). So <M t="\nabla_W L \perp W" /> and <M t="\|\nabla_{cW}L\| = \|\nabla_W L\|/c" />. The effective learning rate is <M t="\eta/\|W\|^2" />. Weight decay, which shrinks <M t="\|W\|" />, therefore acts as a learning-rate schedule rather than a regularizer (van Laarhoven 2017).
+
+**Batch dependence.** In training mode an example's output depends on its batch-mates. That adds noise, which regularizes a little, and makes the batch statistics of tiny batches unreliable. At test time BN uses running averages <M t="\hat\mu, \hat\sigma^2" />, so if these do not match the training-mode statistics, test performance collapses. The <M t="B = 1" /> loss in the race shows exactly this. GroupNorm (normalize over channel groups of one example) and LayerNorm remove the batch dependence.
+
+**In transformers.** LayerNorm (or RMSNorm, which drops the mean: <M t="y = \gamma\,x/\sqrt{\overline{x^2}+\epsilon}" />) normalizes each token separately. Placing it *before* each sublayer (pre-LN) gives well-behaved gradients at initialization and removes the need for learning-rate warm-up. The original *post-LN* placement needs warm-up (Xiong et al. 2020).
+
+**This visual's networks.** Each block is <M t="h \leftarrow \mathrm{relu}(N(h))W + b" />: the norm is applied before the nonlinearity, as in pre-activation ResNets. The loss is measured in inference mode, with BN running averages updated by momentum 0.9. Width 16 is small, so LayerNorm's statistics over 16 neurons are noisy too.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Normalization layer** (BatchNorm: <M t="\mu, \sigma" /> over the batch; LayerNorm: over the neurons of one example):
+
+<LinkedFormula
+  tex="[[xhat: \hat x_i]] = \frac{x_i - [[mu: \mu]]}{\sqrt{[[sigma: \sigma^2]] + \epsilon}}, \qquad y_i = [[gamma: \gamma]]\,\hat x_i + \beta"
+  links={{ xhat: { c: 5, label: "x̂ — the re-centred dots" }, mu: { c: 1, label: "μ — the average (blue line)" }, sigma: { c: 4, label: "σ — the spread (pink band)" }, gamma: { c: 2, label: "γ, β — learned stretch and shift" } }}
+/>
+
+<NormRecenter mode="batch" batch={8} race={false} affine title="Hover a symbol to see its part" />
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: BatchNorm with a batch of **one** example. What does it output?" choices={["The input unchanged", "Exactly 0 for every neuron (before γ and β)", "Random noise", "The input doubled"]} answer={1} hint="Each value is compared with the average of itself." explain="With one value, $\mu = x$ and $x - \mu = 0$. Every neuron outputs $\beta$, whatever the input was." />
+
+<Exercise kind="number" prompt="BatchNorm on one neuron with batch values 2, 4, 6, 8 (ignore $\epsilon$). What is $\hat x$ for the value 8?" answer={1.342} tolerance={0.002} hint="Mean 5; variance $(9 + 1 + 1 + 9)/4 = 5$." explain="$\hat x = (8 - 5)/\sqrt5 \approx 1.342$." />
+
+<Exercise kind="number" prompt="LayerNorm on one example with neuron values (1, 2, 3) (ignore $\epsilon$). What is $\hat x$ for the value 3?" answer={1.225} tolerance={0.002} hint="Mean 2; variance $(1 + 0 + 1)/3 = 2/3$." explain="$\hat x = 1/\sqrt{2/3} = \sqrt{1.5} \approx 1.225$." />
+
+<NormRecenter mode="raw" batch={8} race={false} affine task={{ prompt: "Use BatchNorm and the γ slider so that neuron 1 ends up with a spread of exactly **2**.", on: "bnLaneStd", target: 2, tolerance: 0.03 }} title="Stretch the curve" />
+
+<NormRecenter mode="batch" batch={16} task={{ prompt: "Make BatchNorm fail in the race: after at least 20 epochs its loss must be above **2**.", on: "bnLoss", atLeast: 2 }} title="Break BatchNorm" />
+
+</Try>
