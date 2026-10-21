@@ -1,0 +1,114 @@
+---
+id: kv-cache-inference
+title: "Inference & the KV Cache"
+level: L14
+topic: llm-core
+summary: "Why does a chatbot pause before it starts, then type at a steady pace? Race a real model with and without its memory of keys and values, and see why answering is limited by memory speed, not maths."
+prerequisites: [transformer-block]
+next: [moe, sampling-decoding, attention-efficiency]
+tags: [ai, llm]
+depth: [intuition, student, rigorous]
+sources:
+  - "Pope et al. 2022, Efficiently Scaling Transformer Inference (https://arxiv.org/abs/2211.05102)"
+  - "Shazeer 2019, Fast Transformer Decoding: One Write-Head is All You Need (multi-query attention) (https://arxiv.org/abs/1911.02150)"
+  - "Ainslie et al. 2023, GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints (https://arxiv.org/abs/2305.13245)"
+  - "Kwon et al. 2023, Efficient Memory Management for Large Language Model Serving with PagedAttention (vLLM) (https://arxiv.org/abs/2309.06180)"
+  - "Williams, Waterman & Patterson 2009, Roofline: An Insightful Visual Performance Model for Multicore Architectures, CACM 52(4) (https://doi.org/10.1145/1498765.1498785)"
+  - "Touvron et al. 2023, Llama 2: Open Foundation and Fine-Tuned Chat Models (https://arxiv.org/abs/2307.09288)"
+  - "NVIDIA A100 Tensor Core GPU datasheet (https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf)"
+realWorld: "Every LLM service keeps a KV cache for each conversation; it is often the biggest thing in GPU memory, which is why long chats and many users at once are expensive. 'Time to first token' (prefill) and 'tokens per second' (decode) are the two speed numbers serving teams optimise."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Two copies of the same model race to write the same story. One remembers what it already worked out. One starts from scratch every letter. Who wins?" />
+
+<PrefillDecodeTimeline view="live" title="The same text, two ways" />
+
+Same letters, same order, but the left lane does far more work. Remembering beats recomputing.
+
+</Hook>
+
+<Play>
+
+Press **Next token** and open the **KV cache** panel. Each new letter adds one column of keys and values for every layer; nothing old is ever recomputed.
+
+<TinyGPTPlayground mode="kvcache" title="Watch the cache grow, one column per token" />
+
+<Dot pose="think" say="The cache only ever grows by one column. What happens when it reaches 64, the model's context length?" />
+
+</Play>
+
+<See>
+
+**Why the cache is allowed.** Attention is causal: a letter never looks at the future. So the keys and values of earlier letters never change when new letters arrive. Compute them once, keep them, and each new letter only needs its own query.
+
+**Two phases.** Reading your prompt (**prefill**) handles all its tokens at once, keeping the maths units busy. Writing (**decode**) makes one token at a time, and each step must read every weight from memory again.
+
+<PrefillDecodeTimeline view="roofline" title="A big model: prefill, decode and memory" />
+
+Like a chef who reads a whole recipe at once, then must walk to the pantry for every single spoonful. The analogy breaks for batching: one pantry trip can serve many customers' spoonfuls, so serving many users at once is cheaper per user.
+
+<Depth level="student">
+
+Without a cache, step <M t="t" /> reprocesses all <M t="t" /> positions, so <M t="n" /> steps cost about <M t="n^2/2" /> position-passes. With the cache it is <M t="n" />. Per token, the cache stores a key and a value per layer and KV head: for Llama 2 7B, <M t="2 \times 32 \times 32 \times 128 \times 2" /> bytes = 512 KiB, so 4,096 tokens take 2 GiB.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Decoding with a KV cache.** Step <M t="t" /> computes only the new query, key and value and attends to everything cached:
+
+<LinkedFormula
+  tex="[[decode: o_t]] = \mathrm{softmax}\!\Big(\frac{q_t\,[[kv: K_{\le t}]]^{\top}}{\sqrt{d_h}}\Big)[[kv: V_{\le t}]]"
+  links={{ decode: { c: 1, label: "decode — one new token per step" }, kv: { c: 2, label: "KV cache" } }}
+/>
+
+<LinkedFormula
+  tex="[[kv: \text{cache bytes}]] = 2 \cdot L \cdot h_{kv} \cdot d_h \cdot b \cdot T"
+  links={{ kv: { c: 2, label: "KV cache" } }}
+/>
+
+A step is **memory-bound** when its FLOPs per byte read fall below the GPU's ridge point (A100: 312 TFLOP/s over 2.04 TB/s, in FLOP per byte; bw = memory bandwidth):
+
+<LinkedFormula
+  tex="t \approx \max\Big(\tfrac{\text{FLOPs}}{\text{peak}},\, \tfrac{\text{bytes}}{\text{bw}}\Big)"
+  links={{  }}
+/>
+
+<LinkedFormula
+  tex="[[ridge: I^{*} = \frac{312 \times 10^{12}}{2.04 \times 10^{12}} \approx 153]]"
+  links={{ ridge: { c: 3, label: "ridge point (A100)" } }}
+/>
+
+<PrefillDecodeTimeline view="roofline" title="Hover a symbol to light it up" />
+
+<Depth level="rigorous">
+
+**Exactness.** In a causal decoder, the layer-<M t="\ell" /> state of position <M t="i" /> is a function of tokens <M t="1..i" /> only (induction on <M t="\ell" />: attention at <M t="i" /> reads keys and values at <M t="j \le i" />, everything else is position-wise). Hence <M t="K_{\le t-1}, V_{\le t-1}" /> computed earlier are exactly those of the full pass, and cached decoding equals uncached decoding up to floating-point rounding. The unit tests check this on TinyGPT, token for token.
+
+**Cost model** (Pope et al. 2022). Per decode step with batch <M t="B" /> and context <M t="c" />: FLOPs <M t="\approx B(2N + 4Ldc)" />, bytes <M t="\approx 2N + B \cdot 2Lh_{kv}d_h \cdot 2c" /> at 2-byte precision. Ignoring the cache term, intensity <M t="\approx B" /> FLOP/byte, so batch-1 decode on an A100 uses under 1% of peak. Batching raises intensity until the KV reads, which grow with <M t="B \cdot c" />, take over. Attention over the cache stays memory-bound at every batch size, since each cached key is used once per sequence. Prefill of <M t="P" /> tokens has intensity <M t="\approx P" /> and is compute-bound.
+
+**Shrinking the cache.** Multi-query attention (Shazeer 2019) shares one K/V head across all query heads; grouped-query attention (Ainslie et al. 2023; Llama 2 70B uses 8 KV heads for 64 query heads) is the middle ground, cutting the cache 8×. Other tools: quantised caches (8- or 4-bit), sliding-window attention, paged allocation to avoid fragmentation (vLLM), and prefix sharing across requests.
+
+**Latency vs throughput.** Time to first token is set by prefill; inter-token latency by decode. Speculative decoding verifies several drafted tokens in one big-model pass, which turns memory-bound steps into a compute-bound one; continuous batching keeps the GPU full. With tensor parallelism across GPUs, communication adds a third roofline.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Why can a model keep old keys and values instead of recomputing them?" choices={["Because they are random", "Because a token never looks at later tokens, so the old ones never change", "Because the GPU is too slow", "Because the vocabulary is small"]} answer={1} hint="Which way does the causal mask point?" explain="Causal attention means earlier positions never see newer ones, so their keys and values stay exactly the same when the text grows." />
+
+<Exercise kind="number" prompt="A prompt has 10 tokens and you generate 5 more **without** a cache. Each step re-reads the whole sequence so far. How many positions are processed in total?" answer={60} tolerance={0} hint="The steps see 10, 11, 12, 13 and 14 tokens." explain="$10+11+12+13+14 = 60$. With a cache: 10 for the prompt plus 1 each for the next 4 steps = 14." />
+
+<Exercise kind="number" prompt="Llama 2 7B: 32 layers, 32 KV heads, head size 128, 2 bytes per number. How many **KiB** of cache does one token add (keys and values)?" answer={512} tolerance={0} hint="$2 \times 32 \times 32 \times 128 \times 2$ bytes, then divide by 1024." explain="$2 \cdot 32 \cdot 32 \cdot 128 \cdot 2 = 524{,}288$ bytes = 512 KiB. At 4,096 tokens: 2 GiB per conversation." />
+
+<PrefillDecodeTimeline view="roofline" promptTokens={16} task={{ prompt: "Make decode **compute-bound**. Hint: try the 70B model with its shared KV heads and a big batch.", on: "computeBound", target: 1 }} />
+
+<Exercise kind="choice" prompt="Batch 1, Llama 2 7B on an A100: what limits decode speed?" choices={["Doing the multiplications", "Reading the weights and cache from memory", "Typing speed of the user", "The softmax"]} answer={1} hint="About how many FLOPs per byte does one decode step do?" explain="About 1 FLOP per byte, far below the ridge of ~153: the maths units mostly wait for memory." />
+
+</Try>

@@ -1,0 +1,117 @@
+---
+id: moe
+title: "Mixture of Experts"
+level: L14
+topic: llm-core
+summary: "Give a model many specialist sub-networks and a router that sends each token to just one or two of them. You get a huge model that is cheap to run, if you can stop the router from sending everyone to the same expert."
+prerequisites: [transformer-block]
+next: [scaling-laws, kv-cache-inference, distributed-training]
+tags: [ai, llm]
+depth: [intuition, student, rigorous]
+sources:
+  - "Shazeer et al. 2017, Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer (https://arxiv.org/abs/1701.06538)"
+  - "Fedus, Zoph & Shazeer 2022, Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity, JMLR 23 (https://arxiv.org/abs/2101.03961)"
+  - "Jacobs, Jordan, Nowlan & Hinton 1991, Adaptive Mixtures of Local Experts, Neural Computation 3(1) (https://doi.org/10.1162/neco.1991.3.1.79)"
+  - "Lepikhin et al. 2021, GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding (https://arxiv.org/abs/2006.16668)"
+  - "Jiang et al. 2024, Mixtral of Experts (https://arxiv.org/abs/2401.04088)"
+  - "Zoph et al. 2022, ST-MoE: Designing Stable and Transferable Sparse Expert Models (https://arxiv.org/abs/2202.08906)"
+  - "Zhou et al. 2022, Mixture-of-Experts with Expert Choice Routing (https://arxiv.org/abs/2202.09368)"
+  - "DeepSeek-AI 2024, DeepSeek-V3 Technical Report (auxiliary-loss-free load balancing) (https://arxiv.org/abs/2412.19437)"
+realWorld: "Many of today's largest open models are mixtures of experts: Mixtral 8x7B has 46.7 billion parameters but runs only 12.9 billion per token, and DeepSeek-V3 activates 37 billion of its 671 billion. That is how labs grow knowledge without growing the cost of every answer."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Each word goes to a front desk. The desk sends it to one expert. Press Play and watch the experts learn to specialise!" />
+
+<MoERouter autoplay title="A router sends each word to an expert" />
+
+At first the router guesses. Each expert learns from the words it gets, and soon each one owns a kind of word. That's a **mixture of experts**.
+
+</Hook>
+
+<Play>
+
+**Break it.** Press *Break it*: no balance rule, and expert 1 gets a head start. Then move **balance loss α** back up and press Play again.
+
+<MoERouter title="Collapse, then rescue it" />
+
+<Dot pose="think" say="After the collapse, why do experts 2, 3 and 4 never get better on their own? What do they need in order to learn?" />
+
+</Play>
+
+<See>
+
+**Rich get richer.** The router learns to favour experts that do well. An expert does well only if it gets tokens to learn from. So an early favourite gets more tokens, gets better, gets favoured more, until the others starve. The **balance loss** taxes popular experts so newcomers get a turn.
+
+**Capacity.** Real experts run on separate chips, so each takes at most a fixed number of tokens per batch. Overflow tokens are **dropped** (hollow dots) and skip the layer. Lower the capacity slider to see it.
+
+<MoERouter experts={8} kinds={6} k={2} capacity={1} autoplay title="8 experts, top-2, tight capacity" />
+
+The front-desk picture breaks in a real LLM: experts don't neatly own topics like "animals". Studies of Mixtral found routing follows syntax and token patterns more than subject matter.
+
+<Depth level="student">
+
+The router is a linear layer and a softmax over experts. With top-2, the two winners' gate values are rescaled to sum to 1 and their outputs are mixed. Only the chosen experts run, so compute per token stays the same as a model 1/4 the size (8 experts, top-2), while total parameters grow 8-fold.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**A sparse MoE layer.** The router's gate picks the top-<M t="k" /> experts and mixes their outputs:
+
+<LinkedFormula
+  tex="y = \sum_{i \in \mathrm{TopK}([[router: g(x)]])} [[gate: g_i(x)]]\,[[experts: E_i(x)]]"
+  links={{ router: { c: 1, label: "router — gate regions" }, gate: { c: 5, label: "g_i — gate weight" }, experts: { c: 2, label: "E_i — expert networks (loads)" } }}
+/>
+
+<LinkedFormula
+  tex="[[router: g(x) = \mathrm{softmax}(W_r\, x)]]"
+  links={{ router: { c: 1, label: "router — gate regions" } }}
+/>
+
+The Switch Transformer **load-balancing loss**, with <M t="f_i" /> the fraction of tokens sent to expert <M t="i" /> and <M t="P_i" /> its mean router probability:
+
+<LinkedFormula
+  tex="[[balance: \mathcal{L}_{\text{aux}} = \alpha \cdot E \cdot \sum_{i=1}^{E} f_i\, P_i]]"
+  links={{ balance: { c: 3, label: "balance loss and meter" } }}
+/>
+
+<LinkedFormula
+  tex="[[dropped: \text{capacity}]] = \Big\lceil \text{cf} \cdot \frac{T k}{E} \Big\rceil"
+  links={{ dropped: { c: 4, label: "capacity: extra tokens are dropped" } }}
+/>
+
+<MoERouter title="Hover a symbol to light it up" />
+
+<Depth level="rigorous">
+
+**Why <M t="f \cdot P" />.** <M t="f_i" /> (an argmax count) has no gradient, but <M t="P_i" /> does; the product's gradient pushes down router probability in proportion to how overloaded each expert is. Under the constraints <M t="\sum f_i = \sum P_i = 1" />, if routing follows the probabilities (<M t="f \approx P" />), then <M t="E\sum P_i^2 \ge 1" /> by Cauchy–Schwarz, with equality only for uniform load; total collapse gives <M t="E" />. Shazeer et al. (2017) used noisy top-k gating plus separate "importance" and "load" losses (squared coefficient of variation); Switch simplified to top-1 with <M t="\alpha = 0.01" /> and capacity factor 1–1.25. ST-MoE adds a router z-loss for stability.
+
+**Sparsity as a scaling axis.** A dense layer's FLOPs scale with all its parameters; an MoE layer's scale with <M t="k/E" /> of its expert parameters, so parameter count and compute decouple. Mixtral 8x7B: 8 experts, top-2, 46.7 B total, 12.9 B active per token (attention and embeddings are shared). At fixed compute, MoE models reach a given loss with fewer FLOPs. But all experts must sit in memory, and expert parallelism needs all-to-all communication of tokens between devices.
+
+**Alternatives.** Expert-choice routing (Zhou et al. 2022) lets each expert pick its top tokens, so balance holds by construction (but a token may get zero experts). DeepSeek-V3 drops the auxiliary loss and instead adjusts a per-expert bias on the routing scores, plus always-on shared experts. Whether experts learn interpretable specialisations is open; in practice routing is driven by low-level token features.
+
+**About this toy.** Tokens are 2-D stand-ins for hidden vectors; each expert's "skill" is a centre in that plane, quality decays with distance, the router trains on mixture quality plus the balance loss, and experts move toward the tokens they actually process. It is a faithful miniature of the feedback loop, not of a real LLM's representations.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="You turn the balance loss **off** and one expert starts slightly ahead. What will most likely happen?" choices={["All experts share the work equally", "That expert ends up with almost every token", "The router stops working", "Tokens are split randomly forever"]} answer={1} hint="An expert only improves on tokens it receives." explain="Rich get richer: the favourite gets tokens, improves, gets favoured more. The others never learn. This is router collapse." />
+
+<MoERouter task={{ prompt: "Use **Break it** and train until at least 3 of the 4 experts are idle (total collapse).", on: "dead", atLeast: 3 }} />
+
+<MoERouter task={{ prompt: "Train the balanced router until quality reaches at least 0.8.", on: "quality", atLeast: 0.8 }} />
+
+<Exercise kind="number" prompt="Mixtral routes each token to 2 of its 8 experts. What fraction of the expert parameters does one token use? (decimal)" answer={0.25} tolerance={0} hint="2 out of 8." explain="$2/8 = 0.25$. Because attention and embeddings are shared, the whole model uses 12.9 B of 46.7 B (about 28%) per token." />
+
+<Exercise kind="number" prompt="A batch has 64 tokens, 4 experts, top-1 routing and capacity factor 1.25. How many tokens can each expert take?" answer={20} tolerance={0} hint="$\lceil 1.25 \cdot 64 \cdot 1 / 4 \rceil$." explain="$1.25 \times 16 = 20$. If 30 tokens want the same expert, 10 are dropped." />
+
+<Exercise kind="number" prompt="Total collapse with 4 experts: every token goes to expert 1 with router probability 1, so $f = P = (1, 0, 0, 0)$. What is $E \cdot \sum_i f_i P_i$?" answer={4} tolerance={0} hint="Only the first term is non-zero." explain="$4 \times (1 \cdot 1) = 4$, its maximum. A perfectly balanced router scores $4 \times 4 \times \tfrac14 \cdot \tfrac14 = 1$." />
+
+</Try>

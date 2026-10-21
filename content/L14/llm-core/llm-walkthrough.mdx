@@ -1,0 +1,114 @@
+---
+id: llm-walkthrough
+title: "Inside an LLM: A Walkthrough"
+level: L14
+topic: llm-core
+summary: "Take one sentence and follow it through a real, working language model, stage by stage, until a new letter pops out the other end. Every number you see is the model's own."
+prerequisites: [transformer-block]
+next: [pretraining-objective, sampling-decoding, kv-cache-inference, multimodal-llm]
+tags: [ai, llm, flagship]
+depth: [intuition, student, rigorous]
+sources:
+  - "Radford, Wu, Child, Luan, Amodei & Sutskever 2019, Language Models are Unsupervised Multitask Learners (GPT-2) (https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf)"
+  - "Vaswani et al. 2017, Attention Is All You Need (https://arxiv.org/abs/1706.03762)"
+  - "Elhage et al. 2021, A Mathematical Framework for Transformer Circuits (https://transformer-circuits.pub/2021/framework/index.html)"
+  - "Brown et al. 2020, Language Models are Few-Shot Learners (GPT-3) (https://arxiv.org/abs/2005.14165)"
+  - "Xiong et al. 2020, On Layer Normalization in the Transformer Architecture (https://arxiv.org/abs/2002.04745)"
+  - "Press & Wolf 2017, Using the Output Embedding to Improve Language Models (https://arxiv.org/abs/1608.05859)"
+  - "Brendan Bycroft, LLM Visualization (MIT licence; inspiration for the chaptered walkthrough) (https://bbycroft.net/llm)"
+  - "Cho et al. 2024, Transformer Explainer (Poloclub, MIT licence) (https://poloclub.github.io/transformer-explainer/)"
+realWorld: "Every chatbot, code assistant and translation app you have used runs this exact loop: turn text into numbers, let the numbers talk to each other through attention, think with an MLP, score every possible next token, pick one, repeat. Big models only have more layers and wider vectors."
+---
+
+<Hook>
+
+<Dot pose="wave" say="This is a real language model. It's tiny, but it works. Press Play and ride along with one letter through its whole brain!" />
+
+<LLMJourney title="One letter's trip through a real language model" />
+
+Eleven stops, about a hundred thousand numbers, and out comes a guess for the next letter. Giant chatbots make the same trip, just with more stops.
+
+</Hook>
+
+<Play>
+
+Click any character in the prompt to follow *it* instead. Jump to chapter 6 ("Who to listen to"), pick layer 2, and try each head.
+
+<LLMJourney chapter="attend" prompt="zuko the fox went to the park. at the park, zu" title="Who is each letter listening to?" />
+
+<Dot pose="think" say="In layer 2, head 3 is tagged copy. Follow the last 'u': it stares back into the first 'zuko'. Then check chapter 11. Does the model guess 'k'?" />
+
+</Play>
+
+<See>
+
+**The assembly line.** Think of a letter on a factory belt (the orange **residual stream**). Each station reads the belt and *adds* a note to it; it never wipes it clean. Attention stations let a letter read notes from earlier letters. MLP stations let it think alone.
+
+<TinyGPTPlayground mode="full" title="The whole line at once: press Next token" />
+
+The analogy breaks in one place: the "notes" are not words. They are directions in a 64-number space, and many notes overlap in the same numbers.
+
+**Where the copying comes from.** Two heads team up. A layer-1 head looks one step back. A layer-2 head then finds the earlier spot whose *previous* letter matches the current one, and copies what came next.
+
+<AttentionMatrix prompt="bilo said: bilo" layer={1} head={2} title="Layer 2, head 3: the copy (induction) head" />
+
+<Depth level="student">
+
+For a prompt of <M t="T" /> characters, every stage works on a <M t="T \times 64" /> table: one 64-number row per character. Attention is the only step that mixes rows. Everything else (LayerNorm, the MLP, the final scoring) acts on each row separately, which is why all <M t="T" /> rows can be computed in parallel during training.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**A decoder-only transformer (GPT).** Start each row as token plus position, let every block add to it, then score the vocabulary:
+
+<LinkedFormula
+  tex="[[resid: x^{(0)}_i]] = W_E[t_i] + [[pos: W_P[i]]]"
+  links={{ resid: { c: 5, label: "x — the residual stream" }, pos: { c: 4, label: "W_P — position table" } }}
+/>
+
+<LinkedFormula
+  tex="\begin{aligned} [[resid: x]] &\leftarrow [[resid: x]] + \mathrm{Attn}(\mathrm{LN}([[resid: x]])) \\ [[resid: x]] &\leftarrow [[resid: x]] + \mathrm{MLP}(\mathrm{LN}([[resid: x]])) \end{aligned}"
+  links={{ resid: { c: 5, label: "x — the residual stream" } }}
+/>
+
+Inside attention, each head compares queries with keys and mixes values; the last row is scored against the token table:
+
+<LinkedFormula
+  tex="\mathrm{head}(X) = \mathrm{softmax}\Big(\frac{[[q: Q]][[k: K]]^{\top}}{\sqrt{d_h}} + M\Big)[[v: V]]"
+  links={{ q: { c: 1, label: "Q — questions" }, k: { c: 2, label: "K — labels" }, v: { c: 3, label: "V — messages" } }}
+/>
+
+<M display t="p(t_{T+1}\mid t_{\le T}) = \mathrm{softmax}\big(\mathrm{LN}(x_T)\,W_E^{\top}\big)" />
+
+<LLMJourney chapter="qkv" title="Hover a symbol to light it up" />
+
+<Depth level="rigorous">
+
+**Shapes and parameters.** With vocabulary <M t="V" />, width <M t="d" />, <M t="L" /> layers, MLP width <M t="4d" /> and context <M t="n" />, a block has <M t="4d^2" /> attention weights and <M t="8d^2" /> MLP weights, so <M t="N \approx 12Ld^2" /> plus <M t="Vd + nd" /> for the embeddings. TinyGPT (<M t="V=33,\ d=64,\ L=2,\ n=64" />) has exactly 106,304 with biases and LayerNorm gains. GPT-3 (<M t="L=96,\ d=12288" />) gives <M t="12 \cdot 96 \cdot 12288^2 \approx 1.74\times 10^{11}" />, the famous 175 B.
+
+**Cost.** A forward pass costs about <M t="2N" /> FLOPs per token for the matrix multiplies plus <M t="4Ld" /> per (query, key) pair for <M t="QK^\top" /> and the weighted sum, so attention is <M t="O(n^2 d)" /> per layer and dominates only when <M t="n \gtrsim 6d" />.
+
+**Design choices used here.** Pre-LayerNorm blocks (as in GPT-2), which keep an identity path from input to output and train stably without warm-up tricks (Xiong et al. 2020); tanh-GELU; learned absolute positions; and a tied unembedding <M t="W_U = W_E^\top" /> (Press & Wolf 2017). Modern models usually use RoPE, RMSNorm, SwiGLU MLPs and untied embeddings, but the dataflow is the same.
+
+**The residual stream view** (Elhage et al. 2021). Because every block adds to <M t="x" />, the logits are a sum of paths: direct embedding→unembedding, through one head, through two heads composed, and so on. The copy circuit above is a "K-composition" of a previous-token head (layer 1) with an induction head (layer 2). Reading what each path does is the programme of mechanistic interpretability, and much of it is still open.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="What comes out of the very end of the model, before anything is picked?" choices={["The next letter itself", "A score for every possible next character", "A summary of the whole sentence", "The attention map"]} answer={1} hint="Look at chapter 10." explain="The last step scores all 33 characters (logits). Softmax turns them into chances, and only then is one picked." />
+
+<LLMJourney task={{ prompt: "Visit all 11 chapters of the journey.", on: "visited", atLeast: 11 }} />
+
+<Exercise kind="number" prompt="How many weights (including biases) does one TinyGPT MLP have? It maps 64 → 256 → 64." answer={33088} tolerance={0} hint="$64 \times 256 + 256$ for the first layer, $256 \times 64 + 64$ for the second." explain="$16{,}384 + 256 + 16{,}384 + 64 = 33{,}088$. Add the LayerNorm's 128 and you get the 33,216 shown in chapter 8." />
+
+<Exercise kind="number" prompt="Estimate GPT-3's parameter count in billions with $N \approx 12 L d^2$, using $L = 96$ layers and $d = 12{,}288$." answer={174} tolerance={1} hint="$12 \times 96 \times 12288^2$, then divide by $10^9$." explain="$12 \cdot 96 \cdot 12288^2 \approx 1.74 \times 10^{11}$, about 174 B. Embeddings add the last billion of the advertised 175 B." />
+
+<Exercise kind="choice" prompt="Why do blocks **add** their output to the stream instead of replacing it?" choices={["Adding is cheaper than copying", "So earlier information survives and gradients have a direct path", "Because softmax needs it", "It makes the model smaller"]} answer={1} hint="Think of the sticky notes on the belt." explain="The residual connection keeps everything earlier stations wrote and gives gradients an identity path through all layers, which is what lets deep transformers train." />
+
+</Try>

@@ -1,0 +1,111 @@
+---
+id: scaling-laws
+title: "Scaling Laws"
+level: L14
+topic: llm-core
+summary: "Loss falls along smooth power laws as models, data and compute grow. With a fixed compute budget, should you build a bigger brain or let it read more? Drag the trade-off and find the answer that changed how every big model is trained."
+prerequisites: [pretraining-objective]
+next: [kv-cache-inference, moe, chain-of-thought-reasoning]
+tags: [ai, llm]
+depth: [intuition, student, rigorous]
+sources:
+  - "Kaplan et al. 2020, Scaling Laws for Neural Language Models (https://arxiv.org/abs/2001.08361)"
+  - "Hoffmann et al. 2022, Training Compute-Optimal Large Language Models (Chinchilla) (https://arxiv.org/abs/2203.15556)"
+  - "Besiroglu, Erdil, Barnett & You 2024, Chinchilla Scaling: A replication attempt (https://arxiv.org/abs/2404.10102)"
+  - "Pearce & Song 2024, Reconciling Kaplan and Chinchilla Scaling Laws (https://arxiv.org/abs/2406.12907)"
+  - "Sardana, Portes, Doubov & Frankle 2024, Beyond Chinchilla-Optimal: Accounting for Inference in Language Model Scaling Laws (https://arxiv.org/abs/2401.00448)"
+  - "Muennighoff et al. 2023, Scaling Data-Constrained Language Models (https://arxiv.org/abs/2305.16264)"
+  - "Touvron et al. 2023, LLaMA: Open and Efficient Foundation Language Models (https://arxiv.org/abs/2302.13971); Llama 2 (https://arxiv.org/abs/2307.09288); Grattafiori et al. 2024, The Llama 3 Herd of Models (https://arxiv.org/abs/2407.21783)"
+  - "Schaeffer, Miranda & Koyejo 2023, Are Emergent Abilities of Large Language Models a Mirage? (https://arxiv.org/abs/2304.15004)"
+realWorld: "Labs use scaling-law fits to decide, months ahead, how large a model to build and how much text to collect for a training run that costs tens of millions of dollars. Chinchilla's result is why 2023–2024 models such as LLaMA and Llama 3 read trillions of tokens with far fewer parameters than GPT-3."
+---
+
+<Hook>
+
+<Dot pose="point" say="You have a fixed amount of computer time. Spend it on a bigger brain, or on reading more books? Slide the model size and watch the loss!" />
+
+<ChinchillaFrontier runs={false} title="Bigger brain or more reading?" />
+
+Too small a brain can't hold what it reads. Too big a brain runs out of time to read. In between is a sweet spot, marked with a star.
+
+</Hook>
+
+<Play>
+
+Change the **compute** budget and find the best size again. Press **Kaplan's advice** to see what a famous 2020 study recommended, then **★ Best size**.
+
+<ChinchillaFrontier title="Find the sweet spot for any budget" />
+
+<Dot pose="think" say="In the bottom chart, Gopher and GPT-3 sit far above the Chinchilla line. Chinchilla used the same compute as Gopher. Why did it win?" />
+
+</Play>
+
+<See>
+
+**Smooth, predictable curves.** Kaplan et al. (2020) found loss falls as a power law in model size, data and compute over many orders of magnitude: a straight line on log-log paper. That made big training runs predictable from small ones.
+
+**The 2022 correction.** Hoffmann et al. trained over 400 models and found Kaplan's recipe made models too big and gave them too little to read. Their rule of thumb is about **20 tokens per parameter**. Chinchilla (70 B, 1.4 T tokens) beat Gopher (280 B, 300 B tokens) on the same budget.
+
+**Break it: running out of books.** If there isn't enough new text, a model rereads the same books. Our TinyGPT read its small library about 100 times. Its held-out loss (blue) bottoms out, then climbs.
+
+<TrainingCurve train={[3.5388,2.0652,1.1737,0.8915,0.7835,0.7534,0.7284,0.7016,0.6836,0.6806,0.671,0.6551,0.6349,0.6151,0.5953,0.5881,0.5821,0.5736,0.5657,0.5593,0.552,0.5436,0.5397,0.5393,0.5343,0.5311,0.5285,0.5231,0.5217,0.516,0.5159,0.5111,0.5075,0.5026,0.498,0.4963,0.4941,0.4845,0.4869,0.483,0.4736,0.4773,0.4721,0.4681,0.4693,0.4599,0.4596,0.4563,0.4561,0.4535,0.4482,0.4477,0.4481,0.4427,0.4437,0.4448,0.4424]} test={[3.532,1.9004,1.0627,0.8148,0.7257,0.6928,0.6853,0.6673,0.6524,0.6417,0.6337,0.6326,0.6063,0.6191,0.6039,0.5827,0.5919,0.5832,0.5668,0.5786,0.5745,0.579,0.5685,0.5669,0.5676,0.5666,0.5578,0.5705,0.5627,0.5701,0.573,0.5724,0.5715,0.5731,0.571,0.5893,0.5729,0.5849,0.5854,0.5868,0.5856,0.5851,0.5962,0.5907,0.5961,0.6023,0.598,0.6145,0.6182,0.616,0.6244,0.6303,0.6146,0.6309,0.6288,0.6326,0.6442]} every={250} yLabel="loss (nats per character)" title="TinyGPT rereading a small library (x = training steps)" />
+
+The brain-versus-books picture breaks at both ends: real "books" run out, and a brain that will answer billions of questions is cheaper to run when small, so people now *over*-train small models on purpose.
+
+<Depth level="student">
+
+Training costs about <M t="C \approx 6ND" /> floating-point operations: 2 per parameter per token forward, 4 backward. Chinchilla: <M t="6 \times 7\times10^{10} \times 1.4\times10^{12} \approx 5.9\times10^{23}" />. Fixing <M t="C" /> ties the two choices together: <M t="D = C/6N" />, so doubling the model halves the reading.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The Chinchilla scaling law.** Predicted loss from parameters and training tokens, under a compute budget:
+
+<LinkedFormula
+  tex="[[loss: L(N, D)]] = [[E: E]] + \frac{A}{[[N: N]]^{\alpha}} + \frac{B}{[[D: D]]^{\beta}}"
+  links={{ loss: { c: 5, label: "L — predicted loss (orange valley)" }, E: { c: 4, label: "E — irreducible loss" }, N: { c: 1, label: "N — parameters (brain)" }, D: { c: 2, label: "D — training tokens (reading)" } }}
+/>
+
+<LinkedFormula
+  tex="[[C: C]] \approx 6\,[[N: N]]\,[[D: D]]"
+  links={{ N: { c: 1, label: "N — parameters (brain)" }, D: { c: 2, label: "D — training tokens (reading)" }, C: { c: 3, label: "C — compute budget" } }}
+/>
+
+The re-fit of Hoffmann's data (Besiroglu et al. 2024) is <M t="E = 1.82,\ A = 482,\ B = 2085,\ \alpha = 0.348,\ \beta = 0.366" />, giving about 20 tokens per parameter at the optimum.
+
+<ChinchillaFrontier runs={false} title="Hover a symbol to light it up" />
+
+<Depth level="rigorous">
+
+**Compute-optimal allocation.** Minimise <M t="L" /> subject to <M t="6ND = C" />. Substituting <M t="D = C/6N" /> and setting <M t="\partial L/\partial N = 0" /> gives <M t="\alpha A N^{-\alpha} = \beta B D^{-\beta}" />, hence
+
+<M display t="N^{*} = G\,(C/6)^{\frac{\beta}{\alpha+\beta}},\quad D^{*} = G^{-1}(C/6)^{\frac{\alpha}{\alpha+\beta}},\quad G = \Big(\frac{\alpha A}{\beta B}\Big)^{\frac{1}{\alpha+\beta}}" />
+
+With <M t="\alpha \approx \beta" /> both grow as <M t="\sqrt{C}" />, so <M t="D^{*}/N^{*}" /> is roughly constant. Hoffmann et al.'s Approaches 1 and 2 (iso-FLOP minima) gave exponents near 0.5/0.5. Their printed Approach-3 fit (<M t="E{=}1.69, A{=}406.4, B{=}410.7, \alpha{=}0.34, \beta{=}0.28" />) implies a much higher ratio (switch the visual to "as printed"), which Besiroglu et al. traced to a fitting problem; their re-fit agrees with Approaches 1–2.
+
+**Kaplan vs Chinchilla.** Kaplan et al. found <M t="N^{*} \propto C^{0.73}" /> with <M t="L(N,D) = [(N_c/N)^{\alpha_N/\alpha_D} + D_c/D]^{\alpha_D}" />, <M t="\alpha_N = 0.076,\ \alpha_D = 0.095" />. The gap is largely explained by counting only non-embedding parameters at small scale and by not tuning the learning-rate schedule to each run's length (Pearce & Song 2024; Hoffmann et al. §2).
+
+**What the law does not say.** It is an empirical fit for one data mix, tokenizer and architecture family; constants do not transfer, and loss on a different evaluation set is not comparable. <M t="E" /> lumps together the entropy of text and model-class limits. Downstream abilities can look "emergent" when measured with all-or-nothing metrics even though loss falls smoothly (Schaeffer et al. 2023).
+
+**Beyond compute-optimal.** Training-optimal is not deployment-optimal: if a model will serve <M t="D_{\text{inf}}" /> tokens, total cost <M t="6ND + 2ND_{\text{inf}}" /> favours a smaller <M t="N" /> trained longer (Sardana et al. 2024). Llama 3 8B read about 15 T tokens, nearly 1,900 per parameter. When data is limited, repeating it up to about 4 epochs is almost as good as fresh data, then returns fall fast (Muennighoff et al. 2023), as TinyGPT's rising held-out curve shows at about 100 epochs.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="With a **fixed** compute budget, you make the model twice as big. What happens to the number of tokens it can read?" choices={["It doubles", "It stays the same", "It halves", "It drops to zero"]} answer={2} hint="$C \approx 6ND$ is fixed." explain="If $N$ doubles and $6ND$ stays fixed, $D$ must halve." />
+
+<ChinchillaFrontier compute={23.76} task={{ prompt: "At Chinchilla's budget, move N until the loss is within 0.002 of the best possible.", on: "gap", atMost: 0.002 }} />
+
+<Exercise kind="number" prompt="Chinchilla: $N = 70$ billion parameters, $D = 1.4$ trillion tokens. Training compute $6ND$ in units of $10^{23}$ FLOPs?" answer={5.88} tolerance={0.01} hint="$6 \times 7\times10^{10} \times 1.4\times10^{12}$." explain="$6 \times 7 \times 1.4 = 58.8$, times $10^{22}$: $5.88 \times 10^{23}$ FLOPs." />
+
+<Exercise kind="number" prompt="Using the 20-tokens-per-parameter rule, how much compute ($6ND$) should a 1-billion-parameter model get? Answer in units of $10^{20}$ FLOPs." answer={1.2} tolerance={0.01} hint="$D = 20N = 2\times10^{10}$ tokens." explain="$6 \times 10^9 \times 2\times10^{10} = 1.2\times10^{20}$ FLOPs." />
+
+<Exercise kind="choice" prompt="Chinchilla (70 B params, 1.4 T tokens) vs Gopher (280 B, 300 B tokens), same compute. Which does the Chinchilla law predict has the **lower** loss?" choices={["Gopher: 4× more parameters", "Chinchilla: it read far more", "They tie, because compute is equal", "You can't tell from the law"]} answer={1} hint="Plug both into $E + A/N^\alpha + B/D^\beta$." explain="With the printed fit: Chinchilla ≈ 1.94 vs Gopher ≈ 1.99 (re-fit: 1.974 vs 2.000). Gopher had too few tokens for its size, and Chinchilla also beat it on almost every benchmark." />
+
+</Try>
