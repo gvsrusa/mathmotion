@@ -1,0 +1,121 @@
+---
+id: model-based-mcts
+title: "Model-Based RL & MCTS"
+level: L15
+topic: deep-rl
+summary: "If you know the rules, you can practise in your head. Monte Carlo tree search imagines thousands of quick games, spends more imagination on the moves that look promising, and lets the best move grow out of the statistics. It's the search inside AlphaGo and AlphaZero."
+prerequisites: [game-search, q-learning]
+next: [multi-agent-rl, exploration]
+tags: [puzzles]
+depth: [intuition, student, rigorous]
+sources:
+  - "Levente Kocsis, Csaba Szepesvári, Bandit Based Monte-Carlo Planning, ECML (2006) (https://doi.org/10.1007/11871842_29)"
+  - "Rémi Coulom, Efficient Selectivity and Backup Operators in Monte-Carlo Tree Search, Computers and Games (2006)"
+  - "Peter Auer, Nicolò Cesa-Bianchi, Paul Fischer, Finite-time Analysis of the Multiarmed Bandit Problem, Machine Learning 47, 235–256 (2002)"
+  - "David Silver et al., Mastering the Game of Go without Human Knowledge, Nature 550, 354–359 (2017) (https://doi.org/10.1038/nature24270)"
+  - "Julian Schrittwieser et al., Mastering Atari, Go, Chess and Shogi by Planning with a Learned Model (MuZero), Nature 588, 604–609 (2020) (https://arxiv.org/abs/1911.08265)"
+  - "Richard S. Sutton, Dyna, an Integrated Architecture for Learning, Planning, and Reacting, SIGART Bulletin 2(4), 160–163 (1991)"
+  - "Cameron Browne et al., A Survey of Monte Carlo Tree Search Methods, IEEE Trans. Computational Intelligence and AI in Games 4(1), 1–43 (2012)"
+  - "Richard S. Sutton, Andrew G. Barto, Reinforcement Learning: An Introduction, 2nd ed., ch. 8 (Planning and Learning with Tabular Methods) (http://incompleteideas.net/book/the-book-2nd.html)"
+realWorld: "MCTS guided by neural networks beat the world Go champion in 2016 (AlphaGo) and then learned chess, shogi and Go from scratch (AlphaZero). Its descendants plan in video games, design computer chips, find faster sorting and matrix-multiplication routines (AlphaDev, AlphaTensor), and are being tried for 'thinking longer' in language-model reasoning."
+---
+
+<Hook>
+
+<Dot pose="wave" say="This time I don't search everything. I imagine games, lots of them, very fast. You're X: make a move, then watch my imagination grow!" />
+
+<MCTSGrowth play budget={1500} speed={600} title="Play Dot: it imagines games before it moves" />
+
+The flower on the right is Dot's imagination. Each ring is one more move into the future, and a **wide slice** means Dot imagined that line many times. **Orange** means it looks good for Dot, **blue** bad.
+
+</Hook>
+
+<Play>
+
+Here X has two in a column, so O **must** block square 7 (bottom left). Press **+1 playout** a few times to see the four steps, then play and watch the visits pile up on the right square.
+
+<MCTSGrowth board="block" budget={2000} title="Dot thinks about one position" />
+
+<Dot pose="point" say="Slide 'thinking time' down to 10 in the game above. With so little imagination I make silly moves. Give me 2,000 and I'm hard to beat." />
+
+</Play>
+
+<See>
+
+**Analogy.** Before a big penalty kick, you replay it in your head: "if I shoot left, the keeper dives… if I shoot right…". Each replay is quick and rough, but after many of them you have a feel for which shot works. That's MCTS. **Where it breaks:** Dot imagines its opponent playing *random* moves, a much sillier opponent than you. Thousands of rough replays still average out to good choices, but a sharp trap can fool it.
+
+**One playout, four steps:**
+
+1. **Select:** walk down the tree, at each step taking the move with the best *score + curiosity bonus*.
+2. **Expand:** add one new position to the tree.
+3. **Simulate:** finish the game with random moves (a *rollout*).
+4. **Back up:** add the result to every position on the path.
+
+The curiosity bonus is **exploration**, the same trade-off as a multi-armed bandit: try what looks best, but don't stop testing the rest. Now **break it**. Set **explore c** to 0 and grow 2,000 playouts. Dot locks onto an early lucky guess and never blocks.
+
+<MCTSGrowth board="block" c={0} budget={2000} speed={400} title="Break it: no curiosity (c = 0)" />
+
+**AlphaZero's trick.** Replace the random rollout with a *trained guess*: a network that says which moves look promising (**prior P**) and who is winning (**value**). Switch to the AlphaZero-style mode below. Here a small hand-made hunch stands in for the network, and Dot finds the block with far fewer playouts.
+
+<MCTSGrowth board="block" modes={["uct", "puct"]} mode="puct" budget={300} speed={60} title="Hunches instead of random games" />
+
+<Depth level="student">
+
+**UCT selection** (UCB1 applied to trees). At a node visited <M t="N" /> times, choose the child <M t="a" /> maximising
+
+<M display t="Q(a) + c\sqrt{\frac{\ln N}{N(a)}}, \qquad Q(a) = \frac{W(a)}{N(a)}" />
+
+where <M t="W(a)" /> is the total reward of the playouts through <M t="a" /> (win 1, draw ½, loss 0, for the player making that move). The square-root term is large for rarely tried moves, so they get a turn.
+
+**PUCT** (AlphaZero): <M t="Q(a) + c\,P(a)\,\frac{\sqrt{N}}{1 + N(a)}" /> with a prior <M t="P" /> from the policy network. The leaf is scored by the value network instead of a rollout.
+
+**The move played** is the most-visited child, which is more robust than the highest <M t="Q" />.
+
+**Why "model-based RL"?** Q-learning learns <M t="Q(s,a)" /> from real experience, with no model. MCTS estimates <M t="Q(s,a)" /> by *simulating* with a **model** of the environment (here, the exact rules of the game). It plans before each move instead of learning a table in advance.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Bandits first.** For <M t="K" /> arms with rewards in <M t="[0,1]" />, UCB1 picks <M t="\arg\max_a \bar X_a + \sqrt{2\ln n / n_a}" /> and has expected regret <M t="O\big(\sum_{a:\Delta_a>0} \ln n / \Delta_a\big)" /> (Auer, Cesa-Bianchi & Fischer 2002). That matches the Lai–Robbins lower bound up to constants.
+
+**UCT (Kocsis & Szepesvári 2006)** runs a UCB1 bandit at every node. The rewards there are *non-stationary*, because the policy below keeps improving. With a bias-corrected exploration term, they prove that for finite-horizon MDPs and games the failure probability at the root (picking a suboptimal action) tends to 0 polynomially, and that the value estimate's bias is <M t="O(\ln n / n)" />. So UCT converges to minimax. Convergence can be extremely slow on adversarial trees, though: Coquelin & Munos (2007) give examples needing a number of samples that is a tower of exponentials in the depth. That is the theoretical side of the random-rollout trap you just broke.
+
+**AlphaZero (Silver et al. 2017/18).** Self-play with PUCT produces visit distributions <M t="\pi(a \mid s) \propto N(s,a)^{1/\tau}" />. These are better policies than the network's prior, so search acts as a **policy-improvement operator**. The network <M t="(p, v) = f_\theta(s)" /> is trained on <M t="\ell = (z - v)^2 - \pi^\top \log p + \lambda\lVert\theta\rVert^2" />, where <M t="z" /> is the game outcome. This is approximate policy iteration with search in the loop. Grill et al. (2020) show that PUCT's visit counts approximate the solution of a regularised policy-optimisation problem.
+
+**Learning the model.** MuZero (Schrittwieser et al. 2020) drops the known rules. It learns a representation <M t="h" />, dynamics <M t="g" /> and prediction <M t="f" />, trained only to predict reward, value and policy, and runs MCTS inside the learned latent model. Dyna (Sutton 1991) is the tabular ancestor: after each real step, do extra Q-learning updates on transitions replayed from a learned model. The central risk of model-based RL is **compounding model error**: small one-step errors grow over long imagined rollouts, and planners exploit model mistakes. Modern methods (PETS, MBPO, Dreamer) use short rollouts, ensembles and uncertainty to limit the damage.
+
+**What is still open.** Sample-efficient search with learned models in stochastic, partially observable worlds (Stochastic MuZero, Gumbel MuZero with policy improvement at small budgets) is an active area. So is whether tree search at test time helps large language models reason. Evidence there is mixed, and simpler sampling-and-voting schemes are strong baselines.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Monte Carlo tree search** picks, at every node, the move with the best mix of *proven value* and *curiosity*:
+
+<LinkedFormula
+  tex="\text{pick } \arg\max_a \;[[Q: Q(a)]] + [[c: c]] \sqrt{\frac{\ln N}{[[N: N(a)]]}}"
+  links={{ Q: { c: 5, label: "Q — average result so far (% on the board, orange)" }, c: { c: 3, label: "c — exploration (slider)" }, N: { c: 1, label: "N — visit count (blue discs)" } }}
+/>
+
+<MCTSGrowth board="win" budget={1500} speed={300} title="Hover a symbol to see its part" />
+
+After the budget runs out, Dot plays the **most-visited** move. AlphaZero swaps the random rollouts for a learned value and adds a learned prior to the curiosity term.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Dot can imagine 10 games before each move, or 3,000. What happens with 3,000?" choices={["It plays worse: too much thinking confuses it", "It plays about the same", "It plays better: the visit counts settle on good moves", "It always wins"]} answer={2} hint="More playouts means better statistics, but can anyone beat perfect play in tic-tac-toe?" explain="With more playouts the averages become reliable and the visits pile up on good moves. It still can't *always* win, because perfect tic-tac-toe is a draw." />
+
+<MCTSGrowth board="block" c={0} budget={2000} speed={500} task={{ on: "share", square: 6, prompt: "Dot must block square 7 (bottom left). Change **explore c**, then grow the tree until **90%** of the visits go to the blocking square.", atLeast: 0.9 }} title="Teach Dot to be curious" />
+
+<Exercise kind="number" prompt="UCT at a node visited $N = 100$ times. A child has $Q = 0.6$ after $N(a) = 10$ visits, and $c = 1.4$. What is its score $Q + c\sqrt{\ln N / N(a)}$? (2 decimals)" answer={1.55} tolerance={0.01} hint="$\ln 100 \approx 4.605$, so $\sqrt{4.605/10} \approx 0.679$." explain="$0.6 + 1.4 \times 0.679 \approx 1.55$. A child with the same $Q$ but 50 visits would score only $0.6 + 1.4\sqrt{4.605/50} \approx 1.02$." />
+
+<Exercise kind="number" prompt="AlphaZero-style PUCT: $Q = 0.5$, prior $P = 0.4$, $c = 1.5$, parent visits $N = 100$, child visits $N(a) = 4$. What is $Q + c\,P\,\sqrt{N}/(1 + N(a))$?" answer={1.7} tolerance={0.01} hint="$\sqrt{100} = 10$ and $1 + 4 = 5$." explain="$0.5 + 1.5 \times 0.4 \times 10 / 5 = 0.5 + 1.2 = 1.7$." />
+
+<Exercise kind="choice" prompt="In this lesson, what is the **model** that makes MCTS 'model-based'?" choices={["A neural network of the opponent's face", "The rules of the game, used to imagine what happens after each move", "The visit-count table", "The Q-table from Q-learning"]} answer={1} hint="What does Dot need in order to imagine a game?" explain="To simulate a playout you need to know what each move does: that's the model. MuZero goes one step further and *learns* that model." />
+
+</Try>

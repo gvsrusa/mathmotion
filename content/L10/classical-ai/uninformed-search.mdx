@@ -1,0 +1,115 @@
+---
+id: uninformed-search
+title: "Uninformed Search: BFS, DFS & UCS"
+level: L10
+topic: classical-ai
+summary: "Lost in a maze with no map and no sense of direction, you can still be systematic. Ripple outwards, dive deep, or always grow the cheapest trail. The only difference between the three is which unexplored door you open next."
+prerequisites: [graphs, shortest-paths]
+next: [informed-search, game-search, local-search]
+tags: [puzzles]
+depth: [intuition, student, rigorous]
+sources:
+  - "Edward F. Moore, The Shortest Path Through a Maze, Proc. Int. Symposium on the Theory of Switching, Harvard (1959) — breadth-first search"
+  - "Edsger W. Dijkstra, A Note on Two Problems in Connexion with Graphs, Numerische Mathematik 1, 269–271 (1959) (https://doi.org/10.1007/BF01386390)"
+  - "Richard E. Korf, Depth-First Iterative-Deepening: An Optimal Admissible Tree Search, Artificial Intelligence 27, 97–109 (1985)"
+  - "Stuart Russell, Peter Norvig, Artificial Intelligence: A Modern Approach, 4th ed., ch. 3 (Solving Problems by Searching)"
+  - "Wikipedia: Breadth-first search (https://en.wikipedia.org/wiki/Breadth-first_search)"
+realWorld: "Your maps app runs a descendant of uniform-cost search (Dijkstra's algorithm) to find the fastest route. Network routers use it to forward packets, social networks use breadth-first search to find 'friends of friends', and chip-verification tools use it to check that a circuit can never reach a bad state."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Two searchers, one maze, no map. Press play. One ripples outward, one dives in deep. Who reaches the flag, and who takes the shorter road?" />
+
+<DrawYourMaze maze="trap" algorithms={["bfs", "dfs"]} editable={false} title="Ripple or dive?" />
+
+**BFS** (blue wave) checks every cell 1 step away, then 2 steps, then 3. **DFS** charges down one corridor until it hits a dead end, then backs up. The yellow line is the path each one found.
+
+</Hook>
+
+<Play>
+
+Your turn to build the maze. Pick a brush, then drag (or tap) on the **first** maze to paint walls ▦ or mud ≈. Mud is sticky: each step through it costs 5. Press play and watch three searchers race.
+
+<DrawYourMaze maze="field" title="Build a maze, then race" />
+
+<Dot pose="point" say="Try 🎲 new maze. That maze was carved by DFS itself: a digger who always tunnels into a random new spot and backs up when stuck!" />
+
+</Play>
+
+<See>
+
+**Analogy.** Spill water at the start: it spreads evenly in every direction. That's **BFS**. Now imagine a mouse that always takes the first tunnel it hasn't tried and only turns back at a dead end. That's **DFS**. **UCS** is water again, but it flows slowly through mud, so it reaches the flag along the *cheapest* route. **Where it breaks:** water spreads everywhere at once. A computer looks at one cell at a time, and keeps a to-do list of cells it has seen but not yet explored. That list is the **frontier** (orange outlines).
+
+All three run the *same* loop. Take a cell off the frontier, look at it, add its new neighbours to the frontier. The only difference is **which cell comes off next**:
+
+- BFS: the oldest (a queue, first in first out)
+- DFS: the newest (a stack, last in first out)
+- UCS: the cheapest so far (a priority queue)
+
+Step through the tree each one builds:
+
+<SearchTree maze="small" algorithm="bfs" algorithms={["bfs", "dfs", "ucs"]} title="The search tree behind the maze" />
+
+Now **break it**. In the open field below, DFS finds the flag fast. But draw one long wall across the middle, leaving a gap at one end, and DFS snakes back and forth. BFS still finds the shortest path, but its memory (green) is far bigger.
+
+<DrawYourMaze maze="field" algorithms={["bfs", "dfs"]} brushes={["#", "."]} title="Break it: one wall turns DFS into a snake" />
+
+<Depth level="student">
+
+**Generic graph search.** Keep a frontier <M t="\mathcal{F}" /> and a set of explored states. Repeat: pop <M t="n" /> from <M t="\mathcal{F}" />. Stop if <M t="n" /> is the goal. Otherwise mark it explored and push each new neighbour <M t="n'" /> with path cost <M t="g(n') = g(n) + c(n,n')" />.
+
+- **BFS**: complete; optimal when every step costs the same; time and memory <M t="O(b^{d})" />.
+- **DFS**: complete on finite graphs; not optimal; time <M t="O(b^{m})" />, memory only <M t="O(bm)" />.
+- **UCS**: complete if every step costs at least <M t="\varepsilon > 0" />; optimal; time and memory <M t="O(b^{1+\lfloor C^*/\varepsilon\rfloor})" />.
+
+Here <M t="b" /> is the branching factor, <M t="d" /> the depth of the shallowest goal, <M t="m" /> the maximum depth and <M t="C^*" /> the optimal cost.
+
+**Iterative deepening** runs DFS with depth limit 0, 1, 2, … It gets BFS's shortest path with DFS's small memory, and the repeated work is small because most nodes sit on the deepest level.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**BFS optimality (unit costs).** By induction on <M t="k" />: BFS dequeues every node at depth <M t="k" /> before any node at depth <M t="k+1" />, since the queue always holds a block of depth-<M t="k" /> nodes followed by depth-<M t="(k{+}1)" /> nodes. So the first time the goal is dequeued it is at the minimum depth.
+
+**UCS = Dijkstra.** With non-negative step costs, UCS pops nodes in non-decreasing order of <M t="g" />. Invariant: when <M t="n" /> is popped, <M t="g(n) = g^*(n)" />. Suppose not. Then the optimal path to <M t="n" /> leaves the explored set through some frontier node <M t="n'" /> with <M t="g(n') \le g^*(n) < g(n)" />, so <M t="n'" /> would have been popped first. Contradiction. With a binary heap this runs in <M t="O((|V|+|E|)\log|V|)" />. A Fibonacci heap gives <M t="O(|E| + |V|\log|V|)" /> (Fredman & Tarjan 1987). If costs can be 0 on an infinite graph, an infinite chain of zero-cost steps breaks completeness, which is why the <M t="\varepsilon" /> condition appears.
+
+**Iterative deepening (Korf 1985).** The total number of generated nodes is <M t="\sum_{k=1}^{d} (d-k+1)\,b^{k} \le b^{d}\,\big(\tfrac{b}{b-1}\big)^{2}" />, the same order as BFS, with <M t="O(bd)" /> memory. Korf proved it is asymptotically optimal among brute-force tree searches in time, space and solution cost. **Bidirectional search** meets in the middle in <M t="O(b^{d/2})" />. Doing it optimally needs a careful stopping rule (the "meet in the middle" algorithm of Holte et al. 2016).
+
+**Complexity.** On an explicit graph these searches are linear or near-linear. The hardness comes from *implicit* graphs: puzzles and planning problems have exponentially many states, described compactly. Deciding reachability in such succinct graphs is PSPACE-complete in general (e.g. STRIPS planning, Bylander 1994). Uninformed search can't beat <M t="b^{d}" /> on these. Doing better needs knowledge about the problem: a **heuristic**, the subject of the next lesson.
+
+**Modern practice.** BFS still powers explicit-state model checkers (SPIN, TLC), web crawlers, and shortest paths in unweighted graphs. Dijkstra with preprocessing (contraction hierarchies, hub labels) answers continental routing queries in microseconds. DFS underlies backtracking solvers for constraint and SAT problems.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Uniform-cost search** keeps a frontier and always expands the cheapest path found so far. A path's cost is the sum of its step costs:
+
+<LinkedFormula
+  tex="\begin{aligned} n &= \arg\min_{n \in [[frontier: \mathcal{F}]]} [[cost: g(n)]] \\ [[cost: g(n')]] &= [[cost: g(n)]] + c(n, n') \end{aligned}"
+  links={{ frontier: { c: 5, label: "𝓕 — the frontier (orange outlines)" }, cost: { c: 4, label: "g — path cost (mud costs 5)" } }}
+/>
+
+<DrawYourMaze maze="terrain" algorithms={["bfs", "ucs"]} editable={false} title="Hover a symbol to see its part" />
+
+**BFS** is the special case where every step costs the same. **DFS** swaps the cheapest-first rule for newest-first.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="An empty field, no walls, every step costs 1. Which search is guaranteed to find a shortest path?" choices={["DFS", "BFS", "Both, always", "Neither"]} answer={1} hint="Which one finishes every cell at distance 3 before any cell at distance 4?" explain="BFS explores in rings of increasing distance, so the first time it reaches the flag is along a shortest path. DFS can get lucky in an open field, but nothing guarantees it." />
+
+<DrawYourMaze maze="field" algorithms={["bfs", "dfs"]} brushes={["#", "."]} task={{ on: "gap", algo: "dfs", vs: "bfs", prompt: "Paint walls so that **DFS's path** is at least **10 moves longer** than BFS's. Then press play (or ⏭ finish).", atLeast: 10 }} title="Make DFS wander" />
+
+<Exercise kind="number" prompt="A puzzle has branching factor $b = 3$ and its nearest goal is at depth $d = 4$. In the worst case, how many nodes does BFS generate, counting the start (depths 0 to 4)?" answer={121} tolerance={0} hint="$1 + 3 + 3^2 + 3^3 + 3^4$." explain="$1 + 3 + 9 + 27 + 81 = 121$. For $b = 10$, $d = 10$ it would be over 11 billion: that's why uninformed search hits a wall." />
+
+<DrawYourMaze maze="field" algorithms={["bfs", "ucs"]} brushes={["5", "."]} task={{ on: "gap", algo: "bfs", vs: "ucs", metric: "cost", prompt: "Paint **mud** so that BFS's path costs at least **8 more** than UCS's path.", atLeast: 8 }} title="Mud trap" />
+
+<Exercise kind="number" prompt="Roads: S→A costs 1, S→B costs 4, A→B costs 2, A→G costs 6, B→G costs 1. What is the cost of the path uniform-cost search returns from S to G?" answer={4} tolerance={0} hint="UCS pops S (0), then A (1), then B (via A, 3), then G." explain="Via A then B: $1 + 2 + 1 = 4$, cheaper than S→A→G (7) or S→B→G (5)." />
+
+</Try>
