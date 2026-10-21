@@ -1,0 +1,108 @@
+---
+id: csp
+title: "Constraint Satisfaction"
+level: L10
+topic: classical-ai
+summary: "Give every square its list of possible numbers, let each decided square cross its number off its neighbours' lists, and watch a Sudoku solve itself. Then find out why that trick sometimes stalls and the computer must guess."
+prerequisites: [trees-coloring]
+next: [propositional-inference, local-search, planning]
+tags: [puzzles]
+depth: [intuition, student, rigorous]
+sources:
+  - "Mackworth 1977, Consistency in Networks of Relations, Artificial Intelligence 8(1):99–118 (https://doi.org/10.1016/0004-3702(77)90007-8) — AC-3"
+  - "Haralick & Elliott 1980, Increasing Tree Search Efficiency for Constraint Satisfaction Problems, Artificial Intelligence 14(3):263–313 (https://doi.org/10.1016/0004-3702(80)90051-X) — forward checking and fail-first (MRV)"
+  - "Freuder 1982, A Sufficient Condition for Backtrack-Free Search, Journal of the ACM 29(1):24–32 (https://doi.org/10.1145/322290.322292)"
+  - "Zhuk 2020, A Proof of the CSP Dichotomy Conjecture, Journal of the ACM 67(5) (https://doi.org/10.1145/3402029)"
+  - "Russell & Norvig, Artificial Intelligence: A Modern Approach, 4th ed. (2020), ch. 6"
+  - "Wikipedia: Constraint satisfaction problem (https://en.wikipedia.org/wiki/Constraint_satisfaction_problem)"
+realWorld: "Airline crew rosters, school timetables, hospital shift rotas, chip layouts and the seating plan at a big wedding are all constraint problems. Industrial solvers such as Google's OR-Tools CP-SAT use exactly the ideas here — shrink every option list, then guess carefully — on problems with millions of variables."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Only four numbers are filled in. I bet I can finish this puzzle without guessing a single time." />
+
+<SudokuPropagation puzzle="mini" puzzles={["mini"]} title="A 4×4 Sudoku: rows, columns and 2×2 boxes each hold 1, 2, 3, 4 once" />
+
+The small blue numbers in each empty square are the numbers it **could still be**. Press **AC-3** and watch them disappear one by one, until each square has only one number left.
+
+</Hook>
+
+<Play>
+
+Your turn on bigger boards. Try **Easy** (9×9), then **Medium**. When AC-3 stops, press **Solve** and watch the computer guess (green) and back up.
+
+<SudokuPropagation puzzle="easy" puzzles={["mini", "easy", "medium"]} title="Propagate, then search" />
+
+<Dot pose="point" say="Tap an empty square and write a number that breaks a rule. Then press AC-3. What happens to the dots?" />
+
+</Play>
+
+<See>
+
+**The analogy: picking teams in the playground.** Each kid has a list of teams they could still join. Once Mia is on Red, her big brother can't be on Red (they always argue), so Red comes off his list. That can leave someone else with one choice, which knocks something off another list, and so on.
+
+**Where it breaks.** Each rule here compares only *two* kids. If three kids each have the list "Red or Blue" and no two of them may share a team, every pair looks fine, yet the three can't all be placed. AC-3 checks pairs, so it misses this.
+
+<Depth level="student">
+
+A **constraint satisfaction problem** (CSP) has variables <M t="X_1, \dots, X_n" />, a **domain** <M t="D_i" /> of allowed values for each, and **constraints** saying which combinations are allowed. In Sudoku the variables are the 81 squares, every domain starts as <M t="\{1,\dots,9\}" /> and the constraints say <M t="X_i \neq X_j" /> for each pair of squares in the same row, column or box. Graph colouring is the same kind of problem: colours are the values and every edge is a <M t="\neq" /> constraint.
+
+</Depth>
+
+**Break it.** On the hard puzzle, AC-3 alone gets stuck. Compare three ways to search: plain backtracking, forward checking, and MAC (run AC-3 again after every guess).
+
+<SudokuPropagation puzzle="hard" puzzles={["medium", "hard"]} mode="plain" showModes title="Three ways to guess: compare the guess counters" />
+
+Plain backtracking writes 1, 2, 3… into squares left to right and only checks rules afterwards. It gives up after 200,000 guesses. Forward checking needs about 18,000 guesses, and MAC about 300. Thinking before guessing makes the search vastly smaller.
+
+</See>
+
+<NameIt>
+
+**Arc consistency.** An arc <M t="X_i \to X_j" /> is consistent when every value left in <M t="D_i" /> still has a partner in <M t="D_j" /> that the constraint allows:
+
+<LinkedFormula
+  tex="\forall a \in [[domain: D_i]]\;\; \exists b \in D_j:\;\; [[arc: (a, b) \in C_{ij}]]"
+  links={{ domain: { c: 1, label: "Dᵢ — the dots still in a square" }, arc: { c: 5, label: "the constraint along the arc (the orange line)" } }}
+/>
+
+<SudokuPropagation puzzle="mini" puzzles={["mini"]} title="Hover a symbol, then press AC-3" />
+
+**AC-3** keeps a queue of arcs. It takes one off, deletes every unsupported value from <M t="D_i" />, and if <M t="D_i" /> shrank it puts every arc <M t="X_k \to X_i" /> back on the queue. When the queue is empty, every arc is consistent. If some domain becomes empty, the puzzle has no solution.
+
+<Depth level="student">
+
+For <M t="X_i \neq X_j" />, value <M t="a" /> lacks a partner only when <M t="D_j = \{a\}" />, so revising an arc is "a decided neighbour crosses out its number". Search then picks a variable and tries its values. Two cheap ideas give most of the speed-up you saw:
+- **MRV** (minimum remaining values): branch on the square with the fewest dots, so a dead end shows up early.
+- **Propagate after each guess**: forward checking deletes the guessed value from the neighbours; MAC runs a full AC-3.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Cost.** With <M t="e" /> binary constraints and domains of size <M t="d" />, each arc re-enters the queue at most <M t="d" /> times (once per deletion in its target), and a revision costs <M t="O(d^2)" />, so AC-3 runs in <M t="O(e\,d^3)" /> time (Mackworth 1977). AC-4 and AC-2001 reach the optimal <M t="O(e\,d^2)" />.
+
+**What arc consistency proves.** It is sound but incomplete: an empty domain proves there is no solution, but a non-empty arc-consistent network may still have none, as the three-kids example shows. Freuder (1982) showed that if the constraint graph is a **tree**, arc consistency guarantees backtrack-free search, giving <M t="O(n\,d^2)" /> overall. More generally, a graph of treewidth <M t="w" /> can be solved in <M t="O(n\,d^{w+1})" />.
+
+**Hardness.** CSP is NP-complete (it contains graph 3-colouring). Generalised <M t="n^2 \times n^2" /> Sudoku is NP-complete too (Yato & Seta 2003). For CSPs whose constraints all come from a fixed finite set of relations, Bulatov and Zhuk (2017) proved the Feder–Vardi dichotomy: each such class is either in P or NP-complete.
+
+**Practice.** Global constraints prune much harder than pairwise ones. Régin's matching-based filter for `alldifferent` would catch the three-kids case at once. Modern solvers (OR-Tools CP-SAT, Chuffed) combine propagation with SAT-style clause learning ("lazy clause generation"); see the next lesson. Whether every NP-complete CSP needs exponential time is the P vs NP question, still open.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="A square's dots show 2 and 4. In the same row, another square is decided: it is 4. What does AC-3 do?" choices={["Nothing — the squares are far apart", "Crosses out 4, so the square becomes 2", "Crosses out 2, so the square becomes 4", "Declares the puzzle impossible"]} answer={1} hint="A decided square crosses its number off every neighbour in its row, column and box." explain="The 4 next door rules out 4 here, leaving only 2. Now this square is decided, and it will cross 2 off its own neighbours." />
+
+<SudokuPropagation puzzle="mini" puzzles={["mini"]} task={{ prompt: "Solve the mini puzzle without a single guess: press AC-3 and let it run to the end.", on: "solved", atLeast: 1 }} />
+
+<SudokuPropagation puzzle="mini" puzzles={["mini"]} task={{ prompt: "Break it: write a number that clashes with a rule, then press AC-3 until some square has **no** numbers left.", on: "wiped", atLeast: 1 }} />
+
+<Exercise kind="number" prompt="On a 9×9 Sudoku every square has 20 neighbours (same row, column or box). How many arcs $X_i \to X_j$ does AC-3 put in its first queue?" answer={1620} tolerance={0} hint="Each of the 81 squares has an arc to each of its neighbours." explain="$81 \times 20 = 1620$ directed arcs (810 constraints, each checked in both directions)." />
+
+<Exercise kind="choice" prompt="Three squares in one row each have the dots $\{1, 2\}$ and must all differ. Which is true?" choices={["The row is arc-consistent and solvable", "The row is arc-consistent but has no solution", "AC-3 empties one of the domains", "The row is not arc-consistent"]} answer={1} hint="Check one pair at a time: does every value have a different partner? Then count the values available to three squares." explain="Each pair is fine (1 can pair with 2), so AC-3 deletes nothing. But three squares can't share two values. Arc consistency checks pairs only, so you need search or an *alldifferent* filter to catch this." />
+
+</Try>

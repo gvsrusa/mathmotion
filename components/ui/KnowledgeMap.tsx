@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { byId, lessonHref, levels, nodes, pathTo, successors, topics, type Node } from "@/lib/curriculum";
-import { ringRadius } from "@/lib/curriculum";
+import { isAiLevel, ringRadius } from "@/lib/curriculum";
 import type { Pos, TopicLabel } from "@/lib/mapLayout";
 import { useProgress } from "@/lib/progress";
 import { readyNext } from "@/lib/stats";
@@ -10,7 +10,7 @@ import { useAnnounce } from "./Providers";
 import { Thumb } from "./Thumb";
 import { t } from "@/lib/i18n";
 
-const WORLD = 1750;
+const WORLD = 2000; // half-width of the world box; the outermost ring (L15) sits just inside
 type Cam = { k: number; x: number; y: number };
 
 export function KnowledgeMap({ pos, topicLabels }: { pos: Pos[]; topicLabels: TopicLabel[] }) {
@@ -36,7 +36,7 @@ export function KnowledgeMap({ pos, topicLabels }: { pos: Pos[]; topicLabels: To
       setSel(tg);
     }
     const lv = q.get("level");
-    if (lv && /^L\d$/.test(lv)) setCam({ k: WORLD / (ringRadius(lv) + 160), x: 0, y: 0 });
+    if (lv && levels.some((l) => l.id === lv)) setCam({ k: WORLD / (ringRadius(lv) + 160), x: 0, y: 0 });
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
@@ -171,9 +171,9 @@ export function KnowledgeMap({ pos, topicLabels }: { pos: Pos[]; topicLabels: To
             <g transform={`scale(${k}) translate(${cam.x} ${cam.y})`}>
               {levels.map((l) => (
                 <g key={l.id}>
-                  <circle r={ringRadius(l.id)} fill="none" stroke="#222" strokeWidth={fs(1)} />
+                  <circle r={ringRadius(l.id)} fill="none" stroke={isAiLevel(l.id) ? "#3a2410" : "#222"} strokeWidth={fs(1)} />
                   {tier === 0 && (
-                    <text y={-ringRadius(l.id) - fs(6)} textAnchor="middle" fontSize={fs(12)} fill="#999" className="font-mono">
+                    <text y={-ringRadius(l.id) - fs(6)} textAnchor="middle" fontSize={fs(12)} fill={isAiLevel(l.id) ? "#d08a4a" : "#999"} className="font-mono">
                       {l.id} {l.title}
                     </text>
                   )}

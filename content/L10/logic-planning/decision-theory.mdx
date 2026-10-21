@@ -1,0 +1,115 @@
+---
+id: decision-theory
+title: "Decision Theory & Expected Utility"
+level: L10
+topic: logic-planning
+summary: "Draw your choices as squares and the world's dice rolls as circles, weigh every outcome by its chance, and the best move pops out. Then find out how much a weather forecast is worth, and why a careful person turns down a bet that pays more on average."
+prerequisites: [conditional-bayes]
+next: [mdp, bandits, bayes-net-inference]
+tags: [finance]
+depth: [intuition, student, rigorous]
+sources:
+  - "von Neumann & Morgenstern 1944, Theory of Games and Economic Behavior, Princeton University Press — the expected-utility axioms"
+  - "Savage 1954, The Foundations of Statistics, Wiley"
+  - "Howard 1966, Information Value Theory, IEEE Transactions on Systems Science and Cybernetics 2(1):22–26 (https://doi.org/10.1109/TSSC.1966.300074)"
+  - "Pratt 1964, Risk Aversion in the Small and in the Large, Econometrica 32(1/2):122–136"
+  - "Kahneman & Tversky 1979, Prospect Theory: An Analysis of Decision under Risk, Econometrica 47(2):263–291 (https://doi.org/10.2307/1914185)"
+  - "Russell & Norvig, Artificial Intelligence: A Modern Approach, 4th ed. (2020), ch. 15–16"
+  - "Wikipedia: Expected utility hypothesis (https://en.wikipedia.org/wiki/Expected_utility_hypothesis)"
+realWorld: "Doctors use decision trees to weigh a risky operation against waiting, oil companies to decide whether a test drill is worth its price, and insurers price every policy by expected value. Every AI agent that chooses actions, from a chess engine to a self-driving car, maximises some kind of expected utility."
+---
+
+<Hook>
+
+<Dot pose="wave" say="My lemonade stand: the sunny park earns heaps, but rain ruins it. The hall is always OK. Where should I go?" />
+
+<ExpectedUtilityTree scenario="lemonade" pRain={0.3} />
+
+The **square** is Dot's choice. The **circles** are chance: sun or rain. The numbers on the right are the coins earned. Each orange box shows the **average** a choice earns, counting every outcome by how likely it is.
+
+</Hook>
+
+<Play>
+
+Drag **chance of rain** and watch the orange path jump from *park* to *hall*. Then press **▶ Play** to live the best plan 400 times with real dice rolls.
+
+<ExpectedUtilityTree scenario="lemonade" pRain={0.45} title="Find the tipping point" />
+
+<Dot pose="point" say="The grey dots are single days: 100 coins or 10, never 73. The green line is the average so far. Where does it settle?" />
+
+</Play>
+
+<See>
+
+**The analogy: averaging all possible tomorrows.** Picture 100 copies of tomorrow, about 30 rainy and 70 sunny. Add up the park's coins over all 100 and divide by 100. That average is the **expected value**: 73 coins.
+
+**Where it breaks.** You only live *one* tomorrow. If one outcome is ruin (losing your house, not 10 coins), the average hides it. That is why we score outcomes by **utility**, how much they matter to you, not only by coins.
+
+**Look before you leap.** A forecast that is right 80% of the time lets Dot decide *after* hearing it:
+
+<ExpectedUtilityTree scenario="forecast" pRain={0.5} accuracy={0.8} title="Is the forecast worth it?" />
+
+With rain at 50–50, deciding now earns 55 on average; deciding after the forecast earns 66. The forecast is worth **11 coins**, so paying anything up to 11 for it is a good deal. Information can never have negative value, because you can always ignore it.
+
+**Break it: averages vs nerves.** Take 40 coins for sure, or flip a coin for 100 or nothing? The flip averages 50, so a coin-counter flips. Switch to **Careful**:
+
+<ExpectedUtilityTree scenario="gamble" sure={40} title="Sure thing or coin flip?" />
+
+A careful person, with utility <M t="10\sqrt{x}" />, takes the sure 40. To them the flip is only worth 25 sure coins. A thrill-seeker flips even for less. Neither is "wrong". Utility describes what you care about.
+
+</See>
+
+<NameIt>
+
+**Maximum expected utility.** For each action <M t="a" />, average the utility of each outcome <M t="s" />, weighted by its probability. Choose the action with the largest average:
+
+<LinkedFormula
+  tex="[[eu: \mathrm{EU}(a)]] = \sum_{s} [[p: P(s \mid a)]]\; [[u: U(s)]] \qquad [[best: a^{\star} = \arg\max_{a} \mathrm{EU}(a)]]"
+  links={{ eu: { c: 5, label: "EU — the orange boxes" }, p: { c: 1, label: "P(s | a) — the blue probabilities" }, u: { c: 2, label: "U(s) — the outcomes on the right" }, best: { c: 5, label: "the chosen branch (orange path)" } }}
+/>
+
+<ExpectedUtilityTree scenario="lemonade" pRain={0.3} title="Hover a symbol, then press Fold back" />
+
+**Folding back** computes this from right to left. Each circle becomes the probability-weighted average of its branches. Each square keeps its best branch and cuts the rest (∥).
+
+<Depth level="student">
+
+**Tipping point.** <M t="\mathrm{EU}(\text{park}) = 100(1-p) + 10p = 100 - 90p" /> and <M t="\mathrm{EU}(\text{hall}) = 50" />. These are equal at <M t="p = 5/9 \approx 0.56" />.
+
+**Value of information.** If evidence <M t="e" /> will be seen before acting,
+
+<M display t="\mathrm{VOI} = \sum_{e} P(e)\,\max_a \mathrm{EU}(a \mid e) \;-\; \max_a \mathrm{EU}(a)." />
+
+The posteriors come from Bayes: <M t="P(\text{rain} \mid \text{says rain}) = \frac{0.5 \cdot 0.8}{0.5 \cdot 0.8 + 0.5 \cdot 0.2} = 0.8" />. Then <M t="0.5 \cdot 82 + 0.5 \cdot 50 - 55 = 11" />.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Why expected utility?** Von Neumann and Morgenstern (1944) showed that preferences over lotteries satisfying four axioms (completeness, transitivity, continuity, independence) can be represented by maximising <M t="\mathbb{E}[u]" /> for some <M t="u" />. That <M t="u" /> is unique up to a positive affine map <M t="au + b" />, <M t="a > 0" />. Savage (1954) derived subjective probabilities and utilities together from preferences over acts.
+
+**Risk.** By Jensen's inequality, a concave <M t="u" /> gives a **certainty equivalent** <M t="\mathrm{CE} = u^{-1}(\mathbb{E}[u(X)]) \le \mathbb{E}[X]" />. For the flip, <M t="u^{-1}(50) = 25" />. The Arrow–Pratt coefficient <M t="-u''(x)/u'(x)" /> measures local risk aversion.
+
+**Information.** <M t="\mathrm{VOI} \ge 0" /> because <M t="\mathbb{E}_e[\max_a f(a,e)] \ge \max_a \mathbb{E}_e[f(a,e)]" /> (Howard 1966). It is 0 exactly when no possible observation would change the decision. In a game against other agents, extra information *can* hurt.
+
+**Limits.** People systematically violate the independence axiom (Allais 1953) and weigh losses more than gains (prospect theory, Kahneman & Tversky 1979). Unbounded utilities break down (the St Petersburg paradox). Real agents compute only approximately (bounded rationality).
+
+**In AI.** Sequential decisions under uncertainty are Markov decision processes; reinforcement learning maximises expected (discounted) reward. Writing down the right <M t="U" /> is itself hard: a misspecified reward is maximised just as faithfully, which is the root of *reward hacking* in alignment research.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="The chance of rain goes up and up. Which spot starts to look better for Dot's stand?" choices={["The park", "The hall", "Both stay exactly the same", "Neither: stay home"]} answer={1} hint="Which spot cares about the weather?" explain="The hall earns 50 rain or shine. The park's average drops as rain gets likelier, so eventually the hall wins." />
+
+<ExpectedUtilityTree scenario="lemonade" pRain={0.2} task={{ prompt: "Slide the chance of rain until park and hall are **exactly as good**.", on: "pRain", target: 0.5556, tolerance: 0.01 }} />
+
+<Exercise kind="number" prompt="Rain chance 0.3. The park earns 100 coins on a sunny day and 10 on a rainy day. What are the expected coins at the park?" answer={73} tolerance={0.01} hint="Weight each outcome by its chance: $0.7 \times 100 + 0.3 \times 10$." explain="$70 + 3 = 73$ coins on average — though no single day ever earns exactly 73." />
+
+<ExpectedUtilityTree scenario="forecast" pRain={0.5} accuracy={0.7} task={{ prompt: "Make the forecast worth **at least 15 coins**. (Which slider makes a forecast more useful?)", on: "voi", atLeast: 15 }} />
+
+<Exercise kind="number" prompt="A careful chooser has utility $u(x) = 10\sqrt{x}$. A coin flip pays 100 coins or nothing. How many **sure** coins is the flip worth to them?" answer={25} tolerance={0.01} hint="Expected utility: $0.5 \cdot 10\sqrt{100} + 0.5 \cdot 0 = 50$. Which sure amount $x$ has $10\sqrt{x} = 50$?" explain="$\sqrt{x} = 5$, so $x = 25$ coins: the certainty equivalent. Much less than the flip's average of 50." />
+
+</Try>

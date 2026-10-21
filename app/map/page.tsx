@@ -10,7 +10,7 @@ export default function MapPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-6">
       <h1 className="text-2xl font-bold sm:text-3xl">{t("map.title")}</h1>
-      <p className="mt-1 text-muted">Every topic from counting (centre) to quantum (outer rim). Lines are prerequisites. Scroll or pinch to zoom.</p>
+      <p className="mt-1 text-muted">Every topic from counting (centre) out to quantum, then the AI levels on the outer rings (L10–L15). Lines are prerequisites. Scroll or pinch to zoom.</p>
       <KnowledgeMap {...layout} />
     </div>
   );

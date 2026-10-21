@@ -9,7 +9,13 @@
     { "id": "L6", "title": "Discrete, Logic & Probability", "blurb": "Proof, counting, chance and data" },
     { "id": "L7", "title": "Dynamics & Applied Math", "blurb": "Differential equations, chaos, optimisation" },
     { "id": "L8", "title": "Pure Mathematics", "blurb": "Analysis, algebra, topology, geometry" },
-    { "id": "L9", "title": "Frontier & Quantum", "blurb": "Physics, quantum computing and open problems" }
+    { "id": "L9", "title": "Frontier & Quantum", "blurb": "Physics, quantum computing and open problems" },
+    { "id": "L10", "title": "Classical AI", "blurb": "Search, games, logic and planning: how machines reason step by step" },
+    { "id": "L11", "title": "Machine Learning", "blurb": "Learning from data: fitting, testing, trees, clusters and probabilistic models" },
+    { "id": "L12", "title": "Neural Networks", "blurb": "Neurons, layers and backprop, plus the tricks that make deep nets train" },
+    { "id": "L13", "title": "Vision & Language", "blurb": "Convolutions see, attention reads: from pixels and words to transformers" },
+    { "id": "L14", "title": "Large Language Models", "blurb": "How LLMs are trained, tuned, sampled, aligned and given tools" },
+    { "id": "L15", "title": "Generative, RL & Safety", "blurb": "Models that create, agents that learn by reward, and making AI trustworthy" }
   ],
   "topics": [
     { "id": "number-sense", "level": "L0", "title": "Counting & number sense", "lessons": [
@@ -393,6 +399,192 @@
       { "id": "millennium-problems", "title": "Millennium Prize Problems", "pre": ["riemann-zeta", "algorithms-complexity", "fundamental-group", "elliptic-curves"], "visual": "seven locked doors, one open", "tags": ["history", "puzzles"] },
       { "id": "proof-assistants-ai", "title": "Proof Assistants (Lean) & AI-Assisted Math", "pre": ["model-proof-type-theory"], "visual": "a proof checked step by step", "tags": [] },
       { "id": "philosophy-of-math", "title": "Is Math Invented or Discovered?", "pre": ["godel-incompleteness"], "visual": "Platonism vs. formalism", "tags": ["history"] }
+    ]},
+    { "id": "classical-ai", "level": "L10", "title": "Search & games", "lessons": [
+      { "id": "intelligent-agents", "title": "Intelligent Agents", "pre": ["logic"], "visual": "vacuum world", "tags": ["kids"] },
+      { "id": "uninformed-search", "title": "Uninformed Search: BFS, DFS & UCS", "pre": ["graphs", "shortest-paths"], "visual": "maze race between BFS, DFS and UCS", "tags": ["puzzles"] },
+      { "id": "informed-search", "title": "Informed Search & A*", "pre": ["uninformed-search"], "visual": "A* with drawable walls", "tags": [] },
+      { "id": "local-search", "title": "Local Search: Annealing & Genetic Algorithms", "pre": ["informed-search"], "visual": "simulated annealing and a genetic algorithm", "tags": ["nature"] },
+      { "id": "game-search", "title": "Game Search: Minimax & Alpha-Beta", "pre": ["game-theory", "uninformed-search"], "visual": "minimax and alpha-beta", "tags": ["puzzles"] },
+      { "id": "csp", "title": "Constraint Satisfaction", "pre": ["trees-coloring"], "visual": "Sudoku with AC-3", "tags": ["puzzles"] }
+    ]},
+    { "id": "logic-planning", "level": "L10", "title": "Logic, planning & decisions", "lessons": [
+      { "id": "propositional-inference", "title": "Propositional Inference & SAT", "pre": ["boolean-algebra", "logic"], "visual": "DPLL and the 3-SAT phase transition", "tags": [] },
+      { "id": "first-order-logic", "title": "First-Order Logic & Unification", "pre": ["propositional-inference"], "visual": "step through unification", "tags": [] },
+      { "id": "planning", "title": "Classical Planning", "pre": ["first-order-logic", "informed-search"], "visual": "STRIPS blocks world", "tags": [] },
+      { "id": "knowledge-representation", "title": "Knowledge Representation", "pre": ["graphs"], "visual": "knowledge-graph triples", "tags": [] },
+      { "id": "bayes-net-inference", "title": "Inference in Bayesian Networks", "pre": ["bayes-nets"], "visual": "variable elimination vs sampling", "tags": [] },
+      { "id": "decision-theory", "title": "Decision Theory & Expected Utility", "pre": ["conditional-bayes"], "visual": "expected-utility tree", "tags": ["finance"] }
+    ]},
+    { "id": "ml-foundations", "level": "L11", "title": "ML foundations", "lessons": [
+      { "id": "what-is-learning", "title": "What Is Machine Learning?", "pre": ["functions", "regression"], "visual": "drag points while a rule is fitted live", "tags": [] },
+      { "id": "supervised-setup", "title": "The Supervised Learning Setup", "pre": ["what-is-learning"], "visual": "drag a hypothesis line and watch the loss counter", "tags": [] },
+      { "id": "loss-functions", "title": "Loss Functions", "pre": ["supervised-setup", "loss-surfaces"], "visual": "MSE, MAE, Huber, hinge and log-loss react to a residual slider", "tags": [] },
+      { "id": "train-test-split", "title": "Train, Validation & Test", "pre": ["supervised-setup"], "visual": "shuffle-and-split animation with a leakage toggle", "tags": [] },
+      { "id": "bias-variance", "title": "Bias, Variance & Overfitting", "pre": ["train-test-split", "regression"], "visual": "degree slider, resampled fits and the U-curve", "tags": [] },
+      { "id": "regularization", "title": "Regularization: L1 & L2", "pre": ["bias-variance", "least-squares"], "visual": "L1 diamond and L2 circle against the loss contours, with a λ slider", "tags": [] },
+      { "id": "cross-validation", "title": "Cross-Validation", "pre": ["train-test-split"], "visual": "rotating k-fold strips", "tags": [] },
+      { "id": "metrics-classification", "title": "Classification Metrics, ROC & PR", "pre": ["train-test-split", "conditional-bayes"], "visual": "threshold slider moving the ROC and PR curves", "tags": [] },
+      { "id": "no-free-lunch-pac", "title": "PAC Learning, VC Dimension & No Free Lunch", "pre": ["bias-variance", "permutations-combinations"], "visual": "shatter points; VC dimension", "tags": [] },
+      { "id": "double-descent", "title": "Double Descent", "pre": ["bias-variance"], "visual": "parameter-count slider sweeping past the interpolation threshold", "tags": [] }
+    ]},
+    { "id": "supervised", "level": "L11", "title": "Supervised learning", "lessons": [
+      { "id": "linear-regression-ml", "title": "Linear Regression by Gradient Descent", "pre": ["least-squares", "gradient-descent"], "visual": "gradient-descent path over the (w,b) bowl", "tags": [] },
+      { "id": "logistic-regression", "title": "Logistic Regression", "pre": ["linear-regression-ml", "information-theory"], "visual": "sigmoid surface over a scatter", "tags": [] },
+      { "id": "softmax-regression", "title": "Softmax Regression", "pre": ["logistic-regression"], "visual": "logit sliders with a temperature control", "tags": [] },
+      { "id": "svm", "title": "Support Vector Machines", "pre": ["inner-products", "linear-programming"], "visual": "draggable margin and support vectors with a C slider", "tags": [] },
+      { "id": "kernel-trick", "title": "The Kernel Trick", "pre": ["svm"], "visual": "rings lifted into 3D", "tags": [] },
+      { "id": "gaussian-processes", "title": "Gaussian Processes", "pre": ["distributions", "kernel-trick"], "visual": "click observations to grow a posterior band", "tags": [] },
+      { "id": "glm-mle", "title": "Maximum Likelihood & GLMs", "pre": ["conditional-bayes", "distributions"], "visual": "likelihood surface with a prior overlay", "tags": [] },
+      { "id": "feature-engineering", "title": "Feature Scaling & Engineering", "pre": ["linear-regression-ml"], "visual": "gradient-descent zig-zag on unscaled vs scaled features", "tags": [] }
+    ]},
+    { "id": "trees-ensembles", "level": "L11", "title": "Neighbours, Bayes & trees", "lessons": [
+      { "id": "knn", "title": "k-Nearest Neighbours", "pre": ["supervised-setup"], "visual": "regions recolour as k changes", "tags": [] },
+      { "id": "naive-bayes", "title": "Naive Bayes", "pre": ["conditional-bayes"], "visual": "spam-filter posterior bars", "tags": [] },
+      { "id": "decision-trees", "title": "Decision Trees", "pre": ["information-theory"], "visual": "split-by-split partitions with entropy and Gini", "tags": ["kids"] },
+      { "id": "random-forests", "title": "Random Forests", "pre": ["decision-trees", "clt"], "visual": "trees vote and variance shrinks", "tags": [] },
+      { "id": "gradient-boosting", "title": "Gradient Boosting", "pre": ["decision-trees", "gradient-descent"], "visual": "residuals fitted stage by stage", "tags": [] }
+    ]},
+    { "id": "unsupervised", "level": "L11", "title": "Unsupervised learning", "lessons": [
+      { "id": "k-means", "title": "k-Means Clustering", "pre": ["inner-products"], "visual": "step through assign and update", "tags": ["kids"] },
+      { "id": "gmm-em", "title": "Gaussian Mixtures & EM", "pre": ["k-means", "distributions"], "visual": "ellipses through EM steps", "tags": [] },
+      { "id": "hierarchical-clustering", "title": "Hierarchical Clustering & DBSCAN", "pre": ["k-means"], "visual": "dendrogram cut and DBSCAN ε", "tags": [] },
+      { "id": "pca-ml", "title": "PCA for Machine Learning", "pre": ["pca", "svd"], "visual": "rotate the projection axis to see reconstruction error", "tags": [] },
+      { "id": "tsne-umap", "title": "t-SNE & UMAP", "pre": ["pca-ml", "information-theory"], "visual": "perplexity slider", "tags": [] },
+      { "id": "autoencoder-linear", "title": "Linear Autoencoders", "pre": ["pca-ml"], "visual": "bottleneck width slider", "tags": [] },
+      { "id": "density-estimation", "title": "Density Estimation", "pre": ["distributions"], "visual": "KDE bandwidth slider", "tags": [] },
+      { "id": "anomaly-detection", "title": "Anomaly Detection", "pre": ["density-estimation"], "visual": "draggable outlier and isolation forest", "tags": [] }
+    ]},
+    { "id": "probabilistic-models", "level": "L11", "title": "Probabilistic models", "lessons": [
+      { "id": "bayes-nets", "title": "Bayesian Networks", "pre": ["conditional-bayes", "graphs"], "visual": "clamp evidence and watch beliefs propagate", "tags": [] },
+      { "id": "hmm", "title": "Hidden Markov Models", "pre": ["markov-chains", "bayes-nets"], "visual": "Viterbi path through the trellis", "tags": [] },
+      { "id": "mcmc", "title": "Markov Chain Monte Carlo", "pre": ["markov-chains", "random-walks"], "visual": "Metropolis walker on a posterior", "tags": [] },
+      { "id": "variational-inference", "title": "Variational Inference", "pre": ["information-theory"], "visual": "fit q to a bimodal p, comparing forward and reverse KL", "tags": [] }
+    ]},
+    { "id": "neural-networks", "level": "L12", "title": "Neurons & networks", "lessons": [
+      { "id": "perceptron", "title": "The Perceptron", "pre": ["logistic-regression"], "visual": "line rotates on each mistake; XOR fails", "tags": ["kids", "history"] },
+      { "id": "mlp", "title": "Multilayer Perceptrons", "pre": ["perceptron", "matrix-transformations"], "visual": "Playground-style network with a live decision boundary", "tags": [] },
+      { "id": "activations", "title": "Activation Functions", "pre": ["mlp"], "visual": "activation functions and their derivatives", "tags": [] },
+      { "id": "universal-approx", "title": "Universal Approximation", "pre": ["mlp"], "visual": "ReLU bumps fitting a drawn curve", "tags": [] },
+      { "id": "space-folding", "title": "How Networks Fold Space", "pre": ["matrix-transformations", "mlp"], "visual": "grid warped layer by layer", "tags": [] },
+      { "id": "computational-graphs", "title": "Computational Graphs & Autodiff", "pre": ["backpropagation", "jacobian"], "visual": "micrograd-style graph", "tags": [] }
+    ]},
+    { "id": "deep-nets", "level": "L12", "title": "Making deep nets work", "lessons": [
+      { "id": "vanishing-gradients", "title": "Vanishing & Exploding Gradients", "pre": ["computational-graphs"], "visual": "gradient heat strip per layer", "tags": [] },
+      { "id": "initialization", "title": "Weight Initialization", "pre": ["vanishing-gradients", "distributions"], "visual": "activation histograms for Xavier, He and naive init", "tags": [] },
+      { "id": "normalization", "title": "BatchNorm & LayerNorm", "pre": ["initialization"], "visual": "BatchNorm and LayerNorm re-centering", "tags": [] },
+      { "id": "dropout", "title": "Dropout", "pre": ["regularization", "mlp"], "visual": "flickering neurons", "tags": [] },
+      { "id": "residual-connections", "title": "Residual Connections", "pre": ["vanishing-gradients", "loss-surfaces"], "visual": "loss smoothness with and without skips", "tags": [] }
+    ]},
+    { "id": "training", "level": "L12", "title": "Optimization & training", "lessons": [
+      { "id": "sgd-minibatch", "title": "Stochastic & Mini-Batch Gradient Descent", "pre": ["gradient-descent"], "visual": "noisy path vs full-batch path", "tags": [] },
+      { "id": "momentum", "title": "Momentum", "pre": ["sgd-minibatch"], "visual": "ball rolling in a ravine", "tags": [] },
+      { "id": "adaptive-optimizers", "title": "Adam, RMSProp & AdaGrad", "pre": ["momentum"], "visual": "Adam vs RMSProp race on Rosenbrock", "tags": [] },
+      { "id": "lr-schedules", "title": "Learning-Rate Schedules", "pre": ["adaptive-optimizers"], "visual": "warmup and cosine schedules", "tags": [] },
+      { "id": "loss-landscape-geometry", "title": "Sharp & Flat Minima", "pre": ["loss-surfaces"], "visual": "sharp vs flat minima", "tags": [] },
+      { "id": "data-augmentation", "title": "Data Augmentation", "pre": ["train-test-split"], "visual": "augmentation grid", "tags": [] },
+      { "id": "hyperparameter-search", "title": "Hyperparameter Search", "pre": ["gaussian-processes"], "visual": "grid vs random vs Bayesian optimization", "tags": [] },
+      { "id": "mixed-precision", "title": "Mixed Precision & Quantization", "pre": ["number-systems"], "visual": "fp16/bf16 bit layout and quantization", "tags": [] },
+      { "id": "distributed-training", "title": "Distributed Training", "pre": ["sgd-minibatch"], "visual": "animated all-reduce", "tags": [] }
+    ]},
+    { "id": "vision", "level": "L13", "title": "Computer vision", "lessons": [
+      { "id": "images-as-tensors", "title": "Images as Tensors", "pre": ["matrix-transformations"], "visual": "zoom into pixels and channels", "tags": ["kids", "art"] },
+      { "id": "cnn-layers", "title": "Convolutional Layers", "pre": ["convolution"], "visual": "editable kernel, stride and padding", "tags": [] },
+      { "id": "pooling-receptive-field", "title": "Pooling & Receptive Fields", "pre": ["cnn-layers"], "visual": "click an output to see its receptive field", "tags": [] },
+      { "id": "cnn-architectures", "title": "CNN Architectures: LeNet to ResNet", "pre": ["cnn-layers", "residual-connections"], "visual": "timeline from LeNet to ResNet", "tags": ["history"] },
+      { "id": "cnn-explainer", "title": "Inside a CNN", "pre": ["cnn-architectures"], "visual": "walk through TinyVGG", "tags": [] },
+      { "id": "feature-visualization", "title": "Feature Visualization", "pre": ["cnn-explainer"], "visual": "what each layer sees", "tags": [] },
+      { "id": "object-detection", "title": "Object Detection", "pre": ["cnn-architectures"], "visual": "IoU and NMS", "tags": [] },
+      { "id": "segmentation", "title": "Image Segmentation", "pre": ["object-detection"], "visual": "U-Net masks", "tags": [] },
+      { "id": "vision-transformer", "title": "Vision Transformers", "pre": ["transformer-block"], "visual": "image split into patches, then tokens", "tags": [] },
+      { "id": "clip-contrastive", "title": "CLIP & Contrastive Learning", "pre": ["embeddings", "vision-transformer"], "visual": "image–text similarity matrix", "tags": [] }
+    ]},
+    { "id": "sequence-models", "level": "L13", "title": "Text & sequence models", "lessons": [
+      { "id": "text-as-data", "title": "Text as Data: Bag of Words & TF-IDF", "pre": ["inner-products"], "visual": "bag of words and TF-IDF", "tags": [] },
+      { "id": "tokenization", "title": "Tokenization & BPE", "pre": ["text-as-data"], "visual": "live BPE merges", "tags": [] },
+      { "id": "embeddings", "title": "Word Embeddings", "pre": ["dot-cross-product", "pca-ml"], "visual": "king − man + woman", "tags": [] },
+      { "id": "language-models-ngram", "title": "n-Gram Language Models", "pre": ["markov-chains", "information-theory"], "visual": "next-word bars with a temperature control", "tags": [] },
+      { "id": "rnn", "title": "Recurrent Neural Networks", "pre": ["mlp", "vanishing-gradients"], "visual": "unrolled hidden-state strip", "tags": [] },
+      { "id": "lstm-gru", "title": "LSTMs & GRUs", "pre": ["rnn"], "visual": "gate valves", "tags": [] },
+      { "id": "seq2seq", "title": "Sequence to Sequence", "pre": ["lstm-gru"], "visual": "the bottleneck vector", "tags": [] }
+    ]},
+    { "id": "transformers", "level": "L13", "title": "Attention & transformers", "lessons": [
+      { "id": "attention", "title": "Attention", "pre": ["seq2seq", "softmax-regression"], "visual": "query sweeping over keys", "tags": [] },
+      { "id": "self-attention-qkv", "title": "Self-Attention: Queries, Keys & Values", "pre": ["attention", "matrix-transformations"], "visual": "Q/K/V ribbons and a heatmap", "tags": [] },
+      { "id": "multi-head-attention", "title": "Multi-Head Attention", "pre": ["self-attention-qkv"], "visual": "heads attending to different patterns", "tags": [] },
+      { "id": "positional-encoding", "title": "Positional Encoding & RoPE", "pre": ["fourier-transform", "complex-rotation"], "visual": "sinusoids and RoPE rotation", "tags": [] },
+      { "id": "transformer-block", "title": "The Transformer Block", "pre": ["multi-head-attention", "normalization", "residual-connections"], "visual": "the residual stream", "tags": ["flagship"] },
+      { "id": "bert-vs-gpt", "title": "BERT vs GPT: Encoders & Decoders", "pre": ["transformer-block"], "visual": "toggle between causal and bidirectional masks", "tags": [] },
+      { "id": "attention-efficiency", "title": "Efficient Attention", "pre": ["self-attention-qkv", "algorithms-complexity"], "visual": "tiles for flash, linear and sparse attention", "tags": [] }
+    ]},
+    { "id": "llm-core", "level": "L14", "title": "How LLMs work", "lessons": [
+      { "id": "llm-walkthrough", "title": "Inside an LLM: A Walkthrough", "pre": ["transformer-block"], "visual": "3D nano-GPT dataflow", "tags": [] },
+      { "id": "pretraining-objective", "title": "Pretraining & Perplexity", "pre": ["language-models-ngram", "information-theory"], "visual": "perplexity stream", "tags": [] },
+      { "id": "sampling-decoding", "title": "Sampling & Decoding", "pre": ["pretraining-objective"], "visual": "temperature, top-k, top-p and beam search", "tags": ["kids"] },
+      { "id": "scaling-laws", "title": "Scaling Laws", "pre": ["pretraining-objective"], "visual": "Chinchilla frontier", "tags": [] },
+      { "id": "kv-cache-inference", "title": "Inference & the KV Cache", "pre": ["transformer-block"], "visual": "prefill vs decode", "tags": [] },
+      { "id": "moe", "title": "Mixture of Experts", "pre": ["transformer-block"], "visual": "router and load balancing", "tags": [] }
+    ]},
+    { "id": "llm-tuning", "level": "L14", "title": "Fine-tuning & alignment", "lessons": [
+      { "id": "fine-tuning-lora", "title": "Fine-Tuning & LoRA", "pre": ["svd"], "visual": "ΔW = BA with a rank slider", "tags": [] },
+      { "id": "instruction-tuning", "title": "Instruction Tuning", "pre": ["fine-tuning-lora"], "visual": "base vs SFT outputs", "tags": [] },
+      { "id": "rlhf", "title": "RLHF: Learning from Human Feedback", "pre": ["instruction-tuning", "policy-gradients"], "visual": "preferences → reward → policy shift", "tags": [] },
+      { "id": "dpo", "title": "Direct Preference Optimization", "pre": ["rlhf"], "visual": "chosen vs rejected logit gap", "tags": [] }
+    ]},
+    { "id": "llm-apps", "level": "L14", "title": "Prompting, retrieval & agents", "lessons": [
+      { "id": "prompting-icl", "title": "Prompting & In-Context Learning", "pre": ["sampling-decoding"], "visual": "few-shot examples shifting the output", "tags": [] },
+      { "id": "chain-of-thought-reasoning", "title": "Chain of Thought & Reasoning", "pre": ["prompting-icl"], "visual": "test-time compute curve", "tags": [] },
+      { "id": "rag", "title": "Retrieval-Augmented Generation", "pre": ["embeddings", "prompting-icl"], "visual": "query → nearest chunks → answer", "tags": [] },
+      { "id": "vector-search", "title": "Vector Search & HNSW", "pre": ["embeddings", "graphs"], "visual": "hops through an HNSW graph", "tags": [] },
+      { "id": "agents-tools", "title": "Agents & Tool Use", "pre": ["prompting-icl"], "visual": "the think → act → observe loop", "tags": [] },
+      { "id": "multimodal-llm", "title": "Multimodal LLMs", "pre": ["vision-transformer", "llm-walkthrough"], "visual": "image patches entering the token stream", "tags": [] }
+    ]},
+    { "id": "generative", "level": "L15", "title": "Generative models", "lessons": [
+      { "id": "generative-overview", "title": "The Generative Model Zoo", "pre": ["density-estimation"], "visual": "taxonomy map", "tags": [] },
+      { "id": "autoregressive-models", "title": "Autoregressive Models", "pre": ["generative-overview"], "visual": "pixel-by-pixel generation", "tags": [] },
+      { "id": "vae", "title": "Variational Autoencoders", "pre": ["variational-inference", "autoencoder-linear"], "visual": "draggable latent grid with a KL/reconstruction trade-off slider", "tags": [] },
+      { "id": "gan", "title": "Generative Adversarial Networks", "pre": ["game-theory", "mlp"], "visual": "GAN-Lab-style 2D view", "tags": [] },
+      { "id": "gan-failure", "title": "When GANs Fail: Mode Collapse & WGAN", "pre": ["gan"], "visual": "mode collapse and WGAN", "tags": [] },
+      { "id": "normalizing-flows", "title": "Normalizing Flows", "pre": ["jacobian", "determinant"], "visual": "warp with the Jacobian determinant", "tags": [] }
+    ]},
+    { "id": "diffusion-models", "level": "L15", "title": "Diffusion & flows", "lessons": [
+      { "id": "energy-models", "title": "Energy-Based Models & Langevin Dynamics", "pre": ["mcmc", "gradient"], "visual": "Langevin particles", "tags": [] },
+      { "id": "diffusion", "title": "Diffusion Models", "pre": ["energy-models", "markov-chains"], "visual": "swiss roll noised and then denoised", "tags": ["art", "flagship"] },
+      { "id": "guidance-latent-diffusion", "title": "Guidance & Latent Diffusion", "pre": ["diffusion", "vae"], "visual": "guidance scale slider", "tags": [] },
+      { "id": "flow-matching", "title": "Flow Matching", "pre": ["diffusion", "slope-fields"], "visual": "straight vs curved paths", "tags": [] },
+      { "id": "gen-evaluation", "title": "Evaluating Generative Models", "pre": ["gan", "distributions"], "visual": "FID as Gaussian overlap", "tags": [] }
+    ]},
+    { "id": "reinforcement-learning", "level": "L15", "title": "Reinforcement learning", "lessons": [
+      { "id": "rl-intro", "title": "What Is Reinforcement Learning?", "pre": ["probability-basics"], "visual": "gridworld robot", "tags": ["kids"] },
+      { "id": "bandits", "title": "Multi-Armed Bandits", "pre": ["rl-intro", "distributions"], "visual": "regret of ε-greedy, UCB and Thompson sampling", "tags": ["puzzles"] },
+      { "id": "mdp", "title": "Markov Decision Processes", "pre": ["markov-chains", "bandits"], "visual": "editable gridworld", "tags": [] },
+      { "id": "bellman-dp", "title": "Bellman Equations & Dynamic Programming", "pre": ["mdp"], "visual": "value ripple", "tags": [] },
+      { "id": "monte-carlo-rl", "title": "Monte Carlo Methods", "pre": ["bellman-dp"], "visual": "rollouts", "tags": [] },
+      { "id": "td-learning", "title": "Temporal-Difference Learning", "pre": ["monte-carlo-rl"], "visual": "TD error flashes", "tags": [] },
+      { "id": "q-learning", "title": "Q-Learning & SARSA", "pre": ["td-learning"], "visual": "cliff walk, SARSA vs Q-learning", "tags": [] }
+    ]},
+    { "id": "deep-rl", "level": "L15", "title": "Deep & advanced RL", "lessons": [
+      { "id": "function-approx-dqn", "title": "Function Approximation & DQN", "pre": ["q-learning", "mlp"], "visual": "replay buffer", "tags": [] },
+      { "id": "policy-gradients", "title": "Policy Gradients", "pre": ["gradient-descent", "mdp"], "visual": "REINFORCE nudges", "tags": [] },
+      { "id": "actor-critic-ppo", "title": "Actor-Critic & PPO", "pre": ["policy-gradients"], "visual": "PPO clipped objective", "tags": [] },
+      { "id": "model-based-mcts", "title": "Model-Based RL & MCTS", "pre": ["game-search", "q-learning"], "visual": "MCTS tree on tic-tac-toe", "tags": ["puzzles"] },
+      { "id": "exploration", "title": "Exploration & Curiosity", "pre": ["bandits"], "visual": "curiosity coverage", "tags": [] },
+      { "id": "multi-agent-rl", "title": "Multi-Agent RL & Self-Play", "pre": ["game-theory", "policy-gradients"], "visual": "self-play in a matrix game", "tags": [] }
+    ]},
+    { "id": "representation-learning", "level": "L15", "title": "Graphs & representations", "lessons": [
+      { "id": "gnn", "title": "Graph Neural Networks", "pre": ["graphs", "mlp"], "visual": "message-passing pulses", "tags": [] },
+      { "id": "recommender-systems", "title": "Recommender Systems", "pre": ["svd"], "visual": "low-rank fill of a ratings matrix", "tags": [] },
+      { "id": "self-supervised", "title": "Self-Supervised Learning", "pre": ["clip-contrastive"], "visual": "MAE masked patches", "tags": [] }
+    ]},
+    { "id": "interpretability-safety", "level": "L15", "title": "Interpretability & safety", "lessons": [
+      { "id": "interpretability-saliency", "title": "Saliency, Integrated Gradients & SHAP", "pre": ["computational-graphs", "game-theory"], "visual": "integrated gradients and SHAP", "tags": [] },
+      { "id": "mech-interp-circuits", "title": "Mechanistic Interpretability: Circuits", "pre": ["multi-head-attention"], "visual": "induction head", "tags": [] },
+      { "id": "superposition-sae", "title": "Superposition & Sparse Autoencoders", "pre": ["autoencoder-linear"], "visual": "toy model of superposition", "tags": [] },
+      { "id": "adversarial-examples", "title": "Adversarial Examples", "pre": ["gradient", "cnn-explainer"], "visual": "ε slider (panda → gibbon)", "tags": [] },
+      { "id": "fairness", "title": "Fairness", "pre": ["metrics-classification"], "visual": "per-group thresholds", "tags": [] },
+      { "id": "calibration-uncertainty", "title": "Calibration & Uncertainty", "pre": ["metrics-classification"], "visual": "reliability diagram", "tags": [] },
+      { "id": "alignment-safety", "title": "Alignment & Reward Hacking", "pre": ["rlhf", "rl-intro"], "visual": "reward-hacking gridworld", "tags": [] },
+      { "id": "evals-benchmarks", "title": "Evals & Benchmarks", "pre": ["train-test-split"], "visual": "contamination toggle", "tags": [] }
     ]}
   ]
 }

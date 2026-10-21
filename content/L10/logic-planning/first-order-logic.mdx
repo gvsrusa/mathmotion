@@ -1,0 +1,111 @@
+---
+id: first-order-logic
+title: "First-Order Logic & Unification"
+level: L10
+topic: logic-planning
+summary: "One sentence with a variable can replace a billion true/false switches. To use such sentences, a computer must match patterns with blanks, and that matching is called unification. Step through it, then spring the trap that makes it loop forever."
+prerequisites: [propositional-inference]
+next: [planning, knowledge-representation]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Robinson 1965, A Machine-Oriented Logic Based on the Resolution Principle, Journal of the ACM 12(1):23–41 (https://doi.org/10.1145/321250.321253)"
+  - "Martelli & Montanari 1982, An Efficient Unification Algorithm, ACM TOPLAS 4(2):258–282 (https://doi.org/10.1145/357162.357169)"
+  - "Paterson & Wegman 1978, Linear Unification, Journal of Computer and System Sciences 16(2):158–167"
+  - "Russell & Norvig, Artificial Intelligence: A Modern Approach, 4th ed. (2020), ch. 8–9"
+  - "Wikipedia: Unification (computer science) (https://en.wikipedia.org/wiki/Unification_(computer_science))"
+realWorld: "Every Prolog and Datalog query, every type checker that works out the types of your code (TypeScript, Haskell, Rust), and every automated theorem prover runs unification millions of times a second. When a compiler figures out that a list of numbers needs a number-sorting function, it is unifying patterns with blanks."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Two sentences with blanks. Can you fill the blanks so they say exactly the same thing?" />
+
+<UnifyStepper presets={["pets"]} editable={false} title="Fill in the blanks: Feeds(Mia, x) vs Feeds(y, Pet(y))" />
+
+The left one says *Mia feeds something, x*. The right one says *someone, y, feeds their own pet*. Press **Step** and watch the blanks (dashed circles) fill in. A blank used twice must get the **same** answer both times.
+
+</Hook>
+
+<Play>
+
+Try the other examples. Then type your own: **Capitalised** words are names (Mia, Pet, Box); **lowercase** words are blanks, called variables.
+
+<UnifyStepper />
+
+<Dot pose="point" say="Pick 'Mirror trap'. It fails. Now switch the occurs check OFF and try again. What did the computer just agree to?" />
+
+</Play>
+
+<See>
+
+**Why variables?** In true/false logic you would need a separate switch for "Mia feeds Mia's pet", "Kai feeds Kai's pet", and so on for every person. **First-order logic** says it once:
+
+<M display t="\forall y\;\; \text{Feeds}(y, \text{Pet}(y))" />
+
+To *use* that rule on a fact about Mia, the computer has to match the rule against the fact. That matching is **unification**.
+
+**The analogy: Mad Libs.** Two fill-in-the-blank stories must end up word-for-word the same. A blank used twice gets the same word both times.
+
+**Where it breaks.** Here a blank can be filled with a phrase that still has blanks in it, such as Pet(y), or with another blank. And a blank must never contain itself. That is the Mirror trap.
+
+<UnifyStepper a="Fits(x, x)" b="Fits(y, Box(y))" presets={["mirror", "clash"]} editable={false} title="Break it: the Mirror trap and a clash" />
+
+With the occurs check on, <M t="y = \text{Box}(y)" /> is rejected. With it off, the computer happily answers <M t="y = \text{Box}(\text{Box}(\text{Box}(\dots)))" />, a box inside a box forever. Prolog skips this check by default because it is slow, so this bug can really happen.
+
+</See>
+
+<NameIt>
+
+**A substitution** <M t="\theta" /> fills variables with terms. Two terms <M t="S, T" /> **unify** when some <M t="\theta" /> makes them identical:
+
+<LinkedFormula
+  tex="[[eq: S\theta = T\theta]], \qquad \theta = \{\, [[var: x]] \mapsto [[subst: \text{Pet}(\text{Mia})]],\;\; y \mapsto \text{Mia} \,\}"
+  links={{ eq: { c: 5, label: "the equation being solved (orange outline)" }, var: { c: 1, label: "x — a blank (dashed circle)" }, subst: { c: 2, label: "the answer so far" } }}
+/>
+
+<UnifyStepper presets={["pets", "deep"]} editable={false} title="Hover a symbol, then step" />
+
+The answer the stepper finds is the **most general unifier** (MGU). It fills in only what it must, so every other unifier is the MGU with extra filling.
+
+<Depth level="student">
+
+**The rules (Martelli–Montanari).** Keep a list of equations. Apply one rule at a time:
+- **Delete** <M t="t \doteq t" />.
+- **Decompose** <M t="f(s_1..s_n) \doteq f(t_1..t_n)" /> into <M t="s_i \doteq t_i" />.
+- **Clash**: fail on <M t="f(\dots) \doteq g(\dots)" />.
+- **Swap** <M t="t \doteq x" /> to <M t="x \doteq t" />.
+- **Occurs check**: fail on <M t="x \doteq t" /> if <M t="x" /> occurs in <M t="t" />.
+- **Eliminate** <M t="x \doteq t" />: bind <M t="x \mapsto t" /> and replace <M t="x" /> everywhere else.
+
+**Generalised Modus Ponens** puts it to work. From facts <M t="p_1', \dots, p_k'" /> and a rule <M t="p_1 \land \dots \land p_k \Rightarrow q" />, if one <M t="\theta" /> unifies each <M t="p_i" /> with <M t="p_i'" />, conclude <M t="q\theta" />. *Example:* the rule <M t="\text{Owns}(y, z) \land \text{Pet}(z) \Rightarrow \text{Feeds}(y, z)" /> and the facts Owns(Mia, Rex) and Pet(Rex) give Feeds(Mia, Rex) with <M t="\theta = \{y \mapsto \text{Mia}, z \mapsto \text{Rex}\}" />.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Correctness.** The rules terminate. Measure each step by the triple (number of unsolved variables, total term size, number of equations of the form <M t="t \doteq x" />), ordered lexicographically: every rule decreases it. When no rule applies, the equations are a solved form <M t="\{x_i \doteq t_i\}" /> with no <M t="x_i" /> in any <M t="t_j" />. This solved form is an MGU, unique up to renaming variables (Robinson 1965).
+
+**Cost.** Written out as strings, terms can blow up: <M t="x_1 \doteq f(x_0,x_0),\; x_2 \doteq f(x_1,x_1), \dots" /> forces terms of size <M t="2^n" />. Sharing subterms in a DAG gives linear time (Paterson & Wegman 1978) or near-linear time with union-find (Martelli & Montanari 1982). Without the occurs check you are unifying over **rational trees** (infinite but regular terms), which is sound for Prolog II but unsound for first-order logic.
+
+**The bigger picture.** Resolution with unification is refutation-complete for first-order logic (Robinson 1965). By Gödel's completeness theorem, validity is *semi-decidable*; by Church and Turing (1936), it is not decidable. Decidable fragments, such as two-variable logic, the guarded fragment and description logics, are what knowledge-representation systems use (next lessons). Higher-order unification is undecidable (Goldfarb 1981); theorem provers such as Lean and Isabelle use restricted forms of it.
+
+**Practice.** Classic symbolic AI (Prolog, expert systems) is historical as a route to general AI. But unification lives on in type inference (Hindley–Milner), Datalog engines, SMT solvers and provers (Vampire, E). It is also the checking half of today's LLM-plus-prover systems.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Fill the blanks so both match: Likes(Ann, $x$) and Likes($y$, Cake). What is $x$?" choices={["Ann", "Cake", "y", "They can't match"]} answer={1} hint="Match slot by slot: first slot with first slot, second with second." explain="Slot 1 gives $y$ = Ann; slot 2 gives $x$ = Cake. Both read Likes(Ann, Cake)." />
+
+<UnifyStepper a="Same(x, y, z)" b="Same(y, z, Kai)" presets={["chain"]} editable={false} task={{ prompt: "Step through the **Chain** example until both sides match.", on: "unified", atLeast: 1 }} />
+
+<UnifyStepper a="Fits(x, x)" b="Fits(y, Box(y))" presets={["mirror"]} editable={false} task={{ prompt: "Break it: turn the occurs check **off** and step until the computer accepts an infinite box.", on: "cyclic", atLeast: 1 }} />
+
+<Exercise kind="number" prompt="Unify Same($x$, $y$, $z$) with Same($y$, $z$, Kai). How many of the variables $x, y, z$ end up equal to Kai?" answer={3} tolerance={0} hint="$x = y$, $y = z$, $z$ = Kai. Follow the chain." explain="All three: $z$ = Kai, so $y = z$ = Kai, so $x = y$ = Kai. Both sides become Same(Kai, Kai, Kai)." />
+
+<Exercise kind="choice" prompt="Can Owns(Ann, $x$) unify with Owns($x$, Kite)?" choices={["Yes, with x = Ann", "Yes, with x = Kite", "No"]} answer={2} hint="The same blank appears in both terms. Bind it from the first slot, then check the second." explain="Slot 1 forces $x$ = Ann. Then slot 2 needs Ann = Kite, a clash between two different names. No unifier exists." />
+
+</Try>

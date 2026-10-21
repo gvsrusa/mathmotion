@@ -5,8 +5,12 @@ import { byId, lessonHref, nodes, pathTo } from "@/lib/curriculum";
 
 export const metadata: Metadata = { title: "Learning Paths" };
 
-/** Union of prerequisite chains for the target (and extras), kept in curriculum order. */
-function route(target: string, extra: string[] = []) {
+/**
+ * Union of prerequisite chains for the target (and extras), kept in curriculum order.
+ * `only` paths (e.g. AI for Kids, taken at Hook depth) list just the extras then the target, in that order.
+ */
+function route(target: string, extra: string[] = [], only = false) {
+  if (only) return [...extra, target].map((id) => byId.get(id)!);
   const ids = new Set([target, ...extra].flatMap((id) => pathTo(id)));
   return nodes.filter((n) => ids.has(n.id)).sort((a, b) => {
     const pa = pathTo(a.id).length;
@@ -22,7 +26,7 @@ export default function Paths() {
       <p className="mt-1 text-muted">Each path is every prerequisite you need, in an order that works.</p>
       <div className="mt-8 space-y-8">
         {paths.map((p) => {
-          const steps = route(p.target, (p as { extra?: string[] }).extra);
+          const steps = route(p.target, (p as { extra?: string[] }).extra, (p as { only?: boolean }).only);
           return (
             <section key={p.id} id={p.id} aria-labelledby={`${p.id}-h`} className="scroll-mt-24 rounded-2xl border border-line bg-surface p-5 target:border-accent">
               <h2 id={`${p.id}-h`} className="text-xl font-semibold">{p.title}</h2>

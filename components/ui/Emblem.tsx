@@ -9,7 +9,17 @@ const curve = (f: (t: number) => [number, number], a: number, b: number, n = 80)
 const ink = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 const hot = { ...ink, stroke: "var(--accent)" };
 
-/** One drawn idea per level: dots, number line, parabola, wave, spiral, shear, bell, butterfly, knot, qubit. */
+/** Seeded scatter for the emblems (deterministic so server and client agree). */
+const scatter = (n: number, seed: number) => {
+  let s = seed;
+  const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  return Array.from({ length: n }, () => [8 + r() * 48, 8 + r() * 48] as const);
+};
+
+/**
+ * One drawn idea per level: dots, number line, parabola, wave, spiral, shear, bell, butterfly, knot, qubit;
+ * then the AI levels: search tree, fitted line, network, attention arcs, chat bubble, noise → shape.
+ */
 const ART: Record<LevelId, React.ReactNode> = {
   L0: (
     <>
@@ -65,6 +75,63 @@ const ART: Record<LevelId, React.ReactNode> = {
       <ellipse cx={32} cy={32} rx={22} ry={7} {...ink} strokeOpacity={0.45} />
       <path d="M32,32L44,16" {...hot} />
       <circle cx={44} cy={16} r={3.5} fill="var(--accent)" />
+    </>
+  ),
+  // L10 Classical AI: a search tree, the found path in accent
+  L10: (
+    <>
+      <path d="M32,10L16,30M32,10L48,30M16,30L9,52M16,30L23,52M48,30L41,52M48,30L55,52" {...ink} strokeOpacity={0.45} />
+      <path d="M32,10L48,30L41,52" {...hot} />
+      {[[32, 10], [16, 30], [9, 52], [23, 52], [55, 52]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r={3.5} fill="currentColor" />)}
+      {[[48, 30], [41, 52]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r={4} fill="var(--accent)" />)}
+    </>
+  ),
+  // L11 Machine Learning: noisy points and the line learned from them
+  L11: (
+    <>
+      {[[10, 48], [17, 44], [22, 38], [28, 39], [34, 31], [40, 30], [46, 22], [53, 19]].map(([x, y], i) => (
+        <circle key={x} cx={x} cy={y + (i % 2 ? 4 : -3)} r={2.8} fill="currentColor" />
+      ))}
+      <path d="M6,50L58,15" {...hot} />
+    </>
+  ),
+  // L12 Neural Networks: a 3-4-2 network, one path lit
+  L12: (
+    <>
+      {[16, 32, 48].flatMap((a) => [11, 25, 39, 53].map((b) => <path key={`${a}-${b}`} d={`M10,${a}L32,${b}`} {...ink} strokeWidth={1} strokeOpacity={0.35} />))}
+      {[11, 25, 39, 53].flatMap((a) => [22, 42].map((b) => <path key={`${a}+${b}`} d={`M32,${a}L54,${b}`} {...ink} strokeWidth={1} strokeOpacity={0.35} />))}
+      <path d="M10,32L32,25L54,42" {...hot} />
+      {[16, 32, 48].map((y) => <circle key={`i${y}`} cx={10} cy={y} r={3.5} fill="currentColor" />)}
+      {[11, 25, 39, 53].map((y) => <circle key={`h${y}`} cx={32} cy={y} r={3.5} fill={y === 25 ? "var(--accent)" : "currentColor"} />)}
+      {[22, 42].map((y) => <circle key={`o${y}`} cx={54} cy={y} r={3.5} fill={y === 42 ? "var(--accent)" : "currentColor"} />)}
+    </>
+  ),
+  // L13 Vision & Language: a row of tokens and the attention arcs between them
+  L13: (
+    <>
+      {[6, 20, 34, 48].map((x) => <rect key={x} x={x} y={42} width={10} height={10} rx={2} {...ink} />)}
+      <path d="M53,42Q32,10 11,42" {...hot} />
+      <path d="M53,42Q46,24 39,42" {...hot} strokeOpacity={0.6} />
+      <path d="M53,42Q39,18 25,42" {...hot} strokeOpacity={0.35} />
+    </>
+  ),
+  // L14 LLMs: a speech bubble, the next token arriving
+  L14: (
+    <>
+      <path d="M10,12H54Q58,12 58,16V40Q58,44 54,44H26L16,54V44H10Q6,44 6,40V16Q6,12 10,12Z" {...ink} />
+      <path d="M14,22H48M14,30H40" {...ink} strokeOpacity={0.5} />
+      <path d="M14,38H28" {...ink} strokeOpacity={0.5} />
+      <rect x={31} y={34} width={9} height={7} rx={1.5} fill="var(--accent)" />
+    </>
+  ),
+  // L15 Generative, RL & Safety: noise settling into a shape (diffusion)
+  L15: (
+    <>
+      {scatter(14, 7).map(([x, y]) => <circle key={`${x}`} cx={x} cy={y} r={1.8} fill="currentColor" opacity={0.45} />)}
+      {Array.from({ length: 12 }, (_, i) => {
+        const a = (i / 12) * 2 * Math.PI;
+        return <circle key={i} cx={32 + 16 * Math.cos(a)} cy={32 + 16 * Math.sin(a)} r={2.8} fill="var(--accent)" />;
+      })}
     </>
   ),
 };

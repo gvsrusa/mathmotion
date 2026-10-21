@@ -1,6 +1,12 @@
 // End-to-end sweep of every app-wide feature (serve out/ first).
 //   PORT=4500 node scripts/audit/app.mjs     → PASS/FAIL per check, exit 1 on any FAIL
 import { chromium } from "@playwright/test";
+import fs from "node:fs";
+
+// lesson counts come from the curriculum and the generated built list, not hard-coded numbers
+const curriculum = JSON.parse(fs.readFileSync(new URL("../../content/curriculum.json", import.meta.url), "utf8"));
+const TOTAL = curriculum.topics.reduce((s, t) => s + t.lessons.length, 0);
+const BUILT = (fs.readFileSync(new URL("../../lib/built.gen.ts", import.meta.url), "utf8").match(/"[^"]+"/g) ?? []).length;
 
 const base = `http://localhost:${process.env.PORT ?? 4500}`;
 const browser = await chromium.launch();
@@ -67,11 +73,11 @@ await check("home: hero, Start from zero → first lesson", async (p) => {
   await p.getByRole("link", { name: "Start from zero" }).click();
   await p.waitForURL(/\/learn\/L0\/number-sense\/counting\//);
 });
-await check("home: every level section lists its lessons (215 total)", async (p) => {
+await check("home: every level section lists its built lessons", async (p) => {
   await go(p, "/");
   for (const d of await p.locator("details").all()) await d.evaluate((e) => (e.open = true));
   const n = await p.locator("details li a").count();
-  ok(n === 215, `${n} lesson links`);
+  ok(n === BUILT, `${n} lesson links, expected ${BUILT}`);
   return `${n} links`;
 });
 await check("home: level card → map filtered to that level", async (p) => {
@@ -132,16 +138,16 @@ await check("search: Enter opens top result; Escape closes; nonsense shows no-re
 });
 
 // ---------- map ----------
-await check("map: galaxy draws all 215 nodes; list view lists all", async (p) => {
+await check("map: galaxy draws every node; list view lists all", async (p) => {
   await go(p, "/map/");
   // galaxy is pointer-only by design (list view is the keyboard version): click a star → it is selected
   const nodes = await p.locator("svg g.cursor-pointer").count();
-  ok(nodes === 215, `galaxy has ${nodes} stars`);
+  ok(nodes === TOTAL, `galaxy has ${nodes} stars, expected ${TOTAL}`);
   await p.locator("svg g.cursor-pointer").nth(40).click({ force: true });
   await p.waitForTimeout(300);
   await p.getByRole("button", { name: "List view" }).click();
   const links = await p.locator("main li a").count();
-  ok(links >= 215, `list view has ${links} links`);
+  ok(links >= TOTAL, `list view has ${links} links`);
   return `galaxy ${nodes} stars, list ${links}`;
 });
 await check("map: ?target= shows the prerequisite path; a step navigates", async (p) => {
