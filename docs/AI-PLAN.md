@@ -110,6 +110,64 @@ This follows the same package and worktree workflow as Phase 3 and 4 (see `docs/
   desktop and 375 px. Screenshots of every lesson are reviewed.
 - **Final step:** an audit sweep (`scripts/audit/*`), then the ROADMAP and README are updated.
 
+## Free LLMs (researched 2026-10-21)
+The full report, with sources, is in the session notes. Summary:
+
+**Ruled out by their terms of service:**
+- **NVIDIA build.nvidia.com:** the trial terms forbid production use, and they also forbid using
+  its generated content in production.
+- **Google Gemini API:** the terms forbid any site likely to be used by under-18s.
+- **GitHub Models:** retired.
+
+**Primary: Cloudflare Workers AI.** It's called through an `env.AI` binding on the existing Worker,
+so it needs no key and no CORS.
+- The free allowance is 10k neurons/day, roughly 500–800 moderated tutor replies.
+- `@cf/google/gemma-4-26b-a4b-it` supports `top_logprobs` (0–20), tools and vision. It is used
+  for the real sampling, prompting, chain-of-thought and agent demos and for Ask Dot.
+- `bge-m3` provides embeddings for RAG.
+- `llama-guard-3-8b` moderates every input and output.
+
+**Fallback: Groq** (`GROQ_API_KEY` set with wrangler secret, model gpt-oss-20b). It has no
+logprobs, so the logprob demos drop back to recorded data.
+
+**Last resort, and the offline path:** precomputed fixtures. Every live demo ships a recording
+of real Workers AI output and shows a "live" or "recorded" badge.
+
+**In the browser, no key:**
+- transformers.js: tokenizer comparison and a small embedding model for an offline RAG demo.
+- WebLLM: an opt-in "download Dot's brain" option for desktop, about 300 MB.
+- Chrome's Prompt API: progressive enhancement only.
+
+**Architecture:**
+1. wrangler gets a `main` script. Routes under `/api/*` run on the Worker first; everything else
+   stays static assets.
+2. `/api/llm` accepts only allow-listed `{lessonId, promptId | userText}` requests. The server
+   builds the prompts.
+3. Abuse controls: Turnstile, the Rate Limiting binding on a hashed IP, a daily per-IP counter,
+   and a global daily budget kill switch.
+4. Responses are capped at max_tokens 300 or less. Canned prompts are cached with the Cache API.
+
+**Child safety and COPPA** (the amended rule took effect 2026-04-22):
+- no accounts
+- prompt text is never logged
+- IP hashes expire within 24 h
+- PII is stripped before sending
+- Dot follows a strict system prompt
+- Llama Guard checks both directions
+- L0–L4 and kid-tagged lessons get chips-only prompts, with no free text
+
+**Content generation:** practice questions can be generated at build time with Workers AI or
+Groq and are reviewed by a human. NVIDIA and Gemini are never used for this.
+
+**Package P5-llm**, after wave 0:
+- the Worker route
+- `lib/llm/client.ts` with the fixture fallback
+- an `<AskDot>` lesson component
+- a `LiveLLM` kit with logprob bars for the L14 lessons
+- a `scripts/ml/record-fixtures.mjs` script
+
+It ships behind a `NEXT_PUBLIC_LLM` flag, which stays off until the bindings and secrets exist.
+
 ## Non-goals
 - Real large models in the browser: no GPT-2 at 626 MB and no Stable Diffusion.
 - Webcam or microphone demos.
