@@ -1,0 +1,100 @@
+---
+id: calibration-uncertainty
+title: "Calibration & Uncertainty"
+level: L15
+topic: interpretability-safety
+summary: "When a model says 90% sure, is it right 90% of the time? Sort its forecasts into jars and see how often each one came true, then cool an overconfident model with a single number, the temperature."
+prerequisites: [metrics-classification]
+next: [evals-benchmarks, alignment-safety]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Chuan Guo, Geoff Pleiss, Yu Sun, Kilian Q. Weinberger, On Calibration of Modern Neural Networks, ICML 2017 (https://arxiv.org/abs/1706.04599)"
+  - "Balaji Lakshminarayanan, Alexander Pritzel, Charles Blundell, Simple and Scalable Predictive Uncertainty Estimation using Deep Ensembles, NeurIPS 2017 (https://arxiv.org/abs/1612.01474)"
+  - "Yaniv Ovadia et al., Can You Trust Your Model's Uncertainty? Evaluating Predictive Uncertainty Under Dataset Shift, NeurIPS 2019 (https://arxiv.org/abs/1906.02530)"
+  - "Allan H. Murphy, A New Vector Partition of the Probability Score, J. Applied Meteorology 12, 595–600 (1973)"
+  - "Anastasios N. Angelopoulos, Stephen Bates, A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification (https://arxiv.org/abs/2107.07511)"
+  - "Wikipedia: Calibration (statistics) (https://en.wikipedia.org/wiki/Calibration_(statistics))"
+realWorld: "Weather services check their forecasts this way every year. A self-driving car has to know when its camera is unsure so it can slow down. A doctor using an AI scan reader needs '95% sure' to really mean 95%. When language models give answers with confidence scores, those scores are only useful if they are calibrated."
+---
+
+<Hook>
+
+<Dot pose="think" say="This forecaster says 'rain' with lots of confidence. Each jar collects the days she gave the same chance of rain. Does the water reach her orange promise line?" />
+
+<ReliabilityDiagram full={false} title="A forecaster who is too sure of herself" />
+
+There are 1,500 days, sorted into ten jars by the chance of rain she forecast. The **water** shows how often it really rained. The **orange line** is what she promised. In the 90% jar it rained far less often than 90%. She is **overconfident**.
+
+</Hook>
+
+<Play>
+
+Drag the **temperature** slider to the right. Temperature calms the forecaster down: every forecast is pulled towards 50%, but the order stays the same. Watch the water lines and orange lines meet.
+
+<ReliabilityDiagram full={false} title="Cool the forecaster down" />
+
+<Dot pose="point" say="Now press Fit T automatically. The computer searches for the best temperature by itself, step by step." />
+
+</Play>
+
+<See>
+
+**Analogy.** Calibration is a friend whose "I'm 80% sure" really comes true 8 times out of 10. That friend doesn't have to be *right* more often, only *honest* about how sure they are. **Where it breaks:** a friend who always says "50%, no idea" about coin flips is perfectly calibrated and tells you nothing. Calibration is about honesty, not skill.
+
+<ReliabilityDiagram mode="ensemble" title="A panel of five forecasters, averaged" />
+
+Press **Panel of 5**. Five noisy forecasters disagree with each other, and the readout shows by how much. Their *average* is far less overconfident than any one of them. That's a **deep ensemble**.
+
+Now **break it**. Slide **New town** to the right. The weather there is harder to predict. A temperature tuned at home is wrong in the new town, and calibration falls apart.
+
+<Depth level="student">
+
+A classifier outputs a **logit** <M t="z" /> and a probability <M t="\sigma(z) = 1/(1+e^{-z})" />. Temperature scaling replaces it with <M t="\sigma(z/T)" />. For <M t="T > 1" /> every probability moves towards ½, and the sign of <M t="z" /> never changes, so accuracy stays the same. <M t="T" /> is chosen to minimise the log loss on a held-out **validation** set:
+
+<M display t="T^* = \arg\min_{T>0} \; -\frac1n\sum_{i} \Big[y_i \log \sigma(z_i/T) + (1-y_i)\log\big(1-\sigma(z_i/T)\big)\Big]" />
+
+The **expected calibration error** sums the gaps, weighted by how many forecasts sit in each jar.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Definitions.** A binary forecaster <M t="f" /> is calibrated if <M t="P(Y=1 \mid f(X)=p) = p" /> for almost every <M t="p" />. For <M t="K" /> classes, *confidence calibration* asks <M t="P(Y=\hat Y \mid \max_k f_k(X)=p) = p" />, and *full* calibration asks <M t="P(Y=k\mid f(X)=q) = q_k" /> for every class. The binned estimator <M t="\widehat{\mathrm{ECE}} = \sum_b \frac{n_b}{n}|\bar y_b - \bar p_b|" /> is biased (upwards for a calibrated model with few samples per bin) and depends on the binning, which has motivated debiased and smoothed variants. **Proper scoring rules** (log loss, Brier) are minimised in expectation only by the true conditional probability. Murphy's decomposition, <M t="\text{Brier} = \text{reliability} - \text{resolution} + \text{uncertainty}" />, separates honesty (reliability) from skill (resolution). A constant forecast equal to the base rate has perfect reliability and zero resolution.
+
+**Temperature scaling.** With <M t="\beta = 1/T" />, the NLL <M t="\sum_i \ell(y_i, \beta z_i)" /> is the logistic loss of a one-parameter linear model, so it is **convex in β**. The visual minimises it by golden-section search on <M t="\log T" />. Guo et al. (2017) found that modern, deep, batch-normalised networks are systematically overconfident, and that this single parameter removes most of the miscalibration in-distribution. Platt scaling (two parameters), isotonic regression and Dirichlet calibration are richer post-hoc maps.
+
+**Uncertainty.** *Aleatoric* uncertainty is noise in <M t="Y\mid X" />, and more data won't remove it. *Epistemic* uncertainty is ignorance about the model, and data does shrink it. Deep ensembles (independently trained networks, averaged), MC dropout and Bayesian neural networks estimate the epistemic part. Ovadia et al. (2019) showed that every method's calibration degrades under dataset shift; ensembles degraded most gracefully in their benchmarks, and post-hoc temperature scaling did not transfer. **Conformal prediction** gives a distribution-free guarantee instead: from <M t="n" /> exchangeable calibration points it builds sets <M t="C(X)" /> with <M t="P(Y \in C(X)) \ge 1-\alpha" /> in finite samples. That coverage is marginal, not conditional on <M t="X" />, and it also breaks when exchangeability fails. Open problems include calibration of LLM verbal confidence, calibration under shift without labels, and conditional coverage.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Calibration and its error.** A model is calibrated when, among all the times it says <M t="p" />, the event happens a fraction <M t="p" /> of the time. With ten jars:
+
+<LinkedFormula
+  tex="\begin{aligned} \mathrm{ECE} &= \sum_{b=1}^{10} \frac{n_b}{n}\,\big|\,[[acc: \mathrm{acc}_b]] - [[conf: \mathrm{conf}_b]]\,\big| \\ [[gap: \text{gap}]] &= \text{water} - \text{promise} \\ p &= \sigma(z/[[T: T]]) \end{aligned}"
+  links={{ acc: { c: 1, label: "acc — how often it rained (water)" }, conf: { c: 5, label: "conf — the average promise (orange line)" }, gap: { c: 4, label: "the pink gap in each jar" }, T: { c: 3, label: "T — temperature" } }}
+/>
+
+<ReliabilityDiagram title="Hover a symbol to see its part" />
+
+Today, calibration is checked with reliability diagrams and proper scores (log loss, Brier). Teams fix it with temperature scaling or ensembles, and they wrap predictions in conformal sets when a hard guarantee matters.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="number" prompt="A well-calibrated forecaster says '80% chance of rain' on 10 different days. On about how many of those days should it rain?" answer={8} tolerance={0} hint="80% of 10." explain="Calibrated means the promises come true at the promised rate: 8 days out of 10. It's fine that 2 days stay dry." />
+
+<ReliabilityDiagram full={false} task={{ on: "ece", prompt: "Bring the **calibration error under 5 points**: use the temperature slider or the Fit button.", atMost: 0.05 }} />
+
+<Exercise kind="number" prompt="Two jars: 60 forecasts with average promise 0.9 where it rained 70% of the time, and 40 forecasts with average 0.2 where it rained 25% of the time. What is the ECE?" answer={0.14} tolerance={0.002} hint="$\frac{60}{100}\cdot|0.7-0.9| + \frac{40}{100}\cdot|0.25-0.2|$." explain="$0.6 \times 0.2 + 0.4 \times 0.05 = 0.12 + 0.02 = 0.14$." />
+
+<Exercise kind="number" prompt="A model's logit is $z = 3$, so it says $\sigma(3) \approx 0.953$. After temperature scaling with $T = 2$, what does it say? (3 decimals)" answer={0.818} tolerance={0.002} hint="Compute $\sigma(3/2) = 1/(1+e^{-1.5})$." explain="$\sigma(1.5) = 1/(1 + 0.2231) \approx 0.818$. Same answer (rain), but less sure." />
+
+<Exercise kind="choice" prompt="Can temperature scaling (with $T > 0$) change which class the model predicts?" choices={["Yes, it often flips predictions", "No: dividing every logit by the same positive $T$ keeps their order", "Only if $T > 10$", "Only for multiclass models"]} answer={1} hint="Does dividing by a positive number change which number is biggest?" explain="Dividing by $T > 0$ keeps the sign of a binary logit and the argmax of multiclass logits, so accuracy is unchanged. Only the confidence moves." />
+
+</Try>

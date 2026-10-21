@@ -1,0 +1,107 @@
+---
+id: fairness
+title: "Fairness"
+level: L15
+topic: interpretability-safety
+summary: "Use one test score to pick people from two groups and try to be fair. There are three sensible meanings of fair. When the groups differ, you can't have all three at once, and you can watch the clash happen."
+prerequisites: [metrics-classification]
+next: [calibration-uncertainty, alignment-safety]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Alexandra Chouldechova, Fair prediction with disparate impact: a study of bias in recidivism prediction instruments, Big Data 5(2), 2017 (https://arxiv.org/abs/1703.00056)"
+  - "Jon Kleinberg, Sendhil Mullainathan, Manish Raghavan, Inherent Trade-Offs in the Fair Determination of Risk Scores, ITCS 2017 (https://arxiv.org/abs/1609.05807)"
+  - "Moritz Hardt, Eric Price, Nathan Srebro, Equality of Opportunity in Supervised Learning, NeurIPS 2016 (https://arxiv.org/abs/1610.02413)"
+  - "Solon Barocas, Moritz Hardt, Arvind Narayanan, Fairness and Machine Learning: Limitations and Opportunities, MIT Press 2023 (https://fairmlbook.org)"
+  - "Wikipedia: Fairness (machine learning) (https://en.wikipedia.org/wiki/Fairness_(machine_learning))"
+realWorld: "Banks scoring loan applications, courts using risk scores, hospitals deciding who gets extra care, and companies screening CVs all have to pick a definition of fair. The 2016 debate over the COMPAS risk score was this exact clash. One side showed the score was equally precise for Black and white defendants. The other showed its false-alarm rates were very different. Both were right, and this lesson's maths explains why."
+---
+
+<Hook>
+
+<Dot pose="think" say="A robotics club picks kids by quiz score. Drag the pink lines. Can you make it fair for both groups?" />
+
+<FairThresholds title="Pick kids for the club: one quiz, two groups" fixers={false} />
+
+There are 100 kids from each group. A **filled dot** is a kid who would do well in the club, and a **hollow dot** is one who wouldn't. Everyone right of their group's pink line gets picked. The quiz is equally good for both groups. Group B just has fewer kids who are ready.
+
+</Hook>
+
+<Play>
+
+There are three meters below the dots, and each one is a different idea of **fair**:
+
+1. **Same share picked** from each group.
+2. **Same share of the ready kids picked**, so no ready kid is more likely to be missed because of their group.
+3. **Same share of the picked kids are ready**, so a pick means the same thing in both groups.
+
+<FairThresholds title="Three meanings of fair" />
+
+<Dot pose="point" say="Press each Match button. Each one makes one meter go green and turns another one red. Try to get all three green." />
+
+</Play>
+
+<See>
+
+With **one threshold for everyone**, meter 2 is green, because the quiz treats ready kids the same in both groups. Meters 1 and 3 are red. Group B has fewer ready kids, so fewer of them pass, and the few who pass include more mistakes.
+
+Now **break it** the other way. Below, group B is exactly as ready as group A (50%). With one threshold, all three meters are green together. Unequal base rates cause the clash. A bad quiz is not needed.
+
+<FairThresholds baseB={0.5} title="Same base rates: everything agrees" fixers={false} />
+
+**Analogy.** Two orchards grade apples with the same machine, but one orchard grows more ripe apples. If you want the same share of each orchard's crates sold, the same share of ripe apples sold, and every sold crate equally ripe, you can't have all three. **Where it breaks:** apples don't mind. With people, the labels themselves (who counts as "ready") can carry old unfairness. Then even a perfect score repeats it.
+
+<Depth level="student">
+
+Write <M t="p" /> for a group's base rate (share truly qualified), TPR for the share of qualified people picked, FPR for the share of unqualified people picked, and PPV for precision. Counting the picked people two ways gives an identity that holds for **any** classifier:
+
+<M display t="\mathrm{FPR} = \frac{p}{1-p}\cdot\frac{1-\mathrm{PPV}}{\mathrm{PPV}}\cdot \mathrm{TPR}" />
+
+Suppose both groups have the same PPV and the same TPR. The right-hand side still depends on <M t="p" />. So if <M t="p_A \ne p_B" />, their FPRs must differ. The same thing happens with selection rate, <M t="P(\hat Y=1) = p\,\mathrm{TPR}/\mathrm{PPV}" />. If you equalise TPR and PPV, the selection rates follow <M t="p" />.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Setting.** Features <M t="X" />, group <M t="A" />, label <M t="Y \in \{0,1\}" />, score <M t="S" />, decision <M t="\hat Y" />. The three families of criteria (Barocas–Hardt–Narayanan) are: **independence** <M t="\hat Y \perp A" /> (demographic parity), **separation** <M t="\hat Y \perp A \mid Y" /> (equalized odds; *equal opportunity* imposes it only on <M t="Y=1" />), and **sufficiency** <M t="Y \perp A \mid \hat Y" /> (predictive parity), or with scores, calibration within groups <M t="P(Y=1\mid S=s, A=a) = s" />.
+
+**Impossibility results.** (i) If <M t="Y" /> is binary, <M t="A \not\perp Y" /> and <M t="\hat Y \not\perp Y" />, then independence and separation cannot both hold. (ii) Chouldechova (2017): by the identity above, equal PPV and equal FNR force unequal FPR whenever base rates differ, except in degenerate cases (PPV = 1, so FPR = 0). (iii) Kleinberg, Mullainathan and Raghavan (2017): calibration within groups plus balance for the positive class plus balance for the negative class can all hold only with **perfect prediction** or **equal base rates**. This version is robust: approximate versions of the three force approximately equal base rates or near-perfect prediction.
+
+**What the visual computes.** Each group has 100 people whose score log-odds are <M t="\pm 1.2" /> plus standard-normal quantiles. "Match" scans group B's threshold on a 0.01 grid and minimises <M t="|\,m_B - m_A|" /> for the chosen metric <M t="m" />. Look closely and you'll find a loophole: if you pick only the top few, where the quiz never makes a mistake, all three meters can light up within the 4-point tolerance. That is the "perfect prediction" exception, plus rounding. Exact equality with anyone picked stays impossible: equal TPR and PPV give selection <M t="p\,\mathrm{TPR}/\mathrm{PPV}" />, which differs between groups.
+
+**Post-processing.** Hardt, Price and Srebro (2016) show that any score can be made to satisfy equalized odds by group-specific, possibly *randomised* thresholds. The achievable <M t="(\mathrm{FPR}, \mathrm{TPR})" /> pairs are the intersection of the groups' ROC convex hulls, and the loss-optimal choice is a small linear program. Two caveats. Using the group attribute at decision time can count as disparate treatment in some legal systems, such as US employment law. And every criterion here is *observational*: it can't tell a just pattern from an unjust one. Causal notions such as counterfactual fairness (Kusner et al. 2017) try to, but they need a causal model. Open problems include fairness for many intersecting groups, under distribution shift, and over repeated decisions that feed back into who becomes "qualified".
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Fairness criteria for a threshold rule.** With group threshold <M t="t_A" />, each group gets three rates:
+
+<LinkedFormula
+  tex="\begin{aligned} &\hat Y = \mathbb{1}\{S \ge [[thr: t_A]]\} \\ &[[sel: P(\hat Y{=}1 \mid A)]] \\ &[[tpr: P(\hat Y{=}1 \mid Y{=}1, A)]] \\ &[[ppv: P(Y{=}1 \mid \hat Y{=}1, A)]] \end{aligned}"
+  links={{ sel: { c: 3, label: "selection rate — demographic parity" }, tpr: { c: 2, label: "true-positive rate — equal opportunity" }, ppv: { c: 5, label: "precision — predictive parity" }, thr: { c: 4, label: "t — the group's threshold" } }}
+/>
+
+<FairThresholds title="Hover a symbol to see its meter" />
+
+Each fairness rule asks one of these rates to be **equal across groups**. If base rates differ and the score is imperfect, no choice of thresholds makes all three equal.
+
+Today, audits of real systems report several of these metrics side by side, plus calibration within groups. Choosing between them is a values decision, and a better algorithm can't make that choice for you.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Both groups take the same quiz with the same pass mark, and the quiz is equally accurate for both. Group B has fewer ready kids. What happens?" choices={["The same share of each group gets picked", "A smaller share of group B gets picked", "A bigger share of group B gets picked", "Nobody from group B is picked"]} answer={1} hint="Fewer filled dots sit to the right of the line." explain="Same rule, fewer qualified people → fewer pass. Equal treatment of individuals does not give equal selection rates (demographic parity) when base rates differ." />
+
+<FairThresholds task={{ on: "parityGap", prompt: "Move group B's threshold until **the same share** of both groups is picked (gap ≤ 2 points). Then look at the other meters.", atMost: 0.02 }} />
+
+<FairThresholds task={{ on: "precisionGap", prompt: "Now make **a pick mean the same in both groups**: equal precision (gap ≤ 2 points). Which meter breaks?", atMost: 0.02 }} />
+
+<Exercise kind="number" prompt="Group B has base rate $p = 0.3$. Its classifier has precision $\mathrm{PPV} = 0.75$ and $\mathrm{TPR} = 0.9$. Use Chouldechova's identity to find its false-positive rate (3 decimals)." answer={0.129} tolerance={0.002} hint="$\frac{p}{1-p}\cdot\frac{1-\mathrm{PPV}}{\mathrm{PPV}}\cdot\mathrm{TPR} = \frac{0.3}{0.7}\cdot\frac{0.25}{0.75}\cdot 0.9$." explain="$0.4286 \times 0.3333 \times 0.9 \approx 0.129$. A group with $p = 0.5$ and the same PPV and TPR has FPR $= 1 \times 0.3333 \times 0.9 = 0.3$. Same precision and same TPR force different false-alarm rates." />
+
+<Exercise kind="choice" prompt="Besides a perfect classifier, when can equal precision, equal TPR and equal FPR all hold?" choices={["When the threshold is 0.5", "When the groups have equal base rates", "When there are more than 1,000 people", "Never"]} answer={1} hint="Look at the factor $p/(1-p)$ in the identity." explain="Kleinberg et al. (2017): calibration and both balance conditions together need equal base rates or perfect prediction. You saw it in the visual: set B qualified to 50% and every meter agrees." />
+
+</Try>
