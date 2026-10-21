@@ -1,0 +1,121 @@
+---
+id: gen-evaluation
+title: "Evaluating Generative Models"
+level: L15
+topic: diffusion-models
+summary: "How do you grade a machine that makes new pictures? Compare two clouds of features. FID does it with one number, and you will find two ways to fool it."
+prerequisites: [gan, distributions]
+next: [evals-benchmarks]
+tags: [ai, generative]
+depth: [intuition, student, rigorous]
+sources:
+  - "Heusel, Ramsauer, Unterthiner, Nessler & Hochreiter 2017, GANs Trained by a Two Time-Scale Update Rule Converge to a Local Nash Equilibrium (FID) (https://arxiv.org/abs/1706.08500)"
+  - "Dowson & Landau 1982, The Fréchet distance between multivariate normal distributions, J. Multivariate Analysis 12(3)"
+  - "Salimans et al. 2016, Improved Techniques for Training GANs (Inception Score) (https://arxiv.org/abs/1606.03498)"
+  - "Sajjadi, Bachem, Lucic, Bousquet & Gelly 2018, Assessing Generative Models via Precision and Recall (https://arxiv.org/abs/1806.00035)"
+  - "Kynkäänniemi, Karras, Laine, Lehtinen & Aila 2019, Improved Precision and Recall Metric for Assessing Generative Models (https://arxiv.org/abs/1904.06991)"
+  - "Chong & Forsyth 2020, Effectively Unbiased FID and Inception Score and Where to Find Them (https://arxiv.org/abs/1911.07023)"
+  - "Theis, van den Oord & Bethge 2016, A note on the evaluation of generative models (https://arxiv.org/abs/1511.01844)"
+  - "Stein et al. 2023, Exposing flaws of generative model evaluation metrics and their unfair treatment of diffusion models (https://arxiv.org/abs/2306.04675)"
+  - "Jayasumana et al. 2024, Rethinking FID: Towards a Better Evaluation Metric for Image Generation (CMMD) (https://arxiv.org/abs/2401.09603)"
+  - "Wikipedia: Fréchet inception distance (https://en.wikipedia.org/wiki/Fr%C3%A9chet_inception_distance)"
+realWorld: "Every new image or video model is ranked by FID and its cousins before anyone sees a picture. Knowing what FID measures, and what it misses, tells you when a leaderboard number means real progress and when it is an artefact of sample size or copying."
+---
+
+<Hook>
+
+<Dot pose="think" say="Green dots: real cat photos. Orange dots: a machine's fake cats. Can one number say how good the fakes are?" />
+
+<FIDOverlap preset="shifted" title="Real versus fake, as two clouds of dots" />
+
+Each dot is one picture, boiled down by a vision network into a short list of numbers, its **features**. Similar pictures land near each other. If the fakes are good, the orange cloud should sit right on top of the green one.
+
+</Hook>
+
+<Play>
+
+Drag the orange cloud around. Try the buttons: **Mode collapse**, **Blurry**, **Shifted**. Watch the big **FID** number in the corner.
+
+<FIDOverlap title="Grade the generator" />
+
+<Dot pose="point" say="Lower FID is better. Zero means the two clouds look the same, at least to FID." />
+
+</Play>
+
+<See>
+
+**FID squints at each cloud.** It forgets the dots and keeps two things per cloud: the **centre** (the + sign) and the **spread and tilt** (the dashed ellipse). Then it adds two gaps.
+
+<FormulaMorph
+  title="What FID adds up"
+  frames={["\\text{FID} | = | \\text{mean gap}", "\\text{FID} | = | \\text{mean gap} | + | \\text{shape gap}", "\\text{FID} | = | \\|\\mu_r - \\mu_g\\|^2 | + | \\text{shape gap}"]}
+  captions={["How far apart the two centres are…", "…plus how different the two ellipses are.", "The mean gap is a squared distance."]}
+/>
+
+**Break it: fool FID twice.** Press **Fake twin**. The orange cloud is one blob with the same centre and ellipse as the green pair of blobs. It looks wrong to you, yet FID is almost 0. Now press **Copycat**: the generator just hands back the real dots. FID is 0, but nothing new was made!
+
+<FIDOverlap preset="twin" title="Break it: a fake twin and a copycat" />
+
+**Precision and recall** look at the dots themselves. *Precision* asks: do the fakes land where real dots live? *Recall* asks: is every real region covered by some fake? Mode collapse keeps precision high but tanks recall. The fake twin loses precision, because many of its dots fall in the empty gap.
+
+<Dot pose="think" say="Analogy: FID judges two classes of students only by average height and spread. Where it breaks: features have 2,048 numbers, so FID compares whole 2,048×2,048 covariance matrices." />
+
+<Depth level="student">
+
+Fit a Gaussian to each cloud: means <M t="\mu_r,\mu_g" />, covariances <M t="\Sigma_r,\Sigma_g" />. The Fréchet distance between the two Gaussians is
+
+<M display t="\mathrm{FID} = \|\mu_r - \mu_g\|^2 + \mathrm{Tr}\big(\Sigma_r + \Sigma_g - 2(\Sigma_r\Sigma_g)^{1/2}\big)" />
+
+In 1-D this is <M t="(\mu_r-\mu_g)^2 + (\sigma_r-\sigma_g)^2" />. In 2-D, <M t="\Sigma_r\Sigma_g" /> has non-negative eigenvalues <M t="\lambda_1,\lambda_2" />, and the trace term needs only <M t="\sqrt{\lambda_1}+\sqrt{\lambda_2} = \sqrt{\mathrm{Tr}(\Sigma_r\Sigma_g) + 2\sqrt{\det\Sigma_r\det\Sigma_g}}" />. That is how this page computes it.
+
+Slide **Samples n** down to 10 with the good copy: FID rises even though the generator is perfect. The **noise floor** readout shows the FID between two fresh real samples of the same size. Small samples are biased upward, which is why papers use 50,000.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Fréchet Inception Distance.** For real and generated feature sets with fitted means and covariances,
+
+<LinkedFormula
+  tex="[[fid: \mathrm{FID}]] = [[mean: \|\mu_r - \mu_g\|^2]] + [[shape: \mathrm{Tr}\big(\Sigma_r + \Sigma_g - 2(\Sigma_r\Sigma_g)^{1/2}\big)]]"
+  links={{ fid: { c: 3, label: "FID — the total" }, mean: { c: 1, label: "mean gap" }, shape: { c: 4, label: "shape gap" } }}
+/>
+
+computed from the two feature clouds:
+
+<LinkedFormula
+  tex="[[real: \mu_r, \Sigma_r]] \text{ from real features}, \qquad [[fake: \mu_g, \Sigma_g]] \text{ from generated features}"
+  links={{ real: { c: 2, label: "real features" }, fake: { c: 5, label: "generated features" } }}
+/>
+
+<FIDOverlap preset="blurry" title="Hover a symbol to light up its part" />
+
+<Depth level="rigorous">
+
+**What it is.** FID is the squared 2-Wasserstein distance between <M t="N(\mu_r,\Sigma_r)" /> and <M t="N(\mu_g,\Sigma_g)" /> (Dowson & Landau 1982). Features are the 2,048-d pool-3 activations of an ImageNet Inception-v3. FID is a metric on Gaussians, but not on distributions: it depends only on first and second moments. Any two laws with equal moments get FID 0 (the fake twin). <M t="\mathrm{Tr}((\Sigma_r\Sigma_g)^{1/2})" /> is well defined because <M t="\Sigma_r\Sigma_g" /> is similar to the PSD matrix <M t="\Sigma_r^{1/2}\Sigma_g\Sigma_r^{1/2}" />. General <M t="d" /> needs a matrix square root, costing <M t="O(d^3)" />.
+
+**Estimation.** Plug-in FID is biased: <M t="\mathbb{E}[\widehat{\mathrm{FID}}_n] \approx \mathrm{FID}_\infty + k/n" /> with a model-dependent <M t="k" />. Chong & Forsyth (2020) extrapolate in <M t="1/n" /> to remove it. Comparisons are only valid at equal <M t="n" /> and identical preprocessing (resizing and JPEG choices change FID noticeably).
+
+**Blind spots.** FID does not detect memorisation (the copycat scores 0). It mixes fidelity and diversity into one number. It inherits ImageNet features' biases: it can be moved by imperceptible changes and is insensitive to some visible ones. Stein et al. (2023) found it disagrees with human judgements of diffusion models. Alternatives include precision and recall with <M t="k" />-NN manifolds (Kynkäänniemi et al. 2019), Inception Score (Salimans et al. 2016), FD on DINOv2 features, CMMD (an MMD on CLIP embeddings, Jayasumana et al. 2024) and likelihood in bits per dimension. Likelihood and sample quality can disagree (Theis et al. 2016).
+
+**Practice today.** Report FID (or FD-DINOv2) with <M t="n" />, precision and recall, a memorisation check (nearest training neighbours) and human preference studies. No single number settles "is this model good?". That remains an open problem.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="If the fake dots sit **exactly** on top of the real ones, what is FID?" choices={["0", "1", "100", "It can't be computed"]} answer={0} hint="Same centre, same ellipse." explain="Equal means and covariances make both gaps 0, so FID = 0. (So does a copycat: that's a blind spot.)" />
+
+<FIDOverlap preset="shifted" pr={false} task={{ prompt: "Drag the orange cloud back onto the green one until FID is below 0.1.", on: "fid", atMost: 0.1 }} />
+
+<Exercise kind="number" prompt="1-D features: real are $N(0, 1)$, generated are $N(1, 2^2)$ (mean 1, standard deviation 2). What is FID?" answer={2} tolerance={0.001} hint="In 1-D, FID $= (\mu_r - \mu_g)^2 + (\sigma_r - \sigma_g)^2$." explain="$(0 - 1)^2 + (1 - 2)^2 = 1 + 1 = 2$." />
+
+<Exercise kind="number" prompt="2-D features: real are $N((0,0), I)$, generated are $N((3,4), 4I)$. What is FID?" answer={27} tolerance={0.001} hint="Mean gap: $3^2 + 4^2$. Shape gap: $\mathrm{Tr}(I + 4I - 2\cdot(4I)^{1/2})$." explain="Mean gap $= 25$. $(I \cdot 4I)^{1/2} = 2I$, so the trace term is $\mathrm{Tr}(I + 4I - 4I) = 2$. FID $= 27$." />
+
+<Exercise kind="choice" prompt="Which generator gets a near-perfect FID while being **useless**?" choices={["One that blurs everything", "One that makes only one kind of image", "One that returns copies of the training images", "One whose images are slightly shifted"]} answer={2} hint="FID compares the two clouds, not whether the fakes are new." explain="A copycat reproduces the real feature cloud exactly, so FID ≈ 0, but it generates nothing new. Memorisation needs a separate check." />
+
+</Try>

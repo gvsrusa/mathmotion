@@ -1,0 +1,118 @@
+---
+id: guidance-latent-diffusion
+title: "Guidance & Latent Diffusion"
+level: L15
+topic: diffusion-models
+summary: "Turn one dial to make a diffusion model listen harder to your request, and watch the price: less variety. Then see why big image models do their diffusing in a compressed latent space."
+prerequisites: [diffusion, vae]
+next: [gen-evaluation]
+tags: [ai, generative]
+depth: [intuition, student, rigorous]
+sources:
+  - "Ho & Salimans 2022, Classifier-Free Diffusion Guidance (https://arxiv.org/abs/2207.12598)"
+  - "Dhariwal & Nichol 2021, Diffusion Models Beat GANs on Image Synthesis (classifier guidance) (https://arxiv.org/abs/2105.05233)"
+  - "Rombach, Blattmann, Lorenz, Esser & Ommer 2022, High-Resolution Image Synthesis with Latent Diffusion Models (https://arxiv.org/abs/2112.10752)"
+  - "Song et al. 2021, Score-Based Generative Modeling through Stochastic Differential Equations (https://arxiv.org/abs/2011.13456)"
+  - "Chidambaram, Gatmiry, Chen, Lee & Lu 2024, What does guidance do? A fine-grained analysis in a simple setting (https://arxiv.org/abs/2409.13074)"
+  - "Kynkäänniemi et al. 2024, Applying Guidance in a Limited Interval Improves Sample and Distribution Quality (https://arxiv.org/abs/2404.07724)"
+  - "Sander Dieleman 2022, Guidance: a cheat code for diffusion models (https://sander.ai/2022/05/26/guidance.html)"
+realWorld: "The 'guidance scale' slider in image generators such as Stable Diffusion is exactly this dial (default around 7). Latent diffusion is why those models run on a laptop GPU: they denoise a small 64×64×4 latent and decode it into a 512×512 picture at the end."
+---
+
+<Hook>
+
+<Dot pose="cheer" say="The orange dots are hearts, the blue dots are rings. Ask for a heart and turn the dial: the swarm listens harder and harder!" />
+
+<GuidanceDial scale={0} title="Ask for a heart, then turn the dial" />
+
+A diffusion model can be told *what* to make: a cat, a castle, "a heart, please". One number, the **guidance scale**, says how hard it should listen.
+
+</Hook>
+
+<Play>
+
+Pick what to ask for. Slide **Guidance γ** from 0 up to 10, and watch the two meters.
+
+<GuidanceDial title="The guidance dial" />
+
+<Dot pose="think" say="Turn it up: the swarm looks more and more like a heart. But look at the variety meter. Which parts of the heart go missing first?" />
+
+</Play>
+
+<See>
+
+**Same noise, different requests.** The swarm restarts from the *same* static every time you move the dial, so the only thing changing is the push. At **γ = 0** the model ignores the request and makes a mix of hearts and rings. At **γ = 1** it makes hearts, the honest answer to "a heart, please".
+
+<GuidanceDial scale={1} curve={false} title="γ = 1: plain conditional sampling" />
+
+**Above 1, it over-steers.** Guidance pushes away from what the *unconditional* model would make. Parts of the heart that also look like a ring (where the two shapes cross) get emptied. The dots crowd onto the most heart-only parts: the two round lobes at the top, and the tip at the bottom. That is why very high guidance gives vivid but samey, over-saturated pictures.
+
+<GuidanceDial scale={10} curve={false} title="γ = 10: over-steered" />
+
+**Analogy and where it breaks.** It is like telling a friend "draw a heart, and make it **really** not a ring!" A friend would still draw a whole heart; the formula really does lose the shared parts.
+
+<Depth level="student">
+
+Bayes' rule for scores: <M t="\nabla\log p(x\mid c) = \nabla\log p(x) + \nabla\log p(c\mid x)" />. **Classifier guidance** adds a separate classifier's gradient, scaled by <M t="\gamma" />. **Classifier-free guidance** (Ho & Salimans 2022) trains one network both with and without the label (dropping it ~10–20% of the time), then mixes the two predictions:
+
+<M display t="\tilde\varepsilon = \varepsilon_{\text{uncond}} + \gamma\,(\varepsilon_{\text{cond}} - \varepsilon_{\text{uncond}})" />
+
+Ho & Salimans write <M t="\tilde\varepsilon = (1+w)\varepsilon_c - w\,\varepsilon_u" />, so their <M t="w" /> is <M t="\gamma - 1" />. Each step costs two network calls.
+
+</Depth>
+
+**Latent diffusion: do the hard work in a smaller room.** A 512×512 colour picture has 786,432 numbers. A trained autoencoder squeezes it into a 64×64×4 *latent*: 16,384 numbers, 48 times fewer. Diffusion runs in that latent space, guidance included, and the decoder paints the full picture once at the end.
+
+<FormulaMorph
+  title="Latent diffusion in three moves"
+  frames={["\\text{image} | \\xrightarrow{\\ \\mathcal{E}\\ } | z", "z_T | \\to | \\cdots | \\to | z_0", "z_0 | \\xrightarrow{\\ \\mathcal{D}\\ } | \\text{image}"]}
+  captions={["Training: the encoder compresses images into small latents z.", "Generation: diffusion (with guidance) denoises a random latent.", "The decoder turns the clean latent into the full picture."]}
+/>
+
+</See>
+
+<NameIt>
+
+**Classifier-free guidance.** With guidance scale <M t="\gamma" />, denoise with
+
+<LinkedFormula
+  tex="\tilde D(x) = [[uncond: D_{\text{uncond}}(x)]] + [[gamma: \gamma]]\,\big([[cond: D_{\text{cond}}(x)]] - [[uncond: D_{\text{uncond}}(x)]]\big)"
+  links={{ uncond: { c: 1, label: "unconditional prediction" }, gamma: { c: 3, label: "γ — guidance scale" }, cond: { c: 5, label: "prediction for the asked-for class" } }}
+/>
+
+The two meters measure what you gain and what you pay:
+
+<LinkedFormula
+  tex="[[looks: p(c \mid x)]] \uparrow \qquad [[variety: \text{coverage of class } c]] \downarrow"
+  links={{ looks: { c: 2, label: "looks like it" }, variety: { c: 4, label: "variety" } }}
+/>
+
+<GuidanceDial scale={4} title="Hover a symbol to light up its part" />
+
+<Depth level="rigorous">
+
+**What γ targets.** Since <M t="\nabla\log p(c\mid x)=\nabla\log p(x\mid c)-\nabla\log p(x)" />, the guided score <M t="s_u+\gamma(s_c-s_u)" /> is the score of <M t="p_t(x)\,p_t(c\mid x)^{\gamma}\propto p_t(x\mid c)^{\gamma}p_t(x)^{1-\gamma}" /> at each noise level <M t="t" />. These tilted densities are generally **not** the noised versions of one clean distribution. CFG with <M t="\gamma>1" /> therefore does not sample <M t="p_0(x)p_0(c\mid x)^\gamma" /> exactly. Its behaviour depends on the sampler and schedule. Chidambaram et al. (2024) prove that in simple mixtures, strong guidance pushes samples toward the extremes of the class's support, away from the other classes. The GuidanceDial shows the same effect: for its two-class Gaussian mixture, every score is exact.
+
+**Fidelity versus diversity.** Raising <M t="\gamma" /> trades recall for precision, and image FID is usually U-shaped in <M t="\gamma" />. Applying guidance only in a middle band of noise levels gives a better trade-off (Kynkäänniemi et al. 2024).
+
+**Latent diffusion** (Rombach et al. 2022). An autoencoder <M t="(\mathcal E,\mathcal D)" /> with downsampling factor <M t="f=8" /> is trained with perceptual and adversarial losses and a light KL or VQ regulariser. Diffusion is then trained on <M t="z=\mathcal E(x)\in\mathbb{R}^{64\times64\times4}" />. Conditioning <M t="\tau_\theta(y)" /> enters the U-Net through cross-attention <M t="\mathrm{softmax}(QK^\top/\sqrt d)V" /> with <M t="K,V" /> from the prompt. The cost of each network call drops by about the compression factor. The price is that the decoder caps fine detail.
+
+**Practice today.** Text-to-image and video systems combine latent diffusion or flow matching, a transformer backbone, CFG with γ around 3–8, and distillation for few-step sampling. Some recent models distil guidance into a single network call.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="You turn the guidance scale way up, to 10. What happens to the **variety** of the hearts?" choices={["More variety", "No change", "Less variety: they crowd onto a few heart-only spots", "They turn into rings"]} answer={2} hint="Watch the pink variety meter as γ rises." explain="Strong guidance pushes away from anything the unconditional model would also make, so the shared parts of the heart empty out. Samples become more 'heart-like' but less varied." />
+
+<GuidanceDial task={{ prompt: "Turn the dial until the swarm looks like a heart at least 99% of the time.", on: "looks", atLeast: 0.99 }} />
+
+<Exercise kind="number" prompt="At one step the unconditional prediction is $\varepsilon_u = 0.2$ and the conditional one is $\varepsilon_c = 0.5$. With guidance scale $\gamma = 3$, what is the guided prediction $\tilde\varepsilon$?" answer={1.1} tolerance={0.001} hint="$\tilde\varepsilon = \varepsilon_u + \gamma(\varepsilon_c - \varepsilon_u)$." explain="$0.2 + 3 \cdot (0.5 - 0.2) = 0.2 + 0.9 = 1.1$. Guidance extrapolates past the conditional prediction." />
+
+<Exercise kind="number" prompt="A 512×512 RGB image is encoded into a 64×64×4 latent. How many times fewer numbers does the diffusion model have to denoise?" answer={48} tolerance={0.01} hint="Count both: $512 \cdot 512 \cdot 3$ and $64 \cdot 64 \cdot 4$." explain="$786{,}432 / 16{,}384 = 48$." />
+
+<Exercise kind="choice" prompt="Ho & Salimans write $\tilde\varepsilon = (1+w)\varepsilon_c - w\,\varepsilon_u$. Which guidance scale $\gamma$ (in this lesson's formula) matches their $w = 2$?" choices={["$\\gamma = 1$", "$\\gamma = 2$", "$\\gamma = 3$", "$\\gamma = 0.5$"]} answer={2} hint="Expand $\varepsilon_u + \gamma(\varepsilon_c - \varepsilon_u)$ and compare the coefficient of $\varepsilon_c$." explain="$\varepsilon_u + \gamma(\varepsilon_c - \varepsilon_u) = \gamma\varepsilon_c - (\gamma - 1)\varepsilon_u$, so $\gamma = 1 + w = 3$." />
+
+</Try>

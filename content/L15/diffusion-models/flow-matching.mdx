@@ -1,0 +1,116 @@
+---
+id: flow-matching
+title: "Flow Matching"
+level: L15
+topic: diffusion-models
+summary: "Instead of un-noising step by step, learn a wind that blows noise straight into data. Straighter winds need fewer steps, and one trick makes them perfectly straight."
+prerequisites: [diffusion, slope-fields]
+next: [guidance-latent-diffusion, gen-evaluation]
+tags: [ai, generative]
+depth: [intuition, student, rigorous]
+sources:
+  - "Lipman, Chen, Ben-Hamu, Nickel & Le 2023, Flow Matching for Generative Modeling (https://arxiv.org/abs/2210.02747)"
+  - "Liu, Gong & Liu 2023, Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow (https://arxiv.org/abs/2209.03003)"
+  - "Albergo & Vanden-Eijnden 2023, Building Normalizing Flows with Stochastic Interpolants (https://arxiv.org/abs/2209.15571)"
+  - "Song et al. 2021, Score-Based Generative Modeling through Stochastic Differential Equations (https://arxiv.org/abs/2011.13456)"
+  - "Esser et al. 2024, Scaling Rectified Flow Transformers for High-Resolution Image Synthesis (https://arxiv.org/abs/2403.03206)"
+  - "Lipman et al. 2024, Flow Matching Guide and Code (https://arxiv.org/abs/2412.06264)"
+  - "Fjelde, Mathieu & Dutordoir 2024, An Introduction to Flow Matching (Cambridge MLG blog) (https://mlg.eng.cam.ac.uk/blog/2024/01/20/flow-matching.html)"
+realWorld: "Flow matching and rectified flow train many of today's image, video, speech and music generators, including Stable Diffusion 3 and Flux. The same recipe generates protein backbones and molecules. Straight paths let these models produce good samples in a handful of steps instead of hundreds."
+---
+
+<Hook>
+
+<Dot pose="point" say="Blue dots are noise, green dots are a shape. A wind blows each blue dot along an orange path until it lands on the shape!" />
+
+<FlowMatchPaths shape="smiley" title="A wind that blows noise into a smiley" />
+
+No dice, no backwards film. Just a wind that changes over time, the **velocity field**. Follow it from time 0 to time 1, and noise turns into data.
+
+</Hook>
+
+<Play>
+
+Pick a recipe and slide the number of **Euler steps**. Each step follows the wind in a straight hop. Fewer hops are faster, but the dots may miss the shape.
+
+<FlowMatchPaths shape="moons" title="Race the recipes: how few steps can you get away with?" />
+
+<Dot pose="think" say="Try 1 step with the first two recipes. Where does every dot land? Now try 1 step after Reflowed." />
+
+</Play>
+
+<See>
+
+**How the wind is learned.** Pair a random noise dot with a random data dot and join them with a straight line. Train the wind to match, at each place and time, the average direction of the lines passing there. That's **flow matching**.
+
+**Training pairs** (pink) cross each other, so the wind averages them, and the real paths (orange) bend.
+
+<FlowMatchPaths shape="swiss" pairs mode="ot" title="Training pairs are straight; the flow they average bends" />
+
+**Curvy versus straight.** The diffusion path mixes noise and data along quarter-circles; flow matching uses straight lines. In this tiny 2-D world both need about the same number of steps (compare on the scoreboard). For big images, straight training paths have been reported to need fewer steps (Lipman et al. 2023).
+
+<FlowMatchPaths shape="swiss" pairs mode="vp" title="The curvy recipe: quarter-circle training pairs" />
+
+**Reflow: the straightening trick.** Run the flow once and pair each noise dot with *where it landed*. Those pairs need not cross. Retrain on them: every path becomes a straight line, so one hop lands perfectly.
+
+<FlowMatchPaths shape="smiley" mode="reflow" steps={1} title="Reflowed: one hop is enough" />
+
+<Depth level="student">
+
+With straight training paths <M t="x_\tau = \tau x_1 + (1-\tau)x_0" />, each pair moves at constant velocity <M t="x_1 - x_0" />. The best wind is the average over all pairs passing through <M t="x" /> at time <M t="\tau" />:
+
+<M display t="u(x,\tau) = \mathbb{E}[\,x_1 - x_0 \mid x_\tau = x\,] = \frac{\mathbb{E}[x_1 \mid x_\tau = x] - x}{1-\tau}" />
+
+The right-hand side needs only the ideal denoiser <M t="\mathbb{E}[x_1 \mid x_\tau]" />, the same quantity as in diffusion. For our Gaussian-mixture data it is exact, so the orange paths are the true flow. At <M t="\tau = 0" /> the noise tells us nothing, so <M t="\mathbb{E}[x_1 \mid x_0] = \text{mean of the data}" />, and one Euler hop sends everyone to the mean.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Flow matching.** Learn a velocity field <M t="v_\theta" /> by regressing onto the velocities of simple training paths:
+
+<LinkedFormula
+  tex="\mathcal{L}(\theta) = \mathbb{E}_{\tau,\,[[x0: x_0]],\,[[x1: x_1]]}\big\|\,[[u: v_\theta(x_\tau,\tau)]] - ([[x1: x_1]] - [[x0: x_0]])\,\big\|^2"
+  links={{ x0: { c: 1, label: "x₀ — noise" }, x1: { c: 2, label: "x₁ — data" }, u: { c: 5, label: "v — the learned wind" } }}
+/>
+
+Each training pair travels a straight line in time <M t="\tau" />:
+
+<LinkedFormula
+  tex="[[pairs: x_\tau = \tau\, x_1 + (1-\tau)\, x_0]], \qquad [[tau: \tau]] \in [0, 1]"
+  links={{ pairs: { c: 4, label: "training pair path" }, tau: { c: 3, label: "τ — time" } }}
+/>
+
+To sample, solve <M t="dx/d\tau = v_\theta(x,\tau)" /> from <M t="\tau = 0" /> (noise) to <M t="\tau = 1" /> (data).
+
+<FlowMatchPaths shape="dot" pairs title="Hover a symbol to light up its part" />
+
+<Depth level="rigorous">
+
+**Probability paths.** Let <M t="p_\tau(x\mid x_1)" /> be a conditional path with velocity <M t="u_\tau(x\mid x_1)" />, e.g. <M t="N(\tau x_1,(1-\tau)^2 I)" /> with <M t="u=(x_1-x)/(1-\tau)" />. The marginal <M t="p_\tau=\int p_\tau(\cdot\mid x_1)\,q(x_1)\,dx_1" /> is generated by <M t="u_\tau(x)=\mathbb{E}[u_\tau(x\mid x_1)\mid x_\tau=x]" />, meaning it satisfies the continuity equation <M t="\partial_\tau p_\tau+\nabla\cdot(p_\tau u_\tau)=0" />. **Theorem** (Lipman et al. 2023): the conditional loss <M t="\mathbb{E}\|v_\theta(x_\tau,\tau)-u_\tau(x_\tau\mid x_1)\|^2" /> differs from the intractable marginal loss <M t="\mathbb{E}\|v_\theta-u_\tau(x_\tau)\|^2" /> by a constant independent of <M t="\theta" />, so both have the same minimiser. Lipman et al. use <M t="\sigma_{\min}>0" />; the visual takes <M t="\sigma_{\min}\to0" />.
+
+**Diffusion as a special case.** Any Gaussian path <M t="x_\tau=\alpha_\tau x_1+\beta_\tau\varepsilon" /> has <M t="u=\dot\alpha\,\mathbb{E}[x_1\mid x]+\dot\beta\,\mathbb{E}[\varepsilon\mid x]" />. The "Curvy" recipe is <M t="\alpha=\sin\tfrac{\pi\tau}{2},\ \beta=\cos\tfrac{\pi\tau}{2}" />, a variance-preserving diffusion. Its ODE is the probability-flow ODE of Song et al. (2021), reparametrised in time. Stochastic interpolants (Albergo & Vanden-Eijnden 2023) unify these.
+
+**Rectified flow.** With an independent coupling, marginal paths are not straight, because conditional lines cross. Liu et al. define reflow: take <M t="(X_0, Z_1)" /> with <M t="Z_1=\Phi(X_0)" /> the ODE endpoint and fit the straight-line field again. Each reflow keeps the marginals, does not increase any convex transport cost, and makes paths straighter. A perfectly straight flow is integrated exactly by one Euler step. The visual moves points along the lines from <M t="X_0" /> to the exact <M t="\Phi(X_0)" />. This equals the ideal reflowed dynamics when those lines do not cross; when they do, more reflows are needed. Distillation into one step usually loses some quality.
+
+**Honest caveat.** Straight *conditional* paths do not guarantee straight *marginal* paths or fewer steps. In this 2-D toy the curvy and straight recipes score about the same. The gains reported for images depend on dimension, schedule and solver, and are an active research topic.
+
+**Practice today.** Rectified-flow / flow-matching transformers (e.g. Stable Diffusion 3, Esser et al. 2024) are now a leading recipe for images and video. They are often sampled in 20–50 steps, or a few after distillation.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="With the curvy or the straight recipe and only **1** Euler step, where does every noise dot land?" choices={["Exactly on the nearest data point", "On the average (mean) of the data", "Nowhere: it stays put", "Randomly on the shape"]} answer={1} hint="At time 0 the noise tells you nothing about which data point you will reach." explain="At $\tau = 0$ the best guess of $x_1$ is the data mean, and one full Euler hop jumps straight to that guess." />
+
+<FlowMatchPaths shape="moons" mode="vp" task={{ prompt: "Make every path a perfectly straight line: path ÷ straight line ≤ 1.05.", on: "straightness", atMost: 1.05 }} />
+
+<Exercise kind="number" prompt="A training pair has noise $x_0 = -2$ and data $x_1 = 4$ (1-D). Where is the point on the straight path at $\tau = 0.25$?" answer={-0.5} tolerance={0.001} hint="$x_\tau = \tau x_1 + (1 - \tau) x_0$." explain="$0.25 \cdot 4 + 0.75 \cdot (-2) = 1 - 1.5 = -0.5$. Its target velocity is $x_1 - x_0 = 6$ at every $\tau$." />
+
+<Exercise kind="number" prompt="1-D data takes the values 1, 3 and 8, equally often. A noise dot at $x_0 = -5$ takes **one** Euler step of the exact flow-matching field from $\tau = 0$ to $\tau = 1$. Where does it land?" answer={4} tolerance={0.001} hint="One hop: $x_1 = x_0 + u(x_0, 0)$, and $u(x, 0) = \mathbb{E}[x_1] - x$." explain="$u(-5, 0) = 4 - (-5) = 9$, so the dot lands at $-5 + 9 = 4$, the mean of 1, 3, 8. A blurry average, not a data point." />
+
+</Try>
