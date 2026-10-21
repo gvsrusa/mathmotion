@@ -1,0 +1,104 @@
+---
+id: tsne-umap
+title: "t-SNE & UMAP"
+level: L11
+topic: unsupervised
+summary: "Squash data with hundreds of dimensions onto a flat map so that friends stay next to friends. Watch t-SNE and UMAP arrange the points live, then learn the five ways their beautiful maps can fool you."
+prerequisites: [pca-ml, information-theory]
+next: [embeddings]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Laurens van der Maaten & Geoffrey Hinton, Visualizing Data using t-SNE, JMLR 9, 2579–2605 (2008) (https://www.jmlr.org/papers/v9/vandermaaten08a.html)"
+  - "Geoffrey Hinton & Sam Roweis, Stochastic Neighbor Embedding, NeurIPS 15 (2002)"
+  - "Leland McInnes, John Healy & James Melville, UMAP: Uniform Manifold Approximation and Projection for Dimension Reduction (2018) (https://arxiv.org/abs/1802.03426)"
+  - "Martin Wattenberg, Fernanda Viégas & Ian Johnson, How to Use t-SNE Effectively, Distill (2016) (https://distill.pub/2016/misread-tsne/)"
+  - "Laurens van der Maaten, Accelerating t-SNE using Tree-Based Algorithms, JMLR 15, 3221–3245 (2014)"
+  - "George C. Linderman & Stefan Steinerberger, Clustering with t-SNE, Provably, SIAM J. Math. Data Sci. 1(2), 313–332 (2019) (https://arxiv.org/abs/1706.02582)"
+  - "Dmitry Kobak & Philipp Berens, The Art of Using t-SNE for Single-Cell Transcriptomics, Nature Communications 10, 5416 (2019)"
+  - "Jan Niklas Böhm, Philipp Berens & Dmitry Kobak, Attraction-Repulsion Spectrum in Neighbor Embeddings, JMLR 23(95), 1–32 (2022) (https://arxiv.org/abs/2007.08902)"
+realWorld: "Biologists use t-SNE and UMAP on millions of single cells, each described by 20,000 gene readings, to discover new cell types. Machine-learning engineers use them to peek inside a network's embeddings, and security teams map malware families the same way."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Each dot lives in a 10-dimensional world we cannot draw. Watch them find their friends on a flat map, all by themselves!" />
+
+<TSNELive data="blobs" traps={false} methods={false} title="Dots finding their friends" />
+
+The colours are the true groups, but t-SNE never sees them. It only knows who is near whom in 10 dimensions, and still sorts the dots into three islands.
+
+</Hook>
+
+<Play>
+
+Pick other data: linked rings in 3D, a knot, real doodles (144 numbers each). Slide the **perplexity**, roughly how many neighbours each dot listens to. Tap a dot: blue rings mark its 8 true nearest neighbours.
+
+<TSNELive data="doodles" traps={false} task={{ on: "kept", prompt: "Run t-SNE on **doodles** to the end so the map keeps at least **75%** of each dot's 10 nearest neighbours.", atLeast: 0.75 }} title="Map the doodles" />
+
+<Dot pose="point" say="Look at the small picture: that is plain PCA. Its best flat shadow mixes the doodle kinds together. t-SNE pulls them apart." />
+
+</Play>
+
+<See>
+
+**The idea.** In the high-dimensional world, every dot hands out "friendship points" to its neighbours: lots to the closest, almost none to far ones. On the map, dots hand out points the same way. t-SNE moves the map dots until the two sets of friendships match.
+
+<Dot pose="think" say="a seating plan for a party. You know who are friends; you shuffle chairs until friends sit together. Where it breaks: the plan only cares about friends. Two tables far apart may just mean 'not friends', not 'very different'." />
+
+**Break it.** Press each myth button:
+
+<TSNELive data="sizes" methods={false} title="Five ways to misread a map" />
+
+<Dot pose="oops" say="Cluster sizes, gaps between clusters and clumps in pure noise can all be made up by the map. Always try a few perplexities and run it to the end." />
+
+<Depth level="student">
+
+**Why a heavy tail?** High-dimensional neighbours use a Gaussian; map neighbours use the Student-t curve <M t="(1+d^2)^{-1}" />, which falls off much more slowly. In 10-D there is room for many points at the same moderate distance; in 2-D there is not (the *crowding problem*). The heavy tail lets moderately distant points sit far apart on the map without much penalty, so clusters separate.
+
+**Why the asymmetry?** The cost <M t="\mathrm{KL}(P\|Q)=\sum p_{ij}\log(p_{ij}/q_{ij})" /> is large when close neighbours (<M t="p_{ij}" /> big) land far apart (<M t="q_{ij}" /> small), but tiny when far points land close. Local structure is protected; global distances are not.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**t-SNE.** Turn distances into neighbour probabilities, with a width <M t="\sigma_i" /> per point set by the perplexity, do the same on the map with a heavy-tailed kernel, and move the map points to minimise the KL divergence:
+
+<LinkedFormula
+  tex="\begin{aligned} [[neighbours: p_{j|i}]] &= \frac{\exp\!\big(-\|x_i - x_j\|^2 / 2[[perplexity: \sigma_i]]^2\big)}{\sum_{k\ne i}\exp\!\big(-\|x_i - x_k\|^2 / 2[[perplexity: \sigma_i]]^2\big)} \\ [[map: q_{ij}]] &= \frac{(1 + \|y_i - y_j\|^2)^{-1}}{\sum_{k\ne l}(1 + \|y_k - y_l\|^2)^{-1}} \\ C &= \mathrm{KL}([[neighbours: P]] \,\|\, [[map: Q]]) \end{aligned}"
+  links={{ neighbours: { c: 1, label: "high-dimensional neighbours P (blue rings)" }, map: { c: 5, label: "the map's neighbours Q (orange)" }, perplexity: { c: 3, label: "σᵢ, set by the perplexity (yellow)" } }}
+/>
+
+<TSNELive data="rings" perplexity={20} traps={false} title="Hover a symbol, then tap a dot" />
+
+Each <M t="\sigma_i" /> is found by binary search so that <M t="2^{H(P_i)}" /> equals the perplexity, with <M t="H" /> the entropy in bits, and <M t="p_{ij} = (p_{j|i}+p_{i|j})/2N" />. **UMAP** builds a similar fuzzy neighbour graph from the <M t="k" /> nearest neighbours and lays it out with attraction along edges and sampled repulsion; it is faster and often keeps a little more global shape.
+
+<Depth level="rigorous">
+
+**Optimisation.** The gradient is <M t="\partial C/\partial y_i = 4\sum_j (p_{ij}-q_{ij})(y_i-y_j)(1+\|y_i-y_j\|^2)^{-1}" />: an attraction weighted by <M t="p_{ij}" /> minus a repulsion from every point. The visual implements exactly this, with the original recipe: early exaggeration (multiply <M t="P" /> by 4 for 100 iterations), momentum 0.5 then 0.8, and adaptive gains. The cost is non-convex; different seeds give different (usually equivalent up to rotation and reflection) maps.
+
+**Theory.** Linderman & Steinerberger (2019) show that in the early-exaggeration phase t-SNE behaves like power iteration on the graph Laplacian of <M t="P" />, so well-separated clusters provably contract; Arora, Hu & Kothari (2018) give recovery guarantees for well-clustered data. Böhm, Berens & Kobak (2022) place SNE, t-SNE, UMAP and Laplacian eigenmaps on one attraction–repulsion spectrum: UMAP behaves like t-SNE with stronger attraction (exaggeration), which produces its tighter clusters. Kobak & Linderman (2021) show that much of UMAP's "better global structure" comes from its spectral initialisation; t-SNE with PCA initialisation does similarly. This visual's UMAP uses random initialisation to keep that effect visible.
+
+**Complexity.** Exact t-SNE costs <M t="O(N^2)" /> per iteration (fine for the 150 points here). Barnes–Hut t-SNE (van der Maaten 2014) uses a sparse <M t="P" /> over about <M t="3\cdot" />perplexity neighbours and a quadtree for repulsion, <M t="O(N\log N)" />; FIt-SNE interpolates the repulsive field on a grid with FFTs. UMAP needs an approximate <M t="k" />-NN graph (nearest-neighbour descent) and <M t="O(kN)" /> work per epoch with negative sampling.
+
+**What the map does not mean.** Neither method preserves density, cluster size, inter-cluster distance or topology in general, and both can hallucinate structure in noise at small perplexity or <M t="k" />. Distances on the map are not metric information; use them for exploration, not for measuring. Faithful global structure from neighbour embeddings remains an open problem; quantitative checks (neighbourhood preservation, as in the readout here, or trustworthiness) help.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: on the t-SNE map, cluster A looks twice as big as cluster B. What can you safely conclude?" choices={["A is twice as spread out in the real data", "A has twice as many points", "Nothing much: t-SNE evens out cluster sizes", "B is an outlier"]} answer={2} hint="Try the 'Big blob = big cluster?' myth button." explain="t-SNE gives every point roughly the same number of effective neighbours, so dense and sparse clusters end up a similar size on the map. Size on the map is not size in the data." />
+
+<Exercise kind="number" prompt="A dot shares its attention equally among exactly 16 neighbours. What is its perplexity?" answer={16} hint="Perplexity is $2^{H}$, and the entropy of 16 equal choices is 4 bits." explain="$H = \log_2 16 = 4$ bits, so the perplexity is $2^4 = 16$: perplexity is the effective number of neighbours." />
+
+<Exercise kind="number" prompt="Two map points are 3 units apart. What is the Student-t kernel $1/(1 + d^2)$? (decimal)" answer={0.1} tolerance={0.0005} hint="$1 + 3^2 = 10$." explain="$1/10 = 0.1$. A Gaussian $e^{-d^2/2}$ would give $e^{-4.5} \approx 0.011$, nine times less: the heavy tail lets far points stay far." />
+
+<Exercise kind="number" prompt="Neighbour probabilities $P = (0.5, 0.5)$ but the map gives $Q = (0.9, 0.1)$. Compute $\mathrm{KL}(P\|Q) = \sum p \ln(p/q)$ in nats." answer={0.511} tolerance={0.003} hint="$0.5\ln(0.5/0.9) + 0.5\ln(0.5/0.1)$." explain="$0.5(-0.588) + 0.5(1.609) \approx 0.511$ nats. The second neighbour was squeezed to 0.1, so it costs a lot; t-SNE would pull it closer." />
+
+<TSNELive data="noise" perplexity={3} methods={false} task={{ on: "traps", prompt: "Try at least **three** different myth buttons.", atLeast: 3 }} title="Myth hunter" />
+
+</Try>

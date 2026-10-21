@@ -1,0 +1,99 @@
+---
+id: vae
+title: "Variational Autoencoders"
+level: L15
+topic: generative
+summary: "Give an autoencoder a fuzzy code and a rule that keeps all codes near the middle, and its secret map becomes smooth enough to wander through and sample from. One slider, β, trades sharp copies for a tidy map."
+prerequisites: [variational-inference, autoencoder-linear]
+next: [guidance-latent-diffusion, diffusion, gan]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Diederik P. Kingma & Max Welling, Auto-Encoding Variational Bayes, ICLR (2014) (https://arxiv.org/abs/1312.6114)"
+  - "Danilo J. Rezende, Shakir Mohamed & Daan Wierstra, Stochastic Backpropagation and Approximate Inference in Deep Generative Models, ICML (2014) (https://arxiv.org/abs/1401.4082)"
+  - "Irina Higgins et al., β-VAE: Learning Basic Visual Concepts with a Constrained Variational Framework, ICLR (2017)"
+  - "Alexander A. Alemi et al., Fixing a Broken ELBO, ICML (2018) (https://arxiv.org/abs/1711.00464)"
+  - "Samuel R. Bowman et al., Generating Sentences from a Continuous Space, CoNLL (2016) (https://arxiv.org/abs/1511.06349)"
+  - "Diederik P. Kingma & Max Welling, An Introduction to Variational Autoencoders, Foundations and Trends in ML 12(4) (2019) (https://arxiv.org/abs/1906.02691)"
+  - "Robin Rombach et al., High-Resolution Image Synthesis with Latent Diffusion Models, CVPR (2022) (https://arxiv.org/abs/2112.10752)"
+realWorld: "The image generators you have heard of (Stable Diffusion and friends) first squeeze every picture with a VAE into a small latent canvas, paint there, then decode. VAEs also design new molecules by walking through a latent space of chemicals, compress audio, and fill in missing data in medical records."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Every spot on this map is a drawing. Drag the orange ring around and watch the drawing change smoothly. No jumps, no junk!" />
+
+<LatentGrid decoder={{ kind: "digit" }} prior cells={7} title="A map where every spot is a drawing" />
+
+This map was hand-made to be perfect. Can a network *learn* a map like this from examples? An ordinary autoencoder cannot. A **variational** autoencoder can.
+
+</Hook>
+
+<Play>
+
+Here a real VAE learns a two-number map of 150 doodles, live. Each coloured dot is where one doodle landed. Drag the orange ring anywhere, even between dots, to see what the decoder draws there.
+
+<VAELatentPlay beta={1} task={{ on: "samples", prompt: "Press **Sample** three times. Do random spots inside the blue rings give real-looking doodles?", atLeast: 3 }} title="A real VAE, learning now" />
+
+<Dot pose="point" say="The 1s, 7s, rings and crosses get their own neighbourhoods, and the in-between spots blend them. Nobody told it which doodle is which!" />
+
+</Play>
+
+<See>
+
+Two tricks make the map smooth. First, the encoder does not give one exact spot, but a small **fuzzy cloud**; the decoder must cope with any point in it, so nearby spots must decode alike. Second, a penalty (the **KL term**) pulls every cloud towards the blue rings, so there are no empty holes.
+
+<Dot pose="think" say="a school seating chart where each pupil gets a fuzzy patch instead of one chair, and the teacher insists everyone sits near the front. Neighbours must be alike, and the room stays packed. Where it breaks: squeeze too hard and everyone sits on the same chair." />
+
+**Break it.** Slide **β** to 0: the KL rule is off, and the codes fly far outside the rings. Sampling inside the rings now lands in empty space. Slide β to 8: everything is crushed to the centre and the pictures turn into the same blur.
+
+<VAELatentPlay beta={0} task={{ on: "spread", prompt: "With **β = 0**, train until the codes spread far out: average squared distance from the centre at least **9** (beyond 3σ).", atLeast: 9 }} title="Too loose, too tight" />
+
+<Depth level="student">
+
+**The reparameterisation trick.** The encoder outputs a mean <M t="\mu(x)" /> and spread <M t="\sigma(x)" />. To sample a code but still backpropagate, write <M t="z = \mu + \sigma\odot\varepsilon" /> with fresh noise <M t="\varepsilon\sim\mathcal N(0,I)" />; the randomness sits in <M t="\varepsilon" />, so gradients flow through <M t="\mu" /> and <M t="\sigma" />.
+
+**The KL term in closed form.** For a Gaussian cloud against the standard-normal prior, each latent coordinate contributes <M t="\tfrac12(\mu^2 + \sigma^2 - 1 - \ln\sigma^2)" />. It is zero only when <M t="\mu = 0" /> and <M t="\sigma = 1" />: the pull towards the rings.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The VAE objective** (the negative evidence lower bound, with weight β on the KL term) is minimised over encoder <M t="q_\phi" /> and decoder <M t="p_\theta" /> together:
+
+<LinkedFormula
+  tex="\begin{aligned} \mathcal L(x) &= [[rec: \mathbb E_{q_\phi(z\mid x)}\!\big[-\log p_\theta(x \mid z)\big]\,]] \\ &\quad + [[beta: \beta]]\;[[kl: \mathrm{KL}\big(q_\phi(z \mid x)\,\|\,]][[prior: \mathcal N(0, I)]][[kl: \big)]] \\ q_\phi(z \mid x) &= \mathcal N\big([[mu: \mu_\phi(x)]],\ \operatorname{diag}\sigma^2_\phi(x)\big) \end{aligned}"
+  links={{ rec: { c: 2, label: "reconstruction — how badly the decoder redraws (green)" }, kl: { c: 3, label: "KL — how far the codes stray from the prior (yellow)" }, beta: { c: 4, label: "β, the slider (pink)" }, prior: { c: 1, label: "the prior N(0, I), blue rings" }, mu: { c: 5, label: "the encoder means μ, coloured dots" } }}
+/>
+
+<VAELatentPlay beta={1} grid={false} title="Hover a symbol to see its part" />
+
+With <M t="\beta = 1" /> this is exactly <M t="-\mathrm{ELBO}" />, and <M t="-\mathcal L(x)\le\log p_\theta(x)" />. To generate, skip the encoder: sample <M t="z\sim\mathcal N(0,I)" /> and decode.
+
+<Depth level="rigorous">
+
+**Where the bound comes from.** For any <M t="q(z\mid x)" />, <M t="\log p_\theta(x) = \mathbb E_q[\log p_\theta(x,z) - \log q(z\mid x)] + \mathrm{KL}(q(z\mid x)\,\|\,p_\theta(z\mid x))" />. The first term is the ELBO; the gap is the KL to the true posterior, so maximising the ELBO over <M t="\phi" /> is amortised variational inference (one encoder network serves every <M t="x" />), and over <M t="\theta" /> is approximate maximum likelihood. The remaining gap splits into an approximation gap (Gaussian <M t="q" /> cannot match the posterior) and an amortisation gap (the encoder is not the per-<M t="x" /> optimum). Importance-weighted bounds (IWAE) tighten it with <M t="K" /> samples.
+
+**β and rate–distortion.** Alemi et al. (2018) read <M t="D = \mathbb E[-\log p(x\mid z)]" /> as distortion and <M t="R = \mathbb E\,\mathrm{KL}(q\|p)" /> as rate (nats of information the code carries about <M t="x" />); the β-VAE minimises <M t="D + \beta R" />, tracing a rate–distortion curve. Small β gives high rate, sharp reconstructions and a latent that no longer matches the prior (holes, poor samples); large β (Higgins et al. 2017) gives low rate, encouraging factorised ("disentangled") codes, and in the limit **posterior collapse**: <M t="q(z\mid x)\approx p(z)" /> for all <M t="x" />, KL near 0, and a decoder that ignores <M t="z" />. Collapse is especially common with powerful autoregressive decoders (Bowman et al. 2016), which can model <M t="x" /> without the code.
+
+**This implementation.** Encoder 144 → 48 (tanh) → (μ, log σ²) in 2-D, decoder 2 → 48 (tanh) → 144 (sigmoid), one ε per example, Adam, batch 16, Bernoulli likelihood on grey values in [0, 1] (strictly the continuous-Bernoulli normaliser is missing, a standard simplification), all in a Web Worker using the lesson's own network code. A 2-D latent is far too small for real data; practical VAEs use hundreds of dimensions, hierarchies (NVAE), discrete codes (VQ-VAE) or very small KL weights (the autoencoders inside latent diffusion use <M t="\beta\approx10^{-6}" />), and leave sampling to a diffusion model in the latent space. Open questions include the prior-hole problem, why Gaussian decoders produce blur, and when disentanglement is identifiable at all (Locatello et al. 2019 show it is not, without inductive biases).
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: you set β very large. What do new samples look like?" choices={["Sharper than ever", "All the same blurry average doodle", "Pure random static", "Exact copies of the training doodles"]} answer={1} hint="What does a huge KL penalty do to every code?" explain="A huge β pushes every code onto the prior, so the codes carry almost no information and the decoder draws roughly the same average picture everywhere: posterior collapse." />
+
+<Exercise kind="number" prompt="The encoder says $\mu = 2$ and $\sigma = 0.5$. The noise is $\varepsilon = -1$. What code $z = \mu + \sigma\varepsilon$ goes to the decoder?" answer={1.5} tolerance={0.001} hint="$2 + 0.5 \times (-1)$." explain="$z = 2 - 0.5 = 1.5$. The noise lives in $\varepsilon$, so gradients still reach $\mu$ and $\sigma$." />
+
+<Exercise kind="number" prompt="One latent coordinate has $\mu = 0$ and $\sigma = 0.5$. Compute its KL term $\tfrac12(\mu^2 + \sigma^2 - 1 - \ln\sigma^2)$ in nats." answer={0.318} tolerance={0.002} hint="$\tfrac12(0 + 0.25 - 1 - \ln 0.25)$, and $\ln 0.25 \approx -1.386$." explain="$\tfrac12(0.25 - 1 + 1.386) \approx 0.318$ nats. A cloud narrower than the prior costs a little, even when it is centred." />
+
+<Exercise kind="number" prompt="A doodle has reconstruction loss 30 nats and KL 5 nats. What is the loss $\mathcal L$ with $\beta = 4$?" answer={50} hint="$30 + 4 \times 5$." explain="$30 + 20 = 50$. With $\beta = 1$ it would be 35, the negative ELBO." />
+
+<VAELatentPlay beta={4} task={{ on: "kl", prompt: "Use a large **β** and train until the average **KL** drops to **2 nats or less**.", atMost: 2 }} title="Squeeze the code" />
+
+</Try>
