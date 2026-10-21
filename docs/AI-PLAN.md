@@ -168,6 +168,18 @@ Groq and are reviewed by a human. NVIDIA and Gemini are never used for this.
 
 It ships behind a `NEXT_PUBLIC_LLM` flag, which stays off until the bindings and secrets exist.
 
+**Provisioned on 2026-10-21:**
+- **Workers AI:** works on the account (id 7f8050dd…). Gemma 4 needs
+  `chat_template_kwargs: {enable_thinking: false}`. Without it, the token budget goes to hidden
+  reasoning and `content` comes back empty.
+- **Turnstile widget** `mathmotion-ask-dot`, managed mode, domain mathmotion.gorantla.dev:
+  - public sitekey `0x4AAAAAAFew3SjNHpKhDmu1`
+  - its secret is stored as the Worker secret `TURNSTILE_SECRET`
+  - for local dev, use Cloudflare's test sitekey
+- **Groq:** the user is adding the key as the Worker secret `GROQ_API_KEY`.
+- **Free-text Ask Dot:** off for L0–L4 and kid-tagged lessons, which get preset chips only.
+  (My call, as recommended.)
+
 ## Non-goals
 - Real large models in the browser: no GPT-2 at 626 MB and no Stable Diffusion.
 - Webcam or microphone demos.
