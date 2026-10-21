@@ -97,7 +97,7 @@ A **sharp** minimum has large <M t="L''" />. A **flat** one has small <M t="L''"
 
 <Try>
 
-<Exercise kind="choice" prompt="Predict: an earthquake shifts the floor a little to the right. Which marble ends up higher above the floor?" choices={["The one in the narrow crack", "The one in the wide bowl", "Both the same", "Neither moves"]} answer={0} hint="Steep walls rise fast." explain="In the crack a small shift puts the marble on a steep wall. In the bowl the floor is almost level for a long way. The test-minus-train gap is about $\tfrac12 L''\delta^2$." />
+<Exercise kind="choice" prompt="Predict: an earthquake shifts the floor a little to the right. Which marble ends up higher above the floor?" choices={["The one in the narrow crack", "The one in the wide bowl", "Both the same", "Neither moves"]} answer={0} hint="Steep walls rise fast." explain="In the crack a small shift puts the marble on a steep wall. In the bowl the floor is almost level for a long way. The test-minus-train gap is about $\tfrac12 L''\delta^2$." figure={{ alt: "A loss floor with two valleys: a narrow steep crack on the left and a wide gentle bowl on the right, each with a marble resting at the bottom", x: [-4, 5], y: [-0.7, 2.5], axes: false, plot: [{ fn: "min(6*(x+2)^2, 0.15*(x-2)^2)", color: 5 }], shapes: [{ pt: [-2, 0.08], color: 1 }, { pt: [2, 0.08], color: 1 }, { text: "crack", at: [-2, -0.4] }, { text: "bowl", at: [2, -0.4] }] }} />
 
 <Exercise kind="number" prompt="A valley has curvature $L'' = 50$. What is the largest step size $\eta$ with which gradient descent can still settle in it?" answer={0.04} tolerance={0.0005} hint="Settling needs $\eta L'' < 2$." explain="$\eta < 2/50 = 0.04$. Any bigger step overshoots the bottom by more each time." />
 

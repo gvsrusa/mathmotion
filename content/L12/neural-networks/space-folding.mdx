@@ -91,7 +91,7 @@ Curved boundary in the input = a straight line after enough folding.
 
 <Exercise kind="number" prompt="A layer has $W = 0$ (all zeros) and $\mathbf b = (0.5, -0.5)$, with tanh. Every input point lands at the same spot. What is its first coordinate? (2 decimals)" answer={0.46} tolerance={0.005} hint="$\tanh(0.5)$." explain="$\tanh(0 + 0.5) \approx 0.462$. The whole plane collapses to the single point $(0.462, -0.462)$: an extreme fold that loses everything." />
 
-<Exercise kind="number" prompt="The tent map $t(x) = 2\,\mathrm{ReLU}(x) - 4\,\mathrm{ReLU}(x - 0.5)$ folds $[0, 1]$ in half. Applied 5 times in a row (10 ReLUs), how many straight pieces does the result have on $[0, 1]$?" answer={32} tolerance={0} hint="Each fold doubles the number of pieces." explain="$2^5 = 32$ pieces from only 10 neurons. A one-layer network needs at least 31 neurons, one per bend." />
+<Exercise kind="number" prompt="The tent map $t(x) = 2\,\mathrm{ReLU}(x) - 4\,\mathrm{ReLU}(x - 0.5)$ folds $[0, 1]$ in half. Applied 5 times in a row (10 ReLUs), how many straight pieces does the result have on $[0, 1]$?" answer={32} tolerance={0} hint="Each fold doubles the number of pieces." explain="$2^5 = 32$ pieces from only 10 neurons. A one-layer network needs at least 31 neurons, one per bend." figure={{ alt: "Graph of the tent map t(x) on [0, 1]: a straight rise from (0, 0) to a peak and a straight fall back to (1, 0)", x: [-0.15, 1.05], y: [-0.25, 1.15], axes: true, plot: [{ fn: "2*max(0, x) - 4*max(0, x - 0.5)", color: 5 }] }} />
 
 <FoldingSpace preset="xor" presets={["xor"]} task={{ prompt: "Untangle XOR: get the training accuracy to at least **98%** (try 2 layers with tanh, and Reset if it stalls).", on: "accuracy", atLeast: 0.98 }} title="Beat XOR" />
 
