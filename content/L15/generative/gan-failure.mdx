@@ -1,0 +1,105 @@
+---
+id: gan-failure
+title: "When GANs Fail: Mode Collapse & WGAN"
+level: L15
+topic: generative
+summary: "Real data lives on eight islands. A greedy forger piles every fake onto one island, then hops to the next when it is caught. That is mode collapse. Swap the detective for a Wasserstein critic and the fakes spread over all eight."
+prerequisites: [gan]
+next: [gen-evaluation, diffusion]
+tags: [ai]
+depth: [intuition, student, rigorous]
+sources:
+  - "M. Arjovsky, S. Chintala & L. Bottou, Wasserstein Generative Adversarial Networks, ICML 2017 (https://arxiv.org/abs/1701.07875)"
+  - "I. Gulrajani, F. Ahmed, M. Arjovsky, V. Dumoulin & A. Courville, Improved Training of Wasserstein GANs (WGAN-GP), NeurIPS 2017 (https://arxiv.org/abs/1704.00028)"
+  - "L. Metz, B. Poole, D. Pfau & J. Sohl-Dickstein, Unrolled Generative Adversarial Networks, ICLR 2017 (https://arxiv.org/abs/1611.02163)"
+  - "M. Arjovsky & L. Bottou, Towards Principled Methods for Training Generative Adversarial Networks, ICLR 2017 (https://arxiv.org/abs/1701.04862)"
+  - "T. Miyato, T. Kataoka, M. Koyama & Y. Yoshida, Spectral Normalization for Generative Adversarial Networks, ICLR 2018 (https://arxiv.org/abs/1802.05957)"
+  - "C. Villani, Optimal Transport: Old and New, Springer 2009"
+  - "GAN Lab (Poloclub & Google PAIR, Apache-2.0), https://poloclub.github.io/ganlab/: the heatmap view is rebuilt from scratch after its idea"
+realWorld: "Mode collapse is why early face GANs made the same few faces over and over. The fixes in this lesson, a smooth Lipschitz critic and penalties on its gradient, became standard parts of GAN training. Optimal-transport distances like the earth-mover distance are also used to compare distributions in single-cell biology, colour transfer and domain adaptation."
+---
+
+<Hook>
+
+<Dot pose="oops" say="Eight islands of real data. My forger practises eight times for every one time the detective practises. Watch: all my orange dots crowd onto one island, then the whole crowd jumps to another. The strip on the right shows the jumping." />
+
+<ModeCollapseLab title="The greedy forger" controls={false} />
+
+The forger found the single island the detective trusts most and copied only that. When the detective catches on, the forger moves the whole crowd to the next favourite.
+
+</Hook>
+
+<Play>
+
+Try the three recipes. **Fair game** lets both players practise equally. **Wasserstein critic** swaps the detective for a judge that gives a smooth score instead of yes or no.
+
+<ModeCollapseLab title="Collapse or cover?" preset="fair" />
+
+<Dot pose="think" say="Break it yourself: start from 'Fair game' and slide 'forger steps' up to 8 and 'forger lr' to 0.01. The islands start blinking off one by one." />
+
+</Play>
+
+<See>
+
+Think of a quiz-show contestant who discovers that one answer always scores points. They give it every time. Real data has many "good answers". A GAN forger that over-trains against a slow detective is like that contestant: it drifts to whatever the detective likes **right now**. That is **mode collapse**.
+
+<WassersteinGap title="Why the original detective goes quiet" />
+
+When the fake pile and the real pile stop overlapping, the original GAN's score (pink) is stuck at the same value, **ln 2**, however far apart they are. So it can't say which way to move. The **earth-mover distance** (blue) is how much sand you must carry, times how far. It keeps sloping, so it always points home.
+
+<Dot pose="think" say="Where the analogy breaks: the contestant chooses; my forger is just following gradients. And the critic is not magic. It only gives smooth advice if we force it to be gentle, which is what the 'gradient penalty' does." />
+
+<Depth level="student">
+
+The **Wasserstein-1** (earth-mover) distance is the cheapest way to move one pile of probability onto another:
+
+<M display t="W_1(P,Q) = \inf_{\gamma\in\Pi(P,Q)} \mathbb{E}_{(x,y)\sim\gamma}\,\|x-y\|" />
+
+Kantorovich–Rubinstein duality turns it into a game with a **critic** <M t="f" /> that may not change faster than slope 1:
+
+<M display t="W_1(P,Q) = \sup_{\|f\|_{L}\le 1}\; \mathbb{E}_{P}[f(x)] - \mathbb{E}_{Q}[f(x)]" />
+
+For two equal piles at 0 and <M t="\theta" />, <M t="W_1 = |\theta|" /> and <M t="\mathrm{JS} = \ln 2" /> once they are apart. WGAN-GP keeps the slope near 1 by adding <M t="\lambda\,(\|\nabla_{\hat x} f(\hat x)\|-1)^2" /> at random points <M t="\hat x" /> between real and fake samples.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Why JS fails.** If <M t="P" /> and <M t="Q_\theta" /> have disjoint supports, then <M t="\mathrm{JS}(P,Q_\theta) = \ln 2" /> and <M t="\nabla_\theta \mathrm{JS} = 0" />. An optimal discriminator then saturates and gives the generator no signal. Arjovsky & Bottou (2017) show this is generic when both distributions live on low-dimensional manifolds of a high-dimensional space. In contrast, if <M t="g_\theta" /> is locally Lipschitz with suitable integrability, <M t="W_1(P, Q_\theta)" /> is continuous everywhere and differentiable almost everywhere in <M t="\theta" /> (Arjovsky et al. 2017, Thm 1). Its gradient is <M t="-\mathbb{E}_z[\nabla_\theta f^*(g_\theta(z))]" /> for the optimal critic <M t="f^*" />.
+
+**Enforcing the constraint.** The original WGAN clipped every critic weight to <M t="[-c, c]" />. That bounds the Lipschitz constant crudely and pushes the critic towards very simple functions. WGAN-GP penalises the gradient norm on interpolates instead. The motivation is that the optimal critic has <M t="\|\nabla f^*\| = 1" /> almost everywhere on lines joining coupled points (Gulrajani et al. 2017, Prop. 1). Spectral normalisation divides each weight matrix by its largest singular value, which bounds the Lipschitz constant of the whole network. Our critic uses leaky ReLU, so it is piecewise linear and <M t="\nabla_x f = W_0^\top D_1 W_1^\top D_2 w" /> with locally constant masks <M t="D_\ell" />. The penalty's parameter gradient is then exact backprop through that masked linear map; no second derivatives are needed.
+
+**Mode collapse.** In the limit where G takes many steps against a fixed D, G's optimum is a point mass on <M t="\arg\max_x D(x)" />. Its best response ignores diversity, and the min-max order matters: <M t="\min_G\max_D \ne \max_D\min_G" /> for these finite players. Unrolled GANs (Metz et al. 2017) differentiate through <M t="k" /> future D updates. Minibatch discrimination and PacGAN let D see several samples at once, so a lack of variety becomes detectable. Wasserstein critics help in practice, as here, but they give no guarantee. Coverage still depends on capacity, step ratios and learning rates. Precision–recall metrics for generative models (Sajjadi et al. 2018) measure the trade-off this lab shows: high quality (fakes on an island) with low recall (few islands).
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**WGAN-GP** (Gulrajani et al. 2017): the critic <M t="f" /> maximises, the generator <M t="G" /> minimises
+
+<LinkedFormula
+  tex="\mathbb{E}_{[[real: x\sim p_{\text{data}}]]}\big[[[critic: f]](x)\big] - \mathbb{E}_{z}\big[[[critic: f]]([[modes: G(z)]])\big] - [[ratio: \lambda]]\,\mathbb{E}_{\hat x}\big(\|\nabla_{\hat x} [[critic: f]](\hat x)\| - 1\big)^2"
+  links={{ real: { c: 2, label: "real data on the islands (green)" }, critic: { c: 4, label: "f — the critic's score map (green high, pink low)" }, modes: { c: 5, label: "G(z) — fakes; filled rings = covered islands" }, ratio: { c: 1, label: "λ and the training recipe (sliders)" } }}
+/>
+
+<ModeCollapseLab title="Hover a symbol to see its part" preset="fix" controls={false} autoplay={false} />
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: the detective is frozen and the forger gets 1,000 practice steps. Where do the fakes end up?" choices={["Spread evenly over all eight islands", "Piled onto the one spot the frozen detective likes most", "Scattered randomly everywhere"]} answer={1} hint="The forger's only goal is to raise the detective's score." explain="Against a fixed $D$ the forger's best answer is to put every fake at $\arg\max_x D(x)$. Nothing rewards variety. That is the extreme form of mode collapse." />
+
+<Exercise kind="number" prompt="A pile of sand sits at position 0. An identical pile sits at position 0.8. What is the earth-mover distance $W_1$ between them?" answer={0.8} tolerance={0.001} hint="Every grain has to travel the same distance." explain="Shifting a distribution by $\theta$ costs $|\theta|$ per unit of mass, so $W_1 = 0.8$." />
+
+<Exercise kind="number" prompt="For those same two piles, now far apart with no overlap, what is the Jensen–Shannon divergence in nats? (Give 3 decimals.)" answer={0.693} tolerance={0.002} hint="With disjoint supports, each mixture point is half real, half fake." explain="$\mathrm{JS} = \ln 2 \approx 0.693$, the maximum, and it stays there however far apart the piles are. Its slope is 0, so it gives the generator no direction." />
+
+<Exercise kind="number" prompt="At an interpolated point the critic's gradient has length 3. With $\lambda = 10$, how large is the WGAN-GP penalty term there?" answer={40} tolerance={0.01} hint="$\lambda(\|\nabla f\| - 1)^2$." explain="$10\cdot(3-1)^2 = 40$. The penalty pulls the critic's slope back towards 1." />
+
+<WassersteinGap title="Find the silent zone" theta={0.1} task={{ prompt: "Move the fake pile away until the pink JS curve is stuck at its ceiling: **at least 0.692** (ln 2 ≈ 0.693).", on: "js", atLeast: 0.692 }} />
+
+<ModeCollapseLab title="Cover the islands" preset="collapse" autoplay={false} task={{ prompt: "Change the recipe so the fakes cover **at least 7 of the 8 islands**.", on: "modes", atLeast: 7 }} />
+
+</Try>

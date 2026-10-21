@@ -1,0 +1,102 @@
+---
+id: gnn
+title: "Graph Neural Networks"
+level: L15
+topic: representation-learning
+summary: "Molecules, friend groups and road maps are graphs, not grids. A graph neural network lets every node send a message to its neighbours, then mixes what it hears. Watch colours pulse along the edges, layer by layer, until a network can tell who belongs in which friend group."
+prerequisites: [graphs, mlp]
+next: [recommender-systems, self-supervised]
+tags: [ai]
+depth: [intuition, student, rigorous]
+sources:
+  - "T. N. Kipf & M. Welling, Semi-Supervised Classification with Graph Convolutional Networks, ICLR 2017 (https://arxiv.org/abs/1609.02907)"
+  - "J. Gilmer, S. S. Schoenholz, P. F. Riley, O. Vinyals & G. E. Dahl, Neural Message Passing for Quantum Chemistry, ICML 2017 (https://arxiv.org/abs/1704.01212)"
+  - "K. Xu, W. Hu, J. Leskovec & S. Jegelka, How Powerful are Graph Neural Networks?, ICLR 2019 (https://arxiv.org/abs/1810.00826)"
+  - "Q. Li, Z. Han & X.-M. Wu, Deeper Insights into Graph Convolutional Networks for Semi-Supervised Learning, AAAI 2018 (https://arxiv.org/abs/1801.07606)"
+  - "K. Oono & T. Suzuki, Graph Neural Networks Exponentially Lose Expressive Power for Node Classification, ICLR 2020 (https://arxiv.org/abs/1905.10947)"
+  - "B. Sanchez-Lengeling, E. Reif, A. Pearce & A. B. Wiltschko, A Gentle Introduction to Graph Neural Networks, Distill 2021 (https://distill.pub/2021/gnn-intro/)"
+realWorld: "Graph networks predict how molecules behave in drug discovery, estimate travel times in Google Maps, recommend posts and products from who-follows-whom graphs, and helped find the antibiotic halicin. DeepMind's GraphCast weather model passes messages over a mesh wrapped around the Earth."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Ava has a secret: she is orange. Every time I press 'Pass messages', each person tells their friends their colour, then everyone mixes what they heard. How many presses until the secret crosses the bridge?" />
+
+<MessagePassingPulse title="A secret spreads through the class" graphs={["friends"]} />
+
+Each press is one **layer**. After one layer, only Ava's friends have a hint of orange. After two, the friends of friends do. Tap any person to light them up too.
+
+</Hook>
+
+<Play>
+
+Switch to the **molecule** (ethanol: carbon blue, oxygen orange, hydrogen green) or the **ring**. Pass messages and watch each atom start to "know" its surroundings.
+
+<MessagePassingPulse title="Atoms learn about their neighbours" graph="molecule" />
+
+<Dot pose="oops" say="Break it: drag 'layers' all the way up on the molecule. Every atom turns the same muddy colour, and the bar chart drops to almost nothing. Too many layers and nobody is different any more. That is over-smoothing." />
+
+</Play>
+
+<See>
+
+It is like a class where everyone only hears gossip from their own friends. After one round you know what your friends think. After a few rounds you have heard, faintly, from the whole school. A real GNN also **learns** what to pass: each layer multiplies the mixed message by learned weights and applies a nonlinearity, like a layer of an MLP.
+
+<MessagePassingPulse mode="train" title="Guess the friend groups from two labels" />
+
+Only Ava (blue ring) and Noor (orange ring) have labels. Press play. The network spreads those two labels through the friendships and guesses everyone else's group.
+
+<Dot pose="think" say="Where the analogy breaks: gossip gets twisted, but messages here are exact numbers. And a GNN doesn't know anyone's name. Two people with the same pattern of friends look identical to it, like the nodes of the ring." />
+
+<Depth level="student">
+
+One message-passing layer updates every node <M t="v" /> from its neighbours <M t="\mathcal N(v)" />:
+
+<M display t="h_v^{(\ell+1)} = \sigma\Big(W^{(\ell)} \cdot \operatorname{mean}\{h_u^{(\ell)} : u \in \mathcal N(v)\cup\{v\}\}\Big)" />
+
+In matrix form that is <M t="H^{(\ell+1)} = \sigma(\hat A H^{(\ell)} W^{(\ell)})" /> with <M t="\hat A = \tilde D^{-1}(A+I)" />. The pulses in the visual are <M t="\hat A H" /> with <M t="W = I" /> and no <M t="\sigma" />. The GCN uses the symmetric version <M t="\tilde D^{-1/2}(A+I)\tilde D^{-1/2}" /> and two layers:
+
+<M display t="Z = \hat A\,\mathrm{ReLU}(\hat A X W_1)\,W_2" />
+
+It is trained with cross-entropy on the few labelled nodes only. Since each layer reaches one hop further, <M t="L" /> layers see exactly the <M t="L" />-hop neighbourhood.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Symmetry.** A message-passing neural network (Gilmer et al. 2017) is <M t="h_v' = \phi\big(h_v, \bigoplus_{u\in\mathcal N(v)} \psi(h_v,h_u,e_{uv})\big)" /> with a permutation-invariant aggregator <M t="\bigoplus" /> (sum, mean or max). The layer map is then permutation-equivariant, <M t="F(PX) = PF(X)" /> for every permutation matrix <M t="P" />. Graph-level readouts are invariant. The GCN of Kipf & Welling arises as a first-order Chebyshev approximation of spectral filters <M t="g_\theta(L) = U g_\theta(\Lambda) U^\top" /> on the normalised Laplacian, with the "renormalisation trick" <M t="A \to A+I" />.
+
+**Expressiveness.** Message passing can be no more discriminative than the 1-dimensional Weisfeiler–Lehman colour-refinement test (Xu et al. 2019; Morris et al. 2019). Sum aggregation with injective MLPs (GIN) attains that bound; mean and max do not, because they cannot count. Every node of a cycle, or of any regular graph without distinct features, gets the same embedding. So does every member of a pair of non-isomorphic graphs that 1-WL confuses. Higher-order (k-WL) networks, random or positional features (Laplacian eigenvectors) and subgraph methods go beyond this bound.
+
+**Over-smoothing.** <M t="\hat A = \tilde D^{-1}(A+I)" /> is the transition matrix of a lazy random walk. For a connected graph, <M t="\hat A^\ell \to \mathbf 1\pi^\top" /> geometrically, at a rate set by its second-largest eigenvalue modulus. Here <M t="\pi_v \propto \tilde d_v" />. So all node features converge to the same degree-weighted average (Li et al. 2018). Oono & Suzuki (2020) extend this to ReLU GCNs with weights: unless the weights' singular values outgrow the spectral gap, the distance to that subspace decays exponentially with depth. A related problem, **over-squashing**, is that exponentially many distant nodes must squeeze through a few bottleneck edges, like the bridge here. Residual connections, normalisation, rewiring and graph transformers are the usual remedies. In practice most GNNs use 2–6 layers.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**A message-passing layer** (GCN form):
+
+<LinkedFormula
+  tex="[[h: H^{(\ell+1)}]] = \sigma\big([[A: \hat A]]\,[[messages: H^{(\ell)}]]\,W^{(\ell)}\big), \qquad [[spread: \textstyle\sum_v \|h_v - \bar h\|^2]] \to 0 \text{ as } \ell \to \infty"
+  links={{ h: { c: 5, label: "H — each node's features (node colours)" }, A: { c: 1, label: "Â — who listens to whom (hover a node)" }, messages: { c: 2, label: "messages from the last layer (pulses on edges)" }, spread: { c: 4, label: "how different the nodes still are (bar chart)" } }}
+/>
+
+<MessagePassingPulse title="Hover a symbol to see its part" graph="ring" graphs={["ring"]} layer={2} />
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: a GNN has 3 layers. Ava's information can reach…" choices={["only her direct friends", "anyone at most 3 friendship-steps away", "everyone in the graph, however far"]} answer={1} hint="Each layer is one round of messages." explain="Each layer moves information one hop, so 3 layers see exactly the 3-hop neighbourhood. Noor is 5 hops from Ava, so 3 layers can't connect them." />
+
+<Exercise kind="number" prompt="A node has 3 neighbours. It holds the number 0; its neighbours hold 1, 0 and 0. After one mean layer (average of itself and its neighbours, no weights), what does it hold?" answer={0.25} tolerance={0.001} hint="Average 4 numbers: itself and its 3 neighbours." explain="$(0 + 1 + 0 + 0)/4 = 0.25$. That is exactly how Ben gets 25% orange after Ava's first message." />
+
+<Exercise kind="number" prompt="On a ring of 8 nodes, one node is lit. How many layers until the signal has reached all 8 nodes?" answer={4} tolerance={0} hint="The signal spreads one hop both ways per layer. The farthest node is opposite." explain="The node opposite is 4 hops away, so after 4 layers all 8 are reached: reach goes 1, 3, 5, 7, 8." />
+
+<MessagePassingPulse title="Smooth it all away" graph="molecule" graphs={["molecule"]} task={{ prompt: "Pass messages until the atoms differ by **less than 1%** of how much they differed at the start.", on: "spread", atMost: 0.01 }} />
+
+<MessagePassingPulse mode="train" labels={[[0, 0]]} title="One more label" task={{ prompt: "Only Ava is labelled, so the network calls everyone blue. Tap people to label them, then train until **every** person is in the right group (100%).", on: "accuracy", atLeast: 1 }} />
+
+</Try>
