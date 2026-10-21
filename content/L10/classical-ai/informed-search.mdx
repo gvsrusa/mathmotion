@@ -1,0 +1,115 @@
+---
+id: informed-search
+title: "Informed Search & A*"
+level: L10
+topic: classical-ai
+summary: "Give the searcher a hunch, a 'warmer or colder' guess of how far the flag is, and it stops searching in circles. A* adds the hunch to the distance already walked, and as long as the hunch never overestimates, it still finds the best path."
+prerequisites: [uninformed-search]
+next: [local-search, planning]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Peter E. Hart, Nils J. Nilsson, Bertram Raphael, A Formal Basis for the Heuristic Determination of Minimum Cost Paths, IEEE Trans. Systems Science and Cybernetics 4(2), 100–107 (1968) (https://doi.org/10.1109/TSSC.1968.300136)"
+  - "Ira Pohl, Heuristic Search Viewed as Path Finding in a Graph, Artificial Intelligence 1, 193–204 (1970) — weighted A*"
+  - "Rina Dechter, Judea Pearl, Generalized Best-First Search Strategies and the Optimality of A*, Journal of the ACM 32(3), 505–536 (1985)"
+  - "Maxim Likhachev, Geoffrey Gordon, Sebastian Thrun, ARA*: Anytime A* with Provable Bounds on Sub-Optimality, NeurIPS (2003)"
+  - "Richard E. Korf, Depth-First Iterative-Deepening (IDA*), Artificial Intelligence 27, 97–109 (1985)"
+  - "Amit Patel, Introduction to A*, Red Blob Games (https://www.redblobgames.com/pathfinding/a-star/introduction.html)"
+realWorld: "Characters in video games walk around obstacles with A*. Warehouse robots, Mars rovers and self-driving cars plan their paths with A* variants, and puzzle solvers use it to find the fewest moves for a Rubik's cube."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Three searchers again, but two of them now have a hunch about where the flag is. Press play. Does a hunch always help?" />
+
+<DrawYourMaze maze="trap" algorithms={["ucs", "greedy", "astar"]} editable={false} title="Careful, hasty, and clever" />
+
+**Greedy** runs straight at the flag, hits the wall of the room and has to go all the way round. **A*** uses the same hunch but also counts the steps it has already walked, so it finds the short way in.
+
+</Hook>
+
+<Play>
+
+Press **show h** to see the hunch: greener cells *look* closer to the flag. Then drag the **w** slider. It sets how much Dot trusts the hunch. Paint walls to fool it, or roll a new maze.
+
+<HeuristicSlider showH title="How much should you trust your hunch?" />
+
+<Dot pose="point" say="At w = 0 I ignore my hunch and flood everywhere. At w = 1 I'm A*: still the best path, much less looking. Slide further and I get fast but sloppy." />
+
+</Play>
+
+<See>
+
+**Analogy.** It's the game of *warmer, colder*. A friend hides a treasure and shouts "warmer!" as you get closer. That hunch saves you from searching the whole house. **Where it breaks:** "warmer" measures distance through the air. A wall can stand between you and the treasure, so the hunch can lure you into a dead end, and that's exactly what traps greedy search.
+
+A* ranks every cell on the frontier by
+
+- **g**: the steps already walked to get there (known for sure), plus
+- **h**: the hunch for the steps still to go (a guess).
+
+The Manhattan distance, rows apart plus columns apart, **never overestimates** in a grid where you can't move diagonally. Every wall only makes the real trip longer. A hunch like that is called **admissible**, and it's why A* still finds the best path.
+
+Two admissible hunches, compared. The straight-line distance is smaller, so it is *less informed*, and A* has to look at more cells:
+
+<HeuristicSlider heuristic="euclid" heuristics={["manhattan", "euclid"]} editable={false} title="A better hunch means less looking" />
+
+Now **break it**. Push **w** to 2 or more. The hunch now counts double, so it *overestimates*. Dot looks at far fewer cells, but the yellow path can be longer than the dashed best path.
+
+<Depth level="student">
+
+**A*** expands the frontier node with the smallest
+
+<M display t="f(n) = g(n) + h(n)" />
+
+- <M t="h" /> is **admissible** if <M t="h(n) \le h^*(n)" /> for every <M t="n" />, where <M t="h^*" /> is the true cheapest cost to a goal.
+- <M t="h" /> is **consistent** if <M t="h(n) \le c(n,n') + h(n')" /> for every step and <M t="h(\text{goal}) = 0" />. Consistent implies admissible.
+- Consistent <M t="h" /> ⇒ the <M t="f" /> values along any path never decrease, so the first time A* pops a node, it has found the cheapest way there.
+
+**Weighted A*** uses <M t="f = g + w\,h" /> with <M t="w \ge 1" />. Its path costs at most <M t="w" /> times the optimum. The chart under the maze shows this on the maze itself: fewer cells looked at (blue) against a slightly worse path (yellow), always under the dashed guarantee.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Optimality (Hart, Nilsson & Raphael 1968).** Let <M t="h" /> be admissible and <M t="C^*" /> the optimal cost. Before termination, some node <M t="n'" /> on an optimal path is on the frontier with <M t="g(n') = g^*(n')" />, so <M t="f(n') \le g^*(n') + h^*(n') = C^*" />. A suboptimal goal <M t="G_2" /> has <M t="f(G_2) = g(G_2) > C^*" />, so it can't be popped before <M t="n'" />. With graph search (closed set) you need consistency, or else re-opening closed nodes, to keep this guarantee.
+
+**Efficiency.** With consistent <M t="h" />, A* expands every node with <M t="f(n) < C^*" /> and some with <M t="f(n) = C^*" /> (which ones depends on tie-breaking; this visual prefers the deeper node). Dechter & Pearl (1985): no admissible algorithm that is given the same heuristic can skip a node with <M t="f < C^*" />, so A* is **optimally efficient** up to ties. **Dominance:** if <M t="h_2 \ge h_1" /> are both admissible, every node A* expands with <M t="h_2" /> (strictly below <M t="C^*" />) is also expanded with <M t="h_1" />. Manhattan dominates Euclidean on a 4-connected grid.
+
+**Weighted A* (Pohl 1970).** Let <M t="f_w = g + w h" /> with <M t="w \ge 1" /> and admissible <M t="h" />. When a goal <M t="G" /> is popped, the optimal-path frontier node <M t="n'" /> satisfies <M t="g(G) = f_w(G) \le f_w(n') \le w\,(g^*(n') + h^*(n')) = w\,C^*" />. With consistent <M t="h" /> the bound holds even without re-opening closed nodes (Likhachev et al. 2003, the basis of ARA*). **Greedy** (<M t="w \to \infty" />) has no bound and isn't complete on infinite graphs.
+
+**The limits.** Memory is A*'s real bottleneck: it stores every generated node. IDA* (Korf 1985) uses iterative deepening on <M t="f" /> with linear memory. SMA* fills the memory it is given. The number of expansions still grows exponentially unless the error <M t="|h - h^*|" /> grows at most logarithmically in <M t="h^*" /> (Pohl 1977; Gaschnig 1979), so good heuristics are everything. Classic recipes are **relaxed problems** (drop a rule, solve the easier problem exactly: Manhattan distance is "ignore the walls"), **pattern databases** (Culberson & Schaeffer 1998), and **landmarks** in planning.
+
+**Modern practice.** Games and robots use A* variants on grids and navigation meshes (Jump Point Search, Hybrid A* for car steering). Learned heuristics from neural networks guide search in puzzle solving (DeepCubeA, 2019) and in theorem proving. Using a learned value to steer search is the same idea as MCTS, which comes later.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**A*** always expands the frontier cell with the smallest estimated total cost. Weighted A* scales the hunch by <M t="w" />:
+
+<LinkedFormula
+  tex="[[f: f(n)]] = [[g: g(n)]] + [[w: w]] \cdot [[h: h(n)]]"
+  links={{ f: { c: 5, label: "f — estimated total (frontier, orange)" }, g: { c: 1, label: "g — cost walked so far (explored, blue)" }, w: { c: 4, label: "w — trust in the hunch (slider)" }, h: { c: 2, label: "h — the hunch (green tint)" } }}
+/>
+
+<HeuristicSlider editable={false} title="Hover a symbol to see its part" />
+
+With <M t="w = 1" /> and an admissible <M t="h" /> (one that never overestimates), A* returns a cheapest path. With <M t="w > 1" /> the path costs at most <M t="w" /> times the best.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="You're looking for your friend in a city where you may only walk along streets in a grid. Which hunch could ever **overestimate** the walking distance?" choices={["Blocks east–west plus blocks north–south", "Straight-line distance as the crow flies", "Zero", "Twice the straight-line distance"]} answer={3} hint="The first three are never more than the real walk. Can doubling a straight line be too much?" explain="Twice the straight-line distance can be more than the real walk (if your friend is due east, the walk equals the straight line). An overestimating hunch is not admissible, so A* might miss the best route." />
+
+<HeuristicSlider editable={false} task={{ on: "expanded", prompt: "Make Dot look at **80 cells or fewer** on this maze (it looks at 119 with plain A*).", atMost: 80 }} title="Fast, but how sloppy?" />
+
+<Exercise kind="number" prompt="On a maze the best path costs 38. Weighted A* runs with $w = 1.5$ and an admissible heuristic. What is the **largest** path cost it can return?" answer={57} tolerance={0} hint="Weighted A* guarantees cost $\le w \times C^*$." explain="$1.5 \times 38 = 57$. On the maze above it actually returns 42, well inside the guarantee." />
+
+<Exercise kind="number" prompt="Dot is at row 2, column 3. The flag is at row 7, column 11. No diagonal moves. What is the Manhattan heuristic $h$?" answer={13} tolerance={0} hint="Rows apart plus columns apart." explain="$|7-2| + |11-3| = 5 + 8 = 13$. Walls can only make the real trip longer, so $h$ never overestimates." />
+
+<Exercise kind="choice" prompt="What does A* become if you set $h(n) = 0$ for every cell?" choices={["Greedy best-first search", "Depth-first search", "Uniform-cost search", "It stops working"]} answer={2} hint="With $h = 0$, $f = g$." explain="$f(n) = g(n)$, so A* expands the cheapest path first: exactly uniform-cost search (Dijkstra)." />
+
+</Try>

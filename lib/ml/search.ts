@@ -53,6 +53,18 @@ export function neighbours(m: Maze, s: number): number[] {
   return out;
 }
 
+export type Heuristic = "manhattan" | "euclid" | "zero";
+export type GridOptions = { w?: number; heuristic?: Heuristic };
+
+/** Distance-to-goal estimate. Manhattan and Euclidean are both admissible on a 4-connected grid with step cost ≥ 1. */
+export function heuristicFn(m: Maze, kind: Heuristic): (s: number) => number {
+  if (kind === "zero" || m.goal < 0) return () => 0;
+  if (kind === "manhattan") return (s) => manhattan(m, s, m.goal);
+  const gr = Math.floor(m.goal / m.cols);
+  const gc = m.goal % m.cols;
+  return (s) => Math.hypot(Math.floor(s / m.cols) - gr, (s % m.cols) - gc);
+}
+
 export type GridResult = {
   /** cells in expansion order */
   expanded: number[];
@@ -66,11 +78,15 @@ export type GridResult = {
 
 /**
  * Graph search (each cell expanded at most once). BFS: FIFO. DFS: LIFO. UCS: lowest g. Greedy: lowest h.
- * A*: lowest g + h with the Manhattan heuristic (admissible and consistent for unit-or-more step costs, so A*
- * returns an optimal path). Ties break by insertion order, so runs are reproducible.
+ * A*: lowest g + w·h, by default with w = 1 and the Manhattan heuristic (admissible and consistent for unit-or-more
+ * step costs, so A* returns an optimal path). `opts.w` > 1 gives weighted A* (cost ≤ w × optimal with a consistent
+ * h, even without re-opening closed cells); w = 0 is UCS. `opts.heuristic`: "manhattan" (default), "euclid", "zero".
+ * Ties break by insertion order (A*: larger g first, then insertion order), so runs are reproducible.
  */
-export function gridSearch(m: Maze, algo: GridAlgo, maxExpand = 10000): GridResult {
-  const h = (s: number) => (m.goal < 0 ? 0 : manhattan(m, s, m.goal));
+export function gridSearch(m: Maze, algo: GridAlgo, maxExpand = 10000, opts: GridOptions = {}): GridResult {
+  const hf = heuristicFn(m, opts.heuristic ?? "manhattan");
+  const w = opts.w ?? 1;
+  const h = (s: number) => (m.goal < 0 ? 0 : hf(s));
   type F = { s: number; g: number; id: string; order: number };
   const trace: TraceEvent[] = [];
   const parent = new Map<number, number>();
@@ -85,7 +101,7 @@ export function gridSearch(m: Maze, algo: GridAlgo, maxExpand = 10000): GridResu
   let frontier: F[] = [root];
   const expanded: number[] = [];
   let maxFrontier = 1;
-  const key = (f: F) => (algo === "ucs" ? f.g : algo === "greedy" ? h(f.s) : algo === "astar" ? f.g + h(f.s) : 0);
+  const key = (f: F) => (algo === "ucs" ? f.g : algo === "greedy" ? h(f.s) : algo === "astar" ? f.g + w * h(f.s) : 0);
   const pop = (): F => {
     if (algo === "bfs") return frontier.shift()!;
     if (algo === "dfs") return frontier.pop()!;
@@ -93,7 +109,9 @@ export function gridSearch(m: Maze, algo: GridAlgo, maxExpand = 10000): GridResu
     for (let i = 1; i < frontier.length; i++) {
       const a = key(frontier[i]);
       const b = key(frontier[bi]);
-      if (a < b || (a === b && frontier[i].order < frontier[bi].order)) bi = i;
+      // A* ties: prefer the deeper node (larger g, so smaller h) — it is closer to the goal; then insertion order
+      const deeper = algo === "astar" && w > 0 && frontier[i].g !== frontier[bi].g ? frontier[i].g > frontier[bi].g : frontier[i].order < frontier[bi].order;
+      if (a < b || (a === b && deeper)) bi = i;
     }
     return frontier.splice(bi, 1)[0];
   };
@@ -304,4 +322,342 @@ export function replay(trace: readonly TraceEvent[], k: number) {
     else if (e.op === "path") path = e.ids;
   }
   return { shown, values, pruned, frontier, current, path, expandedOrder };
+}
+
+// ---------------------------------------------------------------- maze generator
+
+/**
+ * A random maze carved by depth-first search (the "recursive backtracker"), then braided: each remaining inner wall
+ * between two rooms is knocked down with probability `braid`, which adds loops (so paths stop being unique).
+ * Rooms sit at even (row, col); odd sizes give a closed border. S top-left, G bottom-right. Seeded.
+ */
+export function makeMaze(rows: number, cols: number, seed = 1, braid = 0.15): string[] {
+  let a = seed >>> 0 || 0x9e3779b9;
+  const rnd = () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const g: string[][] = Array.from({ length: rows }, () => Array.from({ length: cols }, () => "#"));
+  const stack: [number, number][] = [[0, 0]];
+  g[0][0] = ".";
+  while (stack.length) {
+    const [r, c] = stack[stack.length - 1];
+    const opts = [[-2, 0], [0, 2], [2, 0], [0, -2]].filter(([dr, dc]) => {
+      const rr = r + dr;
+      const cc = c + dc;
+      return rr >= 0 && cc >= 0 && rr < rows && cc < cols && g[rr][cc] === "#";
+    });
+    if (!opts.length) {
+      stack.pop();
+      continue;
+    }
+    const [dr, dc] = opts[Math.floor(rnd() * opts.length)];
+    g[r + dr / 2][c + dc / 2] = ".";
+    g[r + dr][c + dc] = ".";
+    stack.push([r + dr, c + dc]);
+  }
+  for (let r = 0; r < rows; r++)
+    for (let c = 0; c < cols; c++) {
+      if (g[r][c] !== "#") continue;
+      const horiz = r % 2 === 0 && c % 2 === 1 && c + 1 < cols;
+      const vert = r % 2 === 1 && c % 2 === 0 && r + 1 < rows;
+      if ((horiz || vert) && rnd() < braid) g[r][c] = ".";
+    }
+  g[0][0] = "S";
+  const gr = rows - 1 - ((rows - 1) % 2);
+  const gc = cols - 1 - ((cols - 1) % 2);
+  g[gr][gc] = "G";
+  return g.map((row) => row.join(""));
+}
+
+// ---------------------------------------------------------------- game search with depth limits and ordering
+
+/** Lines still open for player p (no opponent mark on them). */
+export const openLines = (b: string, p: "x" | "o") => LINES.filter((l) => l.every((i) => b[i] !== (p === "x" ? "o" : "x"))).length;
+
+/**
+ * Score for X used by the depth-limited player: a win is worth (1 + empty squares)/10 (so faster wins score more,
+ * always ≥ 0.1), a draw 0, and an unfinished position at the depth limit (open X lines − open O lines)/100 (always
+ * |·| ≤ 0.08, smaller than any win). Returns null when the game is not over.
+ */
+export function terminalScore(b: string): number | null {
+  const w = winner(b);
+  if (!w) return null;
+  if (w === "draw") return 0;
+  const e = moves(b).length;
+  return (w === "x" ? 1 : -1) * (1 + e) / 10;
+}
+export const evalBoard = (b: string) => (openLines(b, "x") - openLines(b, "o")) / 100;
+
+/** Centre, then corners, then edges: good moves first so alpha-beta cuts sooner. */
+export const ORDER = [4, 0, 2, 6, 8, 1, 3, 5, 7];
+
+export type GameSearchOptions = { depth?: number; alphaBeta?: boolean; ordering?: boolean };
+export type GameSearchResult = { value: number; move: number; nodes: number };
+
+/** Depth-limited minimax for the side to move (X maximises). Counts every position visited, root included. */
+export function searchMove(b: string, { depth = 9, alphaBeta = true, ordering = false }: GameSearchOptions = {}): GameSearchResult {
+  let nodes = 0;
+  const visit = (board: string, d: number, alpha: number, beta: number): number => {
+    nodes++;
+    const t = terminalScore(board);
+    if (t !== null) return t;
+    if (d === 0) return evalBoard(board);
+    const max = toMove(board) === "x";
+    let best = max ? -Infinity : Infinity;
+    const ms = ordering ? ORDER.filter((i) => board[i] === ".") : moves(board);
+    for (const m of ms) {
+      const v = visit(play(board, m), d - 1, alpha, beta);
+      best = max ? Math.max(best, v) : Math.min(best, v);
+      if (alphaBeta) {
+        if (max) alpha = Math.max(alpha, best);
+        else beta = Math.min(beta, best);
+        if (alpha >= beta) break;
+      }
+    }
+    return best;
+  };
+  nodes++;
+  const max = toMove(b) === "x";
+  const ms = ordering ? ORDER.filter((i) => b[i] === ".") : moves(b);
+  let best = max ? -Infinity : Infinity;
+  let move = ms[0] ?? -1;
+  let alpha = -Infinity;
+  let beta = Infinity;
+  for (const m of ms) {
+    // the root keeps exact child values only when not pruning; with alpha-beta the bound is enough to pick a best move
+    const v = visit(play(b, m), depth - 1, alphaBeta ? alpha : -Infinity, alphaBeta ? beta : Infinity);
+    if (max ? v > best : v < best) {
+      best = v;
+      move = m;
+    }
+    if (alphaBeta) {
+      if (max) alpha = Math.max(alpha, best);
+      else beta = Math.min(beta, best);
+    }
+  }
+  return { value: best, move, nodes };
+}
+
+const SOLVED = new Map<string, number>();
+/** Exact game value for X under perfect play: +1 X wins, 0 draw, −1 O wins (memoised over all 5,478 positions). */
+export function solve(b: string): number {
+  const hit = SOLVED.get(b);
+  if (hit !== undefined) return hit;
+  const w = winner(b);
+  let v: number;
+  if (w) v = w === "x" ? 1 : w === "o" ? -1 : 0;
+  else {
+    const vs = moves(b).map((m) => solve(play(b, m)));
+    v = toMove(b) === "x" ? Math.max(...vs) : Math.min(...vs);
+  }
+  SOLVED.set(b, v);
+  return v;
+}
+
+/** For each square: the exact value (for X) after the side to move plays there, or null if taken. */
+export const moveValues = (b: string): (number | null)[] => [...b].map((c, i) => (c === "." && !winner(b) ? solve(play(b, i)) : null));
+
+/** Size of the full game tree from b: positions visited by plain minimax, and complete games (leaves). */
+export function gameTree(b = "........."): { nodes: number; games: number } {
+  let nodes = 0;
+  let games = 0;
+  const rec = (x: string) => {
+    nodes++;
+    if (winner(x)) {
+      games++;
+      return;
+    }
+    for (const m of moves(x)) rec(play(x, m));
+  };
+  rec(b);
+  return { nodes, games };
+}
+
+/** Number of distinct legal positions reachable from the empty board (terminal ones included). */
+export function countPositions(): number {
+  const seen = new Set<string>();
+  const rec = (x: string) => {
+    if (seen.has(x)) return;
+    seen.add(x);
+    if (!winner(x)) for (const m of moves(x)) rec(play(x, m));
+  };
+  rec(".........");
+  return seen.size;
+}
+
+// ---------------------------------------------------------------- Monte Carlo tree search
+
+/**
+ * "uct": Kocsis & Szepesvári's UCT — select by Q + c·√(ln N_parent / N), expand one untried move, finish the game
+ * with random moves (a rollout), back the result up. "puct": AlphaZero-style — select by Q + c·P·√N_parent / (1 + N)
+ * with move priors P, expand all children at once, and score the leaf with a value guess instead of a rollout. Here a
+ * small hand-made heuristic stands in for AlphaZero's trained network (see `prior` and `valueGuess`).
+ */
+export type MctsMode = "uct" | "puct";
+export type MctsOptions = { c?: number; mode?: MctsMode; seed?: number };
+
+export type MctsTree = {
+  mode: MctsMode;
+  c: number;
+  board: string[];
+  move: number[];
+  parent: number[];
+  kids: number[][];
+  untried: number[][];
+  depth: number[];
+  /** visits */
+  N: number[];
+  /** total reward for the player who made the move INTO this node (win 1, draw ½, loss 0) */
+  W: number[];
+  /** prior probability of the move into this node (puct) */
+  P: number[];
+  iterations: number;
+  /** the latest iteration, for drawing: selected node ids (root first), rollout squares in play order, result for the root player */
+  last: { path: number[]; rollout: number[]; result: number } | null;
+  rnd: () => number;
+};
+
+function seeded(seed: number) {
+  let a = seed >>> 0 || 0x9e3779b9;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Hand-made move priors (a stand-in policy network): win now ≫ block ≫ centre > corner > edge. Sums to 1. */
+export function prior(b: string): number[] {
+  const me = toMove(b);
+  const them = me === "x" ? "o" : "x";
+  const ms = moves(b);
+  const score = ms.map((m) => {
+    if (winner(b.slice(0, m) + me + b.slice(m + 1)) === me) return 12;
+    if (winner(b.slice(0, m) + them + b.slice(m + 1)) === them) return 6;
+    return m === 4 ? 2 : m % 2 === 0 ? 1.5 : 1;
+  });
+  const s = score.reduce((x, y) => x + y, 0);
+  const out = new Array(9).fill(0);
+  ms.forEach((m, i) => (out[m] = score[i] / s));
+  return out;
+}
+
+/** Hand-made value guess (a stand-in value network) for the player who just moved into b: in [0, 1]. */
+export function valueGuess(b: string): number {
+  const w = winner(b);
+  const mover = toMove(b) === "x" ? "o" : "x";
+  if (w) return w === "draw" ? 0.5 : w === mover ? 1 : 0;
+  const next = toMove(b);
+  // the side to move can win at once → bad for the mover
+  for (const m of moves(b)) if (winner(b.slice(0, m) + next + b.slice(m + 1)) === next) return 0.1;
+  return Math.max(0.15, Math.min(0.85, 0.5 + 0.06 * (openLines(b, mover) - openLines(b, next))));
+}
+
+export function mctsCreate(b: string, { c = 1.4, mode = "uct", seed = 1 }: MctsOptions = {}): MctsTree {
+  return {
+    mode, c, board: [b], move: [-1], parent: [-1], kids: [[]], untried: [winner(b) ? [] : moves(b)], depth: [0],
+    N: [0], W: [0], P: [1], iterations: 0, last: null, rnd: seeded(seed),
+  };
+}
+
+function addNode(t: MctsTree, p: number, m: number, P: number) {
+  const id = t.board.length;
+  const b = play(t.board[p], m);
+  t.board.push(b);
+  t.move.push(m);
+  t.parent.push(p);
+  t.kids.push([]);
+  t.untried.push(winner(b) ? [] : t.mode === "uct" ? moves(b) : []);
+  t.depth.push(t.depth[p] + 1);
+  t.N.push(0);
+  t.W.push(0);
+  t.P.push(P);
+  t.kids[p].push(id);
+  return id;
+}
+
+const expandedFully = (t: MctsTree, n: number) => (t.mode === "uct" ? t.untried[n].length === 0 : t.kids[n].length > 0 || !!winner(t.board[n]));
+
+/** The child that selection would pick at node n. */
+export function selectChild(t: MctsTree, n: number): number {
+  let best = -1;
+  let bestS = -Infinity;
+  for (const k of t.kids[n]) {
+    const q = t.N[k] ? t.W[k] / t.N[k] : 0.5;
+    const u = t.mode === "uct" ? (t.N[k] ? t.c * Math.sqrt(Math.log(Math.max(1, t.N[n])) / t.N[k]) : Infinity) : t.c * t.P[k] * Math.sqrt(t.N[n]) / (1 + t.N[k]);
+    const s = q + u;
+    if (s > bestS) {
+      bestS = s;
+      best = k;
+    }
+  }
+  return best;
+}
+
+/** Run k iterations of select → expand → simulate (or evaluate) → back up. */
+export function mctsRun(t: MctsTree, k: number): MctsTree {
+  for (let it = 0; it < k; it++) {
+    let n = 0;
+    const path = [0];
+    while (expandedFully(t, n) && t.kids[n].length) {
+      n = selectChild(t, n);
+      path.push(n);
+    }
+    let reward: number; // for the player who moved into n
+    const rollout: number[] = [];
+    if (t.mode === "uct") {
+      if (t.untried[n].length) {
+        const i = Math.floor(t.rnd() * t.untried[n].length);
+        const m = t.untried[n].splice(i, 1)[0];
+        n = addNode(t, n, m, 0);
+        path.push(n);
+      }
+      let b = t.board[n];
+      while (!winner(b)) {
+        const ms = moves(b);
+        const m = ms[Math.floor(t.rnd() * ms.length)];
+        b = play(b, m);
+        rollout.push(m);
+      }
+      const w = winner(b)!;
+      const mover = toMove(t.board[n]) === "x" ? "o" : "x";
+      reward = w === "draw" ? 0.5 : w === mover ? 1 : 0;
+    } else {
+      const b = t.board[n];
+      if (!winner(b) && !t.kids[n].length) {
+        const pr = prior(b);
+        for (const m of moves(b)) addNode(t, n, m, pr[m]);
+      }
+      reward = valueGuess(b);
+    }
+    // back up: alternate perspective each level
+    let r = reward;
+    for (let i = path.length - 1; i >= 0; i--) {
+      t.N[path[i]]++;
+      t.W[path[i]] += r;
+      r = 1 - r;
+    }
+    t.iterations++;
+    // the mover into a node at odd depth is the root player
+    t.last = { path, rollout, result: path.length % 2 === 0 ? reward : 1 - reward };
+  }
+  return t;
+}
+
+/** Root children: move, visits, mean value for the root player, prior. */
+export function mctsRootStats(t: MctsTree): { move: number; N: number; Q: number; P: number }[] {
+  return t.kids[0].map((k) => ({ move: t.move[k], N: t.N[k], Q: t.N[k] ? t.W[k] / t.N[k] : NaN, P: t.P[k] }));
+}
+
+/** The move MCTS plays: the most visited root child (ties → higher Q). */
+export function mctsBest(t: MctsTree): number {
+  const s = mctsRootStats(t);
+  if (!s.length) return -1;
+  return s.reduce((a, b) => (b.N > a.N || (b.N === a.N && (b.Q || 0) > (a.Q || 0)) ? b : a)).move;
 }

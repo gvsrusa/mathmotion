@@ -1,0 +1,110 @@
+---
+id: game-search
+title: "Game Search: Minimax & Alpha-Beta"
+level: L10
+topic: classical-ai
+summary: "In a game, the maze fights back. Minimax plans for the opponent's best reply at every turn, and alpha-beta pruning skips every line of play that can't change the decision. That gives the same answer with a tiny fraction of the work."
+prerequisites: [game-theory, uninformed-search]
+next: [model-based-mcts, multi-agent-rl, decision-theory]
+tags: [puzzles]
+depth: [intuition, student, rigorous]
+sources:
+  - "Claude E. Shannon, Programming a Computer for Playing Chess, Philosophical Magazine 41(314), 256–275 (1950)"
+  - "Donald E. Knuth, Ronald W. Moore, An Analysis of Alpha-Beta Pruning, Artificial Intelligence 6(4), 293–326 (1975) (https://doi.org/10.1016/0004-3702(75)90019-3)"
+  - "Ernst Zermelo, Über eine Anwendung der Mengenlehre auf die Theorie des Schachspiels (1913)"
+  - "Jonathan Schaeffer et al., Checkers Is Solved, Science 317(5844), 1518–1522 (2007) (https://doi.org/10.1126/science.1144079)"
+  - "Murray Campbell, A. Joseph Hoane Jr., Feng-hsiung Hsu, Deep Blue, Artificial Intelligence 134, 57–83 (2002)"
+  - "Wikipedia: Alpha–beta pruning (https://en.wikipedia.org/wiki/Alpha%E2%80%93beta_pruning)"
+realWorld: "Chess engines such as Stockfish still run alpha-beta search, looking tens of moves ahead and pruning almost everything. The same look-ahead idea is used in checkers (which was solved this way in 2007), in game AI and in planning against an adversary in security."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Let's play noughts and crosses. You go first. Bet you can't beat me!" />
+
+<TicTacToeDuel depthSlider={false} stats={false} title="Can you beat Dot?" />
+
+Dot can't be beaten, because before every move it imagines *every* way the game could go, and assumes you'll always play your best.
+
+</Hook>
+
+<Play>
+
+Play again with the **🔮 crystal ball** on. Every empty square shows how the game ends if both of you play perfectly from there: **win**, **draw** or **lose** for you. Watch the counter: how many positions did Dot examine for each move?
+
+<TicTacToeDuel crystal title="Play with the crystal ball" />
+
+<Dot pose="point" say="See the three bars? Same answer, but alpha-beta checks far fewer positions. Good moves tried first help even more." />
+
+</Play>
+
+<See>
+
+**Analogy.** It's like planning a move against a clever friend: "if I go here, she'll go *there* (her best reply), then I'll go…". You pick the move whose *worst case* is best for you. **Where it breaks:** real players don't think through every reply. They only look at a few promising moves. Minimax looks at all of them, which is only possible for small games.
+
+**The rule.** At the bottom of the tree a finished game scores +1 (X wins), 0 (draw) or −1 (O wins). Going up, X's turns (▲) take the **largest** child value and O's turns (▼) take the **smallest**. Step through it, then switch to alpha-beta:
+
+<SearchTree board="midgame" compare title="Minimax: values bubble up from the end of the game" />
+
+**Alpha-beta** keeps two numbers as it goes: <M t="\alpha" />, the best X is already sure of, and <M t="\beta" />, the best O is already sure of. As soon as a branch can't beat what a player already has, it is cut ✂ and its other moves are skipped.
+
+Now **break it**. Real games are too big to search to the end, so programs stop at a **depth limit** and *guess*. Set Dot's look-ahead to 1 or 2 moves and beat it:
+
+<TicTacToeDuel depth={1} crystal={false} title="Break it: a short-sighted Dot" />
+
+<Depth level="student">
+
+**Minimax value:**
+
+<M display t="\text{MM}(s) = \begin{cases} U(s) & s \text{ terminal} \\ \max_{a} \text{MM}(\text{result}(s,a)) & \text{X to move} \\ \min_{a} \text{MM}(\text{result}(s,a)) & \text{O to move} \end{cases}" />
+
+**Alpha-beta** passes a window <M t="(\alpha, \beta)" /> down the tree. At a max node, update <M t="\alpha \leftarrow \max(\alpha, v)" />. At a min node, update <M t="\beta \leftarrow \min(\beta, v)" />. Stop as soon as <M t="\alpha \ge \beta" />. The root value is unchanged.
+
+**Depth-limited search** replaces <M t="U" /> at the depth limit with an **evaluation function**. Dot's is (open lines for X − open lines for O) ÷ 100. Wins score (1 + empty squares) ÷ 10, so a quicker win is preferred and no guess can outrank a real win.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Existence of a value.** For finite two-player zero-sum games of perfect information, backward induction gives each position a well-defined value (Zermelo 1913). Minimax computes it, and the minimax strategies form a subgame-perfect equilibrium. Tic-tac-toe has 5,478 legal positions and a game tree of 549,946 nodes (255,168 complete games). Its value is 0, a draw: every counter in this lesson is computed live and checked in the unit tests.
+
+**Correctness of alpha-beta.** By induction on depth, the value returned by alpha-beta with window <M t="(\alpha,\beta)" /> is <M t="v" /> exactly when <M t="\alpha < v < \beta" />. Otherwise it is a bound on the correct side (fail-soft or fail-hard). So the root, searched with <M t="(-\infty, +\infty)" />, gets the exact minimax value.
+
+**How much does pruning save? (Knuth & Moore 1975)** With uniform branching <M t="b" /> and depth <M t="d" />, perfect move ordering visits <M t="b^{\lceil d/2\rceil} + b^{\lfloor d/2\rfloor} - 1" /> leaves, roughly the square root of <M t="b^{d}" />. So the same time searches **twice as deep**. With random ordering the effective branching factor is about <M t="b^{3/4}" /> for moderate <M t="b" /> (Pearl 1982 gives the exact asymptotics). Here: full tic-tac-toe takes 549,946 positions with minimax, 20,866 with alpha-beta in board order, and 7,865 with centre-corners-edges ordering.
+
+**Engines in practice.** Iterative deepening provides move ordering for the next iteration. Transposition tables merge positions reached in different orders. Killer and history heuristics, null-move pruning and late-move reductions make the search very selective. Quiescence search extends noisy positions (captures) so that the evaluation isn't taken in the middle of an exchange. That is the fix for the **horizon effect** you saw at depth 1–2. Checkers was solved (a draw) by retrograde analysis plus proof-number search (Schaeffer et al. 2007).
+
+**Modern practice.** Stockfish combines alpha-beta with an efficiently updatable neural network evaluation (NNUE). AlphaZero and Leela replace alpha-beta with Monte Carlo tree search guided by a policy/value network. Which approach is stronger depends on the domain and hardware, and that is still debated. For games with chance or hidden information, minimax generalises to expectiminimax and to counterfactual regret minimisation (poker).
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Minimax** scores a position by assuming both players play their best from here on. **Alpha-beta** gets the same answer with less work:
+
+<LinkedFormula
+  tex="\begin{aligned} \text{MM}(s) &= \max_{a}\, \text{MM}(s') \quad \text{when } [[max: \text{X}]] \text{ moves} \\ \text{MM}(s) &= \min_{a}\, \text{MM}(s') \quad \text{when } [[min: \text{O}]] \text{ moves} \\ \text{prune when } \alpha &\ge \beta, \quad [[depth: \text{depth}]] \le D \end{aligned}"
+  links={{ max: { c: 5, label: "X — the maximiser (you)" }, min: { c: 1, label: "O — the minimiser (Dot)" }, depth: { c: 3, label: "D — how far Dot looks ahead" } }}
+/>
+
+<TicTacToeDuel title="Hover a symbol to see its part" />
+
+At the depth limit <M t="D" />, an **evaluation function** replaces the true value. That guess is where game programs get their strength, and where they make their mistakes.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Both players play tic-tac-toe perfectly. How does the game end?" choices={["X always wins", "O always wins", "Always a draw", "It depends on luck"]} answer={2} hint="Turn on the crystal ball on an empty board. What does every square say?" explain="Every first move leads to a draw with perfect play: the game's minimax value is 0." />
+
+<TicTacToeDuel depth={1} stats={false} task={{ on: "wins", prompt: "Dot only looks **1 move** ahead. **Beat it** at least once.", atLeast: 1 }} title="Beat the short-sighted Dot" />
+
+<Exercise kind="number" prompt="X moves at the root and can choose one of three moves. After each, O chooses a leaf. The leaf values for X are (7, 2, 9) after the first move, (5, 8, 6) after the second and (1, 10, 4) after the third. What is the minimax value of the root?" answer={5} tolerance={0} hint="O picks the smallest in each group, then X picks the largest of those." explain="O's replies give $\min = 2, 5, 1$, and X takes $\max(2, 5, 1) = 5$, so X plays the second move." />
+
+<Exercise kind="number" prompt="Run alpha-beta on the same tree, left to right. How many of the 9 leaves are never evaluated?" answer={2} tolerance={0} hint="After the second group, X is sure of 5. In the third group the first leaf is 1." explain="Once O can reach 1 in the third group, that move is worth at most 1 < 5 to X, so the leaves 10 and 4 are skipped: 2 leaves pruned." />
+
+<Exercise kind="number" prompt="A game has branching factor $b = 10$. Plain minimax to depth 6 visits about $10^6$ leaves. With **perfect** move ordering, alpha-beta visits about $b^{d/2}$. About how many is that?" answer={1000} tolerance={0} hint="$10^{6/2}$." explain="$10^3 = 1000$ (exactly $10^3 + 10^3 - 1 = 1999$ by Knuth and Moore's formula). In the same time, alpha-beta can search about twice as deep." />
+
+</Try>

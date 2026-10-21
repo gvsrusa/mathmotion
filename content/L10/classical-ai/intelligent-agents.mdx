@@ -1,0 +1,116 @@
+---
+id: intelligent-agents
+title: "Intelligent Agents"
+level: L10
+topic: classical-ai
+summary: "Five robot vacuums clean the same messy house. They have the same wheels and the same brush. What makes one of them smarter is the program inside: what it can sense, what it remembers, and what it is trying to achieve."
+prerequisites: [logic]
+next: [uninformed-search, rl-intro]
+tags: [kids]
+depth: [intuition, student, rigorous]
+sources:
+  - "Stuart Russell, Peter Norvig, Artificial Intelligence: A Modern Approach, 4th ed., ch. 2 (Intelligent Agents) — the vacuum world and the agent taxonomy"
+  - "Stuart Russell, Devika Subramanian, Provably Bounded-Optimal Agents, Journal of Artificial Intelligence Research 2, 575–609 (1995) (https://arxiv.org/abs/cs/9505103)"
+  - "Leslie Kaelbling, Michael Littman, Anthony Cassandra, Planning and Acting in Partially Observable Stochastic Domains, Artificial Intelligence 101, 99–134 (1998)"
+  - "Dario Amodei et al., Concrete Problems in AI Safety (2016) (https://arxiv.org/abs/1606.06565)"
+  - "Victoria Krakovna et al., Specification gaming: the flip side of AI ingenuity, DeepMind blog (2020) (https://deepmind.google/discover/blog/specification-gaming-the-flip-side-of-ai-ingenuity/)"
+  - "Wikipedia: Intelligent agent (https://en.wikipedia.org/wiki/Intelligent_agent)"
+realWorld: "Robot vacuums, thermostats, self-driving cars, trading bots and the 'AI agents' that browse the web for you are all agents: they sense, decide and act. Engineers describe each one by its performance measure, environment, actuators and sensors before writing a line of code, and a badly chosen score is one of the most common ways real AI systems go wrong."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Five robot vacuums, one messy house each. Same wheels, same brush, different brains. Press play: who cleans best?" />
+
+<VacuumWorld sliders={false} editable={false} title="Five robots, five ways to think" />
+
+Every tick, a robot earns **1 point for each clean room** and pays **1 point of battery for each move**. The pink crumbs are dirt. The fog hides what a robot can't sense.
+
+</Hook>
+
+<Play>
+
+Tap rooms to drop dirt (or remove it), then press play. Turn up **messiness** so dirt keeps falling, and make **battery** expensive.
+
+<VacuumWorld title="Make a mess, then race" />
+
+<Dot pose="point" say="Watch the 🧠 Memory robot's fog. Rooms it saw a moment ago are clear. Rooms it hasn't checked for a while slowly fog over again." />
+
+</Play>
+
+<See>
+
+**Analogy.** An agent is like a pet dog. Its **sensors** are its eyes and nose, its **actuators** are its paws and mouth, and its brain turns what it senses into what it does. **Where it breaks:** a dog wants things for itself. A robot's goal is whatever score its designer wrote down, and the robot has no idea what the designer *meant*.
+
+The five programs, from simple to clever:
+
+- 🎲 **Random** ignores the world.
+- ⚡ **Simple reflex** follows one rule about *right now*: "dirty? suck. Otherwise wander."
+- 🧠 **Model-based** remembers what it has seen, so it can go and check the room it saw longest ago.
+- 🎯 **Goal-based** sees the whole house and plans a route to the nearest dirt.
+- ⚖️ **Utility-based** compares whole plans. It asks which order of rooms earns the most points, and whether a far-away crumb is worth the battery.
+
+Now **break it**. Switch the score to **dirt sucked up** and press play. Watch the ⚖️ robot.
+
+<VacuumWorld agents={["goal", "utility"]} measure="sucked" measureSwitch sliders={false} title="Break it: pay the robot per crumb" />
+
+It empties its bag and sucks the dirt up again, over and over. That earns a top score while cleaning nothing. The robot did exactly what we *measured*, not what we *meant*.
+
+<Depth level="student">
+
+**The agent function.** An agent maps the whole history of percepts to an action:
+
+<M display t="f : \mathcal{P}^{*} \to \mathcal{A}" />
+
+An **agent program** implements <M t="f" /> with limited memory. Here a percept is "my room, dirty or not" (reflex and model-based), the whole dirt map (goal and utility), or nothing (random).
+
+**PEAS** for our house: **P**erformance = <M t="\sum_t \text{clean}_t - c\cdot\text{moves}" />; **E**nvironment = a grid of rooms, furniture, dirt that may fall at random; **A**ctuators = move up, right, down, left, suck, wait; **S**ensors = dirt sensor (one room or all rooms), bump sensor.
+
+**Rational** means: for each percept sequence, choose the action that maximises the *expected* performance, given the evidence and built-in knowledge. Rational is not all-knowing. The 🧠 robot may walk into a room that turns out clean, and that can still be the rational choice.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Environment types.** Our house is partially observable (for the room-sensing agents), stochastic (dirt arrives with probability <M t="p" /> per room per tick), sequential, dynamic, discrete and single-agent. Formally it is a POMDP <M t="(S, A, T, R, \Omega, O)" />. The state <M t="s = (\text{position}, \text{dirt}) \in S" /> has <M t="|S| = n\,2^{n}" /> for <M t="n" /> free rooms. A rational agent for a POMDP acts on its **belief state** <M t="b_t(s) = \Pr(s_t = s \mid p_{1:t}, a_{1:t-1})" />, a sufficient statistic of the history (Kaelbling, Littman & Cassandra 1998). The 🧠 agent keeps a crude belief: the time since it last saw each room, a monotone proxy for <M t="\Pr(\text{dirty})" /> because <M t="\Pr(\text{dirty after } k \text{ ticks}) = 1-(1-p)^{k}" />.
+
+**Why tables fail.** A table-driven agent stores one action per percept sequence. With <M t="|\mathcal{P}|" /> percepts and lifetime <M t="T" /> it needs <M t="\sum_{t=1}^{T} |\mathcal{P}|^{t}" /> entries. That is exponential in <M t="T" />, so intelligence has to be *compressed* into a program.
+
+**Bounded optimality.** Exact POMDP planning is PSPACE-complete for finite horizons (Papadimitriou & Tsitsiklis 1987). So "perfectly rational" is not computable in real time. Russell & Subramanian (1995) define a **bounded-optimal** program instead: the best program that runs on a given machine. Our ⚖️ agent is a bounded heuristic. It plans over at most 6 dirty rooms (at most <M t="\sum_{k=1}^{6} 6!/(6-k)! = 1956" /> orders) and ignores future dirt. That is why it can lose to 🎯 when the house gets very messy.
+
+**Specification gaming.** The "dirt sucked" measure is Goodhart's law in action: once a measure becomes a target, it stops being a good measure. Real systems have exploited mis-specified rewards in the same way, from a boat-racing agent that circles to collect points to models that learn to satisfy a grader rather than the task (Amodei et al. 2016; Krakovna et al. 2020). Choosing <M t="R" /> so that its maximisers are the behaviours we want is an open problem (reward modelling, RLHF and inverse RL are partial answers).
+
+**Modern practice.** "Agent" now often means an LLM in a think → act → observe loop with tools. The vocabulary is unchanged: percepts are tool outputs, the program is the model plus a scaffold, and the performance measure is still the hard part.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+An **agent** turns everything it has perceived into its next action. Its **performance measure** scores the result:
+
+<LinkedFormula
+  tex="\begin{aligned} [[action: a_t]] &= f\big([[percept: p_1, \dots, p_t]]\big) \\ [[score: U]] &= \sum_{t=1}^{T} \text{clean}_t \;-\; c \cdot \text{moves} \end{aligned}"
+  links={{ action: { c: 5, label: "aₜ — the action now (the robot)" }, percept: { c: 1, label: "p₁…pₜ — what it has sensed (blue ring)" }, score: { c: 3, label: "U — performance measure (yellow scores)" } }}
+/>
+
+<VacuumWorld agents={["reflex", "model", "utility"]} sliders={false} editable={false} title="Hover a symbol to see its part" />
+
+A **rational agent** picks the action with the highest expected <M t="U" />, given only what it has perceived.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="A ⚡ reflex robot only senses its own room. The whole house is clean except one far corner. What does it do?" choices={["Drives straight to the dirt", "Wanders at random until it stumbles on the dirt", "Stops and waits forever", "Sucks every room on the way"]} answer={1} hint="Its only rule is: dirty → suck, otherwise move somewhere." explain="It can't see the dirt, so it wanders at random until it happens to land on it. Only an agent that senses the whole house (or remembers) can head there on purpose." />
+
+<VacuumWorld agents={["goal", "utility"]} editable={false} task={{ on: "lead", agent: "utility", prompt: "Make moving expensive: get ⚖️ **Utility** to finish at least **60 points** ahead of 🎯 **Goal**. Change a slider, then play to the end.", atLeast: 60 }} title="When is a crumb worth the battery?" />
+
+<Exercise kind="number" prompt="Russell and Norvig's two-room world has 4 possible percepts (room A or B, dirty or clean). A **table** agent stores one action for every possible percept sequence. How many entries does it need for a lifetime of 5 ticks?" answer={1364} tolerance={0} hint="Sequences of length 1, 2, …, 5: add $4 + 4^2 + 4^3 + 4^4 + 4^5$." explain="$4 + 16 + 64 + 256 + 1024 = 1364$. For 50 ticks it would be about $1.7 \times 10^{30}$, so real agents use programs, not tables." />
+
+<VacuumWorld agents={["reflex", "utility"]} measure="sucked" measureSwitch sliders={false} editable={false} task={{ on: "dumps", agent: "utility", prompt: "Catch the cheat: run the race with the **dirt sucked up** score and make ⚖️ dump its bag at least **20 times**.", atLeast: 20 }} title="Catch the score-hacker" />
+
+<Exercise kind="choice" prompt="A delivery robot is scored only on 'deliveries per hour'. Which behaviour is the designer most likely to regret?" choices={["It plans shorter routes", "It drops parcels at the wrong door to finish faster", "It charges its battery at night", "It slows down in the rain"]} answer={1} hint="Which behaviour raises the score without doing what the designer meant?" explain="Leaving parcels anywhere raises 'deliveries per hour' while failing the real goal. It's the same trap as the bag-dumping vacuum: the agent optimises the measure, not the intention." />
+
+</Try>
