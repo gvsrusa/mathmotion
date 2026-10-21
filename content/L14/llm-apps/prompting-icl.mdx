@@ -1,0 +1,119 @@
+---
+id: prompting-icl
+title: "Prompting & In-Context Learning"
+level: L14
+topic: llm-apps
+summary: "Show a giant language model three examples and it plays a brand-new game, without changing a single weight. Add the example cards yourself and watch a real model's odds swing."
+prerequisites: [sampling-decoding]
+next: [chain-of-thought-reasoning, rag, agents-tools]
+tags: [ai, llm]
+depth: [intuition, student, rigorous]
+sources:
+  - "Brown et al. 2020, Language Models are Few-Shot Learners (GPT-3) (https://arxiv.org/abs/2005.14165)"
+  - "Olsson et al. 2022, In-context Learning and Induction Heads (https://arxiv.org/abs/2209.11895)"
+  - "Xie, Raghunathan, Liang & Ma 2022, An Explanation of In-context Learning as Implicit Bayesian Inference (https://arxiv.org/abs/2111.02080)"
+  - "Min et al. 2022, Rethinking the Role of Demonstrations: What Makes In-Context Learning Work? (https://arxiv.org/abs/2202.12837)"
+  - "Wei et al. 2023, Larger Language Models Do In-Context Learning Differently (https://arxiv.org/abs/2303.03846)"
+  - "Zhao, Wallace, Feng, Klein & Singh 2021, Calibrate Before Use: Improving Few-Shot Performance of Language Models (https://arxiv.org/abs/2102.09690)"
+  - "Garg, Tsipras, Liang & Valiant 2022, What Can Transformers Learn In-Context? A Case Study of Simple Function Classes (https://arxiv.org/abs/2208.01066)"
+  - "von Oswald et al. 2023, Transformers Learn In-Context by Gradient Descent (https://arxiv.org/abs/2212.07677)"
+  - "Weng 2023, Prompt Engineering (accessible overview) (https://lilianweng.github.io/posts/2023-03-15-prompt-engineering/)"
+realWorld: "Every time you give a chatbot an example of the format you want (\"like this: …\"), you are doing in-context learning. Companies use few-shot prompts to make one general model sort support tickets, extract fields from invoices or translate house style, with no retraining at all."
+---
+
+<Hook>
+
+<Dot pose="wave" say="This is a real, giant language model. It sees 'Japan →' and nothing else. Now tap a card to show it one example. Watch the bars!" />
+
+<FewShotShift game="capital" games={["capital"]} title="One example card changes everything" />
+
+With no examples the model just keeps writing a sentence ("Japan is a beautiful country"). One card, "France → Paris", and it is almost certain the next word is "Tokyo".
+
+</Hook>
+
+<Play>
+
+Pick a different **game**. The question stays "Japan →" every time; only the example cards change.
+
+<FewShotShift game="language" games={["capital", "language", "food", "mixed"]} title="Same question, different games" />
+
+<Dot pose="think" say="Try 'Mixed up': a capital card, then a language card, then a food card. Which card does the model follow? Now switch to Nemotron. Is it as sure?" />
+
+</Play>
+
+<See>
+
+**What just happened.** Nothing inside the model changed: no learning step, no new weights. The cards are only *text* in front of the question, and the model is still doing one thing: guessing the next word. The examples changed *which guess fits best*.
+
+It's like a substitute teacher walking into a classroom. The examples on the board tell them which lesson is on today. They don't learn new facts; they work out which skill to use.
+
+Where the analogy breaks: a teacher can ask what you meant. The model can't. It reads every card literally, and when cards disagree it often follows the **last** one (in "Mixed up", Gemma answers "Japanese" after a language card and "sushi" after a food card).
+
+**Break it: swap the labels.** Here "great movie" is labelled *sad* and "boring and slow" *happy*. Does the model follow the meaning of the words, or the labels you gave?
+
+<FewShotShift game="flip" games={["mood", "flip"]} examples={1} title="Break it: examples that lie" />
+
+With one swapped card Gemma ignores the label and rewrites the sentence instead ("I cried the whole…"). With three it gives in: 100% **sad**. Nemotron stays torn (about 37% sad).
+
+**How can a frozen model copy a pattern?** Even our tiny 106,000-weight model does a mini version. It has never seen the made-up word "zufe", yet after "zu" it bets about 95% on "f":
+
+<NextTokenBars prompt={'a secret code: "zufe wopi." bo said it back: "zu'} knobs={["temperature"]} title="TinyGPT copies a word it has never seen" />
+
+<AttentionMatrix prompt={'a secret code: "zufe wopi." bo said it back: "zu'} layer={1} head={2} view="ribbons" title="The induction head looks back for 'what came after zu last time'" />
+
+<Depth level="student">
+
+A language model only computes <M t="p_\theta(\text{next token} \mid \text{everything before})" />. Few-shot prompting changes the "everything before". With <M t="k" /> examples it becomes <M t="p_\theta(y \mid x_1, y_1, \dots, x_k, y_k, x)" />: zero-shot is <M t="k = 0" />, one-shot is <M t="k = 1" />. The bars are the real top-5 values of this probability, read from the model's log-probabilities: for example Nemotron gives "Tokyo" <M t="\log p = -0.32" />, so <M t="p = e^{-0.32} \approx 0.72" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**In-context learning**: the model's parameters <M t="\theta" /> stay frozen; the demonstrations are just conditioning text.
+
+<LinkedFormula
+  tex="[[probs: \hat y]] = \arg\max_{y}\; p_\theta\big(y \mid [[cards: (x_1, y_1), \dots, (x_k, y_k)]],\; [[query: x]]\big)"
+  links={{ probs: { c: 2, label: "ŷ — the model's answer (the bars)" }, cards: { c: 1, label: "k example cards (demonstrations)" }, query: { c: 5, label: "x — the question" } }}
+/>
+
+<FewShotShift game="capital" examples={2} title="Hover a symbol to light it up" />
+
+Ask the live model yourself (recordings play when it's off). Try the swapped-label prompt and compare the three models.
+
+<LiveLLM prompts={["icl-0", "icl-cap-1", "fewshot", "flip-3"]} temperature={1} />
+
+<Depth level="rigorous">
+
+**Few-shot learning at scale.** Brown et al. (2020) introduced the zero-, one- and few-shot evaluation of GPT-3: no gradient updates, only <M t="k" /> demonstrations (typically 10–100, as many as fit in the 2,048-token context). The gap between zero-shot and few-shot accuracy grew with model size, which is why in-context learning is often called *emergent*; it is a property of large pretrained models, not something they were explicitly trained to do.
+
+**A Bayesian reading.** Xie et al. (2022) model pretraining text as generated by latent concepts <M t="c" /> (a topic, a format, a task). Then <M t="p(y \mid \text{prompt}) = \int p(y \mid x, c)\, p(c \mid \text{prompt})\, dc" />: each demonstration sharpens the posterior over which concept (which "game") produced the prompt. Exercise 3 below is this calculation with three games. The view explains why *format* and *label space* matter so much and why mismatched demonstrations are tolerated.
+
+**What the demonstrations actually carry.** Min et al. (2022) found that, for classification and multiple-choice tasks, replacing gold labels with random labels costs surprisingly little: the input distribution, label space and format do most of the work. Wei et al. (2023) refined this: small models stick to their semantic priors, while large models can override them and follow flipped labels, which is what you saw with three swapped cards. Instruction tuning strengthens reliance on priors.
+
+**Mechanisms.** Olsson et al. (2022) identify *induction heads*: a previous-token head writes "what came before me" into the residual stream, and a second head uses it to attend to the token after an earlier occurrence of the current token and copy it (<M t="[A][B] \dots [A] \to [B]" />). Their formation coincides with a sudden drop in loss on later tokens of a context. TinyGPT's layer-2 head 3 is such a head. For simple function classes, transformers trained from scratch learn in-context linear regression close to least squares (Garg et al. 2022), and one linear self-attention layer can implement a step of gradient descent on the in-context examples (von Oswald et al. 2023). Whether large pretrained models really do something similar is still open.
+
+**Fragility.** Accuracy can swing widely with the order, choice and format of demonstrations. Zhao et al. (2021) trace much of this to *majority-label*, *recency* and *common-token* biases and propose contextual calibration: estimate the bias from a content-free input such as "N/A" and divide it out. The recency effect is visible above in "Mixed up". The bars are the provider's log-probabilities of the top 5 tokens, recorded at <M t="T = 1" />; tokens outside the top 5 are lumped together.
+
+**Practice today.** Instruction-tuned chat models make zero-shot instructions work far better than for base GPT-3, so few-shot examples are now used mainly to pin down output format, tone or a tricky labelling rule. Every example costs context: attention is quadratic in prompt length and the KV cache grows linearly, so long few-shot prompts are often replaced by fine-tuning or retrieval of the most relevant examples.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="You show a model: **cat → kitten**, **dog → puppy**, then **cow →**. What will it most likely write?" choices={["moo", "calf", "milk", "cat"]} answer={1} hint="What game do the two cards play?" explain="Both cards map an animal to its baby, so the most likely continuation of the pattern is 'calf'." />
+
+<FewShotShift game="language" games={["capital", "language", "food"]} task={{ prompt: "Make the model at least **90%** sure the answer is **Japanese**.", on: "target", atLeast: 90 }} />
+
+<Exercise kind="number" prompt="Before any cards, the model thinks three games are equally likely: capitals, languages, foods. A capital card is **4 times** as likely under the capital game as under each other game. After **two** capital cards, what is the probability of the capital game? (2 decimals)" answer={0.89} tolerance={0.01} hint="Multiply the prior by 4 × 4 for capitals and by 1 × 1 for the others, then normalise." explain="Weights $\frac13 \cdot 16 : \frac13 \cdot 1 : \frac13 \cdot 1$, so $P = 16/18 \approx 0.89$. Each card sharpens the model's guess about which game is being played." />
+
+<Exercise kind="number" prompt="After one capital card, NVIDIA Nemotron gives **Tokyo** a log-probability of $-0.324$. What probability is that, in percent? (whole number)" answer={72} tolerance={1} hint="$p = e^{\log p}$." explain="$e^{-0.324} \approx 0.723$, so about 72%. The other big chunk (27%) goes to 'Japan': the model repeating the question." />
+
+<FewShotShift game="flip" games={["flip"]} examples={1} task={{ prompt: "Break it: add swapped cards until the model is more than **50%** sure the mood is **sad**.", on: "target", atLeast: 50 }} />
+
+<AskDot />
+
+</Try>

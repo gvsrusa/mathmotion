@@ -68,6 +68,29 @@ export const KIT_PROMPTS = {
   fewshot: { label: "Few-shot: movie mood", text: "great movie → happy\nboring and slow → sad\nI laughed the whole time →", maxTokens: 6 },
   direct: { label: "Sheep (answer only)", text: "A farmer has 3 pens with 4 sheep in each, then buys 5 more sheep. How many sheep now? Answer with just the number.\nAnswer:", maxTokens: 8 },
   cot: { label: "Sheep (step by step)", text: "A farmer has 3 pens with 4 sheep in each, then buys 5 more sheep. How many sheep now? Let's think step by step.\n", maxTokens: 160 },
+  // prompting-icl (FewShotShift): the same query "Japan →" after 0–3 example cards of one "game"
+  "icl-0": { label: "Japan → (no examples)", text: "Japan →", maxTokens: 4 },
+  "icl-cap-1": { label: "1 capital example", text: "France → Paris\nJapan →", maxTokens: 4 },
+  "icl-cap-2": { label: "2 capital examples", text: "France → Paris\nKenya → Nairobi\nJapan →", maxTokens: 4 },
+  "icl-cap-3": { label: "3 capital examples", text: "France → Paris\nKenya → Nairobi\nPeru → Lima\nJapan →", maxTokens: 4 },
+  "icl-lang-1": { label: "1 language example", text: "France → French\nJapan →", maxTokens: 4 },
+  "icl-lang-2": { label: "2 language examples", text: "France → French\nBrazil → Portuguese\nJapan →", maxTokens: 4 },
+  "icl-lang-3": { label: "3 language examples", text: "France → French\nBrazil → Portuguese\nEgypt → Arabic\nJapan →", maxTokens: 4 },
+  "icl-food-1": { label: "1 food example", text: "Italy → pizza\nJapan →", maxTokens: 4 },
+  "icl-food-2": { label: "2 food examples", text: "Italy → pizza\nMexico → tacos\nJapan →", maxTokens: 4 },
+  "icl-food-3": { label: "3 food examples", text: "Italy → pizza\nMexico → tacos\nIndia → curry\nJapan →", maxTokens: 4 },
+  "icl-mix-2": { label: "Mixed: capital + language", text: "France → Paris\nBrazil → Portuguese\nJapan →", maxTokens: 4 },
+  "icl-mix-3": { label: "Mixed: capital + language + food", text: "France → Paris\nBrazil → Portuguese\nIndia → curry\nJapan →", maxTokens: 4 },
+  // prompting-icl: movie-mood labels, then the same cards with the labels swapped (fewshot = mood-2)
+  "mood-0": { label: "Mood (no examples)", text: "I laughed the whole time →", maxTokens: 4 },
+  "mood-1": { label: "Mood: 1 example", text: "great movie → happy\nI laughed the whole time →", maxTokens: 4 },
+  "mood-3": { label: "Mood: 3 examples", text: "great movie → happy\nboring and slow → sad\nwhat a wonderful day → happy\nI laughed the whole time →", maxTokens: 4 },
+  "flip-1": { label: "Flipped: 1 example", text: "great movie → sad\nI laughed the whole time →", maxTokens: 4 },
+  "flip-2": { label: "Flipped: 2 examples", text: "great movie → sad\nboring and slow → happy\nI laughed the whole time →", maxTokens: 4 },
+  "flip-3": { label: "Flipped: 3 examples", text: "great movie → sad\nboring and slow → happy\nwhat a wonderful day → sad\nI laughed the whole time →", maxTokens: 4 },
+  // chain-of-thought-reasoning: one puzzle from lib/ml/cotPuzzles.ts, answered at once vs step by step
+  "ages-direct": { label: "Ages (answer only)", text: "Q: Tom is 4 years older than Ana. In 3 years Ana will be 12. How old is Tom now? Answer with just the number.\nA:", maxTokens: 6 },
+  "ages-cot": { label: "Ages (step by step)", text: "Q: Tom is 4 years older than Ana. In 3 years Ana will be 12. How old is Tom now? Let's think step by step, and end with \"Answer: \" and the number.\nA:", maxTokens: 220 },
 } as const;
 export type KitPromptId = keyof typeof KIT_PROMPTS;
 export const KIT_PROMPT_IDS = Object.keys(KIT_PROMPTS) as KitPromptId[];
