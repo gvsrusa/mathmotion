@@ -1,0 +1,124 @@
+---
+id: propositional-inference
+title: "Propositional Inference & SAT"
+level: L10
+topic: logic-planning
+summary: "Turn a party's wish list into true/false switches, watch the DPLL algorithm hunt for an answer, then run thousands of random puzzles and find the cliff where 'easy yes' turns into 'easy no' — with the hardest puzzles balanced right on the edge."
+prerequisites: [boolean-algebra, logic]
+next: [first-order-logic, planning, csp]
+tags: [puzzles]
+depth: [intuition, student, rigorous]
+sources:
+  - "Davis & Putnam 1960, A Computing Procedure for Quantification Theory, Journal of the ACM 7(3):201–215 (https://doi.org/10.1145/321033.321034)"
+  - "Davis, Logemann & Loveland 1962, A Machine Program for Theorem-Proving, Communications of the ACM 5(7):394–397 (https://doi.org/10.1145/368273.368557)"
+  - "Cook 1971, The Complexity of Theorem-Proving Procedures, STOC '71 (https://doi.org/10.1145/800157.805047)"
+  - "Mitchell, Selman & Levesque 1992, Hard and Easy Distributions of SAT Problems, AAAI-92, pp. 459–465"
+  - "Mézard, Parisi & Zecchina 2002, Analytic and Algorithmic Solution of Random Satisfiability Problems, Science 297:812–815 (https://doi.org/10.1126/science.1073287)"
+  - "Ding, Sly & Sun 2015, Proof of the Satisfiability Conjecture for Large k (https://arxiv.org/abs/1411.0650)"
+  - "Marques-Silva & Sakallah 1999, GRASP: A Search Algorithm for Propositional Satisfiability, IEEE Transactions on Computers 48(5):506–521"
+  - "Wikipedia: DPLL algorithm (https://en.wikipedia.org/wiki/DPLL_algorithm)"
+realWorld: "Before a new processor is manufactured, SAT solvers check that its circuits can never give a wrong answer; a single missed bug can cost hundreds of millions. The same solvers pick compatible package versions when you install software, schedule sports leagues, and check aircraft control software."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Five friends, eight wishes. Can you invite people so that EVERY wish is kept?" />
+
+<SatPhaseTransition mode="party" />
+
+Each friend is a switch: in or out. Each wish is a small **or**-sentence. A wish is kept when at least one of its parts is true. Finding switches that keep every wish is called **satisfiability**, or **SAT**.
+
+</Hook>
+
+<Play>
+
+Now press **Let DPLL solve it** above and step through. Green branches mean "try *in*", pink mean "try *out*". The green notes under a node are **forced moves**: wishes that had only one way left to be kept.
+
+<Dot pose="point" say="Now switch unit propagation OFF and run it again. How much bigger does the tree get?" />
+
+Here is a random puzzle with 12 switches (variables). Change the number of wishes per switch, α, and roll new formulas.
+
+<SatPhaseTransition mode="tree" vars={12} ratio={4.3} />
+
+</Play>
+
+<See>
+
+**The analogy: dominoes.** If a wish says "Ava or Ben" and Ava is out, Ben is *forced* in. That can force the next choice, and the next, like a row of dominoes. DPLL guesses only when no domino is left to fall.
+
+**Where it breaks.** Dominoes only fall forward. DPLL sometimes guesses wrong, finds a broken wish (✗), and has to stand the dominoes back up: it **backtracks**.
+
+Now the experiment. Your browser makes random 3-SAT puzzles: <M t="n" /> switches, <M t="m" /> wishes of three parts each, ratio <M t="\alpha = m/n" />. It solves 30 at each ratio from 2 to 8.
+
+<SatPhaseTransition mode="curve" autoplay ratio={4.27} title="2,250 random formulas, solved live" />
+
+Few wishes: almost always satisfiable, and easy. Many wishes: almost never, and the "no" is quick to prove. In between, near **α ≈ 4.27**, the chance falls off a cliff, and right there DPLL works hardest. Puzzles balanced on the edge are the hardest.
+
+<Depth level="student">
+
+The curves get steeper as <M t="n" /> grows. Our formulas are small (<M t="n \le 40" />), so the 50% point sits a bit above 4.27, nearer 4.5. It drifts toward 4.27 as <M t="n" /> grows, a **finite-size effect**. The hardness peak is real: DPLL's work at the threshold grows exponentially with <M t="n" />, while far from it the work grows much more slowly.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Conjunctive normal form (CNF).** A formula <M t="F" /> is an AND of clauses. Each clause is an OR of literals: a variable <M t="x" /> or its negation <M t="\neg x" />.
+
+<LinkedFormula
+  tex="F = \bigwedge_{j=1}^{m} [[clause: (\ell_{j1} \lor \ell_{j2} \lor \ell_{j3})]], \qquad [[alpha: \alpha = m/n]]"
+  links={{ clause: { c: 1, label: "a clause — one wish" }, alpha: { c: 4, label: "α — clauses per variable" } }}
+/>
+
+**Unit propagation.** If every literal of a clause is false except one unset literal <M t="\ell" />, then <M t="\ell" /> must be true:
+
+<LinkedFormula
+  tex="(\ell \lor \ell_2 \lor \ell_3),\;\; \neg\ell_2,\;\; \neg\ell_3 \;\;\vdash\;\; [[unit: \ell]]"
+  links={{ unit: { c: 2, label: "ℓ — the forced move" } }}
+/>
+
+**The threshold.** As the number of variables grows, the chance of being satisfiable becomes a step at a critical ratio <M t="\alpha_c" />:
+
+<LinkedFormula
+  tex="[[psat: \Pr(F \text{ is satisfiable})]] \;\longrightarrow\; \begin{cases} 1 & \alpha < \alpha_c \\ 0 & \alpha > \alpha_c \end{cases}"
+  links={{ psat: { c: 5, label: "chance of SAT (the solid curves above)" } }}
+/>
+
+<SatPhaseTransition mode="party" title="Hover a symbol: clauses and forced moves" />
+
+**DPLL.** Propagate units. If a clause is empty, backtrack. If every clause is satisfied, stop. Otherwise pick a variable, try *true*, and if that fails, try *false*.
+
+<Depth level="student">
+
+Unit propagation is a special case of **resolution**: from <M t="(A \lor x)" /> and <M t="(B \lor \neg x)" /> infer <M t="(A \lor B)" />. A set of clauses is unsatisfiable exactly when resolution can derive the empty clause, so resolution is *refutation-complete*. DPLL is sound (it never reports SAT wrongly) and complete (it always terminates with the right answer), because it explores the whole truth-table tree. It skips every branch under a node that already breaks a clause. Our DPLL branches on the variable that appears in the most unsatisfied clauses, trying true first.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Complexity.** SAT was the first problem proved NP-complete (Cook 1971; Levin 1973), and 3-SAT stays NP-complete. 2-SAT is solvable in linear time with strongly connected components of the implication graph (Aspvall, Plass & Tarjan 1979). The Exponential Time Hypothesis conjectures that 3-SAT needs <M t="2^{\Omega(n)}" /> time.
+
+**Proof complexity.** An unsatisfiable run of DPLL is a tree-like resolution refutation. Haken (1985) showed that pigeonhole formulas need exponential-size resolution proofs, so every DPLL or CDCL solver takes exponential time on them, whatever heuristics it uses.
+
+**Random k-SAT.** Friedgut (1999) proved the transition is sharp (its location may depend on <M t="n" />). Ding, Sly and Sun (2015) proved the exact threshold for all large <M t="k" />, matching the 1-RSB prediction from statistical physics (Mézard, Parisi & Zecchina 2002). For <M t="k = 3" />, the conjectured <M t="\alpha_c \approx 4.267" /> is **still unproved**; rigorous bounds are roughly <M t="3.52 \le \alpha_c \le 4.49" />. The hardness peak was mapped experimentally by Mitchell, Selman & Levesque (1992).
+
+**Modern practice.** Plain DPLL is historical. Today's solvers use **CDCL** (conflict-driven clause learning): on each conflict they analyse the implication graph, learn a new clause, and jump back non-chronologically (GRASP 1996/99). They add two-watched-literal propagation and VSIDS branching (Chaff 2001), restarts, and preprocessing. They routinely solve industrial formulas with millions of variables, and they power SMT solvers (Z3, cvc5), bounded model checking and package managers.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="A wish says “Ava or Ben must come”. Ava is staying home. What must happen?" choices={["Nothing: the wish is broken", "Ben must come", "Ben must stay home", "Ava has to come after all"]} answer={1} hint="An OR-wish is kept when at least one part is true." explain="With Ava out, the only way left to keep the wish is Ben in. That is a forced move: unit propagation." />
+
+<SatPhaseTransition mode="party" task={{ prompt: "Flip friends in and out until all **8** wishes are kept.", on: "happy", atLeast: 8 }} />
+
+<SatPhaseTransition mode="party" task={{ prompt: "Break it: switch unit propagation **OFF**, press *Let DPLL solve it*, then *Whole tree*. Show at least 10 guesses.", on: "decisions", atLeast: 10 }} />
+
+<Exercise kind="number" prompt="Checking every row of a truth table: how many rows does a formula with 20 variables have?" answer={1048576} tolerance={0} hint="Each variable doubles the number of rows." explain="$2^{20} = 1\,048\,576$. At 100 variables it would be about $10^{30}$, which is why DPLL prunes instead of listing rows." />
+
+<Exercise kind="number" prompt="A random 3-SAT formula has $n = 50$ variables and sits at the threshold $\alpha \approx 4.27$. About how many clauses does it have?" answer={213.5} tolerance={1} hint="$\alpha = m / n$, so $m = \alpha n$." explain="$m = 4.27 \times 50 = 213.5$, so about 213–214 clauses." />
+
+</Try>

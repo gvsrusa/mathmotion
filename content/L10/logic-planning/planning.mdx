@@ -1,0 +1,107 @@
+---
+id: planning
+title: "Classical Planning"
+level: L10
+topic: logic-planning
+summary: "Describe every action by what it needs, what it adds and what it removes, then let a search algorithm write the plan. Dot's crane stacks the blocks, and a famous three-block puzzle shows why chasing one goal at a time fails."
+prerequisites: [first-order-logic, informed-search]
+next: [decision-theory, mdp, agents-tools]
+tags: [puzzles]
+depth: [intuition, student, rigorous]
+sources:
+  - "Fikes & Nilsson 1971, STRIPS: A New Approach to the Application of Theorem Proving to Problem Solving, Artificial Intelligence 2(3–4):189–208 (https://doi.org/10.1016/0004-3702(71)90010-5)"
+  - "Sussman 1975, A Computer Model of Skill Acquisition, American Elsevier (MIT PhD thesis, 1973) — the anomaly"
+  - "Bylander 1994, The Computational Complexity of Propositional STRIPS Planning, Artificial Intelligence 69(1–2):165–204 (https://doi.org/10.1016/0004-3702(94)90081-7)"
+  - "Gupta & Nau 1992, On the Complexity of Blocks-World Planning, Artificial Intelligence 56(2–3):223–254"
+  - "Hoffmann & Nebel 2001, The FF Planning System: Fast Plan Generation Through Heuristic Search, JAIR 14:253–302 (https://doi.org/10.1613/jair.855)"
+  - "Valmeekam et al. 2023, On the Planning Abilities of Large Language Models — A Critical Investigation, NeurIPS (https://arxiv.org/abs/2305.15771)"
+  - "Russell & Norvig, Artificial Intelligence: A Modern Approach, 4th ed. (2020), ch. 11"
+realWorld: "Planners like these steer NASA spacecraft and Mars rovers, route robots through Amazon-style warehouses, decide the order of moves in factory and lab automation, and plan the levels of video-game enemies (F.E.A.R.'s soldiers used a STRIPS-style planner). Every step is checked: what it needs, what it changes."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Three blocks. I need A on B, and B on C. How hard can that be?" />
+
+<BlocksWorldPlanner presets={["sussman"]} naive={false} title="Dot's crane: build the goal tower" />
+
+Tap a **top** block, then tap where it should go: another block, or an empty spot on the table. The goal list ticks off as you go. Can you do it in **3 moves**?
+
+</Hook>
+
+<Play>
+
+Now let the computer plan. Press **Plan it!** and watch Dot's crane follow the plan. Try the other puzzles, or tap blocks in the small **goal** picture to invent your own goal.
+
+<BlocksWorldPlanner />
+
+<Dot pose="point" say="Watch the panel under the plan: every move lists what it NEEDS (PRE), what it ADDS, and what it DELETES." />
+
+</Play>
+
+<See>
+
+**The analogy: a recipe.** Each step says what you need first ("a clean bowl"), what you get ("batter"), and what is used up ("the eggs"). A planner chains steps until the dish is ready.
+
+**Where it breaks.** Real kitchens surprise you: eggs crack, the oven runs hot, two cooks work at once. Classical planning assumes a world that is fully known, never changes by itself, and does one thing at a time.
+
+**Break it: one goal at a time.** The obvious strategy is to finish one goal, then the next, and never look back. Press **One goal at a time** on the tricky three.
+
+<BlocksWorldPlanner presets={["sussman"]} title="Break it: chase the goals one by one" />
+
+Building from the bottom (B on C first) traps A under the tower. Starting at the top (A on B first) has to be undone to put B on C. **Every** order fails. The goals interfere, so a good planner must think about them together. This is the **Sussman anomaly** (1973).
+
+<Depth level="student">
+
+**Planning as search.** A state is a set of facts. A plan is a path from the start state to any state containing the goal facts, so the informed search you already know applies. The heuristic used here, *number of goal On-facts not yet true*, is admissible because one move changes only one block's On-fact. So A* finds a shortest plan, and it expands fewer states than breadth-first search (compare the counters). Stronger heuristics come from the **delete relaxation**: pretend actions never delete anything and solve that easier problem (FF, Hoffmann & Nebel 2001).
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**STRIPS.** A state <M t="s" /> is a set of true facts. An action <M t="a" /> can run when its preconditions hold, and then:
+
+<LinkedFormula
+  tex="s' = \bigl(s \setminus [[del: \mathrm{Del}(a)]]\bigr) \cup [[add: \mathrm{Add}(a)]] \qquad \text{if } [[pre: \mathrm{Pre}(a)]] \subseteq s"
+  links={{ pre: { c: 1, label: "Pre — what the action needs" }, add: { c: 2, label: "Add — facts it makes true" }, del: { c: 4, label: "Del — facts it makes false" } }}
+/>
+
+<BlocksWorldPlanner presets={["sussman", "flip"]} naive={false} title="Plan it, then hover a symbol" />
+
+For blocks world: <M t="\mathrm{Move}(b, x, y)" /> needs <M t="\mathrm{On}(b,x), \mathrm{Clear}(b), \mathrm{Clear}(y)" />. It adds <M t="\mathrm{On}(b,y), \mathrm{Clear}(x)" /> and deletes <M t="\mathrm{On}(b,x), \mathrm{Clear}(y)" />.
+
+<Depth level="student">
+
+**How fast it grows.** With <M t="n" /> labelled blocks, the number of states is the number of ways to split them into ordered stacks, <M t="\sum_k \binom{n-1}{k-1}\frac{n!}{k!}" /> (a sum of Lah numbers). That gives 13 for 3 blocks, 501 for 5, and 58,941,091 for 10. Blind search drowns quickly, which is why heuristics matter.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Complexity.** Deciding whether a propositional STRIPS problem has a plan is PSPACE-complete (Bylander 1994), and plans can need exponentially many steps. For blocks world, *some* plan is easy: put every block on the table, then build, in at most <M t="2n" /> moves. Finding a *shortest* plan is NP-hard (Gupta & Nau 1992).
+
+**Algorithms.** Linear (goal-stack) planners such as early STRIPS are incomplete, as the Sussman anomaly shows. Partial-order planners (UCPOP), Graphplan (Blum & Furst 1997) and planning-as-SAT (Kautz & Selman 1992, which reuses the previous lesson's solvers) fixed this. Since about 2000 the strongest planners are **heuristic state-space search**: FF, Fast Downward and LAMA, with delete-relaxation, landmark and abstraction heuristics, all written in PDDL.
+
+**Assumptions and beyond.** Classical planning assumes full observability, determinism, instant actions and a single agent. Dropping these gives temporal planning, MDPs (uncertain effects; see *decision theory* next), POMDPs (hidden state) and multi-agent planning.
+
+**Today.** Large language models write plausible-looking plans, but on PlanBench-style blocks-world tests their plans often fail when checked step by step, especially when the action names are disguised (Valmeekam et al. 2023). Pairing an LLM with a STRIPS validator or planner is an active research area. How much real planning such models can learn is an open question.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="C sits on top of A. Can the crane pick up A right now?" choices={["Yes, A is on the table", "No, A is not clear: C is on it", "Only if B is on the table", "Yes, but only onto C"]} answer={1} hint="Look at the precondition Clear(b) of Move." explain="Move(A, …) needs Clear(A), and C is on A. First move C away; then A is clear." />
+
+<BlocksWorldPlanner presets={["sussman"]} naive={false} task={{ prompt: "Solve the tricky three **by hand** in at most 3 moves.", on: "yourMoves", atMost: 3 }} />
+
+<BlocksWorldPlanner presets={["sussman"]} task={{ prompt: "Break it: press *One goal at a time* and watch it knock down a goal it had already reached.", on: "naiveBroken", atLeast: 1 }} />
+
+<Exercise kind="number" prompt="How many different arrangements (states) can 4 labelled blocks make on a table?" answer={73} tolerance={0} hint="Count by number of stacks $k$: $\binom{n-1}{k-1}\frac{n!}{k!}$ for $n = 4$, $k = 1 \dots 4$." explain="$24 + 36 + 12 + 1 = 73$: one tower (24 orders), two stacks (36), three stacks (12), all on the table (1)." />
+
+<Exercise kind="number" prompt="A tower has A at the bottom, then B, C, D on top. What is the fewest number of moves to flip it so D is at the bottom and A on top?" answer={4} tolerance={0} hint="D is already clear. Where should it go first?" explain="D to the table, C onto D, B onto C, A onto B: 4 moves. Each block must move at least once, so 4 is the minimum." />
+
+</Try>

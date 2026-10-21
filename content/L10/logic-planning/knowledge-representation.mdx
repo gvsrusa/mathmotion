@@ -1,0 +1,99 @@
+---
+id: knowledge-representation
+title: "Knowledge Representation"
+level: L10
+topic: logic-planning
+summary: "Store what a computer knows as a web of tiny facts — subject, relation, object — then let a few rules grow new facts from old ones. Ask it questions, ask it why, and find out what happens when a penguin meets the rule that birds fly."
+prerequisites: [graphs]
+next: [bayes-net-inference, embeddings, rag]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Quillian 1968, Semantic Memory, in M. Minsky (ed.), Semantic Information Processing, MIT Press — semantic networks"
+  - "Reiter 1980, A Logic for Default Reasoning, Artificial Intelligence 13(1–2):81–132 (https://doi.org/10.1016/0004-3702(80)90014-4)"
+  - "W3C 2014, RDF 1.1 Concepts and Abstract Syntax (https://www.w3.org/TR/rdf11-concepts/)"
+  - "Hogan et al. 2021, Knowledge Graphs, ACM Computing Surveys 54(4) (https://arxiv.org/abs/2003.02320)"
+  - "Bordes et al. 2013, Translating Embeddings for Modeling Multi-relational Data (TransE), NeurIPS 2013"
+  - "Brachman & Levesque 2004, Knowledge Representation and Reasoning, Morgan Kaufmann"
+  - "Wikipedia: Knowledge graph (https://en.wikipedia.org/wiki/Knowledge_graph)"
+realWorld: "When a search engine shows a box of facts about a film or a city, it is reading a knowledge graph. Wikidata holds over 100 million items as triples, and hospitals code diagnoses with the SNOMED CT ontology. Many AI assistants look facts up in graphs like these to stay accurate."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Pip is a penguin. Penguins are birds. Birds can fly… so can Pip fly?" />
+
+<KnowledgeGraphExplorer query="Pip isA ?what" title="Moonberry Zoo: what the computer knows" />
+
+Every arrow is one small fact: **subject → relation → object**. Press **Think!** and watch new dashed arrows appear. The computer has worked out facts nobody told it.
+
+</Hook>
+
+<Play>
+
+Ask questions: tap **Who can fly?** or type a pattern. A word starting with **?** is a blank to fill in, like <M t="\texttt{?x can fly}" />. Tap any arrow to ask **why** it is true. Switch fact cards off and on, or teach the computer a new animal with the **Teach** row.
+
+<KnowledgeGraphExplorer cards />
+
+<Dot pose="point" say="Try teaching it: Bo isA Parrot. Then press Think! What does it now know about Bo?" />
+
+</Play>
+
+<See>
+
+**The analogy: sticky notes and string.** Each note is a thing (Pip, Bird) and each string is a labelled link. Following strings answers questions: Pip → isA → Penguin → isA → Bird → isA → Animal → has → heart. So Pip has a heart.
+
+**Where it breaks.** String can't say "usually", "probably", "used to", or "only in winter". Penguins are birds, birds usually fly, and penguins don't. Plain rules can't say *usually*.
+
+**Break it.** Switch **Exceptions win** off and press Think!
+
+<KnowledgeGraphExplorer defaults={false} query="?x cannot fly" title="Break it: plain rules meet a penguin" />
+
+With plain rules, Pip inherits *can fly* from Bird **and** *cannot fly* from Penguin, a contradiction. With exceptions on, the most specific class wins: Penguin's "cannot" beats Bird's "can". Reasoning where a new fact can **cancel** an old conclusion is called **non-monotonic**.
+
+</See>
+
+<NameIt>
+
+**Triples and rules.** A knowledge graph is a set of triples <M t="(s, p, o)" />. Rules are if–then patterns over triples. Forward chaining applies them round after round until nothing new appears:
+
+<LinkedFormula
+  tex="[[isA: \mathrm{isA}(a,b)]] \land \mathrm{isA}(b,c) \;\Rightarrow\; [[inferred: \mathrm{isA}(a,c)]] \qquad \mathrm{isA}(a,b) \land [[can: \mathrm{can}(b,o)]] \;\Rightarrow\; \mathrm{can}(a,o)"
+  links={{ isA: { c: 1, label: "isA — 'is a kind of' (blue arrows)" }, inferred: { c: 5, label: "a derived fact (dashed arrows)" }, can: { c: 2, label: "can — an ability (green arrows)" } }}
+/>
+
+<KnowledgeGraphExplorer title="Hover a symbol, then press Think!" />
+
+A **query** is a pattern with blanks. The answers are every way of filling the blanks so that each pattern is a known fact.
+
+<Depth level="student">
+
+The rules here are **Horn clauses** (one conclusion, no negation), so forward chaining reaches a unique **least fixpoint**: the smallest set of facts closed under the rules. Each round tries every pair of facts against every rule. With a fixed rule set and <M t="N" /> facts, a round costs <M t="O(N^2)" /> here, and there are at most as many rounds as new facts. A query like <M t="\texttt{?b isA Bird; ?b eats ?food}" /> is a **join**: find bindings for the first pattern, then keep those that also match the second. This is exactly a SPARQL basic graph pattern or a SQL join.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Logic underneath.** Function-free Horn rules are **Datalog**. Its semantics is the minimal Herbrand model, computed bottom-up by semi-naive evaluation. Query answering is P-complete in the size of the data. Ontology languages trade expressivity for decidability: OWL 2 DL is based on the description logic <M t="\mathcal{SROIQ}" />, whose satisfiability is N2EXPTIME-complete, while the OWL 2 EL and QL profiles are polynomial. All of these are decidable fragments of first-order logic, which as a whole is undecidable (previous lesson).
+
+**Defaults.** Our "nearest class wins" rule is a form of *inheritance with exceptions*. Reiter's default logic (1980), circumscription (McCarthy 1980) and answer-set programming formalise such reasoning. They are non-monotonic: adding a fact can retract a conclusion. Credulous reasoning in default logic is <M t="\Sigma_2^P" />-complete. Note also the **open-world** assumption of RDF/OWL: a missing fact is *unknown*, not false.
+
+**Today.** Large public graphs (Wikidata, DBpedia) and private enterprise graphs back search, question answering and recommendations. **Embeddings** such as TransE (<M t="\mathbf{s} + \mathbf{p} \approx \mathbf{o}" />) predict missing links. Graph-based retrieval feeds language models facts they can cite (see *RAG*). Hand-built commonsense knowledge (Cyc, since 1984) proved very costly. How to combine symbolic graphs with learned representations (neuro-symbolic AI) is open.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Ziggy is a parrot. Parrots are birds. Birds can fly. With *exceptions win* on, can Ziggy fly?" choices={["Yes", "No", "The computer can't tell"]} answer={0} hint="Is there any 'cannot fly' between Ziggy and Bird?" explain="Nothing on Ziggy's path says *cannot fly*, so Ziggy inherits *can fly* from Bird." />
+
+<KnowledgeGraphExplorer task={{ prompt: "Press **Think!** and let every round finish: derive at least 10 new facts.", on: "inferred", atLeast: 10 }} />
+
+<KnowledgeGraphExplorer task={{ prompt: "Break it: switch *Exceptions win* **off**, press Think!, and produce a contradiction.", on: "conflicts", atLeast: 1 }} />
+
+<KnowledgeGraphExplorer query="?b isA Bird; ?b eats ?food" task={{ prompt: "Ask *birds and what they eat*. Make the computer think until it finds exactly **3** answers.", on: "answers", target: 3 }} />
+
+<Exercise kind="number" prompt="A chain of four facts: A isA B, B isA C, C isA D, D isA E. How many **new** isA facts does the transitivity rule derive?" answer={6} tolerance={0} hint="Every pair of letters where the first comes before the second ends up linked. Count those pairs, then subtract the 4 given facts." explain="Five letters give $\binom{5}{2} = 10$ ordered-by-chain pairs; 4 were told, so 6 are new: A→C, A→D, A→E, B→D, B→E, C→E." />
+
+</Try>
