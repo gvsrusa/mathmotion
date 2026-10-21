@@ -1,0 +1,108 @@
+---
+id: interpretability-saliency
+title: "Saliency, Integrated Gradients & SHAP"
+level: L15
+topic: interpretability-safety
+summary: "A network says 'smile!'. Which pixels made it say so? Paint a tiny picture and compare three ways of handing out the credit: the slope, the slope collected along a path, and the fair-share rule from game theory."
+prerequisites: [computational-graphs, game-theory]
+next: [mech-interp-circuits, adversarial-examples]
+tags: [ai]
+depth: [intuition, student, rigorous]
+sources:
+  - "M. Sundararajan, A. Taly & Q. Yan, Axiomatic Attribution for Deep Networks (integrated gradients), ICML 2017 (https://arxiv.org/abs/1703.01365)"
+  - "S. M. Lundberg & S.-I. Lee, A Unified Approach to Interpreting Model Predictions (SHAP), NeurIPS 2017 (https://arxiv.org/abs/1705.07874)"
+  - "L. S. Shapley, A Value for n-Person Games, in Contributions to the Theory of Games II, Annals of Mathematics Studies 28, 1953"
+  - "K. Simonyan, A. Vedaldi & A. Zisserman, Deep Inside Convolutional Networks: Visualising Image Classification Models and Saliency Maps, ICLR Workshop 2014 (https://arxiv.org/abs/1312.6034)"
+  - "J. Adebayo, J. Gilmer, M. Muelly, I. Goodfellow, M. Hardt & B. Kim, Sanity Checks for Saliency Maps, NeurIPS 2018 (https://arxiv.org/abs/1810.03292)"
+  - "M. Sundararajan & A. Najmi, The Many Shapley Values for Model Explanation, ICML 2020 (https://arxiv.org/abs/1908.08474)"
+  - "C. Molnar, Interpretable Machine Learning, chapters on Shapley values and SHAP (https://christophm.github.io/interpretable-ml-book/)"
+realWorld: "Banks use SHAP values to give the reasons behind a credit decision that lenders in many countries must explain. Doctors check saliency maps to see whether a scan classifier looks at the tumour or at a ruler in the corner. Engineers run integrated gradients to catch models that lean on the wrong clue, like the hospital name printed on an X-ray."
+---
+
+<Hook>
+
+<Dot pose="wave" say="My tiny network looks at a 5×5 picture and says how smiley it is. This one scores 100%. The right grid shows which pixels got the credit. Tap pixels to change the picture." />
+
+<SaliencyPainter title="Which pixels made it smile?" methods={["ig"]} truth={false} />
+
+Orange squares pushed the score **up**; blue would push it **down**. The credits add up to exactly how much the score rose from a blank picture.
+
+</Hook>
+
+<Play>
+
+Now compare four ways of handing out credit. Press **Just eyes**, then paint three or more stray "mess" pixels and watch them turn blue. Press **Wiring** to see which pixels each part of the network really reads. Here we know the truth, because we set the weights by hand.
+
+<SaliencyPainter title="Four ways to explain" />
+
+<Dot pose="oops" say="Break it: pick the full Smile and choose 'Gradient'. Every square is blank! The score is stuck at 100%, so wiggling any single pixel barely changes it. The plain slope says nothing mattered, and that is wrong." />
+
+</Play>
+
+<See>
+
+Three friends run a lemonade stand. Ava has lemons, Ben has sugar, Cai has cups. How should they share the money fairly? Imagine them arriving one at a time, in every possible order, and pay each friend what the team gained when they arrived, averaged over the orders. That is the **Shapley value**. SHAP does the same with pixels as the friends.
+
+<CoalitionCube title="Sharing the lemonade money" players={["Ava", "Ben", "Cai"]} values={[0, 0, 0, 6, 0, 0, 0, 12]} unit=" coins" player={2} />
+
+<Dot pose="think" say="Where the analogy breaks: for pixels, 'leaving the team' means swapping in a baseline, here black. Choose a different baseline, say grey or a blurred photo, and you get different credits. The fair rule is only as fair as that choice." />
+
+<Depth level="student">
+
+For a model <M t="f" />, an input <M t="x" /> and a baseline <M t="x'" />:
+
+- **Saliency**: <M t="\partial f/\partial x_i" />. It is local: zero when <M t="f" /> is flat (saturated) at <M t="x" />.
+- **Integrated gradients**: collect the slope along the straight path from <M t="x'" /> to <M t="x" />:
+
+<M display t="\mathrm{IG}_i(x) = (x_i - x'_i)\int_0^1 \frac{\partial f}{\partial x_i}\big(x' + \alpha(x - x')\big)\,d\alpha" />
+
+By the fundamental theorem of calculus for line integrals, <M t="\sum_i \mathrm{IG}_i = f(x) - f(x')" />. That is completeness, the ✓ in the visual.
+
+- **Shapley**: let <M t="v(S) = f(x_S, x'_{\bar S})" /> be the score with only the pixels in <M t="S" /> switched on. Then
+
+<M display t="\phi_i = \sum_{S \subseteq N\setminus\{i\}} \frac{|S|!\,(n-|S|-1)!}{n!}\big(v(S\cup\{i\}) - v(S)\big)" />
+
+The weight is the fraction of the <M t="n!" /> join orders in which <M t="i" /> arrives right after team <M t="S" />.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Axioms.** The Shapley value is the unique attribution that satisfies all four of these: efficiency (<M t="\sum\phi_i = v(N) - v(\varnothing)" />), symmetry, the null-player property and additivity across games (Shapley 1953). Integrated gradients is the Aumann–Shapley value of the cost-sharing problem along the straight-line path. Among path methods it is singled out by also being symmetry-preserving (Sundararajan et al. 2017, Thm 1). Both satisfy implementation invariance, since they depend only on the function computed. Gradient × input satisfies completeness only for linear models. Methods built on modified backprop rules, such as DeepLIFT and LRP, can break implementation invariance.
+
+**What is the game?** SHAP's "interventional" value function <M t="v(S) = \mathbb{E}_{x'\sim \mathcal D}[f(x_S, x'_{\bar S})]" /> averages over a background set, and a single baseline is the special case used here. The "observational" version <M t="\mathbb{E}[f(X)\mid X_S = x_S]" /> respects correlations, but it can give credit to features the model never reads (Janzing et al. 2020; Sundararajan & Najmi 2020). Each choice answers a different question. Neither is "the" explanation.
+
+**Cost.** Exact Shapley values need <M t="2^n" /> model calls. Here only painted pixels are non-null players, so the visual computes them exactly for up to 14 pixels and otherwise averages 300 random permutations, an unbiased Monte Carlo estimate (Castro et al. 2009). KernelSHAP fits a weighted linear regression over sampled coalitions. TreeSHAP is exact in polynomial time for tree ensembles. IG needs <M t="m" /> gradient calls; the midpoint Riemann sum has error <M t="O(1/m^2)" /> where <M t="f" /> is smooth along the path, but only <M t="O(1/m)" /> across ReLU kinks. The completeness gap is the practical check.
+
+**Faithfulness.** Adebayo et al. (2018) showed that several popular saliency maps barely change when the model's weights are randomised. They behave more like edge detectors than explanations. Attribution says which inputs moved this output relative to a baseline. It does not say how the model computes, and it is not causal in the world. Mechanistic interpretability, the next lesson, looks inside the network instead.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Integrated gradients** (path from the blank baseline) and **completeness**:
+
+<LinkedFormula
+  tex="[[phi: \mathrm{IG}_i]] = ([[x: x_i]] - [[base: x'_i]])\int_0^1 \frac{\partial [[f: f]]}{\partial x_i}\big(x' + \alpha(x-x')\big)\,d\alpha, \qquad \sum_i [[phi: \mathrm{IG}_i]] = [[f: f]](x) - [[f: f]](x')"
+  links={{ phi: { c: 1, label: "IGᵢ — each pixel's credit (right grid)" }, x: { c: 4, label: "xᵢ — your picture" }, base: { c: 2, label: "x′ — the blank baseline, and the path from it (chart)" }, f: { c: 5, label: "f — the smile score" } }}
+/>
+
+<SaliencyPainter title="Hover a symbol to see its part" methods={["ig"]} image="smile-mess" />
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: the network is already 100% sure the picture smiles. You ask the plain gradient which pixels matter. What does it say?" choices={["The mouth matters most", "Nothing matters much: all close to 0", "Every pixel matters equally"]} answer={1} hint="When a score is stuck at the top, does a tiny wiggle change it?" explain="The sigmoid is saturated, so $\partial f/\partial x_i \approx 10^{-4}$ for every pixel. Integrated gradients fixes this by collecting the slope along the whole path from blank, where the score was still changing." />
+
+<Exercise kind="number" prompt="Lemonade stand: alone, nobody earns anything. Ava + Ben together earn 6 coins (lemonade in borrowed cups). All three together earn 12. Every other team earns 0. What is Cai's Shapley value?" answer={2} tolerance={0.001} hint="List the 6 join orders and what the team gains when Cai arrives. Cai adds 6 only if he arrives after both Ava and Ben." explain="Cai arrives last in 2 of the 6 orders and adds 12 − 6 = 6; otherwise he adds 0. So $\phi_{\text{Cai}} = 2\cdot 6/6 = 2$. Ava and Ben get 5 each, and $5 + 5 + 2 = 12$." />
+
+<Exercise kind="number" prompt="A model scores 0.9 on an image and 0.1 on the black baseline. Integrated gradients is computed exactly. What do all the pixel attributions add up to?" answer={0.8} tolerance={0.001} hint="Completeness." explain="$\sum_i \mathrm{IG}_i = f(x) - f(x') = 0.9 - 0.1 = 0.8$." />
+
+<SaliencyPainter title="Make it smile" image="blank" method="shapley" task={{ prompt: "Start from a blank picture and paint until the smile score is **at least 95%**. Use the credits to find out which pixels matter.", on: "f", atLeast: 0.95 }} />
+
+<SaliencyPainter title="Which methods add up?" method="gradient" task={{ prompt: "For the full smile, pick a method whose credits **add up** to the change in score (gap below 0.005).", on: "gap", atMost: 0.005 }} />
+
+</Try>

@@ -1,0 +1,104 @@
+---
+id: gan
+title: "Generative Adversarial Networks"
+level: L15
+topic: generative
+summary: "A forger learns to fake the data while a detective learns to catch fakes. Each gets better because the other does. Watch two small networks play that game live, and see the forger's dots flow onto the real data."
+prerequisites: [game-theory, mlp]
+next: [gan-failure, gen-evaluation]
+tags: [ai]
+depth: [intuition, student, rigorous]
+sources:
+  - "I. Goodfellow, J. Pouget-Abadie, M. Mirza, B. Xu, D. Warde-Farley, S. Ozair, A. Courville & Y. Bengio, Generative Adversarial Nets, NeurIPS 2014 (https://arxiv.org/abs/1406.2661)"
+  - "M. Kahng, N. Thorat, D. H. Chau, F. Viégas & M. Wattenberg, GAN Lab: Understanding Complex Deep Generative Models using Interactive Visual Experimentation, IEEE VIS 2018 (https://poloclub.github.io/ganlab/), Apache-2.0; the heatmap-and-arrows view here is rebuilt from scratch after its idea"
+  - "S. Nowozin, B. Cseke & R. Tomioka, f-GAN: Training Generative Neural Samplers using Variational Divergence Minimization, NeurIPS 2016 (https://arxiv.org/abs/1606.00709)"
+  - "L. Mescheder, A. Geiger & S. Nowozin, Which Training Methods for GANs do actually Converge?, ICML 2018 (https://arxiv.org/abs/1801.04406)"
+  - "T. Karras, S. Laine & T. Aila, A Style-Based Generator Architecture for Generative Adversarial Networks (StyleGAN), CVPR 2019 (https://arxiv.org/abs/1812.04948)"
+  - "I. Goodfellow, NIPS 2016 Tutorial: Generative Adversarial Networks (https://arxiv.org/abs/1701.00160)"
+realWorld: "GANs made the first photorealistic fake faces (thispersondoesnotexist.com runs StyleGAN), and they still power fast super-resolution, photo restoration and some real-time image filters. The adversarial idea lives on inside other generators too: many image and audio tokenizers behind today's diffusion models and speech systems are trained with a discriminator loss."
+---
+
+<Hook>
+
+<Dot pose="wave" say="My orange dots are fakes. The green dots are real. A detective colours the floor green where it thinks 'real' and pink where it thinks 'fake'. Every round I nudge my dots towards the green. Watch me sneak onto the ring." />
+
+<GANDuel title="The forger sneaks onto the ring" sliders={false} />
+
+The **arrows** show which way each fake wants to move to fool the detective. The faint orange net is the forger's **rubber sheet**: it stretches and folds a flat square of random numbers until it lies over the real data.
+
+</Hook>
+
+<Play>
+
+Pick a shape, or press **Draw** and paint your own real data. The forger has never seen a single real point. It learns only from the detective's colours.
+
+<GANDuel title="Paint the real data" presets={["ring", "blobs", "sine", "line"]} />
+
+<Dot pose="oops" say="Break it: drag 'detective speed' to 0. The detective stops learning, I find the spot it likes best, and soon it rates my fakes 100% real. But look at them: they are nothing like your data. Fooling a lazy judge is not the same as copying." />
+
+</Play>
+
+<See>
+
+It is a game with two players. The **forger** (generator G) turns random noise into points. The **detective** (discriminator D) scores each point from 0 (fake) to 1 (real). D trains to tell real from fake; G trains to make D say "real". When G copies the data perfectly, the best D can do is shrug: 50% everywhere.
+
+<Dot pose="think" say="Where the analogy breaks: a real forger studies real paintings. Mine never sees one. Everything I know comes through the detective's gradient. And the detective isn't trying to catch me forever. Its job is to be a good teacher while it lasts." />
+
+<Depth level="student">
+
+D maximises and G minimises one value:
+
+<M display t="V(D,G) = \mathbb{E}_{x\sim p_{\text{data}}}\big[\log D(x)\big] + \mathbb{E}_{z\sim p_z}\big[\log\big(1-D(G(z))\big)\big]" />
+
+For a fixed G whose fakes have density <M t="p_g" />, maximise the integrand point by point: <M t="a\log y + b\log(1-y)" /> peaks at <M t="y = a/(a+b)" />, so
+
+<M display t="D^*(x) = \frac{p_{\text{data}}(x)}{p_{\text{data}}(x) + p_g(x)}" />
+
+Plug it back in: <M t="V(D^*,G) = -\log 4 + 2\,\mathrm{JS}(p_{\text{data}}\,\|\,p_g)" />. G is minimising the Jensen–Shannon divergence, which is 0 exactly when <M t="p_g = p_{\text{data}}" />. Then <M t="D^* = \tfrac12" />, and the detective's loss is <M t="2\ln 2 \approx 1.386" />.
+
+In practice G minimises <M t="-\log D(G(z))" /> instead of <M t="\log(1-D(G(z)))" />. Both have the same fixed point. But when D confidently rejects a fake, the original's gradient (with respect to D's logit) is only <M t="-D" />, close to 0. The replacement's is <M t="D-1" />, close to <M t="-1" />.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Theory (Goodfellow et al. 2014).** If G and D have unlimited capacity and D is trained to optimality at every step, then G descending on <M t="V(D^*,G)" /> is convex in <M t="p_g" /> and converges to <M t="p_g = p_{\text{data}}" />. Real training satisfies none of these assumptions. Both players are finite networks updated by simultaneous or alternating gradient steps, so the dynamics are a vector field that is not a gradient field.
+
+**Dynamics.** Near an equilibrium the Jacobian of the joint update has eigenvalues with large imaginary parts. That makes the game rotate instead of descend: the bilinear game <M t="\min_\theta\max_\psi \theta\psi" /> spirals outwards under simultaneous gradient steps. Mescheder, Geiger & Nowozin (2018) show that unregularised GANs need not converge locally even when the data is a single point. Gradient penalties on the discriminator, such as <M t="R_1 = \tfrac{\gamma}{2}\mathbb{E}_{p_{\text{data}}}\|\nabla D\|^2" />, restore local convergence. Optimistic or extragradient updates and two-time-scale learning rates (TTUR, Heusel et al. 2017) are other cures.
+
+**Divergences.** The f-GAN framework (Nowozin et al. 2016) shows that any f-divergence can be minimised the same way, through the variational bound <M t="D_f(P\|Q) \ge \sup_T \mathbb{E}_P[T] - \mathbb{E}_Q[f^*(T)]" />. The detective is the critic <M t="T" /> in that bound. When the supports of <M t="p_{\text{data}}" /> and <M t="p_g" /> are disjoint low-dimensional manifolds, which is typical for images, JS is constant at <M t="\ln 2" /> and gives no gradient. That motivates the Wasserstein GAN in the next lesson.
+
+**What runs here.** Both networks are 2→16→16 MLPs with leaky ReLU, trained with Adam (<M t="\beta_1 = 0.5" />) on batches of 64 inside a Web Worker. Noise is <M t="z\sim U[-1,1]^2" />. The copy score uses the squared maximum mean discrepancy with a Gaussian kernel, <M t="\sigma = 0.1" />. GANs are implicit models: you can sample from them, but they give no likelihood. That is why they are evaluated by sample statistics such as FID.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The GAN game**:
+
+<LinkedFormula
+  tex="\min_{G}\max_{D}\; \mathbb{E}_{[[real: x\sim p_{\text{data}}]]}\big[\log [[D: D]](x)\big] + \mathbb{E}_{z}\big[\log\big(1-[[D: D]]([[fake: G(z)]])\big)\big], \qquad [[push: -\nabla_x \mathcal{L}_G]]"
+  links={{ real: { c: 2, label: "real data (green dots)" }, D: { c: 4, label: "D — the detective's map (green/pink floor)" }, fake: { c: 5, label: "G(z) — fakes and the rubber sheet (orange)" }, push: { c: 1, label: "−∇ₓL_G — the arrows: where each fake wants to go" } }}
+/>
+
+<GANDuel title="Hover a symbol to see its part" real="sine" sliders={false} autoplay={false} />
+
+The arrows are the gradient of G's loss at each fake. Backprop carries them through G's weights, so every point on the rubber sheet moves at once.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: the forger becomes perfect, so its fakes look exactly like the real data. What does the best possible detective say about any point?" choices={["It says 'fake' everywhere", "It says 50/50 everywhere", "It says 'real' everywhere"]} answer={1} hint="If real and fake are equally likely at every spot, how sure can it be?" explain="With $p_g = p_{\text{data}}$ the optimal detective is $D^* = p_{\text{data}}/(p_{\text{data}} + p_g) = 1/2$. It has to guess." />
+
+<Exercise kind="number" prompt="At some point $x$ the real density is $p_{\text{data}}(x) = 0.3$ and the fake density is $p_g(x) = 0.1$. What does the optimal detective $D^*(x)$ output?" answer={0.75} tolerance={0.001} hint="$D^* = p_{\text{data}}/(p_{\text{data}} + p_g)$." explain="$0.3/(0.3 + 0.1) = 0.75$: three times as many real points as fakes land here." />
+
+<Exercise kind="number" prompt="The detective rejects a fake with $D(G(z)) = 0.01$. With respect to D's logit, the original loss $\log(1-D)$ has gradient $-D$ and the non-saturating loss $-\log D$ has gradient $D-1$. How many times bigger is the non-saturating gradient in size?" answer={99} tolerance={0.01} hint="Compare $|0.01 - 1|$ with $|-0.01|$." explain="$0.99 / 0.01 = 99$. That is why practitioners use $-\log D(G(z))$: early on, when the fakes are bad, it still gives the forger a strong signal." />
+
+<GANDuel title="Copy the ring" sliders={false} autoplay={false} task={{ prompt: "Press play and let the forger train until the copy is good: MMD² **below 0.03**.", on: "match", atMost: 0.03 }} />
+
+<GANDuel title="Fool a lazy detective" autoplay={false} lrD={0} sliders={false} mesh={false} task={{ prompt: "This detective has stopped learning. Train until it rates the fakes **at least 95% real**. Then look at the fakes: are they a ring?", on: "dFake", atLeast: 0.95 }} />
+
+</Try>
