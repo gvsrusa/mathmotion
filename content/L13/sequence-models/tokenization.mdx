@@ -1,0 +1,102 @@
+---
+id: tokenization
+title: "Tokenization & BPE"
+level: L13
+topic: sequence-models
+summary: "Before a language model reads anything, text is chopped into tokens. Byte-pair encoding learns the pieces by itself: glue the most common pair together, again and again."
+prerequisites: [text-as-data]
+next: [embeddings, language-models-ngram, self-attention-qkv]
+tags: [ai, nlp, algorithms, compression]
+depth: [intuition, student, rigorous]
+sources:
+  - "Rico Sennrich, Barry Haddow & Alexandra Birch, Neural Machine Translation of Rare Words with Subword Units, ACL 2016 (https://arxiv.org/abs/1508.07909)"
+  - "Philip Gage, A new algorithm for data compression, C Users Journal 12(2), 1994"
+  - "Alec Radford et al., Language Models are Unsupervised Multitask Learners (GPT-2: byte-level BPE), OpenAI 2019"
+  - "Taku Kudo, Subword Regularization: Improving NMT Models with Multiple Subword Candidates, ACL 2018 (https://arxiv.org/abs/1804.10959)"
+  - "Taku Kudo & John Richardson, SentencePiece, EMNLP 2018 (https://arxiv.org/abs/1808.06226)"
+  - "Wikipedia: Byte pair encoding (https://en.wikipedia.org/wiki/Byte_pair_encoding)"
+realWorld: "Every chatbot bills, limits and thinks in tokens, not words: a 'context window of 128k' means 128,000 tokens, and API prices are per million tokens. GPT-style models use byte-level BPE; Llama, Gemma and T5 use SentencePiece. Tokenization explains odd AI mistakes too, like miscounting the letters in a word it only ever saw as one or two chunks."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Language models don't read letters or words. They read tokens: chunks that a tokenizer learned by itself. Press play and watch it learn." />
+
+<TokenStrip mode="bpe" step={0} autoplay editable={false} text="pim the fox hid the red hat in the den, then pim the fox ran to the pond." title="Press play: the most common pairs glue together" />
+
+Each step finds the **pair of neighbours that appears most often** and glues it into one new token. "t" + "h" becomes "th", then " the" becomes one piece, and so on.
+
+</Hook>
+
+<Play>
+
+Type your own sentence. Repeat a word a few times and see it turn into a single token. Then type a word nobody has ever used.
+
+<TokenStrip mode="bpe" step={0} text="a big bug bit a big bear, and the big bear bit the big bug back." title="Your text, your tokenizer" />
+
+<Dot pose="point" say="The number under each chip is the token's id. The model only ever sees those numbers!" />
+
+</Play>
+
+<See>
+
+**The analogy:** writing notes in class. You start writing every letter, but soon you invent shortcuts for things you write all the time: "&" for "and", "w/" for "with". BPE invents shortcuts for the most common letter pairs, then for pairs of shortcuts.
+
+**The trade-off.** More merges = a bigger dictionary of tokens, but each sentence needs fewer of them. Below, a tokenizer learns up to 400 merges from the storybook, then cuts up a sentence it has **never seen**.
+
+<BpeVocabCurve title="Slide the merges: dictionary size vs sentence length" />
+
+**Where the analogy breaks:** your shortcuts mean something; BPE's don't. It only counts. Look at how the unseen word "turtles" gets split into odd pieces: whatever pairs the storybook happened to have. Nothing is ever *unknown*, though: in the worst case a word falls back to single letters.
+
+<Depth level="student">
+
+**Why not just use words?** A word-level vocabulary needs hundreds of thousands of entries and still meets new words ("zorblat"), which become a useless `[UNK]`. Characters never fail but make sequences 4–5 times longer, and attention costs grow with the *square* of the length. Subwords sit in between: common words are one token, rare words are a few.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Byte-pair encoding (training).** Start with a vocabulary <M t="V_0" /> of single characters and the training text split into them. Repeat <M t="K" /> times:
+
+<LinkedFormula
+  tex="\begin{aligned} [[pair: (a, b)^\ast]] &= \arg\max_{(a,b)} \; [[count: \#(a\,b)]] \\ [[vocab: V_{k+1}]] &= V_k \cup \{ ab \} \end{aligned}"
+  links={{ pair: { c: 5, label: "the merged pair (glows orange)" }, count: { c: 2, label: "how often the pair appears side by side" }, vocab: { c: 3, label: "the vocabulary grows by one token per merge" } }}
+/>
+
+and replace every <M t="a\,b" /> in the text by the new token <M t="ab" />. The ordered list of merges *is* the tokenizer. To **encode** new text, split it into characters and apply the merges in the order they were learned.
+
+<TokenStrip mode="bpe" text="the hen and the fox hid in the den" train="the hen hid. the fox hid. the hen and the fox ran to the den. then the hen hid in the den." merges={12} editable={false} title="Encoding replays the learned merges in order" />
+
+<Depth level="student">
+
+**By hand.** In the single word "banana" the neighbour pairs are b·a, a·n, n·a, a·n, n·a. So "a n" and "n a" both appear twice. Ties go to the pair seen first: merge "an" → b, an, an, a. Now "an an" appears once, so with a rule of "only merge pairs seen at least twice" training stops here.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Origin and objective.** BPE began as a compression algorithm (Gage 1994): replace the most frequent byte pair by an unused byte. Sennrich, Haddow & Birch (2016) applied it to words for neural machine translation so that rare and compound words decompose into known units. The greedy merge rule is not optimising any global objective; it is a heuristic for a compact code. Kudo's **unigram LM** tokenizer (2018) instead picks a vocabulary that maximises the likelihood of the corpus under a unigram model over segmentations (EM plus pruning) and can sample segmentations (subword regularisation). **WordPiece** (BERT) merges the pair maximising <M t="\frac{\#(ab)}{\#(a)\#(b)}" />, a PMI-like score.
+
+**Byte-level BPE** (GPT-2) starts from the 256 byte values instead of characters, so any UTF-8 string is encodable with no unknown token; pre-tokenisation by regex keeps merges from crossing word and number boundaries, and a word keeps its leading space ("␣the"). **Complexity:** naive training is <M t="O(K \cdot N)" /> for <M t="K" /> merges over <M t="N" /> symbols; with pair-count maintenance and a priority queue it is near <M t="O(N \log N)" />. Encoding with ranked merges is <M t="O(n \log n)" /> per word with a heap.
+
+**Consequences.** Token boundaries shape behaviour: arithmetic depends on how digits are chunked (many tokenizers now split digits individually), letter-counting is hard when a word is one token, non-English text often costs 2–5× more tokens per character, and rare "glitch tokens" that appear in the vocabulary but almost never in training get poorly trained embeddings. Tokenizer-free models over bytes (ByT5; byte latent transformers) remove the step at the cost of longer sequences.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="A tokenizer is trained on stories where 'dragon' appears hundreds of times. Then you type 'dragonfly', which it never saw. What happens?" choices={["It crashes: unknown word", "It probably becomes 'dragon' + a few small pieces for 'fly'", "It becomes one brand-new token"]} answer={1} hint="Merges are never invented while encoding; only learned ones are replayed." explain="Encoding only replays merges it learned. 'dragon' was learned as a chunk, the rest falls back to smaller pieces. New tokens appear only during training." />
+
+<Exercise kind="number" prompt="In the word 'banana', how many times does the pair 'a' followed by 'n' appear?" answer={2} hint="Write the neighbours: b·a, a·n, n·a, a·n, n·a." explain="b**an**·**an**·a: twice." />
+
+<BpeVocabCurve task={{ prompt: "Find a setting where the unseen sentence needs at most 60 tokens per 100 characters.", on: "per100", atMost: 60 }} title="Squeeze the unseen sentence" />
+
+<Exercise kind="number" prompt="Attention compares every token with every other one, so its work grows like (number of tokens)². If a better tokenizer halves the number of tokens, how many times less attention work is there?" answer={4} hint="$(n/2)^2 = n^2/4$." explain="Half the tokens, a quarter of the pairs: 4 times less work." />
+
+<TokenStrip mode="bpe" text="the cat sat on the mat. the cat ate. the cat sat." merges={30} task={{ prompt: "Type a sentence of your own and get it down to at most 10 tokens after all merges. Hint: repeat words!", on: "tokens", atMost: 10 }} title="Fewest tokens challenge" />
+
+</Try>

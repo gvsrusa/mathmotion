@@ -1,0 +1,108 @@
+---
+id: text-as-data
+title: "Text as Data: Bag of Words & TF-IDF"
+level: L13
+topic: sequence-models
+summary: "Computers cannot read, but they can count. Tip every word of a sentence into a bag, count them, and a sentence becomes a list of numbers you can compare."
+prerequisites: [inner-products]
+next: [tokenization, embeddings, language-models-ngram]
+tags: [ai, nlp, linear-algebra]
+depth: [intuition, student, rigorous]
+sources:
+  - "Karen Spärck Jones, A statistical interpretation of term specificity and its application in retrieval, Journal of Documentation 28(1), 1972"
+  - "Gerard Salton, A. Wong & C. S. Yang, A vector space model for automatic indexing, Communications of the ACM 18(11), 1975"
+  - "Stephen Robertson & Hugo Zaragoza, The probabilistic relevance framework: BM25 and beyond, Foundations and Trends in IR 3(4), 2009"
+  - "Christopher D. Manning, Prabhakar Raghavan & Hinrich Schütze, Introduction to Information Retrieval, Cambridge University Press 2008, ch. 6 (https://nlp.stanford.edu/IR-book/)"
+  - "Wikipedia: tf–idf (https://en.wikipedia.org/wiki/Tf%E2%80%93idf)"
+realWorld: "Search engines ranked web pages with TF-IDF and its cousin BM25 for decades, and BM25 still runs inside Elasticsearch, Wikipedia search and the 'keyword' half of modern AI search (RAG) systems. Spam filters, library catalogues and plagiarism checkers started the same way: count words, compare the counts."
+---
+
+<Hook>
+
+<Dot pose="think" say="A computer can't read a single word. So how does it know two sentences are about the same thing? It cheats: it just counts." />
+
+<BagOfWordsVectors title="Four little stories, turned into number lists" />
+
+Each row of bars is one sentence, written as **how many times each word appears**. The squares on the right say how alike two sentences are, from 0 (nothing shared) to 1 (the same bag). Tap a square.
+
+</Hook>
+
+<Play>
+
+Change the sentences. Make **C** about a dog in a park and watch its square with **A** light up. Then press 🔀 on any sentence: the words get scrambled, but nothing else moves.
+
+<BagOfWordsVectors docs={["my kite flew over the hill", "the red kite flew high", "a frog sat on a log", "the frog jumped off the log"]} title="Your turn: edit the sentences" />
+
+<Dot pose="point" say="See how 'the' has the tallest bars? It's in almost every sentence, so it tells you nothing about what a sentence is about." />
+
+</Play>
+
+<See>
+
+**The analogy:** sorting a pile of letters by the words in them. You tip each letter's words into a bag, shake it, and count. Two bags with the same kinds of words probably came from the same topic.
+
+**Fixing "the": TF-IDF.** A word that appears in every sentence is like a stamp on every envelope: useless for sorting. TF-IDF multiplies each count by a **rarity score** (yellow row), which is 0 for a word in every sentence and big for a word in only one.
+
+<BagOfWordsVectors weighting="tfidf" title="TF-IDF: everyday words shrink, telling words grow" />
+
+**Where the analogy breaks:** a bag forgets order. "dog bites man" and "man bites dog" make *exactly* the same bag. And it has no idea that "puppy" and "dog" mean nearly the same thing: different words, different columns. The next lessons fix both: *tokens and embeddings* for meaning, *sequence models* for order.
+
+<Depth level="student">
+
+**Why cosine and not distance?** A long document has big counts everywhere. Two copies of the same text glued together would be "far" from the original in straight-line distance, yet it is the same topic. Cosine measures only the **angle** between the two vectors, so length does not matter: <M t="\cos(\mathbf{a}, 2\mathbf{a}) = 1" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+Count word <M t="t" /> in document <M t="d" />, then weight it by how rare it is across all <M t="N" /> documents:
+
+<LinkedFormula
+  tex="[[tfidf: w_{t,d}]] = [[tf: \frac{n_{t,d}}{|d|}]] \cdot [[idf: \ln \frac{N}{\mathrm{df}_t}]]"
+  links={{ tfidf: { c: 5, label: "TF-IDF weight (orange bars)" }, tf: { c: 2, label: "term frequency: count ÷ document length (green bars)" }, idf: { c: 3, label: "inverse document frequency: rarity (yellow row)" } }}
+/>
+
+Here <M t="\mathrm{df}_t" /> is the number of documents that contain <M t="t" />. Two documents are compared by the cosine of the angle between their vectors:
+
+<LinkedFormula
+  tex="[[cos: \cos(\mathbf{a}, \mathbf{b})]] = \frac{\mathbf{a} \cdot \mathbf{b}}{\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert}"
+  links={{ cos: { c: 1, label: "cosine similarity (the square grid)" } }}
+/>
+
+<BagOfWordsVectors weighting="tfidf" editable={false} title="Hover a symbol above to find it here" />
+
+<Depth level="student">
+
+**By hand.** With 4 documents, "the" is in all 4: <M t="\ln(4/4) = 0" />, so it vanishes. "ball" is in 2: <M t="\ln 2 \approx 0.69" />. "sun" is in 1: <M t="\ln 4 \approx 1.39" />. In "the cat slept in the warm sun" (7 words) the weight of "sun" is <M t="\tfrac{1}{7} \cdot 1.39 \approx 0.20" />.
+
+The dot product here is the inner product from linear algebra: each document is a point in a space with one axis per word in the vocabulary, often 100,000 axes, almost all zero (a **sparse** vector).
+
+</Depth>
+
+<Depth level="rigorous">
+
+**The vector space model** (Salton, Wong & Yang 1975) represents a document as <M t="\mathbf{x}_d \in \mathbb{R}^{|V|}" />; retrieval ranks documents by <M t="\cos(\mathbf{x}_q, \mathbf{x}_d)" />. IDF was proposed by Spärck Jones (1972) as an empirical term-specificity weight; later it was given a probabilistic reading: under the binary independence model, <M t="\log \frac{N - \mathrm{df}_t + 0.5}{\mathrm{df}_t + 0.5}" /> is the log odds that a term occurs in relevant vs non-relevant documents when no relevance information is available (Robertson & Spärck Jones 1976). **BM25** adds saturation of term frequency and length normalisation, <M t="\frac{n_{t,d}(k_1+1)}{n_{t,d} + k_1(1 - b + b\,|d|/\overline{|d|})}" />, and remains a strong baseline that dense neural retrievers are still compared against.
+
+**Variants** matter in practice: sublinear tf <M t="1 + \ln n" />, smoothed idf <M t="\ln\frac{1+N}{1+\mathrm{df}} + 1" /> (scikit-learn's default, so no weight is exactly 0), and <M t="\ell_2" />-normalised rows, after which cosine is a plain dot product. Computing all-pairs similarity costs <M t="O(N^2 \cdot \mathrm{nnz})" /> naively; inverted indexes make a query cost proportional to the postings of its terms.
+
+**Limits.** Bag of words is permutation-invariant, so it cannot represent syntax or negation, and it treats every word as orthogonal to every other (synonymy and polysemy are invisible). Latent semantic analysis (Deerwester et al. 1990) took the truncated SVD of the term–document matrix to recover some synonymy; word embeddings and transformers are the modern answers.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="The word 'the' is in all four sentences. With TF-IDF switched on, how tall will its bars be?" choices={["Taller than every other word", "About the same as with counts", "Zero: it disappears"]} answer={2} hint="Its rarity score is $\ln(4/4)$." explain="$\ln(4/4) = \ln 1 = 0$, and anything times 0 is 0. A word that is everywhere cannot tell sentences apart." />
+
+<BagOfWordsVectors docs={["the dog chased the ball in the park", "the puppy ran after the red ball", "the cat slept in the warm sun", "a cat and a dog played in the park"]} task={{ prompt: "Break it: rewrite doc **B** so it is a scrambled copy of doc **A** (same words, any order). Get a similarity of exactly 1.", on: "sim", pair: [0, 1], target: 1, tolerance: 0.001 }} title="Same bag, different sentence" />
+
+<Exercise kind="number" prompt="A word appears in 1 of 4 documents. What is its idf, $\ln(N/\mathrm{df})$? (2 decimals)" answer={1.39} tolerance={0.01} hint="$\ln(4/1)$." explain="$\ln 4 \approx 1.386$, so about 1.39." />
+
+<Exercise kind="number" prompt="Two count vectors are $\mathbf{a} = (2, 1, 0)$ and $\mathbf{b} = (1, 1, 1)$. What is their cosine similarity? (2 decimals)" answer={0.77} tolerance={0.01} hint="Dot product $2 + 1 + 0 = 3$; lengths $\sqrt 5$ and $\sqrt 3$." explain="$3 / \sqrt{15} \approx 0.775$." />
+
+<BagOfWordsVectors weighting="tfidf" task={{ prompt: "Edit doc **C** until it is at least 0.5 similar to doc **A** (TF-IDF on). Which words have to be shared?", on: "sim", pair: [0, 2], atLeast: 0.5 }} title="Make two stories match" />
+
+</Try>

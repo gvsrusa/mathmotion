@@ -1,0 +1,101 @@
+---
+id: rnn
+title: "Recurrent Neural Networks"
+level: L13
+topic: sequence-models
+summary: "A recurrent network reads one piece at a time and keeps a running memory. The same small machine is reused at every step, and that memory fades, or explodes, as it is passed along."
+prerequisites: [mlp, vanishing-gradients]
+next: [lstm-gru, seq2seq]
+tags: [ai, neural-networks, sequences, dynamical-systems]
+depth: [intuition, student, rigorous]
+sources:
+  - "Jeffrey L. Elman, Finding Structure in Time, Cognitive Science 14(2), 1990"
+  - "David E. Rumelhart, Geoffrey E. Hinton & Ronald J. Williams, Learning representations by back-propagating errors, Nature 323, 1986"
+  - "Yoshua Bengio, Patrice Simard & Paolo Frasconi, Learning long-term dependencies with gradient descent is difficult, IEEE Trans. Neural Networks 5(2), 1994"
+  - "Razvan Pascanu, Tomas Mikolov & Yoshua Bengio, On the difficulty of training recurrent neural networks, ICML 2013 (https://arxiv.org/abs/1211.5063)"
+  - "Herbert Jaeger, The 'echo state' approach to analysing and training recurrent neural networks, GMD Report 148, 2001"
+  - "Andrej Karpathy, The Unreasonable Effectiveness of Recurrent Neural Networks, 2015 (https://karpathy.github.io/2015/05/21/rnn-effectiveness/)"
+realWorld: "From about 2014 to 2018, recurrent networks typed your phone's predictions, powered Google Translate and turned speech into text in voice assistants. Their key idea, a state carried from step to step, lives on in today's fast 'state space' language models."
+---
+
+<Hook>
+
+<Dot pose="think" say="A plain network sees everything at once. But sentences come one letter at a time! What if the network kept a little memory and updated it after every letter?" />
+
+<UnrolledRNN revealed={false} title="Press play: the network reads, one letter at a time" />
+
+Each column is the network's **memory** after reading that letter: 12 numbers, orange for positive and blue for negative. The same little machine runs at every step; we just draw a copy per letter. That is called **unrolling**.
+
+</Hook>
+
+<Play>
+
+Swap the first letter and look at the pink strip: it shows how much every later memory changed. That is the first letter's **echo**. Type your own sentence too.
+
+<UnrolledRNN text="a cat hid under a big red box" title="How long does the first letter echo?" />
+
+<Dot pose="point" say="It's like the whisper game! The first letter's message gets fainter with every step." />
+
+</Play>
+
+<See>
+
+**The analogy:** the whisper game (telephone). Each kid hears the message, mixes it with something of their own and whispers it on. After a few kids, the first message is gone.
+
+**Break it, two ways.** Slide **ρ** (the size of the memory weights) down to 0.3: the echo dies after two or three letters, and so does the **gradient** (blue bars), the signal that would teach the network about early letters. Push ρ up to 1.6: the memory becomes jumpy and the gradients near the end grow **above 1** and start to explode.
+
+<UnrolledRNN rho={0.4} title="Break it: slide ρ from tiny to huge" />
+
+**Where the analogy breaks:** kids in the whisper game can each forget differently. Here every step multiplies by the *same* weights, so the fading is regular, roughly a fixed factor per step. That regularity is exactly what makes it so hard to fix.
+
+</See>
+
+<NameIt>
+
+An **Elman network** keeps a hidden state <M t="\mathbf{h}_t" /> and updates it with the same weights at every step:
+
+<LinkedFormula
+  tex="[[h: \mathbf{h}_t]] = \tanh\big([[W: W]] \, \mathbf{h}_{t-1} + U [[x: \mathbf{x}_t]] + \mathbf{b}\big)"
+  links={{ h: { c: 5, label: "memory after step t (the strip)" }, W: { c: 1, label: "recurrent weights; ρ is their size" }, x: { c: 3, label: "this step's input letter" } }}
+/>
+
+Training uses **backpropagation through time**: unroll, then backpropagate. A gradient arriving at the end reaches step <M t="t" /> through a product of Jacobians:
+
+<LinkedFormula
+  tex="\frac{\partial \mathbf{h}_T}{\partial \mathbf{h}_t} = \prod_{s=t+1}^{T} \operatorname{diag}\big(1 - \mathbf{h}_s^{2}\big)\, [[W: W]]"
+  links={{ W: { c: 1, label: "the same W again and again (blue bars show the size of this product)" } }}
+/>
+
+<UnrolledRNN text="the owl sang to the moon at night" title="Hover W, h and x above" />
+
+<Depth level="student">
+
+**Why it vanishes.** Each factor has size at most <M t="\lVert W \rVert" /> (since <M t="0 < 1 - h^2 \le 1" />). If every factor is about 0.5, then 10 steps back the gradient is <M t="0.5^{10} \approx 0.001" />: the network can barely learn anything about letters 10 steps ago. If factors are above 1, the product grows instead and training jumps wildly; the usual fix is **gradient clipping** (rescale the gradient when its norm is too big).
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Bounds.** Let <M t="\gamma = \sup |\tanh'| = 1" />. Then <M t="\lVert \partial \mathbf{h}_T / \partial \mathbf{h}_t \rVert \le (\gamma \lVert W \rVert_2)^{T-t}" />, so <M t="\lVert W \rVert_2 < 1" /> is sufficient for exponential vanishing; <M t="\rho(W) > 1" /> is necessary (not sufficient) for explosion (Pascanu, Mikolov & Bengio 2013, building on Bengio, Simard & Frasconi 1994 and Hochreiter's 1991 thesis). Bengio et al. proved a dilemma: storing information robustly against noise (attractor dynamics) forces the gradients that would learn it to vanish. Here <M t="W" /> is random with spectral radius <M t="\rho" />; the reach plotted is the exact spectral norm of the product on this sentence.
+
+**Dynamics view.** With <M t="\rho < 1" /> and bounded inputs the state forgets its initial condition (the echo state property, Jaeger 2001), which reservoir computing exploits by training only a readout; near <M t="\rho \approx 1" /> ("edge of chaos") memory is longest. **Expressivity:** RNNs with rational weights and unbounded precision are Turing complete (Siegelmann & Sontag 1995), but finite precision and training make this irrelevant in practice.
+
+**Cost.** A step costs <M t="O(H^2 + HI)" />; parameters <M t="H^2 + HI + H" /> do not depend on the sequence length, but the steps cannot run in parallel over time, which is a major reason transformers replaced RNNs for training at scale. Gated cells (LSTM, GRU) attack vanishing gradients; modern linear recurrences and state space models (S4, Mamba) bring back the RNN's constant-memory inference while keeping training parallel.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Before you slide: if ρ gets smaller, will the first letter's echo last longer or shorter?" choices={["Longer", "Shorter", "Exactly the same"]} answer={1} hint="Smaller weights multiply the memory by a smaller number every step." explain="Each step shrinks what is left of the old memory, so with small ρ the echo dies within a few letters." />
+
+<UnrolledRNN task={{ prompt: "Make the first letter still felt at least **12 letters later**.", on: "reach", atLeast: 12 }} title="Long memory" />
+
+<UnrolledRNN rho={1.2} task={{ prompt: "Break it: make the network forget the first letter within **2 letters**.", on: "reach", atMost: 2 }} title="Goldfish memory" />
+
+<Exercise kind="number" prompt="Each step back multiplies the gradient by 0.5. How big is it 10 steps back? (3 decimals)" answer={0.001} tolerance={0.0002} hint="$0.5^{10}$." explain="$0.5^{10} = 1/1024 \approx 0.00098$." />
+
+<Exercise kind="number" prompt="An RNN has 12 hidden numbers and reads one of 27 symbols per step. How many weights does it have ($W$, $U$ and $\mathbf{b}$)? It reads a 100-letter sentence: does that change the count?" answer={480} hint="$W$ is $12 \times 12$, $U$ is $12 \times 27$, $\mathbf{b}$ has 12." explain="$144 + 324 + 12 = 480$, the same for any length: the same weights are reused at every step." />
+
+</Try>
