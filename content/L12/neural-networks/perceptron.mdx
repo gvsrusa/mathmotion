@@ -1,0 +1,109 @@
+---
+id: perceptron
+title: "The Perceptron"
+level: L12
+topic: neural-networks
+summary: "The first machine that learned from its mistakes: a straight fence that swings toward every point it gets wrong, until it sorts them all, unless no straight fence can."
+prerequisites: [logistic-regression]
+next: [mlp]
+tags: [ai, kids, history]
+depth: [intuition, student, rigorous]
+sources:
+  - "Frank Rosenblatt, The Perceptron: A Probabilistic Model for Information Storage and Organization in the Brain, Psychological Review 65(6), 386–408 (1958) (https://doi.org/10.1037/h0042519)"
+  - "Albert B. J. Novikoff, On Convergence Proofs on Perceptrons, Proc. Symposium on the Mathematical Theory of Automata 12, 615–622 (Polytechnic Institute of Brooklyn, 1962)"
+  - "Marvin Minsky & Seymour Papert, Perceptrons: An Introduction to Computational Geometry (MIT Press, 1969; expanded edition 1988)"
+  - "H. D. Block & S. A. Levin, On the Boundedness of an Iterative Procedure for Solving a System of Linear Inequalities, Proc. AMS 26, 229–235 (1970)"
+  - "Yoav Freund & Robert E. Schapire, Large Margin Classification Using the Perceptron Algorithm, Machine Learning 37, 277–296 (1999)"
+  - "David E. Rumelhart, Geoffrey E. Hinton & Ronald J. Williams, Learning Representations by Back-Propagating Errors, Nature 323, 533–536 (1986)"
+  - "Wikipedia: Perceptron (https://en.wikipedia.org/wiki/Perceptron)"
+realWorld: "Every neuron in every modern network, from phone keyboards to chatbots, is a perceptron with a smoother switch: add up weighted inputs, compare with a threshold. The perceptron rule itself still runs in fast online learners such as spam filters and the 'structured perceptron' taggers used in language tools."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Orange dots on one side, blue on the other. I have one straight fence. Every time a dot is on the wrong side, I swing the fence toward it. Will I get them all?" />
+
+<PerceptronLearns autoplay datasets={[]} title="A fence that learns from mistakes" />
+
+Watch the **dashed rings**: those dots are on the wrong side. Each time the fence meets one, it swings a little toward it. When the rings are gone, it has learned.
+
+</Hook>
+
+<Play>
+
+Your turn. Click the plane to drop new dots (pick the colour with **Class**), then press **Play**. Can you place a dot that makes the fence work hard?
+
+<PerceptronLearns data="close" title="Make it work for it" />
+
+<Dot pose="point" say="Try the 'tight squeeze' data: the gap between the colours is tiny, so the fence needs many more swings to fit through it." />
+
+</Play>
+
+<See>
+
+**Break it.** Pick **XOR**: orange in two opposite corners, blue in the other two. Press Play and wait.
+
+<PerceptronLearns data="xor" datasets={["xor", "apart"]} title="Break it: XOR" />
+
+The fence swings forever. Every position gets some dots wrong, because **no straight line can do this**. In 1969 Minsky and Papert proved this kind of limit carefully, and for years many people lost interest in neural networks.
+
+Analogy: a teacher sorting a class by pointing a ruler, nudging it toward each child on the wrong side. Where it breaks: a real teacher would give up on a ruler and draw a curve. The perceptron can only ever move a straight edge.
+
+<Depth level="student">
+
+Turn on **Show arrows**. The green arrow <M t="\mathbf w" /> points across the fence toward the orange side. A wrong orange dot <M t="\mathbf x" /> adds <M t="\eta\,\mathbf x" /> to <M t="\mathbf w" /> (the blue dashed nudge); a wrong blue dot subtracts it. So <M t="\mathbf w" /> turns toward orange mistakes and away from blue ones.
+
+<PerceptronLearns vectors data="apart" datasets={[]} editable={false} eta={0.3} title="The weight arrow turning" />
+
+Why it helps: after the update, the score of that same point changes by <M t="\eta\,y\,(\lVert\mathbf x\rVert^2 + 1) > 0" /> in the right direction (the <M t="+1" /> is the bias).
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Setting.** Labels <M t="y_i \in \{-1, +1\}" />, augmented inputs <M t="\tilde{\mathbf x}_i = (\mathbf x_i, 1)" /> and weights <M t="\tilde{\mathbf w} = (\mathbf w, b)" />. The prediction is <M t="\operatorname{sign}(\tilde{\mathbf w}^\top\tilde{\mathbf x})" />. On a mistake, <M t="y_i\,\tilde{\mathbf w}^\top\tilde{\mathbf x}_i \le 0" />, Rosenblatt's rule sets <M t="\tilde{\mathbf w} \leftarrow \tilde{\mathbf w} + \eta\,y_i\tilde{\mathbf x}_i" />. This is stochastic (sub)gradient descent on the perceptron criterion <M t="\max(0, -y\,\tilde{\mathbf w}^\top\tilde{\mathbf x})" />.
+
+**Convergence (Novikoff 1962).** Suppose <M t="\lVert\tilde{\mathbf x}_i\rVert \le R" /> and some unit vector <M t="\mathbf u" /> separates the data with margin <M t="\gamma" />: <M t="y_i\,\mathbf u^\top\tilde{\mathbf x}_i \ge \gamma > 0" />. Start at <M t="\tilde{\mathbf w}_0 = 0" />. After <M t="k" /> updates, each update raises <M t="\mathbf u^\top\tilde{\mathbf w}" /> by at least <M t="\eta\gamma" />, and raises <M t="\lVert\tilde{\mathbf w}\rVert^2" /> by at most <M t="\eta^2R^2" /> (the cross term is <M t="\le 0" /> on a mistake). So
+
+<M display t="\begin{aligned} \eta k\gamma \le \mathbf u^\top\tilde{\mathbf w}_k &\le \lVert\tilde{\mathbf w}_k\rVert \le \eta\sqrt{k}\,R \\ \Longrightarrow\quad k &\le (R/\gamma)^2. \end{aligned}" />
+
+The bound does not depend on <M t="\eta" />, on the number of points, or on the dimension. It is a worst case: on the "easy" data here (<M t="\gamma \approx 0.14" />, <M t="R \approx 1.5" />) it allows about 110 updates, while about ten usually suffice.
+
+**Non-separable data.** The iterates stay bounded (Block & Levin 1970, the perceptron cycling theorem) but never settle, as XOR shows. Practical fixes are the pocket algorithm (keep the best weights seen) and the voted or averaged perceptron, which has margin-based generalization bounds (Freund & Schapire 1999). The kernel perceptron replaces <M t="\mathbf x^\top\mathbf x'" /> by a kernel.
+
+**What Minsky and Papert proved.** A single threshold unit computes only linearly separable functions. XOR is not one: <M t="b \le 0" />, <M t="w_1 + w_2 + b \le 0" />, <M t="w_1 + b > 0" /> and <M t="w_2 + b > 0" /> cannot all hold, since adding the last two gives <M t="w_1 + w_2 + b > -b \ge 0" />. Their book went further: perceptrons whose units see only a bounded number of inputs cannot compute parity or connectedness. Their results were about one layer of trainable weights. Networks with a hidden layer compute XOR easily. What was missing was a way to train them, and backpropagation supplied it (Rumelhart, Hinton & Williams 1986).
+
+**History.** Rosenblatt's 1958 paper described a probabilistic model of a brain-like memory. The Mark I Perceptron built from it read a 20 × 20 grid of photocells, with weights stored in motor-driven potentiometers. Today the hard threshold is replaced by smooth activations so that gradients exist (next lesson).
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The perceptron rule.** Predict orange when <M t="\mathbf w\cdot\mathbf x + b > 0" />. When a point with label <M t="y = \pm 1" /> lands on the wrong side, update
+
+<LinkedFormula
+  tex="\begin{aligned} [[w: \mathbf w]] &\leftarrow [[w: \mathbf w]] + [[eta: \eta]]\,[[y: y]]\,[[x: \mathbf x]] \\ b &\leftarrow b + [[eta: \eta]]\,[[y: y]] \end{aligned}"
+  links={{ w: { c: 2, label: "w — the weight arrow and the fence" }, eta: { c: 3, label: "η — learning rate (how far it swings)" }, y: { c: 5, label: "y — +1 orange, −1 blue" }, x: { c: 1, label: "x — the point it got wrong" } }}
+/>
+
+<PerceptronLearns vectors data="apart" datasets={[]} editable={false} title="Hover a symbol to see its part" />
+
+If some line separates the points, the rule finds one in finitely many updates. If none does, it never stops.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: on the XOR data (opposite corners share a colour), if you let the perceptron run for a million steps, what happens?" choices={["It sorts every point eventually", "It keeps getting some points wrong forever", "The fence disappears"]} answer={1} hint="Can any single straight line put both orange corners on one side and both blue corners on the other?" explain="No straight line separates XOR, so every position of the fence has a mistake, and the rule keeps swinging." />
+
+<Exercise kind="number" prompt="The fence has $\mathbf w = (0.5, -1)$, $b = 0$ and $\eta = 0.5$. An **orange** point ($y = +1$) at $\mathbf x = (2, 1)$ gets score $0.5\cdot 2 - 1\cdot 1 + 0 = 0$, a mistake. After the update, what is the new score of that same point?" answer={3} tolerance={0.001} hint="New $\mathbf w = \mathbf w + 0.5\,(2, 1)$, new $b = 0 + 0.5$." explain="$\mathbf w$ becomes $(1.5, -0.5)$ and $b = 0.5$, so the score is $1.5\cdot 2 - 0.5\cdot 1 + 0.5 = 3$. It moved by $\eta(\lVert\mathbf x\rVert^2 + 1) = 0.5\cdot 6 = 3$." />
+
+<Exercise kind="number" prompt="Novikoff's theorem: every point (with the extra 1 for the bias) has length at most $R = 2$, and a separating line leaves a margin $\gamma = 0.25$. At most how many updates can the perceptron make, starting from zero weights?" answer={64} tolerance={0.01} hint="The bound is $(R/\gamma)^2$." explain="$(2/0.25)^2 = 8^2 = 64$. Halving the margin would quadruple the bound." />
+
+<PerceptronLearns data="apart" datasets={[]} task={{ prompt: "Press **Play** (or **Step**) until every point is on its own side.", on: "converged", target: 1 }} title="Sort them all" />
+
+<PerceptronLearns data="xor" datasets={[]} task={{ prompt: "Break the XOR spell: use **✕ Erase** to remove dots until the perceptron can sort what is left. Then press Play.", on: "converged", target: 1 }} title="Fix XOR by deleting data" />
+
+</Try>
