@@ -518,7 +518,7 @@
       { "id": "attention-efficiency", "title": "Efficient Attention", "pre": ["self-attention-qkv", "algorithms-complexity"], "visual": "tiles for flash, linear and sparse attention", "tags": [] }
     ]},
     { "id": "llm-core", "level": "L14", "title": "How LLMs work", "lessons": [
-      { "id": "llm-walkthrough", "title": "Inside an LLM: A Walkthrough", "pre": ["transformer-block"], "visual": "3D nano-GPT dataflow", "tags": [] },
+      { "id": "llm-walkthrough", "title": "Inside an LLM: A Walkthrough", "pre": ["transformer-block"], "visual": "follow one prompt through every layer of a tiny GPT", "tags": [] },
       { "id": "pretraining-objective", "title": "Pretraining & Perplexity", "pre": ["language-models-ngram", "information-theory"], "visual": "perplexity stream", "tags": [] },
       { "id": "sampling-decoding", "title": "Sampling & Decoding", "pre": ["pretraining-objective"], "visual": "temperature, top-k, top-p and beam search", "tags": ["kids"] },
       { "id": "scaling-laws", "title": "Scaling Laws", "pre": ["pretraining-objective"], "visual": "Chinchilla frontier", "tags": [] },

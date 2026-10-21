@@ -1,6 +1,6 @@
 "use client";
 import { useDeferredValue, useState } from "react";
-import { BlochSphere, Epicycles, FractalExplorer, GeometryBoard, GraphNetwork, LorenzAttractor, MatrixTransform, ProbabilitySim, QuantumCircuit, Surface3D, VectorField } from "@/components/visuals";
+import { BlochSphere, DiffusionSwarm, DrawToCNN, Epicycles, FractalExplorer, GANDuel, GeometryBoard, GraphNetwork, LorenzAttractor, MatrixTransform, NetworkDiagram, ProbabilitySim, QuantumCircuit, Surface3D, TinyGPTPlayground, VectorField } from "@/components/visuals";
 import { LessonProvider } from "@/components/lesson/LessonContext";
 
 function Field({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
@@ -94,6 +94,31 @@ export function PlaygroundTools() {
         <section aria-labelledby="prob-h">
           <h2 id="prob-h" className="text-xl font-semibold">Probability simulator</h2>
           <ProbabilitySim experiment="diceSum" k={2} picker title="Run an experiment" />
+        </section>
+        <section aria-labelledby="nn-h">
+          <h2 id="nn-h" className="text-xl font-semibold">Neural network lab</h2>
+          <p className="mt-1 text-sm text-muted">Pick a dataset, add layers and neurons, press train. Every neuron shows the picture it has learned.</p>
+          <NetworkDiagram preset="spiral" hidden={[6, 6, 4]} features={["x", "y"]} activation="tanh" lr={0.03} title="Train a network" />
+        </section>
+        <section aria-labelledby="cnn-h">
+          <h2 id="cnn-h" className="text-xl font-semibold">Draw for a CNN</h2>
+          <p className="mt-1 text-sm text-muted">Draw a shape and watch every layer of a tiny convolutional network react, then see its guess.</p>
+          <DrawToCNN start="star" transforms title="Draw and classify" />
+        </section>
+        <section aria-labelledby="gpt-h">
+          <h2 id="gpt-h" className="text-xl font-semibold">Tiny GPT</h2>
+          <p className="mt-1 text-sm text-muted">Type the start of a story; a 106k-parameter language model writes the rest, one letter at a time.</p>
+          <TinyGPTPlayground title="Write with a tiny GPT" />
+        </section>
+        <section aria-labelledby="gan-h">
+          <h2 id="gan-h" className="text-xl font-semibold">GAN duel</h2>
+          <p className="mt-1 text-sm text-muted">A forger and a detective train against each other on 2D data. Draw your own real data to copy.</p>
+          <GANDuel title="Forger vs detective" />
+        </section>
+        <section aria-labelledby="diff-h">
+          <h2 id="diff-h" className="text-xl font-semibold">Diffusion swarm</h2>
+          <p className="mt-1 text-sm text-muted">Noise a shape into static, then run the film backwards. Draw any shape you like.</p>
+          <DiffusionSwarm shape="swiss" title="Noise in, shape out" />
         </section>
       </div>
     </LessonProvider>
