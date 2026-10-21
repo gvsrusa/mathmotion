@@ -9,8 +9,8 @@ const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e
 // Lesson pages are cached on first visit (or all at once via the "save offline" button);
 // the precache is the app shell: every JS/CSS/font asset plus the non-lesson routes.
 const isLesson = (f) => /^learn\//.test(path.relative(OUT, f).split(path.sep).join("/"));
-const all = walk(OUT).filter((f) => !/\.(map|ttf|woff)$|(^|\/)sw\.js$|\.DS_Store$|(^|\/)thumbs\//.test(f));
-// Card thumbnails (public/thumbs) are cached on first view by the fetch handler, not precached.
+const all = walk(OUT).filter((f) => !/\.(map|ttf|woff)$|(^|\/)sw\.js$|\.DS_Store$|(^|\/)(thumbs|ml)\//.test(f));
+// Card thumbnails (public/thumbs) and TinyGPT weights (public/ml) are cached on first use by the fetch handler, not precached.
 const files = all.filter((f) => !isLesson(f));
 const lessonUrls = all
   .filter((f) => isLesson(f) && /index\.(html|txt)$/.test(f))

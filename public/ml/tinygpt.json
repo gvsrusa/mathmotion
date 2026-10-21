@@ -1,0 +1,442 @@
+{
+ "format": "tinygpt-v1: float16 little-endian, tensors in paramSpec(config) order",
+ "config": {
+  "vocab": [
+   "\n",
+   " ",
+   "!",
+   "\"",
+   ",",
+   ".",
+   ":",
+   "?",
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "j",
+   "k",
+   "l",
+   "m",
+   "n",
+   "o",
+   "p",
+   "r",
+   "s",
+   "t",
+   "u",
+   "v",
+   "w",
+   "x",
+   "y",
+   "z"
+  ],
+  "nLayer": 2,
+  "nHead": 4,
+  "dModel": 64,
+  "dFF": 256,
+  "ctx": 64,
+  "pos": "learned"
+ },
+ "params": 106304,
+ "corpus": {
+  "generator": "scripts/ml/make-corpus.mjs",
+  "seed": 7,
+  "kb": 420
+ },
+ "training": {
+  "steps": 14000,
+  "batch": 48,
+  "lr": 0.003,
+  "seed": 1,
+  "workers": 12,
+  "valLoss": 0.6442,
+  "seconds": 1799,
+  "log": [
+   {
+    "step": 1,
+    "train": 3.5388,
+    "val": 3.532
+   },
+   {
+    "step": 250,
+    "train": 2.0652,
+    "val": 1.9004
+   },
+   {
+    "step": 500,
+    "train": 1.1737,
+    "val": 1.0627
+   },
+   {
+    "step": 750,
+    "train": 0.8915,
+    "val": 0.8148
+   },
+   {
+    "step": 1000,
+    "train": 0.7835,
+    "val": 0.7257
+   },
+   {
+    "step": 1250,
+    "train": 0.7534,
+    "val": 0.6928
+   },
+   {
+    "step": 1500,
+    "train": 0.7284,
+    "val": 0.6853
+   },
+   {
+    "step": 1750,
+    "train": 0.7016,
+    "val": 0.6673
+   },
+   {
+    "step": 2000,
+    "train": 0.6836,
+    "val": 0.6524
+   },
+   {
+    "step": 2250,
+    "train": 0.6806,
+    "val": 0.6417
+   },
+   {
+    "step": 2500,
+    "train": 0.671,
+    "val": 0.6337
+   },
+   {
+    "step": 2750,
+    "train": 0.6551,
+    "val": 0.6326
+   },
+   {
+    "step": 3000,
+    "train": 0.6349,
+    "val": 0.6063
+   },
+   {
+    "step": 3250,
+    "train": 0.6151,
+    "val": 0.6191
+   },
+   {
+    "step": 3500,
+    "train": 0.5953,
+    "val": 0.6039
+   },
+   {
+    "step": 3750,
+    "train": 0.5881,
+    "val": 0.5827
+   },
+   {
+    "step": 4000,
+    "train": 0.5821,
+    "val": 0.5919
+   },
+   {
+    "step": 4250,
+    "train": 0.5736,
+    "val": 0.5832
+   },
+   {
+    "step": 4500,
+    "train": 0.5657,
+    "val": 0.5668
+   },
+   {
+    "step": 4750,
+    "train": 0.5593,
+    "val": 0.5786
+   },
+   {
+    "step": 5000,
+    "train": 0.552,
+    "val": 0.5745
+   },
+   {
+    "step": 5250,
+    "train": 0.5436,
+    "val": 0.579
+   },
+   {
+    "step": 5500,
+    "train": 0.5397,
+    "val": 0.5685
+   },
+   {
+    "step": 5750,
+    "train": 0.5393,
+    "val": 0.5669
+   },
+   {
+    "step": 6000,
+    "train": 0.5343,
+    "val": 0.5676
+   },
+   {
+    "step": 6250,
+    "train": 0.5311,
+    "val": 0.5666
+   },
+   {
+    "step": 6500,
+    "train": 0.5285,
+    "val": 0.5578
+   },
+   {
+    "step": 6750,
+    "train": 0.5231,
+    "val": 0.5705
+   },
+   {
+    "step": 7000,
+    "train": 0.5217,
+    "val": 0.5627
+   },
+   {
+    "step": 7250,
+    "train": 0.516,
+    "val": 0.5701
+   },
+   {
+    "step": 7500,
+    "train": 0.5159,
+    "val": 0.573
+   },
+   {
+    "step": 7750,
+    "train": 0.5111,
+    "val": 0.5724
+   },
+   {
+    "step": 8000,
+    "train": 0.5075,
+    "val": 0.5715
+   },
+   {
+    "step": 8250,
+    "train": 0.5026,
+    "val": 0.5731
+   },
+   {
+    "step": 8500,
+    "train": 0.498,
+    "val": 0.571
+   },
+   {
+    "step": 8750,
+    "train": 0.4963,
+    "val": 0.5893
+   },
+   {
+    "step": 9000,
+    "train": 0.4941,
+    "val": 0.5729
+   },
+   {
+    "step": 9250,
+    "train": 0.4845,
+    "val": 0.5849
+   },
+   {
+    "step": 9500,
+    "train": 0.4869,
+    "val": 0.5854
+   },
+   {
+    "step": 9750,
+    "train": 0.483,
+    "val": 0.5868
+   },
+   {
+    "step": 10000,
+    "train": 0.4736,
+    "val": 0.5856
+   },
+   {
+    "step": 10250,
+    "train": 0.4773,
+    "val": 0.5851
+   },
+   {
+    "step": 10500,
+    "train": 0.4721,
+    "val": 0.5962
+   },
+   {
+    "step": 10750,
+    "train": 0.4681,
+    "val": 0.5907
+   },
+   {
+    "step": 11000,
+    "train": 0.4693,
+    "val": 0.5961
+   },
+   {
+    "step": 11250,
+    "train": 0.4599,
+    "val": 0.6023
+   },
+   {
+    "step": 11500,
+    "train": 0.4596,
+    "val": 0.598
+   },
+   {
+    "step": 11750,
+    "train": 0.4563,
+    "val": 0.6145
+   },
+   {
+    "step": 12000,
+    "train": 0.4561,
+    "val": 0.6182
+   },
+   {
+    "step": 12250,
+    "train": 0.4535,
+    "val": 0.616
+   },
+   {
+    "step": 12500,
+    "train": 0.4482,
+    "val": 0.6244
+   },
+   {
+    "step": 12750,
+    "train": 0.4477,
+    "val": 0.6303
+   },
+   {
+    "step": 13000,
+    "train": 0.4481,
+    "val": 0.6146
+   },
+   {
+    "step": 13250,
+    "train": 0.4427,
+    "val": 0.6309
+   },
+   {
+    "step": 13500,
+    "train": 0.4437,
+    "val": 0.6288
+   },
+   {
+    "step": 13750,
+    "train": 0.4448,
+    "val": 0.6326
+   },
+   {
+    "step": 14000,
+    "train": 0.4424,
+    "val": 0.6442
+   }
+  ]
+ },
+ "heads": [
+  {
+   "layer": 0,
+   "head": 0,
+   "prevToken": 0.195,
+   "induction": 0.002,
+   "label": "mixed"
+  },
+  {
+   "layer": 0,
+   "head": 1,
+   "prevToken": 0.232,
+   "induction": 0.004,
+   "label": "mixed"
+  },
+  {
+   "layer": 0,
+   "head": 2,
+   "prevToken": 0.266,
+   "induction": 0.004,
+   "label": "mixed"
+  },
+  {
+   "layer": 0,
+   "head": 3,
+   "prevToken": 0.377,
+   "induction": 0.005,
+   "label": "previous-token"
+  },
+  {
+   "layer": 1,
+   "head": 0,
+   "prevToken": 0.168,
+   "induction": 0.005,
+   "label": "mixed"
+  },
+  {
+   "layer": 1,
+   "head": 1,
+   "prevToken": 0.082,
+   "induction": 0.001,
+   "label": "mixed"
+  },
+  {
+   "layer": 1,
+   "head": 2,
+   "prevToken": 0.105,
+   "induction": 0.365,
+   "label": "induction"
+  },
+  {
+   "layer": 1,
+   "head": 3,
+   "prevToken": 0.135,
+   "induction": 0.008,
+   "label": "mixed"
+  }
+ ],
+ "copying": {
+  "task": "repeat a freshly invented two-word code",
+  "accuracy": 0.878
+ },
+ "samples": [
+  {
+   "prompt": "once there was a ",
+   "temperature": 0.8,
+   "seed": 1,
+   "text": "pink cow named jugu. jugu lived near the farm. one day jugu found a yellow ball. \"look!\" said jugu. \"a pink ball!\" pile "
+  },
+  {
+   "prompt": "\"hello, ",
+   "temperature": 0.8,
+   "seed": 2,
+   "text": "seposo,\" said ozzy. \"do you want to play with my drum?\" \"not now,\" said wren. \"i am curious.\" fapas aid it back: \"nodi g"
+  },
+  {
+   "prompt": "zuko the fox went to the park. at the park, zu",
+   "temperature": 0.7,
+   "seed": 3,
+   "text": "ko saw five red kites. zuko counted them: one, two, three. \"three socks!\" said zola. then two hats rolled away. now zola"
+  },
+  {
+   "prompt": "pim counted them: one, two, ",
+   "temperature": 0.5,
+   "seed": 4,
+   "text": "three, four, five, six, seven. \"seven balls!\" said suki. then two balls rolled away. now suki had three. suki took the c"
+  },
+  {
+   "prompt": "tavi made up a secret code: \"zemo kipu.\" nell said it back: \"",
+   "temperature": 0.5,
+   "seed": 5,
+   "text": "zimo zimo.\" they laughed and laughed.\n\nravi made up a secret code: \"jubiva roro.\" jun said it back: \"jufa roro.\" \"yes!\" "
+  }
+ ]
+}
