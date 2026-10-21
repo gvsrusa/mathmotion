@@ -1,0 +1,112 @@
+---
+id: sampling-decoding
+title: "Sampling & Decoding"
+level: L14
+topic: llm-core
+summary: "A language model doesn't write; it hands you odds. How you turn odds into text (a weighted die, a temperature knob, chopping off the long tail, or searching for the best path) decides whether it sounds dull, creative or unhinged."
+prerequisites: [pretraining-objective]
+next: [prompting-icl, chain-of-thought-reasoning]
+tags: [ai, llm, kids]
+depth: [intuition, student, rigorous]
+sources:
+  - "Holtzman, Buys, Du, Forbes & Choi 2020, The Curious Case of Neural Text Degeneration (nucleus sampling) (https://arxiv.org/abs/1904.09751)"
+  - "Radford, Wu, Child, Luan, Amodei & Sutskever 2019, Language Models are Unsupervised Multitask Learners (GPT-2) (https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf)"
+  - "Fan, Lewis & Dauphin 2018, Hierarchical Neural Story Generation (top-k sampling) (https://arxiv.org/abs/1805.04833)"
+  - "Ackley, Hinton & Sejnowski 1985, A Learning Algorithm for Boltzmann Machines (temperature) (https://doi.org/10.1207/s15516709cog0901_7)"
+  - "Stahlberg & Byrne 2019, On NMT Search Errors and Model Errors: Cat Got Your Tongue? (https://arxiv.org/abs/1908.10090)"
+  - "Leviathan, Kalman & Matias 2023, Fast Inference from Transformers via Speculative Decoding (https://arxiv.org/abs/2211.17192)"
+  - "Cho et al. 2024, Transformer Explainer (Poloclub, MIT licence) (https://poloclub.github.io/transformer-explainer/)"
+realWorld: "The temperature, top_p and top_k settings in every chatbot and LLM API are exactly the knobs in this lesson. Code assistants run cold (low temperature) so answers are repeatable; story and brainstorming tools run warmer. Translation systems long used beam search."
+---
+
+<Hook>
+
+<Dot pose="wave" say="The model gives every letter a chance, like a spinner with slices. Slide the temperature and watch the slices change size!" />
+
+<NextTokenBars knobs={["temperature"]} title="One knob: temperature" />
+
+Press **Play** at temperature 1, then at 0, then at 2. Same model, same story, three very different writers.
+
+</Hook>
+
+<Play>
+
+Now you have all three knobs. **Top-k** keeps only the k tallest bars. **Top-p** keeps the tallest bars until their chances add up to p, then cuts the rest (struck through).
+
+<NextTokenBars prompt="pim counted them: one, two, " title="Temperature, top-k and top-p together" />
+
+<Dot pose="think" say="Set top-p to 0.5 after 'one, two, '. How many letters survive? Why is it so few here, but more after 'once there was a '?" />
+
+</Play>
+
+<See>
+
+**Break it.** Temperature 2 flattens the spinner: rare, silly letters get real chances and the story turns to mush. Temperature 0 always takes the tallest bar: safe, but every run is the same.
+
+**Top-p adapts.** When the model is sure (after "one, two, "), a few letters already reach p; when it's unsure, many do. Top-k always keeps k, even when only one makes sense.
+
+**Searching instead of rolling.** Greedy grabs the best letter *now*. **Beam search** keeps a few half-finished paths and grows the most likely ones.
+
+<BeamSearchTree title="Beam search: keep the best few paths" />
+
+On "she saw ", greedy goes "six g…" but the beam finds "four ", a path that is more likely overall. The best first step isn't always the best road, like a hiking trail that starts downhill.
+
+The analogy has a catch: the *most likely* text is often not the *best* text. People don't write the most probable sentence; maximum-likelihood text gets bland and loops.
+
+<Depth level="student">
+
+Temperature divides the logits before softmax. For logits 2, 1, 0 at <M t="T = 1" /> the top choice gets <M t="e^2/(e^2+e+1) \approx 0.67" />; at <M t="T = 0.5" /> the logits become 4, 2, 0 and it gets about 0.87. Lower temperature sharpens, higher flattens, and the ranking never changes.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Sampling with temperature** <M t="T" /> from logits <M t="z" />, then **nucleus (top-p)** truncation to the smallest top set <M t="V_p" /> holding probability at least <M t="p" />:
+
+<LinkedFormula
+  tex="[[probs: p_i]] = \frac{\exp([[logits: z_i]] / [[temp: T]])}{\sum_j \exp([[logits: z_j]] / [[temp: T]])}"
+  links={{ probs: { c: 5, label: "p — what is sampled (solid bars)" }, logits: { c: 1, label: "z — raw scores (outlines)" }, temp: { c: 3, label: "T — temperature" } }}
+/>
+
+<LinkedFormula
+  tex="\textstyle\sum_{i \in V_p} p_i \ge p, \quad [[cut: i \notin V_p \Rightarrow p_i = 0]]"
+  links={{ cut: { c: 4, label: "cut tokens (struck through)" } }}
+/>
+
+After the cut, the kept probabilities are rescaled to sum to 1. **Beam search** instead keeps the <M t="k" /> prefixes with the largest total <M t="\sum_t \log p(x_t \mid x_{<t})" />.
+
+<NextTokenBars topP={0.8} title="Hover a symbol to light it up" />
+
+<Depth level="rigorous">
+
+**Temperature.** <M t="p_T = \mathrm{softmax}(z/T)" /> is the Boltzmann distribution with energies <M t="-z" />. As <M t="T \to 0^+" /> it tends to the point mass on <M t="\arg\max z" /> (greedy); as <M t="T \to \infty" /> to uniform; its entropy is non-decreasing in <M t="T" />, and the ranking is unchanged for every <M t="T > 0" />. Note that <M t="T \ne 1" /> samples from a different distribution than the one trained by maximum likelihood.
+
+**Truncation.** Top-k (Fan et al. 2018; used for the GPT-2 samples) keeps a fixed number of tokens. Nucleus sampling (Holtzman et al. 2020) keeps the smallest set with mass at least <M t="p" />, so the kept set shrinks when the model is confident and grows when it is not. Holtzman et al. argue the unreliable low-probability tail is what derails long samples, and show human text is *not* the high-probability region: its per-token likelihood fluctuates, while beam-search text sits implausibly high and degenerates into repetition.
+
+**Search.** Exact MAP decoding <M t="\arg\max_x p(x)" /> is intractable (the space is <M t="|V|^n" />); beam search with width <M t="k" /> costs <M t="O(n k |V|)" /> scoring work and finds a lower bound on it. Stahlberg & Byrne (2019) found that for translation the exact mode is often the empty string: beam search works partly *because* it is a poor optimiser. Length normalisation, repetition penalties and n-gram blocking are common patches.
+
+**Practice today.** Chat models are usually sampled with <M t="T \approx 0.6\text{–}1" /> and top-p around 0.9–0.95 (sometimes min-p, which keeps tokens above a fraction of the top probability). Greedy or <M t="T=0" /> is used for evaluation and tool calls. Speculative decoding (Leviathan et al. 2023) speeds up sampling without changing its distribution: a small model drafts tokens and the big model accepts or rejects them.
+
+</Depth>
+
+A live big model with its own top-token odds will appear here later, so you can compare how sure a giant model is.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="You set the temperature to **0**. What happens when you press Sample many times from the same start?" choices={["You get a different story every time", "You get the same story every time", "The model refuses to answer", "Only spaces come out"]} answer={1} hint="Temperature 0 always takes the tallest bar." explain="Temperature 0 is greedy decoding: the top token every time, so the same prompt always gives the same text." />
+
+<NextTokenBars knobs={["topK"]} task={{ prompt: "Use top-k so that exactly **3** letters can be picked.", on: "kept", target: 3 }} />
+
+<Exercise kind="number" prompt="Logits are 2, 1 and 0. At temperature 1, what is the probability of the first token? (2 decimals)" answer={0.67} tolerance={0.01} hint="$e^2 / (e^2 + e^1 + e^0)$." explain="$7.389 / (7.389 + 2.718 + 1) \approx 0.665$." />
+
+<Exercise kind="number" prompt="Same logits 2, 1, 0 at temperature **0.5**. Probability of the first token? (2 decimals)" answer={0.87} tolerance={0.01} hint="Divide the logits by 0.5 first: 4, 2, 0." explain="$e^4 / (e^4 + e^2 + 1) = 54.6 / 63.0 \approx 0.867$: colder means more confident." />
+
+<Exercise kind="number" prompt="Sorted probabilities are 0.5, 0.3, 0.15, 0.05. With top-p = 0.9, how many tokens survive?" answer={3} tolerance={0} hint="Add from the top until you reach at least 0.9." explain="0.5 → 0.8 → 0.95 ≥ 0.9, so the first three stay and 0.05 is cut. The three are rescaled by 1/0.95." />
+
+<BeamSearchTree width={1} task={{ prompt: "Make beam search beat greedy by at least 0.3 in total log-probability (try widening the beam).", on: "gain", atLeast: 0.3 }} />
+
+</Try>

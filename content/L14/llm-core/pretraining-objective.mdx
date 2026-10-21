@@ -1,0 +1,107 @@
+---
+id: pretraining-objective
+title: "Pretraining & Perplexity"
+level: L14
+topic: llm-core
+summary: "A language model learns one thing: guess the next character. Watch how surprised a real model is by every letter, play the guessing game against it, and meet perplexity, the number every LLM is trained to push down."
+prerequisites: [language-models-ngram, information-theory]
+next: [sampling-decoding, scaling-laws, fine-tuning-lora]
+tags: [ai, llm]
+depth: [intuition, student, rigorous]
+sources:
+  - "Radford, Wu, Child, Luan, Amodei & Sutskever 2019, Language Models are Unsupervised Multitask Learners (GPT-2) (https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf)"
+  - "Radford, Narasimhan, Salimans & Sutskever 2018, Improving Language Understanding by Generative Pre-Training (https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf)"
+  - "Shannon 1951, Prediction and Entropy of Printed English, Bell System Technical Journal 30(1) (https://doi.org/10.1002/j.1538-7305.1951.tb01366.x)"
+  - "Bengio, Ducharme, Vincent & Jauvin 2003, A Neural Probabilistic Language Model, JMLR 3 (https://www.jmlr.org/papers/volume3/bengio03a/bengio03a.pdf)"
+  - "Cover & Thomas, Elements of Information Theory, 2nd ed., ch. 2 and 6 (Wiley, 2006)"
+  - "Jurafsky & Martin, Speech and Language Processing, 3rd ed. draft, ch. 3 (perplexity) (https://web.stanford.edu/~jurafsky/slp3/)"
+realWorld: "Every large language model starts life as a next-token guesser trained on trillions of tokens; that stage is called pretraining. Labs track its loss (and perplexity) more closely than any other number, and the same idea compresses files: a model that is rarely surprised needs few bits to write the text down."
+---
+
+<Hook>
+
+<Dot pose="point" say="Tall orange bars mean the model went 'WHAT?!'. Short bars mean 'I knew it!'. Press Play and watch it read again, letter by letter." />
+
+<PerplexityStream revealed title="How surprised is the model by each letter?" />
+
+The model only ever does one thing: before each letter, it bets on what comes next. Its **surprise** when the real letter shows up is what it learns from.
+
+</Hook>
+
+<Play>
+
+Your turn. Switch to **you guess** and play against the model: guess each hidden next letter. Fewer guesses = less surprised.
+
+<PerplexityStream mode="guess" presets={false} editable={false} text="once there was a red fox named pim. pim lived near the lake." title="The guessing game: you vs the model" />
+
+<Dot pose="think" say="Spaces and letters after 'the' are easy. The first letter of a made-up name is hard. Where did the model need lots of guesses too?" />
+
+</Play>
+
+<See>
+
+**Surprise depends on the text.** Try every preset. The model read only simple stories, so grown-up English makes its meter shoot past the fair-die line. It is confidently wrong, which is worse than knowing nothing.
+
+<PerplexityStream preset="english" revealed title="Same model, different text" />
+
+Now pick **secret code twice**. The first time the invented code appears it's a shock; the second time it costs less than half as many bits. The model learned to copy from its own context.
+
+**Learning is surprise going down.** Here is TinyGPT's own training run: loss on text it trained on (orange) and on held-out text (blue).
+
+<TrainingCurve train={[3.5388,2.0652,1.1737,0.8915,0.7835,0.7534,0.7284,0.7016,0.6836,0.6806,0.671,0.6551,0.6349,0.6151,0.5953,0.5881,0.5821,0.5736,0.5657,0.5593,0.552,0.5436,0.5397,0.5393,0.5343,0.5311,0.5285,0.5231,0.5217,0.516,0.5159,0.5111,0.5075,0.5026,0.498,0.4963,0.4941,0.4845,0.4869,0.483,0.4736,0.4773,0.4721,0.4681,0.4693,0.4599,0.4596,0.4563,0.4561,0.4535,0.4482,0.4477,0.4481,0.4427,0.4437,0.4448,0.4424]} test={[3.532,1.9004,1.0627,0.8148,0.7257,0.6928,0.6853,0.6673,0.6524,0.6417,0.6337,0.6326,0.6063,0.6191,0.6039,0.5827,0.5919,0.5832,0.5668,0.5786,0.5745,0.579,0.5685,0.5669,0.5676,0.5666,0.5578,0.5705,0.5627,0.5701,0.573,0.5724,0.5715,0.5731,0.571,0.5893,0.5729,0.5849,0.5854,0.5868,0.5856,0.5851,0.5962,0.5907,0.5961,0.6023,0.598,0.6145,0.6182,0.616,0.6244,0.6303,0.6146,0.6309,0.6288,0.6326,0.6442]} every={250} yLabel="loss (nats per character)" logY title="TinyGPT learning: mean surprise per character (x = training steps)" />
+
+The blue curve turns up after about 6,500 steps: the model read its small library about a hundred times and started memorising it.
+
+<Depth level="student">
+
+One character's surprise is <M t="-\log p" />. Base 2 gives **bits**: a coin flip you could not call costs 1 bit, a fair 33-sided die costs <M t="\log_2 33 \approx 5.04" /> bits. Averaging surprise over a text gives the **cross-entropy**, and <M t="2^{\text{bits}}" /> (or <M t="e^{\text{nats}}" />) is the **perplexity**: the model is as unsure as if it were choosing between that many equally likely letters.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The pretraining objective** is the average surprise (cross-entropy) of the true next token, and **perplexity** is its exponential:
+
+<LinkedFormula
+  tex="\mathcal{L}(\theta) = \frac{1}{T}\sum_{t=1}^{T} [[surprise: -\log]]\, [[prob: p_\theta(x_t \mid x_{<t})]]"
+  links={{ surprise: { c: 5, label: "−log p — surprise (the bars)" }, prob: { c: 1, label: "p — the model's bet on the true token" } }}
+/>
+
+<LinkedFormula
+  tex="[[ppl: \mathrm{PPL} = e^{\mathcal{L}} = 2^{\text{bits per token}}]]"
+  links={{ ppl: { c: 2, label: "PPL — the perplexity meter" } }}
+/>
+
+<PerplexityStream preset="code" revealed presets={false} title="Hover a symbol to light it up" />
+
+A perfect guesser has perplexity 1; one that knows nothing about a 33-character alphabet has 33.
+
+<Depth level="rigorous">
+
+**Maximum likelihood = minimum KL.** With data distribution <M t="p^{*}" />, the expected loss is <M t="H(p^{*}, p_\theta) = H(p^{*}) + D_{\mathrm{KL}}(p^{*} \,\|\, p_\theta)" />. The first term is fixed, so pretraining minimises the KL divergence from the data, and the loss is bounded below by the entropy rate of the text. Shannon (1951) estimated English at roughly 0.6–1.3 bits per character from human guessing experiments, the same game you just played: from the guess-number distribution he derived upper and lower bounds on the entropy.
+
+**Teacher forcing in parallel.** The chain rule <M t="p(x_{1:T}) = \prod_t p(x_t \mid x_{<t})" /> is exact, so no approximation is made. Because of the causal mask, one forward pass yields all <M t="T" /> predictions, so each training sequence gives <M t="T" /> supervised examples for the price of one pass. This parallelism is why transformers replaced RNNs for pretraining.
+
+**Comparing perplexities.** Perplexity is per token, so it depends on the tokenizer: a word-level model and a character-level model on the same text are not comparable. Use bits per byte (total nats ÷ (bytes · ln 2)) instead. It also depends on the evaluation set: TinyGPT scores about 1.25 on its own kind of story and in the thousands on adult English. Leakage of test text into training data (contamination) makes perplexity look better than it is.
+
+**Why it works.** Radford et al. (2018, 2019) showed that a model pretrained only on next-token prediction acquires skills (translation, question answering, summarising) that can be elicited zero-shot. Predicting text well requires modelling whatever produced it. How far this extends is still debated.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Which text will make TinyGPT the **most** surprised (highest perplexity)?" choices={["once there was a pink cow named jugu.", "jugu lived near the farm.", "xkzv wplo jrtu mnbe", "\"look!\" said jugu."]} answer={2} hint="Which one looks nothing like the stories it read?" explain="Random letters break every pattern it learned; its perplexity there is far above 33, worse than a fair die." />
+
+<Exercise kind="number" prompt="The model gave the true next character probability $\tfrac14$. How many **bits** of surprise is that?" answer={2} tolerance={0} hint="Surprise in bits is $-\log_2 p$." explain="$-\log_2 \tfrac14 = 2$ bits: the same as two coin flips you couldn't call." />
+
+<Exercise kind="number" prompt="A model averages 3 bits of surprise per character. What is its perplexity?" answer={8} tolerance={0} hint="Perplexity $= 2^{\text{bits}}$." explain="$2^3 = 8$: as unsure as choosing among 8 equally likely characters each time." />
+
+<PerplexityStream mode="guess" presets={false} editable={false} text="the cat sat on the mat." task={{ prompt: "Play the guessing game until you have found 8 characters.", on: "guessed", atLeast: 8 }} />
+
+<Exercise kind="number" prompt="TinyGPT's final held-out loss is 0.6442 nats per character. What is its perplexity? (2 decimals)" answer={1.9} tolerance={0.01} hint="Perplexity $= e^{\text{loss}}$ when the loss is in nats." explain="$e^{0.6442} \approx 1.90$. On its kind of story, it is about as unsure as choosing between two letters." />
+
+</Try>
