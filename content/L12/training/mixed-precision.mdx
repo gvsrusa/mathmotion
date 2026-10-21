@@ -1,0 +1,114 @@
+---
+id: mixed-precision
+title: "Mixed Precision & Quantization"
+level: L12
+topic: training
+summary: "A computer stores every number in a fixed row of on/off switches. Use fewer switches and training runs twice as fast, but numbers get rounded, tiny ones vanish and huge ones overflow. Flip the bits yourself and see what is lost."
+prerequisites: [number-systems]
+next: [distributed-training, scaling-laws]
+tags: [ai, computing]
+depth: [intuition, student, rigorous]
+sources:
+  - "IEEE Standard for Floating-Point Arithmetic, IEEE 754-2019 (https://doi.org/10.1109/IEEESTD.2019.8766229)"
+  - "P. Micikevicius et al., Mixed Precision Training, ICLR 2018 (https://arxiv.org/abs/1710.03740)"
+  - "D. Kalamkar et al., A Study of BFLOAT16 for Deep Learning Training (2019) (https://arxiv.org/abs/1905.12322)"
+  - "P. Micikevicius et al., FP8 Formats for Deep Learning (2022) (https://arxiv.org/abs/2209.05433)"
+  - "T. Dettmers et al., LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale, NeurIPS 2022 (https://arxiv.org/abs/2208.07339)"
+  - "B. Jacob et al., Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference, CVPR 2018 (https://arxiv.org/abs/1712.05877)"
+  - "N. J. Higham, Accuracy and Stability of Numerical Algorithms, 2nd ed., ch. 2–4 (SIAM, 2002)"
+realWorld: "The chips that train AI are built around small number formats: an H100 does matrix maths in FP16, BF16 or FP8 many times faster than in FP32. Running a chatbot on your laptop or phone usually means its weights were squeezed to 8 or 4 bits each."
+---
+
+<Hook>
+
+<Dot pose="wave" say="These sixteen squares are switches. Together they store one number. Click any switch and watch the number jump!" />
+
+<FloatBits format="fp16" value={0.1} title="Sixteen switches, one number" />
+
+The computer cannot store 0.1 exactly. With 16 switches the closest it can get is **0.0999755859375**. The orange arrow on the number line shows what you typed. The green tick is what is actually stored.
+
+</Hook>
+
+<Play>
+
+Switch between **FP32**, **FP16**, **BF16** and **FP8**. Try the buttons: π, 1/3, the giant 70000, the tiny 0.00000006. Flip the **blue** switches to jump by powers of two, the **green** ones to fine-tune.
+
+<FloatBits format="bf16" value={70000} title="Same number, different formats" />
+
+<Dot pose="oops" say="Break it: in FP16 type 70000. There is no room: it becomes infinity! BF16 holds it easily, but only roughly: 70144." />
+
+</Play>
+
+<See>
+
+It is like writing numbers on a tiny whiteboard with room for only a few digits, plus a little box saying where the point goes, like 6.02 × 10²³. The **exponent** (blue) is that box: it says how big. The **fraction** (green) holds the digits: it says how precisely.
+
+<FloatBits panel="grads" />
+
+<Dot pose="think" say="Where the analogy breaks: the computer writes in binary, so even 0.1 has endless digits and must be rounded. And the gaps between storable numbers grow as numbers get bigger." />
+
+FP16 has few exponent bits, so gradients smaller than about 0.00000003 round to **zero**. Multiplying the loss by a big **loss scale** before going backwards lifts them into range. Too big and the largest ones overflow instead.
+
+For running a finished model, weights can be squeezed even further, into small **integers**:
+
+<FloatBits panel="weights" format="int8" />
+
+Press **Add 4 outliers**. Four big weights stretch the integer ruler, so all the ordinary weights crowd onto a few levels. Try INT4 with outliers.
+
+<Depth level="student">
+
+A float with <M t="e" /> exponent bits and <M t="m" /> fraction bits stores
+
+<M display t="x = (-1)^s \times 2^{E - \text{bias}} \times \Big(1 + \frac{F}{2^{m}}\Big)" />
+
+where <M t="E" /> and <M t="F" /> are the bit fields read as whole numbers. Between 1 and 2 there are exactly <M t="2^m" /> evenly spaced numbers, so the gap at 1 is <M t="2^{-m}" />: about 0.001 in FP16 (<M t="m = 10" />), 0.008 in BF16 (<M t="m = 7" />).
+
+That gap causes **swamping**: in FP16, 1 + 0.0004 rounds back to 1. A small weight update can vanish completely. So mixed-precision training keeps a **master copy of the weights in FP32** and does only the heavy multiplications in 16 bits.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Formats** (sign / exponent / fraction bits; unit roundoff <M t="u = 2^{-(m+1)}" />; largest finite value):
+
+- **FP32** 1 / 8 / 23; <M t="u = 2^{-24} \approx 6.0\times10^{-8}" />; max <M t="3.4\times10^{38}" />
+- **FP16** 1 / 5 / 10; <M t="u = 2^{-11} \approx 4.9\times10^{-4}" />; max 65504
+- **BF16** 1 / 8 / 7; <M t="u = 2^{-8} \approx 3.9\times10^{-3}" />; max <M t="3.4\times10^{38}" />
+- **FP8 E4M3** 1 / 4 / 3; <M t="u = 2^{-4} = 0.0625" />; max 448 (no infinity: only one pattern per sign is NaN)
+
+**Error model.** Round-to-nearest gives <M t="\mathrm{fl}(x) = x(1+\delta)" /> with <M t="|\delta| \le u" /> for every <M t="x" /> in the normal range. Below <M t="2^{1-\text{bias}}" />, subnormals keep a fixed absolute spacing and the relative error grows. Recursively summing <M t="n" /> terms has error up to about <M t="(n-1)\,u\sum|x_i|" />. For an FP16 dot product of length 4096 that bound exceeds 100% of the scale, which is why tensor cores multiply in 16 or 8 bits but **accumulate in FP32**.
+
+**Mixed-precision training** (Micikevicius et al. 2018): FP32 master weights, an FP16 copy for the forward and backward passes, and loss scaling by <M t="S = 2^k" /> before backpropagation, with gradients unscaled by <M t="1/S" /> in FP32. Dynamic scaling halves <M t="S" /> and skips the step on overflow, and doubles <M t="S" /> after a run of clean steps. BF16 has FP32's exponent range, so it needs no loss scaling and is now the usual choice. FP8 training uses E4M3 for weights and activations and E5M2 (more range) for gradients, with per-tensor scale factors.
+
+**Quantization.** Symmetric per-tensor <M t="b" />-bit quantization uses step <M t="\Delta = \max|w| / (2^{b-1}-1)" /> and <M t="q = \operatorname{round}(w/\Delta)" />. For weights spread smoothly over many steps the error is roughly uniform on <M t="[-\Delta/2, \Delta/2]" />, so the MSE is about <M t="\Delta^2/12" />. A few outliers inflate <M t="\Delta" /> for everyone, which is the failure the outlier button shows. Remedies include per-channel or per-group scales, keeping outlier features in 16 bits (LLM.int8), error-compensating rounding (GPTQ), and training with quantization in the loop (QAT). **Stochastic rounding**, which rounds up with probability equal to the fractional part, is unbiased, <M t="\mathbb E[\mathrm{SR}(x)] = x" />, so tiny updates survive on average.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Floating-point value and rounding.** For a stored pattern (sign <M t="s" />, exponent field <M t="E" />, fraction field <M t="F" />):
+
+<LinkedFormula
+  tex="x = (-1)^{[[sign: s]]}\;2^{[[exp: E-\text{bias}]]}\,\Big(1 + [[man: F/2^{m}]]\Big), \qquad \mathrm{fl}(x) = x\,(1 + [[err: \delta]]),\ |\delta| \le 2^{-(m+1)}"
+  links={{ sign: { c: 4, label: "s — sign switch" }, exp: { c: 1, label: "exponent — how big" }, man: { c: 2, label: "fraction — the digits" }, err: { c: 5, label: "δ — rounding error" } }}
+/>
+
+<FloatBits format="fp16" value={3.14159} title="Hover a symbol to light up its switches" />
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: which 16-bit format can store 100,000 without turning it into infinity?" choices={["FP16", "BF16", "Neither"]} answer={1} hint="Which one kept FP32's 8 exponent bits?" explain="FP16's largest number is 65504. BF16 has 8 exponent bits like FP32, so it reaches about $3.4\times10^{38}$, though it stores 100,000 only roughly (as 99,840)." />
+
+<Exercise kind="number" prompt="FP16 has 10 fraction bits. What is the gap between 1 and the next bigger FP16 number? (decimal)" answer={0.0009765625} tolerance={0.000001} hint="Between 1 and 2 there are $2^{10}$ equal steps." explain="$2^{-10} = 0.0009765625$. So in FP16, $1 + 0.0004$ rounds back to $1$: the update is lost." />
+
+<FloatBits format="fp16" value={1} task={{ prompt: "Flip switches to make the **largest finite FP16 number**.", on: "value", target: 65504, tolerance: 0, format: "fp16" }} title="Biggest number challenge" />
+
+<Exercise kind="number" prompt="INT8 quantization with absmax scale: the largest weight is 0.5, so $\Delta = 0.5/127$. Which integer stores the weight 0.1?" answer={25} hint="$q = \operatorname{round}(0.1/\Delta) = \operatorname{round}(0.1 \times 254)$." explain="$0.1 \times 254 = 25.4$, which rounds to $25$. It decodes to $25 \times 0.5/127 \approx 0.0984$." />
+
+<FloatBits panel="grads" task={{ prompt: "In **FP16**, pick a loss scale so that **no gradient is lost**: none rounds to 0 and none overflows.", on: "lost", atMost: 0, format: "fp16" }} title="Rescue the tiny gradients" />
+
+</Try>

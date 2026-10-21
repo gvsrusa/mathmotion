@@ -1,0 +1,103 @@
+---
+id: lr-schedules
+title: "Learning-Rate Schedules"
+level: L12
+topic: training
+summary: "Pull out of the driveway gently, cruise fast on the motorway, slow right down to park. A learning-rate schedule plans the step size for the whole of training, and it decides whether your run explodes, jitters, or lands softly."
+prerequisites: [adaptive-optimizers]
+next: [loss-landscape-geometry, scaling-laws]
+tags: [ai]
+depth: [intuition, student, rigorous]
+sources:
+  - "I. Loshchilov & F. Hutter, SGDR: Stochastic Gradient Descent with Warm Restarts, ICLR 2017 (https://arxiv.org/abs/1608.03983)"
+  - "P. Goyal et al., Accurate, Large Minibatch SGD: Training ImageNet in 1 Hour (2017) (https://arxiv.org/abs/1706.02677)"
+  - "J. Gilmer et al., A Loss Curvature Perspective on Training Instability in Deep Learning, ICLR 2022 (https://arxiv.org/abs/2110.04369)"
+  - "L. Liu et al., On the Variance of the Adaptive Learning Rate and Beyond (RAdam), ICLR 2020 (https://arxiv.org/abs/1908.03265)"
+  - "A. Hägele et al., Scaling Laws and Compute-Optimal Training Beyond Fixed Training Durations (2024) (https://arxiv.org/abs/2405.18392)"
+  - "K. He et al., Deep Residual Learning for Image Recognition, CVPR 2016 (step decay) (https://arxiv.org/abs/1512.03385)"
+  - "A. Defazio et al., The Road Less Scheduled (2024) (https://arxiv.org/abs/2405.15682)"
+  - "O. Shamir & T. Zhang, Stochastic Gradient Descent for Non-smooth Optimization, ICML 2013 (https://arxiv.org/abs/1212.1824)"
+  - "P. Jain, D. Nagaraj & P. Netrapalli, Making the Last Iterate of SGD Information Theoretically Optimal, COLT 2019 (https://arxiv.org/abs/1904.12443)"
+realWorld: "Every large model's training recipe states its schedule: for example, 2,000 warmup steps to a peak of 0.0003, then cosine decay to a tenth of that. Getting it wrong can waste weeks of GPU time on a run that blows up on day one or stalls on day thirty."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Six balls, six bowls. Each ball is one weight of a tiny network, jiggling because its gradients are noisy. The green curve is the plan for the step size. Watch the balls settle as it drops." />
+
+<ScheduleLab title="Slow down to land" />
+
+Training starts gently (**warmup**), runs at full speed, then the step size glides down a **cosine** curve. The orange loss curve keeps falling right to the end.
+
+</Hook>
+
+<Play>
+
+Try every shape. Change the **peak** and the **warmup**. Each new try leaves a dashed ghost of the previous one so you can compare.
+
+<ScheduleLab schedule="constant" warmup={20} title="Constant, step, cosine, linear, WSD: which lands lowest?" />
+
+<Dot pose="oops" say="Break it: set warmup to 0 and keep the peak at 0.5. The balls fly out of their bowls on the very first steps. The start is steep, and a big first step overshoots." />
+
+</Play>
+
+<See>
+
+Think about parking a car. You pull out of the driveway slowly, drive fast on the motorway, then creep into the parking space. Training needs all three: a gentle start, big steps to make progress, then small steps so the noise stops kicking you out of the bottom of the valley.
+
+<ScheduleLab schedule="wsd" warmup={10} bowls={false} title="Warmup–stable–decay: full speed until the last 20%" />
+
+<Dot pose="think" say="Where the analogy breaks: a driver can see the parking space. The optimizer cannot see the bottom. The schedule is fixed in advance by the step count, not by how close you are." />
+
+<Depth level="student">
+
+Why does a constant step leave the loss stuck? Each step adds noise of size about <M t="\eta\sigma" /> while the pull back to the bottom is only <M t="\eta\lambda x" />. They balance at a **noise floor**. For one bowl <M t="\tfrac{\lambda}{2}x^2" /> with gradient noise of variance <M t="\sigma^2" />, the average loss settles at
+
+<M display t="\mathbb E[f] = \frac{\eta\,\sigma^2}{2\,(2-\eta\lambda)} \approx \frac{\eta\,\sigma^2}{4}" />
+
+Halve <M t="\eta" /> and the floor halves. Decaying <M t="\eta" /> to zero walks the floor down to zero, but only if you started big enough to get there in time.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Derivation.** With <M t="x_{t+1} = (1-\eta\lambda)x_t - \eta\sigma\xi_t" /> and i.i.d. <M t="\xi_t" /> of unit variance, the stationary variance solves <M t="V = (1-\eta\lambda)^2 V + \eta^2\sigma^2" />, so <M t="V = \eta\sigma^2/(\lambda(2-\eta\lambda))" /> and <M t="\mathbb E[\tfrac\lambda2 x^2] = \eta\sigma^2/(2(2-\eta\lambda))" />. Stability needs <M t="\eta < 2/\lambda" /> for the sharpest curvature <M t="\lambda" />.
+
+**Why decay.** The Robbins–Monro conditions <M t="\sum_t\eta_t = \infty" />, <M t="\sum_t\eta_t^2 < \infty" /> let SGD converge, not merely hover. For convex Lipschitz losses, <M t="\eta_t \propto 1/\sqrt t" /> gives the optimal <M t="O(1/\sqrt T)" /> for the averaged iterate. For the *last* iterate, which is what we deploy, <M t="1/\sqrt t" /> loses a <M t="\log T" /> factor (Shamir & Zhang 2013), and schedules that decay to zero by the end, such as linear or suitable step decay, recover the optimal rate (Jain, Nagaraj & Netrapalli 2019).
+
+**Why warm up.** Early in training the loss is often sharpest: in the toy above the curvature at the start is <M t="\lambda + 3\gamma\theta_0^2 = 1 + 3(0.2)(16) = 10.6" />, so any <M t="\eta > 2/10.6 \approx 0.19" /> overshoots. Gilmer et al. (2022) find the same in real networks: warmup lets training move to flatter regions before the step becomes large. For Adam there is a second reason: <M t="\hat v_t" /> is estimated from very few gradients at first, so the effective step <M t="\alpha/\sqrt{\hat v_t}" /> has high variance (Liu et al. 2020). Large-batch training also relies on warmup to make the linear scaling rule work (Goyal et al. 2017).
+
+**Shapes in use.** Step decay (÷10 twice) trained the classic ResNets. Cosine decay (Loshchilov & Hutter 2017, without restarts) became the default for transformers. **Warmup–stable–decay** keeps the peak and cools down only at the end, so one long run can be branched into many training lengths. It matches cosine at a fraction of the cost (Hägele et al. 2024). "Schedule-free" methods that average iterates instead of decaying the step (Defazio et al. 2024) are an active research direction. Which schedule is optimal for non-convex networks is an open question.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Linear warmup + cosine decay**, peak <M t="\eta_{\max}" />, floor <M t="\eta_{\min}" />, <M t="W" /> warmup steps out of <M t="T" />:
+
+<LinkedFormula
+  tex="[[eta: \eta_t]] = \begin{cases} \eta_{\max}\,\dfrac{t+1}{[[warm: W]]} & t < W \\[6pt] \eta_{\min} + \dfrac{\eta_{\max}-\eta_{\min}}{2}\Big(1 + \cos\dfrac{\pi\,(t-W)}{T-W}\Big) & t \ge W \end{cases}"
+  links={{ eta: { c: 2, label: "η_t — the schedule (green curve)" }, warm: { c: 3, label: "W — warmup length (yellow band)" } }}
+/>
+
+<ScheduleLab schedule="cosine" warmup={40} title="Hover the formula: green schedule, yellow warmup" />
+
+Halfway through the decay, <M t="\cos(\pi/2) = 0" />, so the rate is exactly midway between peak and floor.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: you keep the learning rate big and constant to the very end. What does the loss curve do near the end?" choices={["It keeps falling to zero", "It levels off and keeps jiggling", "It always explodes"]} answer={1} hint="Look at the balls with a constant schedule." explain="Each big step adds fresh noise, so the loss settles at a noise floor (about $\eta\sigma^2/4$) and wobbles there. Decaying the rate lowers that floor." />
+
+<Exercise kind="number" prompt="Cosine decay from $\eta_{\max} = 0.1$ to $\eta_{\min} = 0$ over $T = 100$ steps, no warmup. What is $\eta$ at step $t = 50$?" answer={0.05} tolerance={0.0001} hint="$\eta_t = \tfrac{0.1}{2}(1 + \cos(\pi t/T))$." explain="$\cos(\pi/2) = 0$, so $\eta_{50} = 0.05$." />
+
+<Exercise kind="number" prompt="Linear warmup to a peak of $0.002$ over 100 steps. What is the learning rate on the 25th step?" answer={0.0005} tolerance={0.000001} hint="It rises in equal steps from $0.002/100$ to $0.002$." explain="$0.002 \times 25/100 = 0.0005$." />
+
+<ScheduleLab schedule="constant" warmup={0} bowls={false} task={{ prompt: "This run explodes. Change the schedule and the warmup until the **final loss is below 0.002**.", on: "final", atMost: 0.002 }} title="Rescue the run" />
+
+<Exercise kind="number" prompt="Using the noise-floor formula $\mathbb{E}[f] = \eta\sigma^2/(2(2 - \eta\lambda))$: what is the floor for $\eta = 0.2$, $\sigma = 1$, $\lambda = 1$? (3 decimals)" answer={0.0556} tolerance={0.0006} hint="$2 - \eta\lambda = 1.8$." explain="$0.2/(2 \times 1.8) = 0.0556$. With $\eta = 0.1$ it would be $0.1/3.8 \approx 0.0263$, about half." />
+
+</Try>

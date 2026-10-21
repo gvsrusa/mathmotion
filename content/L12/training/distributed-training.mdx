@@ -1,0 +1,115 @@
+---
+id: distributed-training
+title: "Distributed Training"
+level: L12
+topic: training
+summary: "One GPU would need centuries to train a big model, so thousands share the work. Watch gradients hop around a ring of GPUs until everyone agrees, split one matrix across chips, and run layers like an assembly line."
+prerequisites: [sgd-minibatch]
+next: [scaling-laws, mixed-precision]
+tags: [ai, computing]
+depth: [intuition, student, rigorous]
+sources:
+  - "P. Patarasuk & X. Yuan, Bandwidth optimal all-reduce algorithms for clusters of workstations, J. Parallel Distrib. Comput. 69 (2009) 117–124 (https://doi.org/10.1016/j.jpdc.2008.09.002)"
+  - "A. Sergeev & M. Del Balso, Horovod: fast and easy distributed deep learning in TensorFlow (2018) (https://arxiv.org/abs/1802.05799)"
+  - "M. Shoeybi et al., Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism (2019) (https://arxiv.org/abs/1909.08053)"
+  - "Y. Huang et al., GPipe: Efficient Training of Giant Neural Networks using Pipeline Parallelism, NeurIPS 2019 (https://arxiv.org/abs/1811.06965)"
+  - "S. Rajbhandari et al., ZeRO: Memory Optimizations Toward Training Trillion Parameter Models, SC 2020 (https://arxiv.org/abs/1910.02054)"
+  - "D. Narayanan et al., Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM, SC 2021 (https://arxiv.org/abs/2104.04473)"
+  - "J. Dean et al., Large Scale Distributed Deep Networks, NeurIPS 2012 (parameter servers) (https://papers.nips.cc/paper/4687-large-scale-distributed-deep-networks)"
+realWorld: "Frontier language models are trained on tens of thousands of GPUs at once for months. All of them combine the three tricks in this lesson, data, tensor and pipeline parallelism, and the network linking the chips costs as much engineering as the chips themselves."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Four GPUs each looked at different examples, so each has its own gradient numbers. To take one step together they must all end up with the same total. Watch the packets hop around the ring!" />
+
+<AllReduceRing gpus={4} title="Pass it on" />
+
+Each GPU's gradient is cut into four **chunks**. A chunk fills up as more GPUs' shares are added in, and turns **orange** when it holds the full total. After 6 hops, every GPU has the same four totals.
+
+</Hook>
+
+<Play>
+
+Change the number of GPUs, press **New numbers**, step through one hop at a time. Count the hops, and look at the bar for the busiest link.
+
+<AllReduceRing gpus={6} picker={false} title="Bigger ring, same load per GPU" />
+
+<Dot pose="point" say="With 8 GPUs each one sends 1.75 gradients' worth of data. With 1,000 GPUs it would still be under 2. Sending everything to one 'boss' GPU instead would pile 14 onto its link, then 1,998." />
+
+</Play>
+
+<See>
+
+Picture a class adding up a huge pile of votes. Each kid counts their own stack (**data parallel**). Then they sit in a circle and pass notes to the right. First everyone adds what arrives (blue: **reduce-scatter**), then they copy the finished totals around (green: **all-gather**). Nobody becomes a bottleneck.
+
+<AllReduceRing mode="tensor" gpus={4} title="Tensor parallel: one matrix, four chips" />
+
+When the model itself is too big for one GPU, split its **matrices**. Each chip holds a slice of W and makes a *partial* answer. The same ring adds the partials up.
+
+<AllReduceRing mode="pipeline" gpus={4} micro={4} title="Pipeline parallel: an assembly line of layers" />
+
+<Dot pose="think" say="Where the analogy breaks: passing a note between chips is far slower than adding numbers on a chip. And everyone waits for the slowest kid, so one sluggish GPU slows the whole class." />
+
+Or split the **layers**: GPU 1 runs the first layers, GPU 2 the next, like an assembly line. Pink slots are idle **bubbles** while the line fills and drains. More, smaller **micro-batches** shrink them.
+
+<Depth level="student">
+
+**Data parallel = a bigger batch.** If <M t="N" /> GPUs each compute the gradient on <M t="B" /> examples and average them, the result is exactly the mini-batch gradient on <M t="NB" /> examples:
+
+<M display t="\bar g = \frac1N\sum_{k=1}^{N} g^{(k)}" />
+
+So training is still SGD, just with batch <M t="NB" />. All-reduce is the step that computes <M t="\bar g" /> on every GPU at once.
+
+**Counting.** The ring takes <M t="N-1" /> hops to reduce and <M t="N-1" /> to gather. Each hop moves one chunk, <M t="1/N" /> of the gradient, so each GPU sends <M t="2(N-1)/N" /> gradients in total, which never exceeds 2.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Cost model.** With latency <M t="\ell" /> per message and time <M t="\tau" /> per byte, ring all-reduce of <M t="n" /> bytes costs <M t="2(N-1)\ell + 2\frac{N-1}{N}n\tau" />. Any all-reduce must send at least <M t="\frac{N-1}{N}n" /> bytes out of each node to reduce and as much again to distribute, so the ring is **bandwidth-optimal** (Patarasuk & Yuan 2009). Its latency term grows linearly in <M t="N" />. Tree and hierarchical schemes, such as NCCL's double binary trees, cut it to <M t="O(\log N)" />, and real systems pick an algorithm by message size. Frameworks split gradients into buckets and all-reduce each one as soon as backpropagation produces it, hiding communication behind computation.
+
+**Memory.** Mixed-precision Adam stores about 16 bytes per parameter: FP16 weights and gradients, plus FP32 master weights and two moments. ZeRO (Rajbhandari et al. 2020) shards the optimizer states, then the gradients, then the weights across the <M t="N" /> data-parallel GPUs, cutting this toward <M t="16\Psi/N" /> for <M t="\Psi" /> parameters. The cost is an all-gather of weights before each layer and a reduce-scatter of gradients after it. That is the same pair of collectives, used separately.
+
+**Tensor parallel** (Megatron-LM): in a transformer MLP the first matrix is split by output columns and the second by input rows. That needs no communication in between and one all-reduce per MLP in each of the forward and backward passes. The visual shows that row-split layer. Because these all-reduces sit on the critical path, tensor parallelism is kept inside a node with fast NVLink.
+
+**Pipeline parallel.** With <M t="p" /> stages and <M t="m" /> micro-batches, GPipe takes <M t="2(m+p-1)" /> slots, of which a fraction
+
+<M display t="\text{bubble} = \frac{p-1}{m+p-1}" />
+
+is idle. 1F1B scheduling has the same bubble but stores activations for only <M t="p" /> micro-batches instead of <M t="m" />. Interleaved stages shrink the bubble further at the price of more messages (Narayanan et al. 2021).
+
+**At scale** these combine as "3D parallelism", often with sequence, context and expert parallelism too. Making training tolerate slow, distant links remains open, with asynchronous and local-SGD methods that synchronise only every few hundred steps.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Ring all-reduce** of an <M t="n" />-byte gradient over <M t="N" /> GPUs: <M t="N-1" /> reduce-scatter hops, then <M t="N-1" /> all-gather hops, each moving <M t="n/N" /> bytes per GPU:
+
+<LinkedFormula
+  tex="[[sum: \bar g = \tfrac1N\textstyle\sum_k g^{(k)}]], \qquad T_{\text{ring}} = 2(N-1)\,\ell \;+\; [[rs: \tfrac{N-1}{N}\,n\tau]] \;+\; [[ag: \tfrac{N-1}{N}\,n\tau]]"
+  links={{ sum: { c: 5, label: "the averaged gradient (orange, finished chunks)" }, rs: { c: 1, label: "reduce-scatter traffic (blue packets)" }, ag: { c: 2, label: "all-gather traffic (green packets)" } }}
+/>
+
+<AllReduceRing gpus={5} picker={false} title="Hover the formula: blue adds, green copies, orange is done" />
+
+Here <M t="\ell" /> is the latency per message and <M t="\tau" /> the time per byte.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: the ring grows from 4 GPUs to 8. How much data does each GPU have to send now?" choices={["About twice as much", "A bit more, but always less than 2 gradients' worth", "Half as much"]} answer={1} hint="Each GPU sends $2(N-1)/N$ gradients." explain="$2 \cdot 3/4 = 1.5$ becomes $2 \cdot 7/8 = 1.75$. The load per GPU barely grows, which is why rings scale so well. (The number of hops does grow.)" />
+
+<Exercise kind="number" prompt="How many hops does a ring all-reduce take with 4 GPUs?" answer={6} hint="$N - 1$ reduce-scatter hops, then $N - 1$ all-gather hops." explain="$2(4 - 1) = 6$." />
+
+<Exercise kind="number" prompt="The gradient is 1 GB and there are 4 GPUs in the ring. How many GB does each GPU send in one all-reduce?" answer={1.5} tolerance={0.001} unit="GB" hint="$2(N-1)/N \times n$." explain="$2 \times 3/4 \times 1 = 1.5$ GB." />
+
+<AllReduceRing gpus={3} picker={false} task={{ prompt: "Use **Step** until every GPU holds the full totals (all chunks orange).", on: "complete", target: 1 }} title="Finish the all-reduce" />
+
+<AllReduceRing mode="pipeline" picker={false} gpus={4} micro={2} task={{ prompt: "Keep 4 stages and add micro-batches until the bubble is **20% or less**.", on: "bubble", atMost: 0.2 }} title="Shrink the bubble" />
+
+</Try>

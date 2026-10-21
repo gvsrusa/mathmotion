@@ -1,0 +1,107 @@
+---
+id: adaptive-optimizers
+title: "Adam, RMSProp & AdaGrad"
+level: L12
+topic: training
+summary: "Give every knob its own step size: small steps where the ground is steep, long strides where it is flat. Five optimizers race across famous test landscapes, and you find the one where the clever ones lose."
+prerequisites: [momentum]
+next: [lr-schedules]
+tags: [ai]
+depth: [intuition, student, rigorous]
+sources:
+  - "D. P. Kingma & J. Ba, Adam: A Method for Stochastic Optimization, ICLR 2015 (https://arxiv.org/abs/1412.6980)"
+  - "J. Duchi, E. Hazan & Y. Singer, Adaptive Subgradient Methods for Online Learning and Stochastic Optimization, JMLR 12 (2011) (https://jmlr.org/papers/v12/duchi11a.html)"
+  - "G. Hinton, N. Srivastava & K. Swersky, Neural Networks for Machine Learning, Lecture 6e: RMSProp (2012) (https://www.cs.toronto.edu/~tijmen/csc321/slides/lecture_slides_lec6.pdf)"
+  - "S. J. Reddi, S. Kale & S. Kumar, On the Convergence of Adam and Beyond, ICLR 2018 (https://arxiv.org/abs/1904.09237)"
+  - "I. Loshchilov & F. Hutter, Decoupled Weight Decay Regularization (AdamW), ICLR 2019 (https://arxiv.org/abs/1711.05101)"
+  - "H. H. Rosenbrock, An Automatic Method for Finding the Greatest or Least Value of a Function, Computer J. 3 (1960) 175–184"
+  - "S. Ruder, An overview of gradient descent optimization algorithms (2016) (https://arxiv.org/abs/1609.04747)"
+realWorld: "Nearly every large language model, image generator and speech model of the last few years was trained with Adam or its cousin AdamW. Its two running averages cost two extra numbers per weight, which for a 70-billion-weight model is over half a terabyte of memory."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Five balls, one banana-shaped valley. Each ball is a different way of walking downhill. Cheer for your favourite, then tap the map to start them somewhere new!" />
+
+<OptimizerRace surface="rosenbrock" autoplay title="The optimizer race" />
+
+Every ball finds the curved valley quickly. Following its almost-flat floor to the **+** at (1, 1) is the hard part. The leaderboard shows each ball's loss, and a ✓ with the step at which it arrived.
+
+</Hook>
+
+<Play>
+
+Pick another landscape. Click anywhere on the map to move the start. The **learning rate ×** slider scales every ball's step size at once.
+
+<OptimizerRace surface="saddle" title="Pick a landscape, pick a start" />
+
+<Dot pose="point" say="On the saddle pass the ground under the balls is almost flat. Adam and RMSProp divide by how steep it has been, so tiny slopes still give full-sized steps. Watch who escapes first." />
+
+</Play>
+
+<See>
+
+Imagine walking on a hillside that is a steep cliff in one direction and a gentle meadow in the other. A sensible hiker takes **tiny steps toward the cliff** and **long strides across the meadow**. Adaptive optimizers do exactly this. Each weight gets its own step size, shrunk wherever its gradients have been big.
+
+<OptimizerRace surface="ravine" racers={["sgd", "momentum", "adam"]} title="Steep in y, gentle in x: Adam strides along x" />
+
+<Dot pose="oops" say="Break it: pick the Tilted ravine. It is the same valley turned 45°. Now the steep direction is diagonal, a mix of both knobs, so 'shrink each knob separately' cannot follow it. Adam needs about twice as many steps, while SGD and momentum barely notice." />
+
+The hiker analogy breaks exactly there. Adaptive methods can only scale along the **axes**, one weight at a time. They cannot turn to face a diagonal cliff.
+
+<Depth level="student">
+
+The three methods differ in how they measure "how steep has this weight's ground been":
+
+- **AdaGrad** adds up all past squared gradients: <M t="G_t = G_{t-1} + g_t^2" />, step <M t="\alpha\,g_t/\sqrt{G_t}" />. Steps can only shrink, so it eventually stalls. Watch it on the banana valley.
+- **RMSProp** uses a fading average instead: <M t="s_t = \rho\,s_{t-1} + (1-\rho)\,g_t^2" />. It forgets the past, so it does not stall.
+- **Adam** combines RMSProp's denominator with **momentum** in the numerator, and corrects both averages for starting at zero.
+
+Because Adam divides by <M t="\sqrt{\hat v}" />, its first step is <M t="\alpha\,g/|g| = \pm\alpha" />: the same size whether the slope is 0.0001 or 250.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Preconditioning view.** All three are diagonal preconditioned gradient methods, <M t="\theta_{t+1} = \theta_t - \alpha D_t^{-1}\hat m_t" />, with <M t="D_t = \operatorname{diag}(\sqrt{\hat v_t}) + \varepsilon I" />. A diagonal <M t="D" /> can cancel ill-conditioning only when the Hessian's eigenvectors are close to the coordinate axes. Under a rotation <M t="\theta \mapsto Q\theta" />, plain gradient descent behaves identically, but Adam does not: the "tilted ravine" is exactly this experiment. Full-matrix AdaGrad and Kronecker-factored methods (Shampoo, and orthogonalised-momentum methods like Muon) try to recover rotation equivariance at manageable cost.
+
+**AdaGrad** (Duchi, Hazan & Singer 2011) has regret <M t="O(\sqrt T)" /> for online convex losses, with a constant that can be far smaller than SGD's for sparse gradients. That was its original motivation (rare words and features).
+
+**Bias correction.** With <M t="m_0 = 0" />, <M t="m_t = (1-\beta_1)\sum_{i\le t}\beta_1^{t-i}g_i" />. If <M t="\mathbb E[g_i] = \bar g" /> is constant then <M t="\mathbb E[m_t] = (1-\beta_1^t)\,\bar g" />, so dividing by <M t="1-\beta_1^t" /> makes <M t="\hat m_t" /> unbiased. The same holds for <M t="v_t" />, which matters most early on: with <M t="\beta_2 = 0.999" />, the uncorrected <M t="v_1" /> is 1000 times too small.
+
+**Convergence is subtle.** Reddi, Kale & Kumar (2018) showed that for any fixed <M t="\beta_1 < \sqrt{\beta_2}" /> there is a convex online problem on which Adam fails to find the optimum. In their first example it drifts to the worst feasible point. Their fix (AMSGrad) keeps <M t="\hat v" /> non-decreasing. In practice Adam with a decaying learning rate works well, and non-convex guarantees exist of the form <M t="\min_t \mathbb E\|\nabla f\|^2 = O(\log T/\sqrt T)" /> under bounded gradients. Why adaptive methods beat SGD by so much on transformers, but not on convolutional networks, is still being worked out. Heavy-tailed gradient noise and very different curvature across parameter blocks are leading explanations.
+
+**Today.** AdamW, which decays the weights directly instead of adding <M t="\lambda\theta" /> to the gradient, is the default for transformers, with <M t="\beta_1 = 0.9" />, <M t="\beta_2 \in [0.95, 0.999]" /> and <M t="\varepsilon \approx 10^{-8}" />. Its optimizer state is two extra numbers per weight, which is why memory-saving variants (Adafactor, 8-bit Adam) exist.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Adam** = momentum on top + RMSProp underneath, both bias-corrected. With gradient <M t="g_t" />:
+
+<LinkedFormula
+  tex="\begin{aligned} [[momentum: m_t]] &= \beta_1 m_{t-1} + (1-\beta_1)\,g_t \\ [[rmsprop: v_t]] &= \beta_2 v_{t-1} + (1-\beta_2)\,g_t^2 \\ [[adam: \theta_t]] &= \theta_{t-1} - \alpha\,\frac{m_t/(1-\beta_1^t)}{\sqrt{v_t/(1-\beta_2^t)} + \varepsilon} \end{aligned}"
+  links={{ momentum: { c: 2, label: "m — the momentum part (green ball)" }, rmsprop: { c: 4, label: "v — the RMSProp part (pink ball)" }, adam: { c: 5, label: "the Adam step (orange ball)" } }}
+/>
+
+<OptimizerRace surface="beale" racers={["momentum", "rmsprop", "adam"]} title="Hover a line of the formula to light up its ball" />
+
+Defaults: <M t="\alpha = 0.001" />, <M t="\beta_1 = 0.9" />, <M t="\beta_2 = 0.999" />, <M t="\varepsilon = 10^{-8}" />.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: one direction is 100 times steeper than the other. How big is Adam's very first step in each direction?" choices={["100 times bigger in the steep direction", "About the same size, $\\alpha$, in both", "Zero in the flat direction"]} answer={1} hint="The first step divides $g$ by $\sqrt{g^2} = |g|$." explain="After bias correction $\hat m_1 = g$ and $\hat v_1 = g^2$, so the step is $\alpha\,g/|g| = \pm\alpha$ in every direction, however steep." />
+
+<Exercise kind="number" prompt="Adam with $\alpha = 0.01$ sees a first gradient of $g = 250$. How far does the weight move? (Ignore $\varepsilon$.)" answer={0.01} tolerance={0.0001} hint="$\hat m_1 = g$, $\hat v_1 = g^2$." explain="$0.01 \times 250/\sqrt{250^2} = 0.01$. The size of the gradient cancels out." />
+
+<Exercise kind="number" prompt="AdaGrad with $\alpha = 1$ sees the gradient $g = 2$ on every step. How big is its 4th step?" answer={0.5} tolerance={0.001} hint="After 4 steps the running sum of squares is $4 \times 2^2$." explain="$G_4 = 16$, step $= 1 \times 2/\sqrt{16} = 0.5$. The steps go 2/2, 2/√8, 2/√12, 2/4, … shrinking like $1/\sqrt t$." />
+
+<OptimizerRace surface="saddle" picker={false} task={{ prompt: "Press play on the saddle and keep going until **Adam's** loss is below −0.9 (it has escaped the pass).", on: "adam", atMost: -0.9 }} title="Escape the saddle" />
+
+<Exercise kind="choice" prompt="On the tilted ravine Adam needs about twice as many steps as on the upright one, but SGD does not. Why?" choices={["Adam's learning rate is too small", "Adam scales each coordinate separately, and the steep direction is now diagonal", "The tilted ravine has a different minimum"]} answer={1} hint="What does turning the landscape do to SGD's steps? To Adam's?" explain="Gradient descent is unchanged by rotating the landscape. Adam's per-coordinate step sizes only help when steep directions line up with the axes." />
+
+</Try>

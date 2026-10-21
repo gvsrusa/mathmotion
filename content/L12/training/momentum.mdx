@@ -1,0 +1,105 @@
+---
+id: momentum
+title: "Momentum"
+level: L12
+topic: training
+summary: "A ping-pong ball rattles down a gutter; a bowling ball rolls straight through. Give gradient descent some weight and it stops zig-zagging, rolls over small bumps, and gets there in a fraction of the steps."
+prerequisites: [sgd-minibatch]
+next: [adaptive-optimizers]
+tags: [ai]
+depth: [intuition, student, rigorous]
+sources:
+  - "B. T. Polyak, Some methods of speeding up the convergence of iteration methods, USSR Comput. Math. Math. Phys. 4 (1964) 1–17 (https://doi.org/10.1016/0041-5553(64)90137-5)"
+  - "Y. Nesterov, A method for solving the convex programming problem with convergence rate O(1/k²), Soviet Math. Dokl. 27 (1983) 372–376"
+  - "I. Sutskever, J. Martens, G. Dahl & G. Hinton, On the importance of initialization and momentum in deep learning, ICML 2013 (https://proceedings.mlr.press/v28/sutskever13.html)"
+  - "L. Lessard, B. Recht & A. Packard, Analysis and Design of Optimization Algorithms via Integral Quadratic Constraints, SIAM J. Optim. 26 (2016) (https://arxiv.org/abs/1408.3595)"
+  - "G. Goh, Why Momentum Really Works, Distill (2017) (https://distill.pub/2017/momentum/)"
+realWorld: "Almost every network you have used was trained with momentum. Image models typically use SGD with β = 0.9, and Adam, the default for language models, carries the same running average of gradients inside it."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Two balls, same ravine, same step size. The dashed blue one has no memory. The orange one remembers where it was going. Watch who gets to the bottom." />
+
+<MomentumRavine title="Who reaches the bottom first?" />
+
+The blue ball zig-zags from wall to wall and crawls along the floor. The orange ball's wobbles die out and it **picks up speed** along the valley. Drag the white start dot anywhere.
+
+</Hook>
+
+<Play>
+
+Now the floor has little **dimples**. Plain descent drops into the first one and stops. Raise **momentum β** until the orange ball rolls past them.
+
+<MomentumRavine surface="bumpy" beta={0.5} title="Roll over the bumps" />
+
+<Dot pose="oops" say="Break it: push β to 0.99. The ball swings back and forth for ages, and on the bumpy floor it can even overshoot into the wrong dimple. Too much memory is as bad as none." />
+
+</Play>
+
+<See>
+
+A ping-pong ball dropped into a gutter rattles from wall to wall. A bowling ball barely notices the walls: its sideways bounces cancel out while its speed along the gutter keeps building. **Momentum** gives the optimizer that weight.
+
+<LossLandscape surface="ravine" momentum={0.8} picker={false} curves={false} title="The same idea in 3D" />
+
+<Dot pose="think" say="Where the analogy breaks: a real ball slows down because of friction and speeds up because of gravity. Here 'speed' is just a running total of recent slopes, and β decides how fast old slopes are forgotten." />
+
+<Depth level="student">
+
+Keep a **velocity** <M t="v" /> that adds up the gradients, shrinking the old ones by <M t="\beta" /> every step:
+
+<M display t="v_{t+1} = \beta\,v_t + \nabla f(\theta_t), \qquad \theta_{t+1} = \theta_t - \alpha\,v_{t+1}" />
+
+Unroll it: <M t="v_{t+1} = g_t + \beta g_{t-1} + \beta^2 g_{t-2} + \cdots" />. Sideways gradients flip sign every bounce, so they cancel. Gradients along the floor all point the same way, so they pile up. If the slope <M t="g" /> stayed constant, the velocity would settle at <M t="g/(1-\beta)" />, so the effective step is <M t="\alpha/(1-\beta)" />: ten times bigger for <M t="\beta = 0.9" />.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Quadratic analysis.** On <M t="f(\theta) = \tfrac12\theta^\top A\theta" /> each eigen-direction with curvature <M t="\lambda" /> evolves independently. Eliminating <M t="v" /> gives the heavy-ball recursion <M t="x_{t+1} = (1+\beta-\alpha\lambda)x_t - \beta x_{t-1}" />, whose error contracts by the spectral radius of the roots of
+
+<M display t="z^2 - (1+\beta-\alpha\lambda)\,z + \beta = 0" />
+
+It converges if and only if <M t="0 \le \beta < 1" /> and <M t="0 < \alpha\lambda < 2(1+\beta)" />. When the roots are complex their modulus is <M t="\sqrt\beta" />. That is the damped oscillation you see. With curvatures in <M t="[\mu, L]" /> and <M t="\kappa = L/\mu" />, Polyak's choice
+
+<M display t="\alpha^* = \frac{4}{(\sqrt L+\sqrt\mu)^2},\quad \beta^* = \Big(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}\Big)^2 \;\Rightarrow\; \rho = \frac{\sqrt\kappa-1}{\sqrt\kappa+1}" />
+
+compares with <M t="(\kappa-1)/(\kappa+1)" /> for the best plain step. Reaching accuracy <M t="\varepsilon" /> takes <M t="O(\sqrt\kappa\log(1/\varepsilon))" /> steps instead of <M t="O(\kappa\log(1/\varepsilon))" />. That matches Nesterov's lower bound for first-order methods. In the visual <M t="\kappa = 4/0.1 = 40" />, so the rates are 0.727 versus 0.951 per step.
+
+**Beyond quadratics.** With these parameters, heavy ball can fail to converge on smooth strongly convex functions that are not quadratic (Lessard, Recht & Packard 2016). Nesterov's accelerated gradient, which evaluates the gradient at the look-ahead point, provably attains <M t="O(\sqrt\kappa\log(1/\varepsilon))" />, and <M t="O(1/k^2)" /> on smooth convex problems. With stochastic gradients, acceleration does not beat the noise floor; in practice momentum mainly lets you use a larger effective step on ill-conditioned problems (Sutskever et al. 2013).
+
+**Conventions.** PyTorch uses <M t="v \leftarrow \beta v + g" />. Many papers write <M t="v \leftarrow \beta v + (1-\beta)g" />, which is the same method with <M t="\alpha" /> rescaled by <M t="1-\beta" />. Adam's first moment is the second form.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Heavy-ball momentum** (Polyak 1964):
+
+<LinkedFormula
+  tex="[[v: v_{t+1}]] = [[beta: \beta]]\,v_t + [[grad: \nabla f(\theta_t)]], \qquad \theta_{t+1} = \theta_t - [[alpha: \alpha]]\,v_{t+1}"
+  links={{ v: { c: 4, label: "v — velocity (pink arrow)" }, beta: { c: 2, label: "β — how much speed is kept" }, grad: { c: 5, label: "∇f — the slope (orange ball and path)" }, alpha: { c: 1, label: "α — step size (blue ghost uses the same α)" } }}
+/>
+
+<MomentumRavine beta={0.9} alpha={0.05} title="Hover a symbol to see its part" />
+
+With <M t="\beta = 0" /> this is plain gradient descent. Typical values are <M t="\beta = 0.9" /> or <M t="0.99" />.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: a ball with $\beta = 0.99$ (almost no friction) is let go on the wall of the ravine. What happens?" choices={["It stops at once", "It swings back and forth many times before settling", "It rolls uphill forever"]} answer={1} hint="Each step keeps 99% of the old speed." explain="Old speed fades very slowly (by a factor $\sqrt{0.99} \approx 0.995$ per step), so the ball overshoots the floor again and again before it settles." />
+
+<Exercise kind="number" prompt="Momentum on $f(x) = x^2/2$ (so $\nabla f = x$) from $x_0 = 1$, $v_0 = 0$, with $\alpha = 0.5$ and $\beta = 0.5$. What is $x_2$?" answer={0} tolerance={0.001} hint="Step 1: $v_1 = 0.5\cdot 0 + 1$, $x_1 = 1 - 0.5\,v_1$. Then use the gradient at $x_1$." explain="$v_1 = 1$, $x_1 = 0.5$; $v_2 = 0.5\cdot 1 + 0.5 = 1$, $x_2 = 0.5 - 0.5\cdot 1 = 0$. It lands exactly on the minimum." />
+
+<Exercise kind="number" prompt="On a direction with curvature $\lambda = 4$ and momentum $\beta = 0.5$, what is the largest step size $\alpha$ that does not blow up?" answer={0.75} tolerance={0.001} hint="Heavy ball is stable when $\alpha\lambda < 2(1 + \beta)$." explain="$\alpha < 2(1.5)/4 = 0.75$. Plain descent ($\beta = 0$) would need $\alpha < 0.5$: momentum also widens the safe range." />
+
+<MomentumRavine surface="bumpy" picker={false} beta={0.3} task={{ prompt: "Change only **β** until the ball rolls past the dimples and the final loss is below 0.01. (Hint: not too little, not too much.)", on: "final", atMost: 0.01 }} title="Goldilocks momentum" />
+
+<MomentumRavine picker={false} alpha={0.1} beta={0} task={{ prompt: "Tune α and β so the loss drops below 0.001 within **45 steps**.", on: "steps", atMost: 45 }} title="Race to the bottom" />
+
+</Try>
