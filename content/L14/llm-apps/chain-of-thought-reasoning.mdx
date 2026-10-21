@@ -1,0 +1,119 @@
+---
+id: chain-of-thought-reasoning
+title: "Chain of Thought & Reasoning"
+level: L14
+topic: llm-apps
+summary: "Ask a big model a tricky puzzle and it blurts out a wrong answer, 100% sure. Ask it to think step by step and it gets it right. Watch real models of three sizes reason, vote, and spend more thinking to get smarter."
+prerequisites: [prompting-icl]
+next: [rag, agents-tools]
+tags: [ai, llm]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wei et al. 2022, Chain-of-Thought Prompting Elicits Reasoning in Large Language Models (https://arxiv.org/abs/2201.11903)"
+  - "Kojima, Gu, Reid, Matsuo & Iwasawa 2022, Large Language Models are Zero-Shot Reasoners (https://arxiv.org/abs/2205.11916)"
+  - "Wang et al. 2023, Self-Consistency Improves Chain of Thought Reasoning in Language Models (https://arxiv.org/abs/2203.11171)"
+  - "Nye et al. 2021, Show Your Work: Scratchpads for Intermediate Computation with Language Models (https://arxiv.org/abs/2112.00114)"
+  - "Merrill & Sabharwal 2024, The Expressive Power of Transformers with Chain of Thought (https://arxiv.org/abs/2310.07923)"
+  - "Lightman et al. 2023, Let's Verify Step by Step (https://arxiv.org/abs/2305.20050)"
+  - "Snell, Lee, Xu & Kumar 2024, Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters (https://arxiv.org/abs/2408.03314)"
+  - "DeepSeek-AI 2025, DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning (https://arxiv.org/abs/2501.12948)"
+  - "Turpin, Michael, Perez & Bowman 2023, Language Models Don't Always Say What They Think (https://arxiv.org/abs/2305.04388)"
+  - "Weng 2023, Prompt Engineering: chain of thought (accessible overview) (https://lilianweng.github.io/posts/2023-03-15-prompt-engineering/)"
+realWorld: "'Reasoning' or 'thinking' modes in today's chatbots write a long hidden chain of thought before answering; you pay for those extra tokens. Maths tutors, coding assistants and science tools use step-by-step answers and several sampled attempts with a vote or a checker to get more reliable results."
+---
+
+<Hook>
+
+<Dot pose="wave" say="A real model meets a puzzle. On the left it must answer instantly. On the right it may think out loud first. Read along!" />
+
+<ThinkStepByStep puzzle="ages" model="gemma" view="race" title="Blurt it out, or think it through?" />
+
+Asked for just the number, Google Gemma says **11**, and its own odds say it is almost 100% sure. Allowed to write the steps, it gets **13**.
+
+</Hook>
+
+<Play>
+
+Try other puzzles and the two smaller models. Then slide **k**: the model writes k separate chains of thought, and they **vote**.
+
+<ThinkStepByStep puzzle="ages" model="llama-3b" k={5} view="vote" title="Many chains, one vote" />
+
+<Dot pose="think" say="Llama 3B gets 'ages' wrong when it rushes. With five chains, which answer wins? Is the winner always right? Try the 'pen' puzzle." />
+
+</Play>
+
+<See>
+
+**Why writing helps.** A language model does the same fixed amount of work for every token it writes. A quick answer is one or two tokens: one short burst of thinking. Writing the steps gives it a hundred tokens, and each step's result becomes something it can read back.
+
+It's like doing sums on scrap paper instead of in your head. Where it breaks: the model's written steps are not always how it really got the answer, and a small model can write very confident steps that are nonsense.
+
+**More thinking = more compute.** Each dot below is a real measurement on 16 puzzles. Further right means more tokens written per question.
+
+<ThinkStepByStep model="llama-3b" k={5} view="curve" title="Accuracy vs test-time compute, three model sizes" />
+
+**Break it.** Pick the 1B model: reasoning barely helps (12%), and voting can't rescue it. Big models gain the most from thinking. Voting also fails when most chains make the *same* mistake (Llama 3B on "pen").
+
+Watch the real odds: on the instant answer, Gemma puts almost all its probability on "1", then "1" again.
+
+<LiveLLM prompts={["ages-direct", "ages-cot", "direct", "cot"]} temperature={1} />
+
+<Depth level="student">
+
+**Why voting helps.** If each chain is right with probability <M t="p" /> independently, and wrong answers split, the majority of <M t="k" /> chains is right with
+
+<M display t="P_{\text{vote}} = \sum_{r > k/2} \binom{k}{r} p^r (1-p)^{k-r}." />
+
+For <M t="p = 0.6, k = 3" />: <M t="0.6^3 + 3 \cdot 0.6^2 \cdot 0.4 = 0.648" />. If <M t="p > 1/2" /> it climbs towards 1 as <M t="k" /> grows; if <M t="p < 1/2" /> it falls. That is why voting can't fix a systematic mistake.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Chain of thought** samples a reasoning path <M t="r" /> before the answer <M t="a" />; **self-consistency** samples <M t="k" /> paths and takes the most common answer:
+
+<LinkedFormula
+  tex="[[direct: \hat a_{\text{direct}}]] = \arg\max_a\, p_\theta(a \mid x)"
+  links={{ direct: { c: 1, label: "answer at once (blue lane)" } }}
+/>
+
+<LinkedFormula
+  tex="[[cot: (r_i, a_i)]] \sim p_\theta(r, a \mid x),\quad [[votes: \hat a]] = \arg\max_a \sum_{i=1}^{[[compute: k]]} \mathbf 1[a_i = a]"
+  links={{ cot: { c: 5, label: "a sampled chain of thought" }, votes: { c: 2, label: "the majority vote" }, compute: { c: 3, label: "k chains = more test-time compute" } }}
+/>
+
+<ThinkStepByStep puzzle="pen" model="llama-3b" k={3} title="Hover a symbol to light it up" />
+
+<Depth level="rigorous">
+
+**Chain-of-thought prompting.** Wei et al. (2022) put worked solutions into few-shot exemplars. On GSM8K, PaLM 540B rose from 17.9% (standard prompting) to 56.9%, while smaller models gained little or even lost: the benefit appeared only at around <M t="10^{11}" /> parameters. Kojima et al. (2022) showed that the single trigger "Let's think step by step" (zero-shot CoT) is enough: InstructGPT went from 17.7% to 78.7% on MultiArith. Our measurement repeats the pattern in miniature. With the same zero-shot trigger on 16 original puzzles, sampled at <M t="T = 0.7" />, accuracy at <M t="k = 1" /> moves 4% → 12% (Llama 3.2 1B), 9% → 44% (Llama 3.2 3B) and 85% → 100% (Gemma 4 26B, a mixture of experts with about 4B active parameters, so "size" is only a rough axis here). With 16 questions the standard error is about <M t="\sqrt{p(1-p)/16}" />, up to 12 points: read the curve as a demonstration, not a benchmark.
+
+**Self-consistency.** Wang et al. (2023) marginalise out the reasoning path: <M t="\hat a = \arg\max_a \sum_i \mathbf 1[a_i = a] \approx \arg\max_a p(a \mid x)" />, with <M t="r_i" /> sampled. On GSM8K with PaLM 540B it lifted CoT from 56.5% to 74.4%. The visual computes, for every <M t="k" />, the exact expected accuracy over all <M t="\binom{7}{k}" /> subsets of the 7 recorded chains (ties split evenly). Voting helps when errors are diverse; when they are correlated (the same wrong answer), it entrenches them: Gemma's *direct* answers get slightly worse with votes (85% → 81%).
+
+**Why tokens are compute.** A fixed-depth transformer does <M t="O(1)" /> sequential layers per token, and with log precision such models lie in uniform <M t="\mathsf{TC}^0" />, so they cannot, for instance, track arbitrary state over long inputs in one step (unless <M t="\mathsf{TC}^0 = \mathsf{NC}^1" />). Each written token is fed back as input, so <M t="n" /> intermediate tokens buy <M t="n" /> more serial steps: Merrill & Sabharwal (2024) show linear-length CoT lets transformers recognise all regular languages and polynomial-length CoT captures exactly <M t="\mathsf P" />. Scratchpads (Nye et al. 2021) had shown the effect empirically for addition and program tracing.
+
+**Test-time compute today.** Snell et al. (2024) find that spending inference compute adaptively (sequential revisions, search against a verifier) can, at matched FLOPs, beat a 14× larger model on problems where the small model already has some success. Process reward models that score each step (Lightman et al. 2023) select better solutions than final-answer checks. "Reasoning models" (OpenAI o1, DeepSeek-R1) are trained with reinforcement learning on verifiable rewards to write long chains before answering; DeepSeek-R1 reports that reflection and self-correction emerged from RL alone.
+
+**Caveat: faithfulness.** Turpin et al. (2023) bias few-shot prompts (for example, the answer is always "(A)") and find models follow the bias while their chains never mention it: a fluent explanation is not proof of the computation that produced the answer. Treat a chain as useful scratch work and an audit trail, not as a window into the model.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Gemma blurted **11** and its own odds were almost 100% for that answer. What does that tell you?" choices={["It must be right: it was sure", "Being sure and being right are different things", "The puzzle has two right answers", "The model was broken"]} answer={1} hint="Look at the right lane." explain="The model was confident and wrong. Confidence is the model's own odds, not a check against the truth. Thinking step by step changed its answer to the correct 13." />
+
+<ThinkStepByStep model="llama-3b" view="curve" task={{ prompt: "Use voting to push **Llama 3.2 3B** above **57%** on all 16 puzzles.", on: "accuracy", atLeast: 57 }} />
+
+<Exercise kind="number" prompt="Each chain is right with probability 0.6, independently, and wrong chains never agree. What is the chance that the majority of **3** chains is right? (2 decimals)" answer={0.65} tolerance={0.01} hint="Majority = 2 or 3 right: $\binom32 0.6^2 \cdot 0.4 + 0.6^3$." explain="$3 \cdot 0.36 \cdot 0.4 + 0.216 = 0.432 + 0.216 = 0.648$." />
+
+<Exercise kind="number" prompt="Five chains answer **13, 13, 9, 13, 11**. What answer does self-consistency return?" answer={13} tolerance={0} hint="Count the votes." explain="13 gets 3 of 5 votes; 9 and 11 get one each." />
+
+<Exercise kind="number" prompt="A direct answer costs about **2** tokens. A chain of thought costs about **104**. How many times more tokens do **5** voting chains cost than one direct answer?" answer={260} tolerance={0} hint="$5 \times 104 / 2$." explain="$520 / 2 = 260$ times the tokens: reasoning buys accuracy with compute (and money and time)." />
+
+<AskDot />
+
+</Try>

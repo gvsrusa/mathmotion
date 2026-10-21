@@ -1,0 +1,109 @@
+---
+id: rag
+title: "Retrieval-Augmented Generation"
+level: L14
+topic: llm-apps
+summary: "A language model only knows what it read in training, so ask it about Dot's made-up town and it simply invents an answer. Give it a searchable handbook and it looks things up, quotes its sources, and admits when the notes don't say."
+prerequisites: [embeddings, prompting-icl]
+next: [vector-search, agents-tools]
+tags: [ai, llm]
+depth: [intuition, student, rigorous]
+sources:
+  - "Lewis et al. 2020, Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (https://arxiv.org/abs/2005.11401)"
+  - "Karpukhin et al. 2020, Dense Passage Retrieval for Open-Domain Question Answering (https://arxiv.org/abs/2004.04906)"
+  - "Chen et al. 2024, BGE M3-Embedding: Multi-Lingual, Multi-Functionality, Multi-Granularity Text Embeddings (https://arxiv.org/abs/2402.03216)"
+  - "Guu, Lee, Tung, Pasupat & Chang 2020, REALM: Retrieval-Augmented Language Model Pre-Training (https://arxiv.org/abs/2002.08909)"
+  - "Ram et al. 2023, In-Context Retrieval-Augmented Language Models (https://arxiv.org/abs/2302.00083)"
+  - "Liu et al. 2024, Lost in the Middle: How Language Models Use Long Contexts (https://arxiv.org/abs/2307.03172)"
+  - "Ji et al. 2023, Survey of Hallucination in Natural Language Generation (https://arxiv.org/abs/2202.03629)"
+  - "Gao et al. 2023, Retrieval-Augmented Generation for Large Language Models: A Survey (accessible overview) (https://arxiv.org/abs/2312.10997)"
+realWorld: "Company help-desk bots, 'chat with your PDF' tools, coding assistants that read your repository and search-engine answer boxes all work this way: find the few most relevant passages, paste them into the prompt, and ask the model to answer from them with citations."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Gridville is my made-up town. No model has ever read about it! Ask a real model when the library closes on Saturdays, with zero notes." />
+
+<RAGPipeline question="saturday" k={0} title="Ask a model about a town it has never heard of" />
+
+With **0 notes**, Gemma says "at 5:00 PM", calmly and wrongly. Now set notes to **3**: it finds the handbook page and answers "2 in the afternoon [2]".
+
+</Hook>
+
+<Play>
+
+Pick a question and watch the five stages light up. The radar puts your question in the middle: the closer a note, the more similar its meaning.
+
+<RAGPipeline question="observatory" k={3} title="Question → embed → search → prompt → answer" />
+
+<Dot pose="think" say="Ask about the library with only 1 note. It grabs the weekday hours, not Saturday's! What does the model do then?" />
+
+</Play>
+
+<See>
+
+**It's an open-book exam.** A librarian (the **retriever**) runs to the shelves and brings back the few pages that look most like your question. A student (the **language model**) writes the answer from those pages and says which page each fact came from.
+
+Where the analogy breaks: the librarian matches by *similar wording and meaning*, not by truth. "When does the library close on weekdays?" looks a lot like the Saturday question, so a sloppy search can bring the wrong page.
+
+**Break it.** Delete the note that holds the answer, then switch to the tiny 1-billion-parameter model.
+
+<RAGPipeline question="kites" miss model="llama-1b" title="Break it: the retriever misses" />
+
+Gemma says "The notes don't say." The tiny model answers "[1] Saturday", **citing a note that doesn't say that**. A citation is only as good as the note behind it.
+
+<Depth level="student">
+
+Every note <M t="d" /> and the question <M t="q" /> become vectors <M t="E(d), E(q) \in \mathbb R^{1024}" /> (bge-m3). Similarity is the cosine <M t="\cos\theta = E(q)\cdot E(d) / (\lVert E(q)\rVert\, \lVert E(d)\rVert)" />. For the Saturday question the best note scores 0.736 (weekday hours) and the next 0.657 (Saturday hours): close, which is why <M t="k = 1" /> misses. Then the prompt is just text: the top <M t="k" /> notes, numbered, then the question.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Retrieval-augmented generation**: retrieve the <M t="k" /> most similar documents, then generate conditioned on them.
+
+<LinkedFormula
+  tex="[[notes: \mathcal D_k(q)]] = \operatorname{top-}k_{\,d}\; \cos\!\big([[query: E(q)]],\, E(d)\big)"
+  links={{ notes: { c: 1, label: "the k retrieved notes" }, query: { c: 5, label: "the question's embedding" } }}
+/>
+
+<LinkedFormula
+  tex="[[answer: y]] \sim p_\theta\big(y \mid [[notes: \mathcal D_k(q)]],\, [[query: q]]\big)"
+  links={{ answer: { c: 2, label: "y — the grounded answer" }, notes: { c: 1, label: "notes pasted into the prompt" }, query: { c: 5, label: "q — the question" } }}
+/>
+
+<RAGPipeline question="robot" k={3} title="Hover a symbol to light it up" />
+
+<Depth level="rigorous">
+
+**The original RAG.** Lewis et al. (2020) combine a DPR retriever <M t="p_\eta(z \mid x)" /> over 21M Wikipedia passages with a BART generator and treat the passage as a latent variable. RAG-Sequence uses <M t="p(y \mid x) \approx \sum_{z \in \text{top-}k} p_\eta(z \mid x) \prod_i p_\theta(y_i \mid x, z, y_{<i})" />; RAG-Token marginalises per token. Retriever (query encoder) and generator are trained end to end. The document index is non-parametric memory that can be replaced without retraining. REALM (Guu et al. 2020) had already pretrained with a retriever in the loop.
+
+**What this visual does.** It is the training-free "in-context" variant (Ram et al. 2023): a frozen embedding model ranks the notes, the top-<M t="k" /> are concatenated into the prompt and a frozen chat model answers. There is no marginalisation over documents. The 37 notes and 5 questions are embedded with bge-m3 (Chen et al. 2024; 1,024-d dense vectors), stored as int8 (cosine error below <M t="2 \times 10^{-3}" />, checked in the unit tests), and ranked live by cosine. The radar draws each note at radius <M t="(0.8 - \cos)/0.55" /> (clipped to the rim), so distance from the centre is the true 1024-D similarity, not a 2-D projection; the angle only groups notes by handbook page. The grounding verdict is a heuristic: it checks whether a citation <M t="[n]" /> points to the note that holds the answer.
+
+**Dense retrieval.** DPR (Karpukhin et al. 2020) trains a bi-encoder <M t="\text{sim}(q, d) = E_Q(q)^\top E_D(d)" /> with a contrastive loss and in-batch negatives, beating BM25 by 9–19 points in top-20 passage accuracy on open-domain QA. Because documents are encoded independently of the query, the index can be precomputed and searched by maximum inner product: see the vector-search lesson.
+
+**Failure modes.** (1) *Retrieval recall bounds accuracy*: if the right passage is not in the top <M t="k" />, the reader can only refuse or guess. (2) *Distractors*: near-duplicate passages (weekday vs Saturday hours) outrank the answer. (3) *Faithfulness*: readers may ignore context, blend it with parametric memory, or cite passages that don't support the claim. Here the 1B model does all three. (4) *Position*: Liu et al. (2024) find accuracy is highest when the relevant passage is at the start or end of a long context ("lost in the middle"). (5) *Injection*: retrieved text is untrusted input and can carry instructions.
+
+**Practice today.** Hybrid sparse + dense retrieval, a cross-encoder reranker over the top 50–100 candidates, chunking with overlap, query rewriting, and instructions that allow "I don't know", evaluated for context recall and answer faithfulness. Long-context models reduce but do not remove the need for retrieval: cost grows with context length, and needle-finding degrades in the middle.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="With **no notes**, Gemma said the Gridville library closes at **5 PM**. Why?" choices={["It looked it up on the internet", "It guessed something that sounds like a typical library", "Gridville's library really closes at 5", "It read the handbook during training"]} answer={1} hint="Gridville is made up. Could the model have read about it?" explain="The model has never seen Gridville, so it produced a plausible-sounding guess. Fluent but unsupported answers like this are called hallucinations." />
+
+<RAGPipeline question="saturday" k={1} task={{ prompt: "With one note the retriever brings the **weekday** hours. Change the settings so a retrieved note holds the **Saturday** hours.", on: "hit", target: 1 }} />
+
+<RAGPipeline question="robot" miss model="llama-1b" task={{ prompt: "Break it: find a question where a model **cites a note that does not hold the answer**.", on: "fake", target: 1 }} />
+
+<Exercise kind="number" prompt="Two embeddings are $(1, 2, 2)$ and $(2, 1, 2)$. What is their cosine similarity? (2 decimals)" answer={0.89} tolerance={0.01} hint="Dot product over the product of lengths; both lengths are 3." explain="$1\cdot2 + 2\cdot1 + 2\cdot2 = 8$, lengths $\sqrt9 = 3$ each, so $8/9 \approx 0.89$." />
+
+<Exercise kind="number" prompt="The retriever finds the right note **80%** of the time. With the right note the model answers correctly **95%** of the time; without it, never. What is the overall accuracy? (2 decimals)" answer={0.76} tolerance={0.005} hint="Both steps must succeed." explain="$0.8 \times 0.95 = 0.76$. Retrieval recall caps the whole system: a perfect reader can't beat 80% here." />
+
+<AskDot />
+
+</Try>

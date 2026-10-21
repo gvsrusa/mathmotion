@@ -1,0 +1,110 @@
+---
+id: vector-search
+title: "Vector Search & HNSW"
+level: L14
+topic: llm-apps
+summary: "Finding the nearest of a billion vectors by measuring them all is far too slow. HNSW builds a skyscraper of ever-sparser shortcut graphs: hop along the top floor, drop down, hop again, and land next to the answer after a few dozen measurements."
+prerequisites: [embeddings, graphs]
+next: [rag, agents-tools]
+tags: [ai, llm]
+depth: [intuition, student, rigorous]
+sources:
+  - "Malkov & Yashunin 2018, Efficient and Robust Approximate Nearest Neighbor Search Using Hierarchical Navigable Small World Graphs (https://arxiv.org/abs/1603.09320)"
+  - "Malkov, Ponomarenko, Logvinov & Krylov 2014, Approximate Nearest Neighbor Algorithm Based on Navigable Small World Graphs, Information Systems 45 (https://doi.org/10.1016/j.is.2013.10.006)"
+  - "Kleinberg 2000, The Small-World Phenomenon: An Algorithmic Perspective, STOC (https://doi.org/10.1145/335305.335325)"
+  - "Indyk & Motwani 1998, Approximate Nearest Neighbors: Towards Removing the Curse of Dimensionality, STOC (https://doi.org/10.1145/276698.276876)"
+  - "Jégou, Douze & Schmid 2011, Product Quantization for Nearest Neighbor Search, IEEE TPAMI 33(1) (https://doi.org/10.1109/TPAMI.2010.57)"
+  - "Johnson, Douze & Jégou 2019, Billion-scale Similarity Search with GPUs (FAISS) (https://arxiv.org/abs/1702.08734)"
+  - "Aumüller, Bernhardsson & Faithfull 2020, ANN-Benchmarks: A Benchmarking Tool for Approximate Nearest Neighbor Algorithms (https://arxiv.org/abs/1807.05614)"
+  - "Rubinstein 2018, Hardness of Approximate Nearest Neighbor Search, STOC (https://arxiv.org/abs/1803.00904)"
+  - "Pinecone, Hierarchical Navigable Small Worlds (accessible guide) (https://www.pinecone.io/learn/series/faiss/hnsw/)"
+realWorld: "Every RAG system, photo search, music recommendation and 'similar products' box searches millions of embedding vectors in milliseconds. Postgres (pgvector), Elasticsearch/Lucene, FAISS, Qdrant, Weaviate and Milvus all offer HNSW indexes, usually with exactly the M and efSearch knobs you turn here."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Find the star closest to the orange one, without measuring all 240. Press Play and follow my hops, floor by floor!" />
+
+<HNSWHops view="graph" title="Hop down the floors to the nearest star" />
+
+About 40 measurements instead of 240, and it landed on the right star (green ring). Drag anywhere on the picture to move the orange star and search again.
+
+</Hook>
+
+<Play>
+
+Turn the knobs. **M** is how many friends each star links to. **efSearch** is how many candidates the search keeps on the ground floor.
+
+<HNSWHops view="graph" n={400} title="Your own index, built live" />
+
+<Dot pose="think" say="Push efSearch up to 32. The answer gets safer, but watch the 'distance computations' counter. What is the price?" />
+
+</Play>
+
+<See>
+
+**Like travelling by plane, then train, then bus, then on foot.** The top floor is a few airports with long flights. Each floor below has more stops and shorter links. You always take the link that gets you closest, then switch to a slower, more local network.
+
+Where it breaks: a traveller can look at a map; the search can only compare distances to the stars it reaches. If every neighbour is farther away, it stops, even if a closer star exists elsewhere. That's why HNSW is *approximate*.
+
+**Break it.** Make the graph flat and set M to 2: greedy hops get stuck far from the answer.
+
+<HNSWHops view="graph" flat M={2} ef={1} title="Break it: one floor, two links each" />
+
+**The speed test.** On 2,000 random 16-dimensional vectors, every point is one setting of efSearch. Higher is more accurate; further right is more work. Brute force sits at 2,000.
+
+<HNSWHops view="curve" title="Recall vs work, measured in your browser" />
+
+<Depth level="student">
+
+Each new star gets a random top floor <M t="\ell = \lfloor -\ln U \cdot m_L \rfloor" /> with <M t="U" /> uniform in <M t="(0,1)" /> and <M t="m_L = 1/\ln M" />, so <M t="P(\ell \ge l) = M^{-l}" />. With <M t="M = 6" /> and 240 stars we expect about 40 on floor 1 and 6.7 on floor 2 (this graph has 36 and 6). Brute force costs <M t="n" /> distances per query; the hops grow roughly with <M t="\log n" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Recall@k** measures an approximate search against brute force; the floor of each point is drawn geometrically:
+
+<LinkedFormula
+  tex="\text{recall@}k = \frac{\big|\,[[beam: \text{found}_k]] \cap [[truth: \text{true}_k]]\,\big|}{k}"
+  links={{ beam: { c: 1, label: "what HNSW returned (blue rings)" }, truth: { c: 2, label: "the true k nearest (green ring)" } }}
+/>
+
+<LinkedFormula
+  tex="P(\text{floor} \ge l) = M^{-l}, \qquad [[work: \text{cost}]] \approx \text{hops} \times \text{links per star}"
+  links={{ work: { c: 3, label: "distance computations" } }}
+/>
+
+<HNSWHops view="graph" title="Hover a symbol to light it up" />
+
+<Depth level="rigorous">
+
+**The algorithm** (Malkov & Yashunin 2018). *Insert* <M t="q" />: draw its level <M t="\ell" />; from the global entry point, greedy search with <M t="ef = 1" /> through the layers above <M t="\ell" />. Then, on each layer <M t="l \le \ell" />, a best-first search keeps a dynamic list of the <M t="ef_{\text{construction}}" /> closest elements (Algorithm 2). From those it selects <M t="M" /> neighbours with a diversity heuristic (Algorithm 4: keep candidate <M t="c" /> only if it is closer to <M t="q" /> than to every neighbour already kept, a relative-neighbourhood-graph rule), links both ways and prunes any list longer than <M t="M_{\max}" /> (<M t="2M" /> on layer 0). *Search*: greedy descent to layer 1, then best-first with list size <M t="ef_{\text{search}} \ge k" /> on layer 0. This code (`lib/ml/llmapps.ts`) is a direct implementation, unit-tested against brute force.
+
+**Why it works.** A navigable small world needs a few long links so greedy routing takes few hops (Kleinberg 2000 shows that in a lattice, long links with probability proportional to <M t="r^{-2}" /> give <M t="O(\log^2 n)" /> greedy routing). The flat NSW (Malkov et al. 2014) got long links only from the order of insertion and scaled polylogarithmically. HNSW separates links by length scale into layers. With <M t="m_L = 1/\ln M" />, the expected number of layers is <M t="O(\log n)" /> and the expected hops per layer is bounded by a constant on data of low intrinsic dimension, giving empirical <M t="O(\log n)" /> query cost. There is no worst-case guarantee; recall is controlled by <M t="ef" /> and <M t="M" />, as in the speed test. Memory is about <M t="n(d + 2M)" /> numbers, and the dense layer 0 dominates.
+
+**The curse of dimensionality.** Exact nearest-neighbour search with sublinear query time and polynomial space is believed impossible in high dimension in the worst case. Under the Strong Exponential Time Hypothesis, even approximate search cannot be made dramatically sublinear for all inputs (Rubinstein 2018). Locality-sensitive hashing (Indyk & Motwani 1998) gives a <M t="(1+\varepsilon)" />-approximation with provable <M t="O(n^{\rho})" /> query time, <M t="\rho < 1" />. Graph indexes win in practice because real embeddings have low intrinsic dimension. For unit vectors <M t="\lVert a - b\rVert^2 = 2 - 2\cos(a, b)" />, so cosine search is Euclidean search.
+
+**Practice today.** HNSW tops many ANN-Benchmarks recall/QPS curves (Aumüller et al. 2020) and is the default in most vector databases. At billion scale its memory is the problem: FAISS (Johnson et al. 2019) combines inverted files with product quantization (Jégou et al. 2011, vectors compressed to a few bytes), and disk-resident graphs such as DiskANN keep the graph on SSD. Deletions and filtered search ("nearest *and* in stock") remain awkward for graph indexes.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="You remove all the upper floors (a flat graph) and give each star only **2** links. What happens to the search?" choices={["It gets faster and always right", "It often gets stuck next to a star that is not the nearest", "It measures every star, like brute force", "Nothing changes"]} answer={1} hint="Greedy search stops when no neighbour is closer." explain="With few, short links there are many dead ends: greedy hops stop at a local minimum. In this graph only about a quarter of random searches find the true nearest star." />
+
+<HNSWHops view="graph" task={{ prompt: "Break it: make the search find the true nearest star in **at most 50** of 100 random searches.", on: "recall", atMost: 50 }} />
+
+<Exercise kind="number" prompt="With $M = 6$, the chance a star reaches floor 2 or higher is $6^{-2}$. Out of **240** stars, how many do you expect on floor 2? (1 decimal)" answer={6.7} tolerance={0.05} hint="$240 / 36$." explain="$240 / 36 \approx 6.7$; the graph in the lesson has 6. Each floor is about 6 times sparser than the one below." />
+
+<Exercise kind="number" prompt="Two unit vectors have cosine similarity **0.8**. What is their squared Euclidean distance?" answer={0.4} tolerance={0.001} hint="$\lVert a-b\rVert^2 = \lVert a\rVert^2 + \lVert b\rVert^2 - 2\,a\cdot b$." explain="$1 + 1 - 2(0.8) = 0.4$. For normalised embeddings, nearest by cosine and nearest by distance are the same thing." />
+
+<HNSWHops view="graph" task={{ prompt: "Make the skyscraper taller: change **M** until the graph has at least **5** floors. (Why do fewer links mean more floors?)", on: "layers", atLeast: 5 }} />
+
+<AskDot />
+
+</Try>

@@ -1,0 +1,107 @@
+---
+id: agents-tools
+title: "Agents & Tool Use"
+level: L14
+topic: llm-apps
+summary: "A language model can only write text, so give it tools it can call by writing: a calculator, a lookup. Then let it loop: think, act, look at the result, think again. Watch a real model run an errand in Dot's town, and watch it cope when a tool breaks."
+prerequisites: [prompting-icl]
+next: [multimodal-llm, rag]
+tags: [ai, llm]
+depth: [intuition, student, rigorous]
+sources:
+  - "Yao et al. 2023, ReAct: Synergizing Reasoning and Acting in Language Models (https://arxiv.org/abs/2210.03629)"
+  - "Schick et al. 2023, Toolformer: Language Models Can Teach Themselves to Use Tools (https://arxiv.org/abs/2302.04761)"
+  - "Nakano et al. 2021, WebGPT: Browser-assisted Question-answering with Human Feedback (https://arxiv.org/abs/2112.09332)"
+  - "Shinn et al. 2023, Reflexion: Language Agents with Verbal Reinforcement Learning (https://arxiv.org/abs/2303.11366)"
+  - "Greshake et al. 2023, Not What You've Signed Up For: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection (https://arxiv.org/abs/2302.12173)"
+  - "Russell & Norvig 2021, Artificial Intelligence: A Modern Approach, 4th ed., ch. 2 (intelligent agents)"
+  - "Wang et al. 2024, A Survey on Large Language Model based Autonomous Agents (https://arxiv.org/abs/2308.11432)"
+  - "Weng 2023, LLM Powered Autonomous Agents (accessible overview) (https://lilianweng.github.io/posts/2023-06-23-agent/)"
+realWorld: "Coding assistants that run tests and read the errors, chatbots that search the web or check your calendar, and customer-service bots that look up an order are all agents: a model in a loop that calls tools through 'function calling' and reads the results."
+---
+
+<Hook>
+
+<Dot pose="wave" say="I asked a real model to plan my picnic trip. It can't see my town, but it can call two tools. Press Step and watch it think, act and look!" />
+
+<AgentLoop scenario="normal" console={false} title="Dot's picnic errand, solved by a real model" />
+
+Nine steps: five lookups (one missed the bus price, so it asked again), three sums, and the answer **9 coins**. Every result in green was computed by the tool right now, in your browser.
+
+</Hook>
+
+<Play>
+
+Your turn to be the agent. Type a word to look up, or a sum, and see what the tools return.
+
+<AgentLoop scenario="normal" title="Step the loop, then try the tools yourself" />
+
+<Dot pose="think" say="Look at step 3: the model asked about 'bus ride cost to observatory' and got no price. What did it do next?" />
+
+</Play>
+
+<See>
+
+**It's like cooking from a recipe while tasting.** Think about what's next, do one thing (open the fridge, add salt), taste what happened, decide again. The model writes a **thought**, then one **action**, then reads the **observation** the tool sends back, round and round.
+
+Where the analogy breaks: the cook can see the whole kitchen. The model sees only the text the tools return. If a tool lies, breaks or says "busy", the model knows only those words.
+
+**Break it.** Break the calculator, or make the lookup service always busy.
+
+<AgentLoop scenario="busy-lookup" repeatLimit={0} maxSteps={12} title="Break it: a tool that never works" />
+
+With the calculator broken, the real model noticed the error and did the sums in words. With the lookup always busy it kept retrying, and after 12 steps it said it could not answer. Turn on **Stop on repeats**: the loop guard ends it after 3 identical calls.
+
+<Depth level="student">
+
+The loop is a policy acting in an environment. At step <M t="t" /> the model reads the task and the history <M t="h_{t-1}" /> (all earlier thoughts, actions and observations) and writes a thought <M t="\tau_t" /> and an action <M t="a_t" />. The tool returns <M t="o_t" />. If each step succeeds with probability 0.95, all 9 steps succeed with probability <M t="0.95^9 \approx 0.63" />: errors pile up, so long tasks need checks.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**A ReAct agent**: reasoning and acting interleaved, with a guard on the number of steps.
+
+<LinkedFormula
+  tex="\big([[think: \tau_t]],\, [[act: a_t]]\big) \sim p_\theta(\cdot \mid \text{task}, h_{t-1}),\quad [[observe: o_t]] = \text{tool}(a_t)"
+  links={{ think: { c: 1, label: "τ — the thought" }, act: { c: 5, label: "a — the tool call" }, observe: { c: 2, label: "o — what the tool returned" } }}
+/>
+
+<LinkedFormula
+  tex="h_t = h_{t-1} \,\|\, (\tau_t, a_t, o_t), \quad \text{stop at } a_t = \text{Finish or } t = [[guard: T_{\max}]]"
+  links={{ guard: { c: 4, label: "the loop guard" } }}
+/>
+
+<AgentLoop scenario="broken-calculator" console={false} title="Hover a symbol to light it up" />
+
+<Depth level="rigorous">
+
+**ReAct.** Yao et al. (2023) prompt a frozen model with a few trajectories of interleaved "Thought / Action / Observation" lines. Reasoning lets it plan, track progress and handle exceptions; acting grounds it in external information. On HotpotQA and FEVER, with a minimal Wikipedia API (search, lookup, finish), ReAct reduced the hallucination seen in chain-of-thought alone, and combining the two worked best. On the interactive ALFWorld and WebShop benchmarks, with one or two in-context examples, it beat imitation- and reinforcement-learning baselines by 34 and 10 points of absolute success rate. The recording here uses the same pattern zero-shot, with a toy action space of two tools and Gemma 4 at temperature 0 (a step was re-asked only when the reply came back empty). Every observation is recomputed by the same pure functions in `lib/ml/llmapps.ts`, and a unit test checks that they match the recording.
+
+**Toolformer.** Schick et al. (2023) teach a model *when* to call an API by self-supervision. The model samples candidate calls inside ordinary text, executes them, and keeps a call only if inserting the call *and its result* lowers the language-modelling loss on the following tokens by at least a threshold <M t="\tau_f" />, compared with no call or a call without its result. It is then fine-tuned on the kept calls. A 6.7B GPT-J learned to use a calculator, question answering, search, translation and a calendar, often matching much larger models on maths and fact lookups.
+
+**What an agent is.** In Russell & Norvig's terms the LLM is the agent program, the tools are its actuators and the observations are its percepts. The world is partially observable, so the context window is the agent's belief state. Errors compound across steps, and credit assignment over long trajectories is hard. Reflexion (Shinn et al. 2023) adds verbal self-critique between attempts; WebGPT (Nakano et al. 2021) trained browsing with human feedback.
+
+**Safety and engineering.** Tool outputs are untrusted input: a web page or email can contain instructions that hijack the agent (*indirect prompt injection*, Greshake et al. 2023). Practice is defence in depth: sandboxed tools (this world has no network and no side effects), least privilege, human confirmation for irreversible actions, budgets, timeouts and loop guards (max steps, repeated-call detection), and structured outputs. Today's APIs expose "function calling" with JSON-schema tool definitions and constrained decoding instead of parsing free text, and standard protocols such as MCP connect models to tools. Long-horizon reliability, recovery from tool errors and evaluation remain open problems.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="The calculator was broken (out of batteries). What did the **real** model do?" choices={["Gave up straight away", "Did the sums itself in words and answered 9", "Pressed the calculator forever", "Asked the bakery for help"]} answer={1} hint="Pick 'Calculator broken' in the visual above and step to the end." explain="It read the error message and did the arithmetic in words (4 × 3 = 12, 2 × 2 = 4). It even tried the calculator once more, got the same error, and finished by hand: 25 − 16 = 9." />
+
+<AgentLoop scenario="normal" console={false} task={{ prompt: "Step through the normal world until the agent gives its **final answer**.", on: "final", target: 1 }} />
+
+<AgentLoop scenario="busy-lookup" console={false} repeatLimit={0} maxSteps={12} task={{ prompt: "Break it: in the **busy** world, set a loop guard that **stops** the agent before it gives up on its own.", on: "guard", target: 1 }} />
+
+<Exercise kind="number" prompt="Each step of an agent works with probability **0.95**, independently. What is the chance that all **9** steps work? (2 decimals)" answer={0.63} tolerance={0.01} hint="$0.95^9$." explain="$0.95^9 \approx 0.630$: even reliable steps fail together a third of the time over a long task." />
+
+<Exercise kind="number" prompt="Dot has 25 coins. Loops cost 3 coins each and a bus ride costs 2. If she buys loops for herself and **5** friends and rides there and back, how many coins are left?" answer={3} tolerance={0} hint="6 loops and 2 rides." explain="$25 - 6 \times 3 - 2 \times 2 = 25 - 18 - 4 = 3$." />
+
+<AskDot />
+
+</Try>
