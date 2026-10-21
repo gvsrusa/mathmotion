@@ -1,0 +1,103 @@
+---
+id: svm
+title: "Support Vector Machines"
+level: L11
+topic: supervised
+summary: "Many lines can split two teams. A support vector machine picks the one with the widest empty street around it, and only the few points touching the kerb get a say. Drag the points and watch it re-solve live."
+prerequisites: [inner-products, linear-programming]
+next: [kernel-trick, logistic-regression, loss-functions]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Bernhard E. Boser, Isabelle M. Guyon & Vladimir N. Vapnik, A Training Algorithm for Optimal Margin Classifiers, COLT (1992)"
+  - "Corinna Cortes & Vladimir Vapnik, Support-Vector Networks, Machine Learning 20, 273–297 (1995)"
+  - "John C. Platt, Sequential Minimal Optimization: A Fast Algorithm for Training Support Vector Machines, Microsoft Research MSR-TR-98-14 (1998)"
+  - "S. S. Keerthi, S. K. Shevade, C. Bhattacharyya & K. R. K. Murthy, Improvements to Platt's SMO Algorithm for SVM Classifier Design, Neural Computation 13(3), 637–649 (2001)"
+  - "Rong-En Fan, Pai-Hsuen Chen & Chih-Jen Lin, Working Set Selection Using Second Order Information for Training SVM, JMLR 6, 1889–1918 (2005)"
+  - "Shai Shalev-Shwartz, Yoram Singer & Nathan Srebro, Pegasos: Primal Estimated sub-GrAdient SOlver for SVM, ICML (2007)"
+  - "Andrew Ng, CS229 Lecture Notes: Support Vector Machines, Stanford (https://cs229.stanford.edu/main_notes.pdf)"
+realWorld: "Before deep learning, SVMs were the best off-the-shelf classifier: they sorted handwritten digits, news articles, protein families and spam. They are still a strong choice for small, clean datasets with many features (text, genomics, sensor data), where a deep net would overfit and a wide margin gives a safety buffer against new, slightly different examples."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Two teams, one road to build between them. Where would you put it so nobody gets run over?" />
+
+<MarginStreet knobs={false} C={100} title="Build the widest road" />
+
+The grey road is as wide as it can be without covering anyone. Its dashed **yellow** centre line is the boundary. Only the **glowing** players touch the edge. Drag one that is **not** glowing: the road doesn't move.
+
+</Hook>
+
+<Play>
+
+Drag points, add new ones with **+ blue** / **+ orange**, and slide **C**. Press **Watch SMO** to see the computer find the road, two points at a time.
+
+<MarginStreet title="Drag, add and fine" />
+
+<Dot pose="point" say="Push an orange point into the road. Pink lines appear: that's the fine the point pays for standing in the road." />
+
+The road is held up by its **support vectors**, the glowing points. All other points could vanish and the answer would be the same.
+
+</Play>
+
+<See>
+
+**Break it.** Drag an orange point deep into the blue crowd. No straight road can keep everyone off it now. Slide **C** right (strict): the road shrinks to a thin path that still can't fix it. Slide **C** left (forgiving): the road widens and a few points pay fines instead.
+
+<MarginStreet spread={0.25} C={30} title="When the teams overlap" task={{ on: "margin", prompt: "The teams overlap. Lower **C** until the street is at least **1.5** wide.", atLeast: 1.5 }} />
+
+**Analogy:** a road between two towns. Planners want it wide, for safety. Where it breaks: a real road can bend around a house, but this one must stay straight. The next lesson, the kernel trick, lets it curve.
+
+<Depth level="student">
+
+The distance from a point <M t="x" /> to the line <M t="w\cdot x + b = 0" /> is <M t="|w\cdot x + b|/\|w\|" />. Scale <M t="w" /> and <M t="b" /> so the closest points have <M t="|w\cdot x + b| = 1" />. Then the kerbs are the lines at <M t="\pm 1" /> and the road is <M t="2/\|w\|" /> wide. Making the road wide is the same as making <M t="\|w\|" /> small.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The soft-margin SVM** finds weights <M t="w" />, bias <M t="b" /> and slacks <M t="\xi_i \ge 0" /> that solve:
+
+<LinkedFormula
+  tex="\begin{aligned} \min_{w,b,\xi}\ & \tfrac12 [[w: \|w\|^2]] + [[C: C]] \textstyle\sum_i [[slack: \xi_i]] \\ \text{s.t. }\ & y_i\,([[boundary: w\cdot x_i + b]]) \ge 1 - [[slack: \xi_i]] \\ [[margin: \text{width}]] &= 2/\|w\|, \quad [[sv: w]] = \textstyle\sum_i \alpha_i y_i x_i \end{aligned}"
+  links={{ w: { c: 2, label: "w — the normal arrow (green)" }, margin: { c: 2, label: "street width 2/‖w‖ (green kerbs)" }, C: { c: 4, label: "C — the price of a fine" }, slack: { c: 4, label: "ξᵢ — slack, the pink fine lines" }, boundary: { c: 3, label: "f(x) = w·x + b — the yellow centre line is f = 0" }, sv: { c: 3, label: "only support vectors (αᵢ > 0, glowing) build w" } }}
+/>
+
+<MarginStreet title="Hover a symbol to see its part" />
+
+Labels are <M t="y_i = \pm 1" />. A new point is classified by the sign of <M t="w\cdot x + b" />. Only points on or inside the kerbs get a weight <M t="\alpha_i > 0" />.
+
+<Depth level="rigorous">
+
+**Duality.** With multipliers <M t="\alpha_i" />, the Lagrangian dual of the primal is
+<M display t="\max_{\alpha}\ \sum_i \alpha_i - \tfrac12 \sum_{i,j} \alpha_i \alpha_j y_i y_j\, x_i\cdot x_j" />
+subject to <M t="0 \le \alpha_i \le C" /> and <M t="\sum_i \alpha_i y_i = 0" />. The problem is a convex QP and Slater's condition holds, so strong duality holds and the KKT conditions characterise the optimum. With <M t="f_i = w\cdot x_i + b" />, the complementary-slackness cases are: if <M t="\alpha_i = 0" /> then <M t="y_i f_i \ge 1" />; if <M t="0 \lt \alpha_i \lt C" /> then <M t="y_i f_i = 1" />; if <M t="\alpha_i = C" /> then <M t="y_i f_i \le 1" />. Data enter only through inner products, which makes the kernel trick possible.
+
+**Hinge loss view.** Eliminating <M t="\xi" /> gives the unconstrained problem <M t="\min_w \tfrac{\lambda}{2}\|w\|^2 + \tfrac1n\sum_i \max(0, 1 - y_i f_i)" /> with <M t="\lambda = 1/(nC)" />. This is L2-regularised empirical risk under the hinge loss, a convex upper bound on the 0–1 loss. Its population minimiser is <M t="\operatorname{sign}(P(y=1\mid x) - \tfrac12)" />, so the hinge loss is classification-calibrated. SVM scores are not probabilities, though. Platt scaling fits a sigmoid to them afterwards.
+
+**SMO.** Sequential Minimal Optimization updates two multipliers at a time, the smallest set that keeps <M t="\sum \alpha_i y_i = 0" />, and solves that 2-variable QP in closed form with clipping to the box. The visual picks the *maximal violating pair* (Keerthi et al. 2001): the indices that most violate the KKT conditions. It stops when the gap <M t="\max_{I_\text{low}} F - \min_{I_\text{up}} F" /> falls below a tolerance. Each step costs <M t="O(n)" /> kernel evaluations. Global convergence holds for this selection rule (Lin 2001; Keerthi & Gilbert 2002). Total cost is empirically between <M t="O(n^2)" /> and <M t="O(n^3)" />. LIBSVM adds second-order working-set selection (Fan et al. 2005).
+
+**Generalisation.** The number of support vectors bounds the leave-one-out error: <M t="\mathbb E[\text{LOO err}] \le \mathbb E[\#\text{SV}]/n" />. For data in a ball of radius <M t="R" /> separated with margin <M t="\gamma" />, the effective VC dimension is at most <M t="\min(\lceil R^2/\gamma^2\rceil, d) + 1" /> (Vapnik), independent of the ambient dimension when the margin is large. Modern margin theory (Bartlett; Soudry et al. 2018) shows that gradient descent on the logistic loss for separable data converges in direction to the hard-margin SVM solution. This is one explanation of implicit regularisation in deep nets.
+
+**Practice today.** Large linear SVMs are trained in the primal by coordinate descent (LIBLINEAR) or SGD (Pegasos), not by SMO. For images, audio and language, deep networks replaced kernel SVMs after 2012. SVMs remain strong baselines for small or high-dimensional tabular and text data.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Kid check: you drag a point that is **not** glowing, keeping it outside the street. What happens to the street?" choices={["It gets wider", "It gets narrower", "Nothing changes", "It flips sides"]} answer={2} hint="Which points hold the street up?" explain="Only support vectors (the glowing ones, with $\alpha_i > 0$) appear in $w = \sum_i \alpha_i y_i x_i$. Moving any other point, without crossing a kerb, changes nothing." />
+
+<Exercise kind="number" prompt="An SVM has $w = (3, 4)$. How wide is its street, $2/\|w\|$?" answer={0.4} tolerance={0.001} hint="$\|w\| = \sqrt{3^2 + 4^2}$." explain="$\|w\| = 5$, so the width is $2/5 = 0.4$." />
+
+<MarginStreet title="No fines allowed" task={{ on: "violations", prompt: "Raise **C** until no point is fined: **0** points inside the street.", target: 0 }} />
+
+<Exercise kind="number" prompt="With $w = (2, -1)$ and $b = 0.5$, the point $x = (1, 1)$ has label $y = -1$. What slack $\xi = \max(0,\ 1 - y\,(w\cdot x + b))$ does it pay?" answer={2.5} tolerance={0.001} hint="First $w\cdot x + b = 2 - 1 + 0.5$." explain="$f = 1.5$, so $y f = -1.5$ and $\xi = 1 - (-1.5) = 2.5$. Slack above 1 means the point is on the wrong side of the boundary." />
+
+<Exercise kind="choice" prompt="You make $C$ huge on data that overlap. What does the SVM do?" choices={["It ignores the overlapping points", "It shrinks the street to avoid fines and may still misclassify points", "It becomes a curve", "It refuses to train"]} answer={1} hint="Large $C$ makes every unit of slack expensive." explain="As $C \to \infty$ the SVM tries to drive every $\xi_i$ to 0, which needs a very narrow margin. When the classes overlap no line can do it, so some slack remains and the margin is thin, which usually generalises worse." />
+
+</Try>

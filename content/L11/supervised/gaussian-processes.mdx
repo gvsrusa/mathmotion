@@ -1,0 +1,106 @@
+---
+id: gaussian-processes
+title: "Gaussian Processes"
+level: L11
+topic: supervised
+summary: "Instead of fitting one curve, keep every curve that could explain the data, weighted by how believable it is. Click to add observations and watch a cloud of possible functions get pinned down, with honest uncertainty everywhere else."
+prerequisites: [distributions, kernel-trick]
+next: [hyperparameter-search, glm-mle, calibration-uncertainty]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Carl Edward Rasmussen & Christopher K. I. Williams, Gaussian Processes for Machine Learning, MIT Press (2006) (http://gaussianprocess.org/gpml/)"
+  - "Radford M. Neal, Bayesian Learning for Neural Networks, Springer (1996)"
+  - "Michalis Titsias, Variational Learning of Inducing Variables in Sparse Gaussian Processes, AISTATS (2009)"
+  - "Jasper Snoek, Hugo Larochelle & Ryan P. Adams, Practical Bayesian Optimization of Machine Learning Algorithms, NeurIPS (2012) (https://arxiv.org/abs/1206.2944)"
+  - "D. G. Krige, A Statistical Approach to Some Basic Mine Valuation Problems on the Witwatersrand, J. Chem. Metall. Min. Soc. S. Africa 52(6), 119–139 (1951)"
+  - "Jochen Görtler, Rebecca Kehlbeck & Oliver Deussen, A Visual Exploration of Gaussian Processes, Distill (2019) (https://distill.pub/2019/visual-exploration-gaussian-processes)"
+realWorld: "Gaussian processes began as kriging, mapping gold under South African mines from a few boreholes. Today they tune the hyperparameters of machine-learning models (Bayesian optimisation), model the ocean and climate from scattered sensors, plan which experiment a lab robot runs next, and give self-driving and medical systems a calibrated 'I'm not sure' far from their data."
+---
+
+<Hook>
+
+<Dot pose="wave" say="I hid a treasure hill somewhere on this line. Every click peeks at its height. Can you find the top in just a few peeks?" />
+
+<GPPosterior truth="hill" knobs={false} samples={3} title="Find the hidden hill" />
+
+The **orange** line is the best guess. The **blue** band is how unsure the guess is. The **green** wiggles are curves that could be the hill. Peek where blue is wide and orange is high.
+
+</Hook>
+
+<Play>
+
+Now place the points yourself: click to add, drag to move. Slide **ℓ**, the length-scale: how far one point's influence reaches. Try the other kernels.
+
+<GPPosterior title="Grow a posterior" />
+
+<Dot pose="point" say="Every green curve passes near every pink dot. Between the dots they spread apart, and far away they forget the data completely." />
+
+With no data at all, the green curves are the **prior**: every function the kernel thinks is plausible.
+
+</Play>
+
+<See>
+
+**Break it.** Make ℓ tiny: each point affects only its own spot, and the mean sinks back to zero in between. Make ℓ huge: the curve is too stiff to pass through the dots. Then press **Fit ℓ**: the data pick a length-scale by **marginal likelihood**, a score that rewards fitting the data and penalises needless wiggles.
+
+<GPPosterior ell={0.04} samples={2} kernels={false} title="Too short, too long" points={[{ x: -0.8, y: -0.6 }, { x: -0.45, y: 0.4 }, { x: -0.1, y: 1.2 }, { x: 0.3, y: 0.9 }, { x: 0.65, y: -0.2 }, { x: 0.9, y: -1.1 }]} />
+
+**Analogy:** a weather forecaster with a few thermometers. Near a thermometer she is sure. Between two, she blends them. Far from all of them she says "I don't know", and that is the honest answer. Where it breaks: the GP is only as good as its kernel. If the real weather has sharp fronts, a smooth RBF kernel can't represent them however much data you add.
+
+</See>
+
+<NameIt>
+
+**A Gaussian process** <M t="f \sim \mathcal{GP}(0, k)" /> is a distribution over functions in which any finite set of values <M t="f(x_1),\dots,f(x_n)" /> is jointly Gaussian with covariance <M t="K_{ij} = k(x_i, x_j)" />. Given noisy observations <M t="y = f(X) + \varepsilon" /> with <M t="\varepsilon \sim N(0,\sigma_n^2 I)" />, the posterior at new inputs <M t="x_*" /> is Gaussian with
+
+<LinkedFormula
+  tex="\begin{aligned} [[mean: \mu_*]] &= k_*^{\top}(K + \sigma_n^2 I)^{-1}[[data: y]] \\ [[band: \sigma_*^2]] &= k(x_*,x_*) \\ &\quad - k_*^{\top}(K + \sigma_n^2 I)^{-1}k_* \\ k(x,x') &= e^{-(x-x')^2/2[[ell: \ell]]^2} \\ [[samples: f_*]] &\sim N(\mu_*,\ \Sigma_*) \end{aligned}"
+  links={{ mean: { c: 5, label: "posterior mean (orange line)" }, band: { c: 1, label: "posterior variance → the blue ±2σ band" }, data: { c: 4, label: "observations y (pink dots)" }, ell: { c: 3, label: "ℓ — length-scale" }, samples: { c: 2, label: "posterior samples (green curves)" } }}
+/>
+
+<GPPosterior samples={3} title="Hover a symbol to see its part" />
+
+Here <M t="k_*" /> is the vector of covariances between <M t="x_*" /> and each training input. The mean is a weighted sum of kernels centred on the data, so a GP is a kernel method with error bars.
+
+<Depth level="student">
+
+**One observation, by hand.** Observe <M t="y_1" /> at <M t="x_1" /> with noise variance <M t="\sigma_n^2" /> and an RBF kernel with unit signal variance. Then <M t="K + \sigma_n^2 = 1 + \sigma_n^2" /> and <M t="k_* = k(x_1, x_*)" />, so
+<M display t="\mu_* = \frac{k_*\, y_1}{1+\sigma_n^2}, \qquad \sigma_*^2 = 1 - \frac{k_*^2}{1+\sigma_n^2}." />
+At <M t="x_* = x_1" /> with no noise, the mean equals <M t="y_1" /> and the variance is 0. Far away, <M t="k_* \to 0" />, the mean returns to 0 and the variance returns to 1: the prior.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Derivation.** Stack the training values and test values. They are jointly Gaussian:
+<M display t="\begin{bmatrix} y \\ f_* \end{bmatrix} \sim N\!\left(0, \begin{bmatrix} K + \sigma_n^2 I & K_* \\ K_*^\top & K_{**}\end{bmatrix}\right)" />
+Gaussian conditioning (the Schur complement) gives the formulas above. Numerically, never invert: factor <M t="K + \sigma_n^2 I = LL^\top" /> by Cholesky. Then <M t="\alpha = L^{-\top}L^{-1}y" />, <M t="\mu_* = K_*^\top\alpha" />, and <M t="\Sigma_* = K_{**} - V^\top V" /> with <M t="V = L^{-1}K_*" />. This costs <M t="O(n^3)" /> once and <M t="O(n^2)" /> memory, which is the method's main limitation. The visual does exactly this, and samples <M t="f_* = \mu_* + L_* z" />. The green curves dance because <M t="z(t) = \cos t\, u + \sin t\, v" /> with independent <M t="u, v \sim N(0,I)" /> stays exactly <M t="N(0,I)" /> at every time <M t="t" />.
+
+**Model selection.** The log marginal likelihood
+<M display t="\log p(y\mid X,\theta) = -\tfrac12 y^\top (K_\theta+\sigma_n^2 I)^{-1}y - \tfrac12\log|K_\theta+\sigma_n^2 I| - \tfrac n2\log 2\pi" />
+trades data fit (first term) against complexity (the log-determinant): an automatic Occam's razor. Maximising it over the hyperparameters <M t="\theta" /> is *type-II maximum likelihood*. It is non-convex and can have several optima.
+
+**Connections and theory.** The posterior mean equals kernel ridge regression with regulariser <M t="\sigma_n^2" />. In the RKHS view it is the minimum-norm interpolant as <M t="\sigma_n\to0" />. A one-hidden-layer network with i.i.d. random weights converges to a GP as its width goes to infinity (Neal 1996), and so do deep networks (the NNGP). Sample paths of a Matérn-<M t="\nu" /> GP are <M t="\lceil\nu\rceil - 1" /> times differentiable in mean square. RBF samples are infinitely smooth, which is often too smooth for real data. Posterior contraction rates depend on how well the kernel's smoothness matches the true function's (van der Vaart & van Zanten 2008).
+
+**Scaling.** Sparse variational GPs with <M t="m \ll n" /> inducing points cost <M t="O(nm^2)" /> (Titsias 2009). Structured kernel interpolation and conjugate gradients on GPUs handle around a million points. Non-Gaussian likelihoods, such as classification, need approximations: Laplace, EP or variational inference.
+
+**Practice today.** GPs are the standard surrogate in Bayesian optimisation and are widely used in geostatistics, spatial statistics and active learning. Deep ensembles and Bayesian neural networks compete with them for uncertainty in high dimensions, where choosing a kernel is hard.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Kid check: you add a point far to the left. What happens to the blue band far to the **right**, away from every point?" choices={["It shrinks to nothing", "It stays about as wide as the prior", "It jumps up", "It turns orange"]} answer={1} hint="How far does one point's influence reach?" explain="With an RBF kernel, a point's influence fades as $e^{-d^2/2\ell^2}$. Far away the GP knows nothing new, so the band stays at the prior width." />
+
+<Exercise kind="number" prompt="One noise-free observation $y = 2$ at $x = 0$, RBF kernel with $\ell = 1$ and unit variance. What is the posterior **mean** at $x_* = 1$? (decimal)" answer={1.2131} tolerance={0.001} hint="$\mu_* = k(0, 1)\, y$ and $k(0,1) = e^{-1/2}$." explain="$\mu_* = 2e^{-0.5} \approx 1.213$. The variance there is $1 - e^{-1} \approx 0.632$." />
+
+<GPPosterior samples={2} kernels={false} title="Pin it down" task={{ on: "maxSd", prompt: "Add points until the **largest σ** anywhere on the chart is below **0.35**.", atMost: 0.35 }} />
+
+<GPPosterior truth="hill" knobs={false} samples={2} title="Treasure hunt" task={{ on: "found", prompt: "Find the top of the hidden hill: get within **0.1** of its peak height.", atMost: 0.1 }} />
+
+<Exercise kind="number" prompt="Exact GP regression costs $O(n^3)$ time. Going from $n = 1{,}000$ to $n = 10{,}000$ data points multiplies the time by about how much?" answer={1000} tolerance={0.5} hint="$(10)^3$." explain="Ten times the data costs $10^3 = 1000$ times the time, which is why sparse and inducing-point GPs exist." />
+
+</Try>
