@@ -180,6 +180,23 @@ It ships behind a `NEXT_PUBLIC_LLM` flag, which stays off until the bindings and
 - **Free-text Ask Dot:** off for L0–L4 and kid-tagged lessons, which get preset chips only.
   (My call, as recommended.)
 
+**Built in P5-llm (2026-10-21), not yet deployed:**
+- `worker/index.ts` + `lib/llm/server.ts`: `/api/llm`, `/api/compare`, `/api/embed`, `/api/session`,
+  `/api/status`; `assets.run_worker_first: ["/api/*"]`, so every other path is still pure static assets.
+- Chain: Workers AI (gemma / nemotron) → Groq gpt-oss-20b → error, which the client turns into a fixture.
+- Llama Guard on free-text input and on every fresh output; PII regex strip; Turnstile → 1 h signed
+  HttpOnly cookie; Rate Limiting binding `LLM_RL` (6/min per day-salted IP hash); one SQLite Durable
+  Object per UTC day (`LlmBudget`) holding the global neuron total (from `usage.neurons`), Groq calls and
+  per-IP counts, wiped by an alarm at midnight UTC; kill switch var `LLM_ENABLED`; Cache API (7 days) for
+  canned prompts, served before any challenge. Prompt text is never logged.
+- Budget (pricing table + `usage.neurons` measured on the account): a Gemma reply ≈ 2–8 neurons, a Llama Guard check ≈ 9–16 neurons
+  (its ~210-token template dominates). Fresh chip answer ≈ 22, free-text answer ≈ 32, kit sample ≈ 10–14,
+  3-model compare ≈ 35, bge-m3 ≈ 0. With `LLM_DAILY_NEURONS` = 8000: ≈ 250 free-text or ≈ 360 fresh chip
+  answers a day; cached repeats cost 0.
+- Kits and docs: `docs/ai-brief.md` "Live LLM kits". Fixtures: `npm run ml:fixtures`.
+- Note: on 2026-10-21 `wrangler secret list` for `mathmotion` was empty: `TURNSTILE_SECRET` and
+  `GROQ_API_KEY` still have to be put before enabling.
+
 ## Non-goals
 - Real large models in the browser: no GPT-2 at 626 MB and no Stable Diffusion.
 - Webcam or microphone demos.

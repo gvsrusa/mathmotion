@@ -50,3 +50,7 @@ next-env.d.ts
 *.gen.tsx
 *.gen.json
 docs/audit/automated.partial.json
+
+# wrangler dev state / local secrets
+/.wrangler/
+.dev.vars*

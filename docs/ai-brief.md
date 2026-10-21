@@ -176,3 +176,39 @@ temperature (0.8), seed, speed (tokens/s, 2.5), title, task`. Task `on`: `"gener
 
 Credits (file headers + lesson sources): Poloclub Transformer Explainer (MIT), bbycroft llm-viz
 (MIT); code written from scratch.
+
+## Live LLM kits (P5-llm)
+Real model output in lessons, free, safe for kids, and still working offline. Design: `docs/AI-PLAN.md`
+"Free LLMs". Everything ships behind the build flag `NEXT_PUBLIC_LLM=1`; without it (and offline, or when
+the Worker API is absent, e.g. `npm start`) both components play **recordings** from `public/ml/fixtures/`
+and show a "Recorded" badge instead of "Live".
+
+| Piece | What it is |
+|---|---|
+| `<AskDot />` (MDX, `components/lesson/AskDot.tsx`) | Dot answers questions about *this* lesson. Props: `chips` (ids from `ASK_PROMPTS`: simple, analogy, why, example, quiz, stuck; default simple, analogy, why, quiz), `age` (kid/teen/adult; default follows the depth toggle), `lesson` (default from the URL). L0–L4 and kids-tagged lessons get chips only; others also get a free-text box. Shows the lesson as its source and an "AI can be wrong" note. Hidden when the flag is off and the lesson has no recordings. |
+| `LiveLLM` (visual, `components/visuals/ai/llm/LiveLLM.tsx`) | A prompt is continued by a real model; each generated token is a button showing the top-5 next-token probabilities, re-weighted live by the temperature slider; Generate / Sample again (seeds 0–4) / Compare 3 models (Google Gemma 4, NVIDIA Nemotron 3, OpenAI gpt-oss-20b via Groq). Props: `prompts`, `prompt`, `models`, `model`, `temperature`, `compare`, `freeText`, `lesson`, `task` (`on`: temperature, entropy, topProb, tokens, compared). Link ids: `prob` (5), `temperature` (1), `token` (2). |
+| `lib/llm/shared.ts` | The contract: models, `ASK_PROMPTS`, `KIT_PROMPTS`, limits, validation, PII strip, Dot's system prompt, log-prob parsing, `reweight`, `entropyBits`. |
+| `lib/llm/client.ts` | `askDot`, `kitGenerate`, `kitCompare`, `embed` (bge-m3, live only): timeout, lazy Turnstile, fixture fallback (`Outcome` = live / recorded / none). |
+| `lib/llm/server.ts` + `worker/index.ts` | The Worker: `/api/llm`, `/api/compare`, `/api/embed`, `/api/session`, `/api/status`. |
+
+**Using them in a lesson package** (sampling-decoding, prompting-icl, chain-of-thought, rag, agents):
+- Canned prompts only exist if they are in `KIT_PROMPTS` (the server refuses anything else). Already there:
+  `cat`, `robot`, `capital`, `colour`, `sum`, `fewshot` (in-context learning), `direct` vs `cot`
+  (chain-of-thought: answer only vs step by step on the same sheep problem). To add one: add an
+  entry (`label`, `text`, `maxTokens` ≤ 300), then run `npm run ml:fixtures -- --only kit` (records only the
+  missing keys; ~10 neurons each) and commit the updated `public/ml/fixtures/kit.json`.
+- `<LiveLLM prompts={["fewshot", "cat"]} temperature={0.7} task={{ on: "temperature", atLeast: 1.5, prompt: "Heat it up until the bars level out" }} />`
+- Ask Dot recordings: add the lesson id to `ASK_LESSONS` in `scripts/ml/record-fixtures.mjs`, run
+  `npm run ml:fixtures -- --only askdot`.
+- Free text (`freeText`, the Ask Dot box, `/api/embed`) only works on L5+ lessons without the `kids` tag.
+- Log-probs are what the provider returns *after* temperature scaling; recordings use T = 1 and the
+  bars re-weight with p ∝ exp(log p · T₀ / T) over the top 5 shown, which is an approximation (say so in
+  Rigorous blocks). gpt-oss via Groq returns no log-probs, so it shows text only.
+- Never write prompts that ask for personal details. Everything is moderated by Llama Guard both ways.
+
+**Local dev with the API:** `npm run build` (with `NEXT_PUBLIC_LLM=1` to see live mode), then create a
+gitignored `.dev.vars` with `TURNSTILE_SECRET=1x0000000000000000000000000000000AA` and `LLM_ENABLED=1`
+(Cloudflare's always-pass test secret; the client uses the matching test sitekey off the production
+host) and run `npm run worker:dev`. Workers AI runs remotely on the account even in local dev (it spends
+real neurons). Durable Objects do not run under `wrangler dev --remote`. Add `GROQ_API_KEY=…` to
+`.dev.vars` to exercise the Groq fallback locally.

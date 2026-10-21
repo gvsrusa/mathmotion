@@ -1,4 +1,5 @@
 import * as V from "@/components/visuals";
+import { AskDot } from "./AskDot";
 import { Exercise } from "./Exercise";
 import { Depth, Dot, Hook, NameIt, Play, See, Try } from "./Steps";
 import { MathText, tex } from "./MathText";
@@ -22,6 +23,7 @@ export const mdxComponents = {
   Depth,
   Dot,
   Exercise,
+  AskDot,
   MathText,
   M,
 };
