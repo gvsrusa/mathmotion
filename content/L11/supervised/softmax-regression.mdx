@@ -89,7 +89,7 @@ Push the true class up by <M t="1 - p_y" />, push every other class down by its 
 
 <SoftmaxTemperature title="Make Dot sure" task={{ on: "top", prompt: "Without touching the scores, make the top class at least **95%** likely.", atLeast: 0.95 }} />
 
-<Exercise kind="number" prompt="Scores $z = (2, 1, 0)$ at temperature 1. What is the probability of the first class? (3 decimals)" answer={0.665} tolerance={0.002} hint="$e^2 / (e^2 + e^1 + e^0)$." explain="$7.389 / (7.389 + 2.718 + 1) = 7.389 / 11.107 \approx 0.665$." />
+<Exercise kind="number" prompt="Scores $z = (2, 1, 0)$ at temperature 1. What is the probability of the first class? (3 decimals)" answer={0.665} tolerance={0.002} hint="$e^2 / (e^2 + e^1 + e^0)$." explain="$7.389 / (7.389 + 2.718 + 1) = 7.389 / 11.107 \approx 0.665$." figure={{ alt: "Three score bars for three classes, with heights 2, 1 and 0", x: [-0.6, 4], y: [-0.8, 2.6], axes: false, shapes: [{ seg: [[-0.3, 0], [3.7, 0]] }, { poly: [[0, 0], [0.8, 0], [0.8, 2], [0, 2]], color: 1, fill: true }, { poly: [[1.3, 0], [2.1, 0], [2.1, 1], [1.3, 1]], color: 1, fill: true }, { seg: [[2.6, 0.02], [3.4, 0.02]], color: 1 }, { text: "2", at: [0.4, 2.3] }, { text: "1", at: [1.7, 1.3] }, { text: "0", at: [3, 0.3] }, { text: "class 1", at: [0.4, -0.4] }, { text: "class 2", at: [1.7, -0.4] }, { text: "class 3", at: [3, -0.4] }] }} />
 
 <Exercise kind="number" prompt="Four classes at a very high temperature, so every class gets 25%. What is the entropy in bits?" answer={2} tolerance={0.001} hint="Entropy of a uniform choice among $K$ options is $\log_2 K$." explain="$\log_2 4 = 2$ bits: as surprised as two fair coin flips. That is the most uncertain four tubes can be." />
 

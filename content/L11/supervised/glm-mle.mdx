@@ -93,7 +93,7 @@ which is iteratively reweighted least squares. It converges quadratically near t
 
 <Try>
 
-<Exercise kind="choice" prompt="Kid check: three flips, all heads. What does maximum likelihood say the chance of heads is?" choices={["0.5", "0.75", "1", "It can't say"]} answer={2} hint="MLE $= h/n$." explain="$3/3 = 1$: the flips are most likely if the coin always lands heads. It is the best fit, and a silly prediction. That is why we add a prior." />
+<Exercise kind="choice" prompt="Kid check: three flips, all heads. What does maximum likelihood say the chance of heads is?" choices={["0.5", "0.75", "1", "It can't say"]} answer={2} hint="MLE $= h/n$." explain="$3/3 = 1$: the flips are most likely if the coin always lands heads. It is the best fit, and a silly prediction. That is why we add a prior." figure={{ alt: "Three coins in a row, each landed heads (H)", x: [0, 5], y: [-0.8, 0.8], axes: false, shapes: [{ circle: [1, 0, 0.55], color: 3 }, { text: "H", at: [1, 0] }, { circle: [2.5, 0, 0.55], color: 3 }, { text: "H", at: [2.5, 0] }, { circle: [4, 0, 0.55], color: 3 }, { text: "H", at: [4, 0] }] }} />
 
 <Exercise kind="number" prompt="Same three heads, but with a Beta(4, 4) 'probably fair' prior. What is the MAP estimate? (decimal)" answer={0.6667} tolerance={0.001} hint="$(h + a - 1)/(n + a + b - 2)$ with $h = n = 3$, $a = b = 4$." explain="$(3 + 3)/(3 + 6) = 6/9 \approx 0.667$. The prior acts like 3 extra heads and 3 extra tails." />
 

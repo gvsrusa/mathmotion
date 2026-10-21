@@ -103,7 +103,7 @@ Two Gaussians have a closed form: <M t="\mathrm{KL}(\mathcal N_1 \| \mathcal N_2
 
 <KLFitter task={{ prompt: "Drag or fit q until the reverse KL is below 0.75.", on: "reverse", atMost: 0.75 }} />
 
-<Exercise kind="number" prompt="Two bumps at $-2$ and $+2$, each of width (standard deviation) 0.6, equal weight. What width $\sigma$ does the forward-KL fit give? (two decimals)" answer={2.09} tolerance={0.01} hint="Forward KL matches the variance: $\sigma^2 = 0.6^2 + 2^2$." explain="$\sqrt{0.36 + 4} = \sqrt{4.36} \approx 2.09$." />
+<Exercise kind="number" prompt="Two bumps at $-2$ and $+2$, each of width (standard deviation) 0.6, equal weight. What width $\sigma$ does the forward-KL fit give? (two decimals)" answer={2.09} tolerance={0.01} hint="Forward KL matches the variance: $\sigma^2 = 0.6^2 + 2^2$." explain="$\sqrt{0.36 + 4} = \sqrt{4.36} \approx 2.09$." figure={{ alt: "Two equal bell-shaped bumps centred at −2 and +2 on a number line", x: [-5, 5], y: [-0.7, 2.6], axes: false, plot: [{ fn: "2 exp(-(x+2)^2/0.72) + 2 exp(-(x-2)^2/0.72)", color: 5 }], shapes: [{ seg: [[-5, 0], [5, 0]], color: 1 }, { text: "−2", at: [-2, -0.4] }, { text: "0", at: [0, -0.4] }, { text: "2", at: [2, -0.4] }] }} />
 
 <Exercise kind="number" prompt="Compute $\mathrm{KL}\big(\mathcal N(0, 1)\,\|\,\mathcal N(1, 1)\big)$." answer={0.5} tolerance={0.001} hint="Use the closed form with $\sigma_1 = \sigma_2 = 1$: only the $(\mu_1 - \mu_2)^2 / 2\sigma_2^2$ term survives." explain="$\log 1 + \frac{1 + 1}{2} - \frac12 = 0.5$ nats." />
 

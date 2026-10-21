@@ -96,7 +96,7 @@ otherwise stay at <M t="x" />. The visited points are (correlated) **samples**: 
 
 <Try>
 
-<Exercise kind="choice" prompt="Dot uses giant steps on the two hills. What will the acceptance rate look like?" choices={["Close to 100%", "About 50%", "Very low: most hops land in the sea"]} answer={2} hint="A random giant hop usually lands far from both hills, where the land is almost flat at sea level." explain="Most giant hops land where $p$ is tiny, so $p(x')/p(x)$ is near 0 and they are refused. Dot stays put a lot." />
+<Exercise kind="choice" prompt="Dot uses giant steps on the two hills. What will the acceptance rate look like?" choices={["Close to 100%", "About 50%", "Very low: most hops land in the sea"]} answer={2} hint="A random giant hop usually lands far from both hills, where the land is almost flat at sea level." explain="Most giant hops land where $p$ is tiny, so $p(x')/p(x)$ is near 0 and they are refused. Dot stays put a lot." figure={{ alt: "Two hills separated by low flat sea; Dot stands on top of the left hill, with long dashed arrows showing giant hops", x: [-7, 7], y: [-0.7, 3.8], axes: false, plot: [{ fn: "3 exp(-(x+2.5)^2) + 3 exp(-(x-2.5)^2)", color: 2 }], shapes: [{ pt: [-2.5, 3], label: "Dot" }, { seg: [[-2.6, 3], [-6.3, 0.25]], arrow: true, dashed: true }, { seg: [[-2.4, 3], [0, 0.25]], arrow: true, dashed: true }, { seg: [[-2.3, 3.05], [6, 0.25]], arrow: true, dashed: true }, { text: "sea", at: [-5.6, -0.25], color: 1 }] }} />
 
 <MetropolisWalker step={0.15} task={{ prompt: "Get Dot to cross the middle between the two hills at least 3 times (try bigger steps, or HMC).", on: "crossings", atLeast: 3 }} />
 

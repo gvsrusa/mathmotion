@@ -93,7 +93,7 @@ Huber's loss is <M t="H_\delta(r) = \tfrac12 r^2" /> when <M t="|r| \le \delta" 
 
 <Try>
 
-<Exercise kind="choice" prompt="Predict: one data point moves very, very far away. Which fitted line moves the most?" choices={["The squared-loss line", "The absolute-loss line", "The Huber line", "They all move the same"]} answer={0} hint="Which loss gets angrier the further away a point is?" explain="Under squared loss a point's pull, $2r$, grows with its distance, so one far point dominates. Absolute loss caps every pull at 1, and Huber caps it at $\delta$." />
+<Exercise kind="choice" prompt="Predict: one data point moves very, very far away. Which fitted line moves the most?" choices={["The squared-loss line", "The absolute-loss line", "The Huber line", "They all move the same"]} answer={0} hint="Which loss gets angrier the further away a point is?" explain="Under squared loss a point's pull, $2r$, grows with its distance, so one far point dominates. Absolute loss caps every pull at 1, and Huber caps it at $\delta$." figure={{ alt: "Points lying close to a rising dashed line; an arrow drags one of them far down, away from all the others", x: [-4, 4], y: [-4.2, 2.4], axes: false, shapes: [{ seg: [[-3.8, -1.75], [3.8, 1.75]], dashed: true, color: 1 }, { pt: [-3, -1.4], color: 1 }, { pt: [-2, -0.8], color: 1 }, { pt: [-1, -0.6], color: 1 }, { pt: [0, 0.1], color: 1 }, { pt: [1, 0.4], color: 1 }, { pt: [2, 1.1], color: 1 }, { pt: [3, 1.4], color: 1 }, { pt: [1.5, 0.7] }, { seg: [[1.5, 0.45], [1.5, -3.6]], arrow: true, dashed: true }, { pt: [1.5, -3.85], label: "far away" }] }} />
 
 <LossShapes tug title="Make it pull" task={{ on: "pull", prompt: "Drag the troublemaker **up** until the squared-loss line's slope is at least **0.5** steeper than the absolute-loss line's.", atLeast: 0.5 }} />
 
@@ -101,6 +101,6 @@ Huber's loss is <M t="H_\delta(r) = \tfrac12 r^2" /> when <M t="|r| \le \delta" 
 
 <Exercise kind="number" prompt="Huber loss with $\delta = 1$: what is the loss for a residual $r = 3$?" answer={2.5} tolerance={0.001} hint="$|r| > \delta$, so use $\delta(|r| - \tfrac12\delta)$." explain="$1 \cdot (3 - 0.5) = 2.5$, compared with $9$ for squared loss and $3$ for absolute loss." />
 
-<Exercise kind="number" prompt="You must predict one number $c$ for the data 1, 2, 9. Which $c$ makes the **total squared error** smallest?" answer={4} tolerance={0.001} hint="Squared loss is minimised by the mean." explain="The mean is $(1+2+9)/3 = 4$. Absolute loss would pick the median, 2, which is not dragged by the 9." />
+<Exercise kind="number" prompt="You must predict one number $c$ for the data 1, 2, 9. Which $c$ makes the **total squared error** smallest?" answer={4} tolerance={0.001} hint="Squared loss is minimised by the mean." explain="The mean is $(1+2+9)/3 = 4$. Absolute loss would pick the median, 2, which is not dragged by the 9." figure={{ alt: "A number line from 0 to 10 with data dots at 1, 2 and 9", x: [-0.6, 10.6], y: [-0.8, 0.8], axes: false, shapes: [{ seg: [[0, 0], [10, 0]], color: 1 }, { text: "0", at: [0, -0.45] }, { text: "10", at: [10, -0.45] }, { pt: [1, 0], label: "1" }, { pt: [2, 0], label: "2" }, { pt: [9, 0], label: "9" }] }} />
 
 </Try>

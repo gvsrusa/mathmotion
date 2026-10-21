@@ -91,7 +91,7 @@ With the best fixed step, at <M t="\kappa = 43" /> the error shrinks by 0.955 pe
 
 <ScalingZigzag title="Round the valley" task={{ on: "kappa", prompt: "Use the **feature 2 ×** slider to bring the raw condition number κ down to **6 or less**.", atMost: 6 }} />
 
-<Exercise kind="number" prompt="Heights 150, 160 and 170 cm. Standardise 170 using the mean and the population standard deviation. (3 decimals)" answer={1.225} tolerance={0.005} hint="Mean 160; standard deviation $\sqrt{(100 + 0 + 100)/3}$." explain="$\sigma = \sqrt{200/3} \approx 8.165$, so $(170 - 160)/8.165 \approx 1.225$." />
+<Exercise kind="number" prompt="Heights 150, 160 and 170 cm. Standardise 170 using the mean and the population standard deviation. (3 decimals)" answer={1.225} tolerance={0.005} hint="Mean 160; standard deviation $\sqrt{(100 + 0 + 100)/3}$." explain="$\sigma = \sqrt{200/3} \approx 8.165$, so $(170 - 160)/8.165 \approx 1.225$." figure={{ alt: "A height scale with three people marked at 150, 160 and 170 cm", x: [14.4, 17.6], y: [-0.4, 0.6], axes: false, shapes: [{ seg: [[14.6, 0], [17.4, 0]], color: 1 }, { pt: [15, 0], color: 2 }, { text: "150 cm", at: [15, -0.22] }, { pt: [16, 0], color: 2 }, { text: "160 cm", at: [16, -0.22] }, { pt: [17, 0], color: 2 }, { text: "170 cm", at: [17, -0.22] }] }} />
 
 <Exercise kind="number" prompt="A valley has condition number $\kappa = 9$. With the best fixed step, by what factor does the error shrink each step, $(\kappa - 1)/(\kappa + 1)$?" answer={0.8} tolerance={0.001} hint="$8/10$." explain="$0.8$ per step, so about $\ln(1000)/\ln(1.25) \approx 31$ steps per 1000-fold cut. A round valley ($\kappa = 1$) would need a single step." />
 
