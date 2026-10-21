@@ -14,7 +14,9 @@
     "predev": "node scripts/gen.mjs",
     "prebuild": "node scripts/gen.mjs",
     "pretest": "node scripts/gen.mjs",
-    "precheck:content": "node scripts/gen.mjs"
+    "precheck:content": "node scripts/gen.mjs",
+    "worker:dev": "npx wrangler dev --port 8787",
+    "ml:fixtures": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/ml/record-fixtures.mjs"
   },
   "dependencies": {
     "@react-three/drei": "10.7.9",

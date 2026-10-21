@@ -12,7 +12,7 @@ const root = path.resolve(import.meta.dirname, "..");
 const cur = JSON.parse(fs.readFileSync(path.join(root, "content/curriculum.json"), "utf8"));
 const lessons = new Map(cur.topics.flatMap((t) => t.lessons.map((l) => [l.id, { ...l, level: t.level, topic: t.id }])));
 const KNOWN = new Set([
-  "Hook", "Play", "See", "NameIt", "Try", "Depth", "Dot", "Exercise", "MathText", "M",
+  "Hook", "Play", "See", "NameIt", "Try", "Depth", "Dot", "Exercise", "MathText", "M", "AskDot",
   ...JSON.parse(fs.readFileSync(path.join(root, "scripts/visuals.gen.json"), "utf8")),
 ]);
 

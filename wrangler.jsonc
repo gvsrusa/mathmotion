@@ -2,10 +2,33 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "mathmotion",
   "compatibility_date": "2026-10-01",
-  // Static export (next.config.ts output: "export") served as Worker assets.
+  // Worker script: only /api/* runs it (run_worker_first); every other path is served straight
+  // from the static export (next.config.ts output: "export") exactly as before.
+  "main": "./worker/index.ts",
   "assets": {
     "directory": "./out",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
   },
-  "routes": [{ "pattern": "mathmotion.gorantla.dev", "custom_domain": true }]
+  "routes": [{ "pattern": "mathmotion.gorantla.dev", "custom_domain": true }],
+
+  // Free LLMs (docs/AI-PLAN.md "Free LLMs"). Workers AI needs no key; in `wrangler dev` it
+  // always runs remotely on the account (counts against the same 10k neurons/day).
+  "ai": { "binding": "AI", "remote": true },
+  // Burst limit per hashed IP, per Cloudflare location: 6 generations / 60 s.
+  "ratelimits": [{ "name": "LLM_RL", "namespace_id": "4482", "simple": { "limit": 6, "period": 60 } }],
+  // Daily global neuron budget + per-IP daily counter; one SQLite-backed object per UTC day.
+  "durable_objects": { "bindings": [{ "name": "BUDGET", "class_name": "LlmBudget" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LlmBudget"] }],
+  "vars": {
+    // Kill switch: "1" = live answers, "0" = every /api generation returns 503 → recorded fixtures.
+    "LLM_ENABLED": "0",
+    // Leave ~2k of the free 10k neurons/day as headroom (Workers AI dashboard usage is the truth).
+    "LLM_DAILY_NEURONS": "8000",
+    "LLM_DAILY_PER_IP": "60",
+    "LLM_DAILY_GROQ": "800"
+  }
+  // Secrets (wrangler secret put): TURNSTILE_SECRET, GROQ_API_KEY, optional SESSION_SECRET.
+  // Local dev: put Cloudflare's test secret in .dev.vars (see docs/ai-brief.md "Live LLM kits").
 }
