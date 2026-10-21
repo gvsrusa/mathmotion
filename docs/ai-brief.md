@@ -68,3 +68,27 @@ MLU-Explain, 3Blue1Brown). If you can't name what makes yours better, it isn't d
   Explainer, GAN Lab), bbycroft llm-viz, ConvNetJS or micrograd. Credit it in a file-header
   comment and in the lesson `sources`.
 - Never copy MLU-Explain or d2l prose (CC-BY-SA). Write everything yourself.
+
+## AI kits (P5-0): props, tasks, link ids
+All live in `components/visuals/ai/`; full prop docs are in each file's doc comment and on `/components`.
+Points live in the plane [−1, 1]²; class colours are 0 blue (`--link-1`), 1 orange (`--accent`), 2 green,
+3 pink, 4 yellow. Data presets (`lib/ml/nn.ts` `makeDataset`): circle, rings, xor, spiral, moons, gauss,
+blobs, linear. Everything is serialisable, so it can be set from MDX.
+
+| Kit | Key props | `task.on` | Link ids (slot) |
+|---|---|---|---|
+| `Dataset2D` | `preset`, `presets`, `points`, `n`, `noise`, `classes`, `seed`, `fixed` | count, orange, blue, balance, spread | class-a (1), class-b (5), data (2) |
+| `DecisionBoundary` | `model` "mlp" \| "knn" \| "linear"; mlp: `hidden`, `activation`, `lr`, `optimizer`, `features`, `l1`, `l2`, `dropout`, `autoplay`; knn: `k`; linear: `w`, `b`; data: `preset`, `presets`, `points`, `n`, `noise`, `seed`, `classes`, `testFraction`, `editable`; `controls` (preset, noise, lr, activation, k, weights, regularization, tool, test) | accuracy, testAccuracy, loss, testLoss, epoch, k, w1, w2, b, points | boundary (5), class-a (1), class-b (5), loss (3), weights (2) |
+| `NetworkDiagram` | `hidden`, `features`, `featureOptions`, `activation`, `lr`, `optimizer`, `regularization` none\|l1\|l2, `rate`, `dropout`, `batch`, `preset`, `presets`, `points`, `noise`, `n`, `seed`, `testFraction`, `autoplay`, `locked`, `thumb` | epoch, loss, testLoss, accuracy, testAccuracy, layers, neurons, params, features | weights (edges), neurons (2), output (5), inputs (1), loss (3) |
+| `TrainingCurve` | static: `series` [{name, values, slot, dashed}] or `train`/`test`, `every`, `marks`, `yLabel`; live: `live`, `preset`, `n`, `noise`, `hidden`, `activation`, `lr`, `optimizer`, `l2`, `dropout`, `testFraction`, `seed`; `metric` loss\|accuracy\|both, `logY` | epoch, cursor, train, test, gap, bestEpoch, testAccuracy | train (5), test (1), gap (4), epoch (3), best (2) |
+| `GridWorld` | `map` rows or preset (classic, cliff, maze, treats, open; legend `.` `#` `S` `G` `X` pit, `C` cliff, `*` treat), `algorithm` value-iteration\|q-learning\|sarsa\|manual, `algorithms`, `rewards` {goal, pit, cliff, bonus, step}, `gamma`, `slip`, `epsilon`, `alpha`, `seed`, `showValues`, `showPolicy`, `showNumbers`, `editable`, `sliders` | sweeps, episodes, startValue, return, pathLength, walls, reward, steps | value (5), policy (2), reward (3), gamma (1), agent (4) |
+| `SearchTree` | `trace` (TraceEvent[]: add/frontier/expand/value/prune/path), or maze: `maze` rows or preset (small, open, terrain, trap), `algorithm` bfs\|dfs\|ucs\|greedy\|astar, `algorithms`; or game: `board` (9 chars or midgame/sharp/endgame), `alphaBeta`, `compare`; `start` | step, expanded, frontier, nodes, pruned, pathLength, value, cost | frontier (5), expanded (1), value (2), pruned (4), path (3) |
+| `LatentGrid` | `decoder` {kind: shape\|digit\|face\|wave, corners?}, `extent`, `cells`, `cursor`, `prior`, `points` [{x, y, label, cls}], `axes`, `tools`, `seed` | z1, z2, radius, nearest, samples | latent (5), decoded (2), prior (1), grid (3), path (4) |
+
+Shared code: `lib/ml/nn.ts` (MLP, datasets, k-NN, grid evaluation), `lib/ml/trainer.ts` (training engine and
+snapshots), `components/visuals/ai/useTrainer.ts` + `trainer.worker.ts` (Web Worker training at ~30 Hz; Play,
+Step, Reset; reduced motion jumps 100 epochs), `lib/ml/rl.ts` (gridworld MDPs, value and policy iteration,
+Q-learning, SARSA), `lib/ml/search.ts` (BFS/DFS/UCS/greedy/A*, minimax and alpha-beta, trace replay),
+`lib/ml/latent.ts` (toy decoders), `components/visuals/ai/aiKit.tsx` (Heatmap, PlanePoints, contourPath, Spark,
+Pills, class colours). To build a lesson-specific visual on top of the trainer: `const tr = useTrainer(config,
+{ train, test })`, then read `tr.snap.grid` (50×50), `tr.snap.maps` (per-neuron maps), `tr.snap.history`.
