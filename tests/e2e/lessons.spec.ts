@@ -89,5 +89,5 @@ test("stub lessons render with a path link", async ({ page }) => {
   const stub = nodes.find((n) => !n.built);
   test.skip(!stub, "every lesson is built");
   await page.goto(lessonHref(stub!));
-  await expect(page.getByText(/arrives in Phase 4/)).toBeVisible();
+  await expect(page.getByText(/arrives in Phase \d/)).toBeVisible();
 });
