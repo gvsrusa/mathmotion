@@ -1,0 +1,103 @@
+---
+id: object-detection
+title: "Object Detection"
+level: L13
+topic: vision
+summary: "Finding things means drawing boxes. Measure how well two boxes agree with IoU, watch a real detector fire dozens of overlapping guesses, then clean them up one step at a time with non-maximum suppression."
+prerequisites: [cnn-architectures]
+next: [segmentation, vision-transformer]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Ross Girshick, Jeff Donahue, Trevor Darrell, Jitendra Malik, Rich Feature Hierarchies for Accurate Object Detection and Semantic Segmentation (R-CNN), CVPR 2014 (https://arxiv.org/abs/1311.2524)"
+  - "Shaoqing Ren, Kaiming He, Ross Girshick, Jian Sun, Faster R-CNN: Towards Real-Time Object Detection with Region Proposal Networks, NeurIPS 2015 (https://arxiv.org/abs/1506.01497)"
+  - "Joseph Redmon, Santosh Divvala, Ross Girshick, Ali Farhadi, You Only Look Once: Unified, Real-Time Object Detection, CVPR 2016 (https://arxiv.org/abs/1506.02640)"
+  - "Tsung-Yi Lin, Priya Goyal, Ross Girshick, Kaiming He, Piotr Dollár, Focal Loss for Dense Object Detection (RetinaNet), ICCV 2017 (https://arxiv.org/abs/1708.02002)"
+  - "Nicolas Carion et al., End-to-End Object Detection with Transformers (DETR), ECCV 2020 (https://arxiv.org/abs/2005.12872)"
+  - "Navaneeth Bodla et al., Soft-NMS: Improving Object Detection With One Line of Code, ICCV 2017 (https://arxiv.org/abs/1704.04503)"
+  - "Wikipedia: Jaccard index (https://en.wikipedia.org/wiki/Jaccard_index)"
+realWorld: "Self-driving cars box every pedestrian and cyclist many times a second. Phone cameras box faces to focus on them, warehouse robots box parcels, and wildlife cameras box animals so ecologists can count them. Every one of these systems scores itself with IoU and cleans up its raw guesses with non-maximum suppression."
+---
+
+<Hook>
+
+<Dot pose="wave" say="A detector looked at this picture and shouted 'shape here!' dozens of times. There are only a few shapes. Press Run NMS and watch it clean up the mess." />
+
+<IoUNMSLab mode="nms" modes={["nms"]} seed={4} title="Too many boxes!" />
+
+Each thin box is one guess. Lots of guesses pile up on the same shape. The cleanup rule keeps the best guess and throws away its copies.
+
+</Hook>
+
+<Play>
+
+First we need a way to say how much two boxes agree. Drag the boxes (or Tab to one and use the arrow keys; Shift + arrows resizes it).
+
+<IoUNMSLab mode="iou" modes={["iou"]} title="Overlap ÷ together" />
+
+<Dot pose="point" say="Same box on top of itself: IoU 1. Not touching: IoU 0. Detectors usually count a guess as a hit at IoU 0.5 or more." />
+
+</Play>
+
+<See>
+
+**Analogy.** Imagine a class photo where every kid points at the teacher. Twenty fingers point at one person. NMS is the rule "if two people point at almost the same spot, only count the most confident one." **Where it breaks:** if two friends stand very close together, the rule may count them as one person and wipe out a real second friend.
+
+The detector here really runs: it slides the shape-recognising network over every window of three sizes and keeps each window that scores high. Now **break it**. Set the overlap limit to 0.9 and almost every duplicate survives. Set it to 0.05 and boxes on *neighbouring* shapes start deleting each other. Then try **class-agnostic NMS**. It also removes "square" boxes sitting on a ring.
+
+<IoUNMSLab mode="nms" modes={["nms"]} seed={5} nmsIou={0.9} title="Break it: the overlap limit is too loose" />
+
+<Depth level="student">
+
+For boxes <M t="A" /> and <M t="B" />, **intersection over union** is <M t="\mathrm{IoU}(A,B) = |A\cap B|/|A\cup B|" />, with <M t="|A\cup B| = |A| + |B| - |A\cap B|" />. It's 1 for identical boxes, 0 for disjoint ones, and it doesn't change if both boxes are scaled together, so small and large objects are judged alike.
+
+**Greedy NMS:** sort the boxes by score. Take the best box <M t="b" /> and keep it. Delete every remaining box of the same class with <M t="\mathrm{IoU}(b,\cdot) > t" />. Repeat until no boxes are left. A kept box is a **true positive** if it overlaps an unmatched ground-truth box with IoU ≥ 0.5, and a false positive otherwise. Sweeping the score threshold traces a precision–recall curve, and **average precision** (AP) is the area under its upper envelope.
+
+**Anchors.** Modern detectors don't slide a classifier. A CNN predicts, at every feature-map cell, scores and box corrections for a fixed set of **anchor boxes** (several sizes and aspect ratios). Anchors with high IoU to an object are trained as positives and learn the offsets <M t="t_x, t_y, t_w, t_h" />:
+
+<IoUNMSLab mode="anchors" modes={["anchors"]} title="Which anchors match the object?" />
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Lineage.** Sliding windows over hand-made features (Viola–Jones, HOG+SVM) gave way to **R-CNN** (Girshick et al. 2014): about 2,000 class-agnostic region proposals per image, each warped and classified by a CNN. Fast R-CNN pooled proposals from one shared feature map. **Faster R-CNN** (Ren et al. 2015) replaced the proposal algorithm with a Region Proposal Network: <M t="k = 9" /> anchors (3 scales × 3 aspect ratios) at every position, labelled positive at IoU > 0.7 (or the best match) and negative below 0.3. Box regression uses <M t="t_x = (x-x_a)/w_a" />, <M t="t_w = \log(w/w_a)" /> and the matching <M t="y, h" /> terms, which are invariant to translation and scale. **YOLO** (Redmon et al. 2016) made detection a single regression: a <M t="7\times 7" /> grid, each cell predicting <M t="B" /> boxes and class probabilities, in one pass. SSD and **RetinaNet** (Lin et al. 2017) are dense one-stage detectors. RetinaNet's focal loss <M t="-(1-p_t)^\gamma \log p_t" /> stops the flood of easy negative anchors (about 100k per image) from swamping training. It labels anchors positive at IoU ≥ 0.5 and negative below 0.4, the rule this lab uses.
+
+**NMS and its limits.** Greedy NMS costs <M t="O(n^2)" /> IoU tests in the worst case. A hard threshold trades duplicates (too high) against missed neighbours in crowds (too low). Soft-NMS (Bodla et al. 2017) decays scores by a function of IoU instead of deleting. **DETR** (Carion et al. 2020) removes both anchors and NMS: a transformer emits a fixed set of predictions matched one-to-one to ground truth by the Hungarian algorithm, so duplicates are penalised directly in the loss. Today, YOLO-family one-stage models dominate real-time use, DETR-style models (Deformable DETR, RT-DETR, DINO) lead benchmarks, and open-vocabulary detectors use text embeddings as class weights.
+
+**Metric.** IoU is the Jaccard index. The distance <M t="1-\mathrm{IoU}" /> is a true metric on sets, but its gradient is zero for disjoint boxes, which motivated GIoU, DIoU and CIoU losses. COCO reports mAP averaged over IoU thresholds 0.50, 0.55, …, 0.95 and over 80 classes, which rewards tight boxes, not just hits.
+
+**About this lab.** The detector is the 20×20 ShapeNet classifier applied to windows of 16, 22 and 28 px with stride 2. It has no box regression, so its boxes are window-shaped. The duplicates and the false alarms of the wrong class that you see are exactly what NMS and class-agnostic NMS were invented for.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Intersection over union** scores a box. **Non-maximum suppression** keeps the best box and deletes its copies:
+
+<LinkedFormula
+  tex="\begin{aligned} \mathrm{IoU}(A,B) &= \frac{[[inter: |A\cap B|]]}{[[union: |A\cup B|]]} \\ \text{delete } B \text{ if } &\ \mathrm{IoU}(\text{best}, B) > [[thr: t]] \end{aligned}"
+  links={{ inter: { c: 2, label: "|A∩B| — the overlap (green)" }, union: { c: 5, label: "|A∪B| — both boxes together (orange)" }, thr: { c: 3, label: "t — the overlap limit" } }}
+/>
+
+<IoUNMSLab mode="iou" modes={["iou"]} title="Hover a symbol to see its part" />
+
+NMS is a cleanup rule, not learning. It runs after the network has made its guesses.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Box A scores 0.9. Box B scores 0.8 and overlaps A with IoU 0.6. Box C scores 0.7 and overlaps A with IoU 0.1 and B with IoU 0.5. Run NMS with limit 0.5. How many boxes survive?" choices={["2 (A and C)", "1 (only A)", "3 (all of them)", "2 (A and B)"]} answer={0} hint="Keep A first. Which boxes overlap A by more than 0.5? B was deleted, so its overlap with C no longer matters." explain="Keep A, delete B (0.6 > 0.5). C overlaps A by only 0.1, so it survives and is kept next. Two boxes: A and C." />
+
+<IoUNMSLab mode="iou" modes={["iou"]} task={{ on: "iou", prompt: "Drag the boxes until **IoU ≥ 0.7**.", atLeast: 0.7 }} />
+
+<Exercise kind="number" prompt="Box A has corners $(0,0)$ and $(4,3)$. Box B has corners $(2,1)$ and $(6,4)$. What is their IoU?" answer={0.2} tolerance={0.001} hint="The overlap is 2 wide and 2 tall. Each box has area 12." explain="$|A\cap B| = 2\times 2 = 4$ and $|A\cup B| = 12 + 12 - 4 = 20$, so IoU $= 4/20 = 0.2$. Not a hit at the usual 0.5 threshold." />
+
+<IoUNMSLab mode="nms" modes={["nms"]} seed={4} task={{ on: "falsePositives", prompt: "Run NMS and finish with **zero false alarms** (try the min score, or class-agnostic NMS).", atMost: 0 }} />
+
+<Exercise kind="number" prompt="Faster R-CNN puts 9 anchors at every cell of a 60 × 40 feature map. How many anchors is that?" answer={21600} tolerance={0} hint="$60 \times 40 \times 9$." explain="$2400 \times 9 = 21{,}600$ anchors per image. Most of them are background, which is why one-stage detectors needed the focal loss." />
+
+</Try>
