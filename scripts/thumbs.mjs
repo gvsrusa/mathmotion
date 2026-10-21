@@ -20,14 +20,19 @@ const browser = await chromium.launch();
 const failed = [];
 const pick = new Map(); // lesson id → chosen block index
 const SPARSE = 2300; // bytes; a 320px JPEG this small is mostly empty background
+// THUMB_BEST=1: scan all of the first 8 blocks and keep the most detailed (for lessons whose Hook starts empty).
+const BEST = process.env.THUMB_BEST === "1";
+// THUMB_PLAY=1: press the block's first play/train/race/run button and let it work before the shot (visuals that start empty).
+const PLAY = process.env.THUMB_PLAY === "1";
 
 for (const theme of ["dark", "light"]) {
   // deviceScaleFactor 0.5 → a 640×360 CSS box lands as a 320×180 image.
   const ctx = await browser.newContext({ viewport: { width: 800, height: 900 }, deviceScaleFactor: 0.5 });
-  await ctx.addInitScript((t) => {
+  // PLAY mode keeps motion on so autoplaying visuals actually draw before the shot.
+  await ctx.addInitScript(([t, play]) => {
     localStorage.setItem("mm:theme", t);
-    localStorage.setItem("mm:motion", "reduce");
-  }, theme);
+    if (!play) localStorage.setItem("mm:motion", "reduce");
+  }, [theme, PLAY]);
   const page = await ctx.newPage();
   for (const { url, id } of lessons) {
     try {
@@ -49,17 +54,25 @@ for (const theme of ["dark", "light"]) {
         if (chosen !== undefined && i !== chosen) continue;
         await el.scrollIntoViewIfNeeded();
         await page.waitForTimeout(1200); // let it settle
-        // Crop to the block's largest drawing, skipping its controls; too small to read → try the next block.
-        const big = await el.locator("svg, canvas").evaluateAll((ns) => {
-          const a = ns.map((n) => n.getBoundingClientRect()).map((r) => r.width * r.height);
-          return a.indexOf(Math.max(...a));
-        });
-        const draw = el.locator("svg, canvas").nth(big);
-        const box = await draw.boundingBox();
-        if (!box || box.width < 240 || box.height < 120) continue;
-        const buf = await draw.screenshot({ type: "jpeg", quality: 72, animations: "disabled" });
+        if (PLAY) {
+          const go = el.getByRole("button", { name: /^\W*(play|train|race|run|pull|start|go|roll|sample|reveal|all trials)\b/i }).first();
+          if (await go.count()) {
+            await go.click().catch(() => {});
+            await page.waitForTimeout(Number(process.env.THUMB_WAIT ?? 5000));
+          }
+        }
+        // Crop to the block's most detailed readable drawing (largest JPEG), skipping its controls: the biggest
+        // one is often an empty loss chart waiting for training. None readable → try the next block.
+        let buf = null;
+        for (const draw of await el.locator("svg, canvas").all()) {
+          const box = await draw.boundingBox();
+          if (!box || box.width < 240 || box.height < 120) continue;
+          const b = await draw.screenshot({ type: "jpeg", quality: 72, animations: "disabled" });
+          if (!buf || b.length > buf.length) buf = b;
+        }
+        if (!buf) continue;
         if (!best || buf.length > best.buf.length) best = { i, buf };
-        if (chosen !== undefined || best.buf.length >= SPARSE || i >= best.i + 3) break;
+        if (chosen !== undefined || (!BEST && (best.buf.length >= SPARSE || i >= best.i + 3))) break;
       }
       if (best) {
         fs.writeFileSync(path.join(OUT, `${id}-${theme}.jpg`), best.buf);

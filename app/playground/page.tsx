@@ -8,7 +8,8 @@ export const metadata: Metadata = { title: "Playground" };
 const TOOLS = [
   ["plot-h", "Plotter"], ["cmap-h", "Complex maps"], ["surf-h", "3D surface"], ["vf-h", "Vector field"], ["mat-h", "Matrix"],
   ["geo-h", "Geometry"], ["frac-h", "Fractals"], ["graph-h", "Graphs"], ["qc-h", "Quantum circuit"], ["epi-h", "Fourier drawing"],
-  ["lor-h", "Lorenz"], ["bloch-h", "Bloch sphere"], ["prob-h", "Probability"],
+  ["lor-h", "Lorenz"], ["bloch-h", "Bloch sphere"], ["prob-h", "Probability"], ["nn-h", "Neural network"], ["cnn-h", "Draw for a CNN"],
+  ["gpt-h", "Tiny GPT"], ["gan-h", "GAN duel"], ["diff-h", "Diffusion"],
 ] as const;
 
 export default function Playground() {

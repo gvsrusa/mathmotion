@@ -64,7 +64,7 @@ Two tricks make the map smooth. First, the encoder does not give one exact spot,
 **The VAE objective** (the negative evidence lower bound, with weight β on the KL term) is minimised over encoder <M t="q_\phi" /> and decoder <M t="p_\theta" /> together:
 
 <LinkedFormula
-  tex="\begin{aligned} \mathcal L(x) &= [[rec: \mathbb E_{q_\phi(z\mid x)}\!\big[-\log p_\theta(x \mid z)\big]\,]] \\ &\quad + [[beta: \beta]]\;[[kl: \mathrm{KL}\big(q_\phi(z \mid x)\,\|\,]][[prior: \mathcal N(0, I)]][[kl: \big)]] \\ q_\phi(z \mid x) &= \mathcal N\big([[mu: \mu_\phi(x)]],\ \operatorname{diag}\sigma^2_\phi(x)\big) \end{aligned}"
+  tex="\begin{aligned} \mathcal L(x) &= [[rec: \mathbb E_{q_\phi(z\mid x)}\!\big[-\log p_\theta(x \mid z)\big]\,]] \\ &\quad + [[beta: \beta]]\;[[kl: \mathrm{KL}\big(q_\phi(z \mid x)\,\|\,]][[prior: \mathcal N(0, I)]][[kl: \big)]] \\ q_\phi(z \mid x) &= \mathcal N\big([[mu: \mu_\phi(x)]], \\ &\qquad \operatorname{diag}\sigma^2_\phi(x)\big) \end{aligned}"
   links={{ rec: { c: 2, label: "reconstruction — how badly the decoder redraws (green)" }, kl: { c: 3, label: "KL — how far the codes stray from the prior (yellow)" }, beta: { c: 4, label: "β, the slider (pink)" }, prior: { c: 1, label: "the prior N(0, I), blue rings" }, mu: { c: 5, label: "the encoder means μ, coloured dots" } }}
 />
 
