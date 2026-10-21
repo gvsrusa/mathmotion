@@ -1,0 +1,108 @@
+---
+id: what-is-learning
+title: "What Is Machine Learning?"
+level: L11
+topic: ml-foundations
+summary: "Nobody tells Dot the rule. You only show examples, and Dot's guess about the whole world grows out of them, live. That is machine learning."
+prerequisites: [functions, regression]
+next: [supervised-setup, train-test-split, knn, decision-trees, loss-functions]
+tags: [kids]
+depth: [intuition, student, rigorous]
+sources:
+  - "Arthur L. Samuel, Some Studies in Machine Learning Using the Game of Checkers, IBM Journal of Research and Development 3(3), 210–229 (1959)"
+  - "Tom M. Mitchell, Machine Learning, ch. 1 (McGraw-Hill, 1997)"
+  - "Leslie G. Valiant, A Theory of the Learnable, Communications of the ACM 27(11), 1134–1142 (1984)"
+  - "David H. Wolpert, The Lack of A Priori Distinctions Between Learning Algorithms, Neural Computation 8(7), 1341–1390 (1996)"
+  - "Shai Shalev-Shwartz & Shai Ben-David, Understanding Machine Learning: From Theory to Algorithms, ch. 2–4 (Cambridge, 2014) (https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/)"
+  - "Network adapted from TensorFlow Playground (Apache-2.0, https://github.com/tensorflow/playground) via lib/ml/nn.ts"
+realWorld: "Your phone unlocking at your face, a spam filter, a translation app and a chess engine's evaluation were all learned from examples rather than written as rules by hand. Nobody could write down the rule for 'this photo is a cat', but millions of labelled photos let a machine find one."
+---
+
+<Hook>
+
+<Dot pose="wave" say="I don't know your secret rule. Can you teach me without telling me?" />
+
+<TeachDot rule="island" rules={[]} title="Teach Dot the secret rule" />
+
+Tap anywhere on the board. Each tap is an **example**: the secret rule colours it orange or blue. Dot then shades the **whole board** with its best guess, even the places it has never seen. Watch the guess change as you add examples.
+
+</Hook>
+
+<Play>
+
+Pick a new secret rule. How few examples can you use to get Dot above 90%? Press **Quiz Dot** to test it on brand-new points it has never seen.
+
+<TeachDot rule="checker" />
+
+<Dot pose="think" say="Where should you tap? Hint: the most useful examples are near the edges between colours." />
+
+Try **My own rule** too. Then only you know whether Dot got it right.
+
+</Play>
+
+<See>
+
+Learning also works with numbers. Now each tap gives Dot an **input**, the secret machine answers with an **output**, and Dot draws a curve through what it has seen.
+
+<TeachDot kind="number" rule="hill" title="Teach Dot a number machine" />
+
+Both games are the same idea. A rule turns an input into an answer. Dot never sees the rule, only some (input, answer) pairs, and has to guess a rule that works for **new** inputs too.
+
+**Analogy:** a toddler learns "dog" from a few dogs pointed out on walks, not from a definition. Where it breaks: a toddler brings years of other knowledge. Dot starts from nothing, and it cannot ask which examples would help most.
+
+**Break it.** Dot below has only seen examples from the **left half** of the board. Its guess on the right is pure invention.
+
+<TeachDot rule="island" rules={[]} start={10} startRegion="left" title="Dot only saw the left half" task={{ on: "score", prompt: "Add examples where Dot is wrong until Dot matches the rule on at least **90%** of the board.", atLeast: 0.9 }} />
+
+Press **Fib to Dot** and add a few wrong-coloured examples: Dot learns your fibs too. A learner can only be as good as its examples.
+
+<Depth level="student">
+
+**Tom Mitchell's definition (1997).** A program *learns* from experience E with respect to a task T and a performance measure P if its performance at T, measured by P, improves with E. Here T is "colour any point", E is your examples, and P is Dot's score on the whole board.
+
+**What Dot actually is.** Dot's brain is a small neural network <M t="h_1 = \tanh(W_1 x + b_1)" />, <M t="h_2 = \tanh(W_2 h_1 + b_2)" />, <M t="\hat f(x) = \sigma(W_3 h_2 + b_3)" /> with 8 + 8 hidden units (105 numbers). Each practice round nudges those numbers with gradient descent so that <M t="\hat f" /> is near 1 on orange examples and near 0 on blue ones. The number machine uses one hidden layer of 16 units and squared error.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Machine learning** means finding a function from examples. There is an unknown rule <M t="f" />. You get <M t="n" /> examples, and an algorithm returns a guess <M t="\hat f" /> that should also be right on inputs it has never seen.
+
+<LinkedFormula
+  tex="\begin{aligned} & [[examples: (x_1, y_1), \dots, (x_n, y_n)]] \overset{\text{learn}}{\longrightarrow} [[guess: \hat f]] \\ & [[guess: \hat f(x)]] \approx [[rule: f(x)]] \text{ for new } x \end{aligned}"
+  links={{ examples: { c: 2, label: "examples (green rings)" }, guess: { c: 5, label: "Dot's guess (boundary / curve)" }, rule: { c: 1, label: "the secret rule (Peek)" }, score: { c: 3, label: "how often they agree (score)" } }}
+/>
+
+<TeachDot rule="wave" start={14} showRule title="Hover a symbol to light it up" />
+
+The score measures how often <M t="\hat f" /> and <M t="f" /> agree over the **whole** board. Fitting the examples is easy. Doing well on new inputs, called **generalising**, is the whole game.
+
+<Depth level="rigorous">
+
+**The statistical setting.** Examples are drawn i.i.d. from an unknown distribution <M t="\mathcal D" /> over <M t="\mathcal X \times \mathcal Y" />. For a loss <M t="\ell" />, the risk of a predictor is <M t="R(h) = \mathbb E_{(x,y)\sim\mathcal D}\,\ell(h(x), y)" /> and its empirical risk on the sample is <M t="\hat R_n(h) = \tfrac1n\sum_i \ell(h(x_i), y_i)" />. Empirical risk minimisation (ERM) over a class <M t="\mathcal H" /> returns <M t="\hat h \in \arg\min_{h\in\mathcal H} \hat R_n(h)" />. Dot's score is <M t="1 - R(\hat f)" /> for the 0-1 loss with <M t="x" /> uniform on the board.
+
+**Generalisation needs a restricted class.** For a finite class and a loss in <M t="[0,1]" />, Hoeffding's inequality and a union bound give, with probability at least <M t="1-\delta" />, simultaneously for every <M t="h \in \mathcal H" />:
+<M display t="R(h) \le \hat R_n(h) + \sqrt{\frac{\ln|\mathcal H| + \ln(2/\delta)}{2n}}" />
+Infinite classes replace <M t="\ln|\mathcal H|" /> by a VC-dimension or Rademacher term (Valiant 1984; Vapnik). **No free lunch** (Wolpert 1996): averaged over all possible rules, every learner has the same off-sample accuracy, so learning is only possible because we assume something, the **inductive bias**, about which rules are likely. Dot's bias is "smooth boundaries", which is why Checkerboard needs more examples than Sky and sea.
+
+**What the visual leaves out.** Dot's network is heavily over-parameterised (105 weights for a dozen points) and still generalises, which classical bounds do not explain; this is an open area (implicit bias of gradient descent, double descent). The left-half experiment is *covariate shift*: training and test inputs come from different distributions, and no amount of fitting fixes it without new data. Learning from examples with labels is **supervised** learning; finding structure without labels (unsupervised) and learning from rewards (reinforcement learning) are the other two big families.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="You teach Dot *The island* but only tap in the **left half** of the board. Where will Dot most likely be wrong?" choices={["In the left half", "In the right half", "Equally everywhere", "Nowhere: Dot always finds the rule"]} answer={1} hint="Where has Dot seen no examples at all?" explain="Dot has no evidence about the right half, so its guess there is just a smooth continuation of what it saw on the left. That is where the mistakes pile up." />
+
+<TeachDot rule="sky" rules={["sky", "island"]} title="Teach well, with few examples" task={{ on: "score", prompt: "Teach Dot so it matches the secret rule on at least **93%** of the board.", atLeast: 0.93 }} />
+
+<Exercise kind="number" prompt="A number machine gives these examples: input 1 → 3, input 2 → 5, input 4 → 9. If the secret rule is a straight line, what is the output for input 10?" answer={21} hint="How much does the output grow for each extra 1 of input? Where would the line cross input 0?" explain="The output grows by 2 per step and is 1 at input 0, so the rule is $y = 2x + 1$ and $2 \cdot 10 + 1 = 21$." />
+
+<Exercise kind="number" prompt="In a quiz on 12 brand-new points Dot gets 9 right. What fraction did Dot get right? (decimal)" answer={0.75} tolerance={0.001} hint="Right answers divided by questions." explain="$9/12 = 0.75$. That quiz score estimates how well Dot does on *new* inputs, which is what learning is for." />
+
+<Exercise kind="choice" prompt="In Fib mode you give Dot wrong colours. Dot ends up fitting every example you showed it. Is that good?" choices={["Yes: fitting every example means Dot learned the rule", "No: Dot memorised your fibs, so it is worse on new points", "It makes no difference", "Dot ignores wrong examples automatically"]} answer={1} hint="Check the score bar after a few fibs." explain="Fitting the examples is not the goal; matching the rule on new inputs is. Wrong labels pull Dot's guess away from the true rule, a problem called label noise." />
+
+</Try>

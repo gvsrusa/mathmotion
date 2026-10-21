@@ -1,0 +1,100 @@
+---
+id: logistic-regression
+title: "Logistic Regression"
+level: L11
+topic: supervised
+summary: "Bend a straight line into a smooth ramp from 0 to 1, and a line that predicts numbers becomes a model that predicts chances. Then watch it fail in two instructive ways."
+prerequisites: [linear-regression-ml, information-theory]
+next: [softmax-regression, perceptron, metrics-classification, glm-mle, svm]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "David R. Cox, The Regression Analysis of Binary Sequences, Journal of the Royal Statistical Society B 20(2), 215–242 (1958)"
+  - "Joseph Berkson, Application of the Logistic Function to Bio-Assay, Journal of the American Statistical Association 39(227), 357–365 (1944)"
+  - "Peter McCullagh & John A. Nelder, Generalized Linear Models, 2nd ed., ch. 4 (Chapman & Hall, 1989)"
+  - "A. Albert & J. A. Anderson, On the Existence of Maximum Likelihood Estimates in Logistic Regression Models, Biometrika 71(1), 1–10 (1984)"
+  - "Daniel Soudry, Elad Hoffer, Mor Shpigel Nacson, Suriya Gunasekar & Nathan Srebro, The Implicit Bias of Gradient Descent on Separable Data, JMLR 19 (2018) (https://arxiv.org/abs/1710.10345)"
+  - "Christopher M. Bishop, Pattern Recognition and Machine Learning, §4.3 (Springer, 2006)"
+realWorld: "Doctors' risk scores (the chance of a heart attack within ten years), credit approvals and click-through predictions for ads are often plain logistic regressions, because each weight can be read as 'how much this factor multiplies the odds'. The final layer of nearly every neural classifier is a logistic (or softmax) regression on learned features."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Is this point orange or blue? I'd rather say HOW SURE I am." />
+
+<SigmoidSurface presets={false} title="Bend the line into a ramp" />
+
+Drag the **yellow** handle to slide the line and the **green** arrow tip to turn it. On the right, the same model is a **ramp**: high where it thinks orange, low where it thinks blue. A pink stick shows how far each point is from where the ramp puts it.
+
+</Hook>
+
+<Play>
+
+Press **Play** and let the ramp train itself. Then try the other datasets.
+
+<SigmoidSurface />
+
+<Dot pose="think" say="On Separable, keep watching the steepness number. Does it ever stop growing?" />
+
+</Play>
+
+<See>
+
+Linear regression gives any number, but a chance must stay between 0 and 1. So take the line's score <M t="z = w_1 x_1 + w_2 x_2 + b" /> and squash it with the **sigmoid** <M t="\sigma(z) = 1/(1 + e^{-z})" />: big positive scores go to almost 1, big negative ones to almost 0, and <M t="z = 0" /> (the line) is exactly ½.
+
+**Analogy:** a dimmer switch instead of an on/off switch. The arrow's length sets how fast the light fades across the line. Where it breaks: a dimmer that says 90% is not automatically right 90% of the time. Those chances need checking (calibration).
+
+**Break it, twice.** First, on **Separable** data the loss keeps falling only by making the ramp steeper forever: the best weights are infinite. Second, on **XOR** no single straight ramp can lift two opposite corners.
+
+<DecisionBoundary hidden={[]} preset="xor" n={120} lr={0.1} controls={["preset"]} title="Logistic regression on XOR: stuck" />
+
+Give it one extra input, the product <M t="x_1 x_2" />, and the same straight-line model in the new space carves XOR perfectly.
+
+<DecisionBoundary hidden={[]} preset="xor" n={120} lr={0.1} features={["x", "y", "xy"]} controls={["preset"]} title="Same model plus the feature x₁x₂" />
+
+<Depth level="student">
+
+**Cross-entropy.** For a label <M t="y \in \{0, 1\}" /> and prediction <M t="p = \sigma(z)" />, the loss is <M t="\ell = -y\ln p - (1 - y)\ln(1 - p)" />, the surprise (in nats) of the true label. Because <M t="\sigma'(z) = \sigma(z)(1 - \sigma(z))" />, the gradient is strikingly simple:
+<M display t="\frac{\partial \ell}{\partial w} = (p - y)\,x, \qquad \frac{\partial \ell}{\partial b} = p - y" />
+the same "error × input" form as linear regression. **Odds:** <M t="\ln\frac{p}{1-p} = z" />, so raising <M t="x_1" /> by 1 multiplies the odds of orange by <M t="e^{w_1}" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Logistic regression** predicts a probability with a sigmoid of a linear score and learns by minimising the average cross-entropy:
+
+<LinkedFormula
+  tex="\begin{aligned} [[ramp: p(x)]] &= \sigma\big([[w: w]]^{\top} x + [[b: b]]\big) \\ [[loss: L]] &= -\frac1n \sum_i \Big[y_i \ln p(x_i) \\ &\qquad + (1 - y_i)\ln\big(1 - p(x_i)\big)\Big] \end{aligned}"
+  links={{ ramp: { c: 5, label: "p — the ramp / shading" }, w: { c: 2, label: "w — the arrow (direction and steepness)" }, b: { c: 3, label: "b — slides the line (yellow handle)" }, loss: { c: 4, label: "cross-entropy (pink sticks)" }, boundary: { c: 1, label: "the line p = ½" } }}
+/>
+
+<SigmoidSurface preset="overlap" presets={false} w={[3, 3.5]} b={0} title="Hover a symbol to see its part" />
+
+The decision line <M t="w^\top x + b = 0" /> is where the ramp crosses ½; <M t="w" /> points uphill toward orange.
+
+<Depth level="rigorous">
+
+**A convex maximum-likelihood problem.** Logistic regression is the GLM for a Bernoulli response with logit link; minimising cross-entropy is maximising the likelihood. The Hessian is <M t="\tfrac1n X^\top S X" /> with <M t="S = \mathrm{diag}(p_i(1 - p_i)) \succ 0" />, so the loss is convex and Newton's method (iteratively reweighted least squares) converges quadratically when the optimum exists.
+
+**When it does not exist.** If the classes are linearly separable, scaling a separating <M t="(w, b)" /> by <M t="c \to \infty" /> drives the loss to 0, which no finite <M t="w" /> attains: the MLE does not exist (Albert and Anderson 1984 characterise exactly when it does). Gradient descent then has <M t="\|w_t\| \to \infty" />, but its **direction** converges to the hard-margin SVM solution, at the slow rate <M t="O(1/\log t)" /> (Soudry et al. 2018). L2 regularisation restores a unique finite optimum.
+
+**Limits and modern use.** The boundary is a hyperplane, so XOR-like structure needs engineered features (as above), kernels, or a network that learns the features: an MLP is logistic regression on learned features. Predicted probabilities are calibrated at the population optimum when the model is well specified, but not in general; temperature or Platt scaling recalibrates them. The sigmoid survives as the output for binary labels, while hidden layers have moved to ReLU and GELU.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: on perfectly separable data you press Play and wait a long time. What happens to the steepness ‖w‖?" choices={["It settles at a fixed value", "It keeps growing without limit", "It drops to zero", "It oscillates"]} answer={1} hint="Making the ramp steeper always pushes every correct point closer to 0 or 1." explain="With every point on the right side, a steeper ramp always lowers the loss a little more, so the weights grow forever (slowly). The loss approaches 0 but never reaches it." />
+
+<SigmoidSurface presets={false} title="Train a good ramp" task={{ on: "accuracy", prompt: "Drag or train until the ramp classifies at least **90%** of the points correctly.", atLeast: 0.9 }} />
+
+<Exercise kind="number" prompt="A model has $w = (2, -1)$ and $b = 0.5$. What probability of orange does it give the point $x = (1, 1)$? (3 decimals)" answer={0.818} tolerance={0.002} hint="First $z = 2 \cdot 1 - 1 \cdot 1 + 0.5$, then $\sigma(z) = 1/(1 + e^{-z})$." explain="$z = 1.5$ and $\sigma(1.5) = 1/(1 + e^{-1.5}) \approx 0.818$." />
+
+<Exercise kind="number" prompt="The true label is orange ($y = 1$) and the model says $p = 0.8$. What is the cross-entropy loss $-\ln p$? (3 decimals)" answer={0.223} tolerance={0.002} hint="Natural logarithm." explain="$-\ln 0.8 \approx 0.223$ nats. Had the model said $p = 0.2$, the loss would be $-\ln 0.2 \approx 1.609$: confident mistakes cost a lot." />
+
+</Try>

@@ -1,0 +1,110 @@
+---
+id: linear-regression-ml
+title: "Linear Regression by Gradient Descent"
+level: L11
+topic: supervised
+summary: "Every line is a spot in a bowl, and its height is how wrong the line is. Let a ball roll downhill and the line learns by itself."
+prerequisites: [least-squares, gradient-descent]
+next: [logistic-regression, feature-engineering, regularization, sgd-minibatch, momentum]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Augustin-Louis Cauchy, Méthode générale pour la résolution des systèmes d'équations simultanées, Comptes Rendus de l'Académie des Sciences 25, 536–538 (1847)"
+  - "Carl Friedrich Gauss, Theoria Motus Corporum Coelestium (1809), least squares"
+  - "Bernard Widrow & Marcian E. Hoff, Adaptive Switching Circuits, IRE WESCON Convention Record 4, 96–104 (1960)"
+  - "Yurii Nesterov, Lectures on Convex Optimization, 2nd ed., §2.1 (Springer, 2018)"
+  - "Daniel Soudry, Elad Hoffer, Mor Shpigel Nacson, Suriya Gunasekar & Nathan Srebro, The Implicit Bias of Gradient Descent on Separable Data, JMLR 19 (2018) (https://arxiv.org/abs/1710.10345)"
+  - "Andrew Ng, CS229 Lecture Notes, §1 LMS algorithm (Stanford) (https://cs229.stanford.edu/main_notes.pdf)"
+realWorld: "The same downhill rule, applied to billions of weights instead of two, trains every modern neural network. For plain linear regression on millions of rows, stochastic gradient descent is often cheaper than solving the normal equations, and it is how online systems update a price or demand model as each new sale arrives."
+---
+
+<Hook>
+
+<Dot pose="cheer" say="Press Play. The ball rolling downhill IS the line learning!" />
+
+<RegressionBowl title="Roll down the loss bowl" />
+
+Left: data points and a line. Right: a bowl where **every spot is a different line** and the height is how wrong that line is. The ball is the current line. Press **Play**: each roll downhill swings the line closer to the points.
+
+</Hook>
+
+<Play>
+
+Turn the bowl (drag it or use **turn**), switch to the flat **Map**, and click anywhere on it to start the ball somewhere new. Drag a green data point: the whole bowl reshapes.
+
+<RegressionBowl view="map" lr={0.3} />
+
+<Dot pose="think" say="Make the learning rate bigger. Faster is better... right? Push it past 0.46 and watch." />
+
+</Play>
+
+<See>
+
+Each step, the ball looks at the slope under it and steps **downhill** by a fixed fraction η, the learning rate. Small η crawls; a bigger η gets there faster; too big, and every step overshoots the valley floor and lands higher than it started.
+
+<TrainingCurve
+  series={[
+    { name: "η = 0.05 (crawls)", values: [1.8213, 0.9985, 0.7693, 0.6805, 0.6272, 0.5846, 0.5468, 0.5124, 0.4808, 0.4518, 0.425, 0.4003, 0.3776, 0.3567, 0.3374, 0.3197, 0.3033, 0.2883, 0.2744, 0.2617, 0.2499], slot: 1 },
+    { name: "η = 0.2 (good)", values: [1.8213, 0.6207, 0.4757, 0.3721, 0.2981, 0.2452, 0.2074, 0.1804, 0.1611, 0.1473, 0.1375, 0.1304, 0.1254, 0.1218, 0.1192, 0.1174, 0.1161, 0.1152, 0.1145, 0.114, 0.1137], slot: 2 },
+    { name: "η = 0.45 (bouncy)", values: [1.8213, 1.1599, 0.7844, 0.5597, 0.4185, 0.326, 0.2635, 0.2203, 0.1899, 0.1683, 0.1528, 0.1417, 0.1337, 0.128, 0.1238, 0.1208, 0.1186, 0.117, 0.1158, 0.115, 0.1144], slot: 4 },
+  ]}
+  every={3}
+  logY
+  yLabel="MSE"
+  title="Same start, three learning rates"
+/>
+
+**Analogy:** walking downhill in thick fog. You can only feel the slope under your feet, so you take a step that way and feel again. Where it breaks: a real hiker shortens their stride on steep ground; plain gradient descent keeps the same η everywhere, which is why it zig-zags across the narrow valley.
+
+**Break it.** The valley here is long and tilted, so one direction is far steeper than the other. Beyond η = 2 ÷ (steepest curvature) the ball is thrown out.
+
+<RegressionBowl view="map" lr={0.3} title="Throw the ball out of the bowl" task={{ on: "diverged", prompt: "Raise η until gradient descent **explodes**.", target: 1 }} />
+
+<Depth level="student">
+
+**The gradient.** With <M t="L(w,b) = \tfrac1n\sum_i (w x_i + b - y_i)^2" /> and residuals <M t="r_i = w x_i + b - y_i" />,
+<M display t="\frac{\partial L}{\partial w} = \frac2n \sum_i r_i x_i, \qquad \frac{\partial L}{\partial b} = \frac2n \sum_i r_i" />
+Each point pulls the line by its own error, weighted by its input: the **LMS** or Widrow–Hoff rule. The bottom of the bowl, where both are zero, is the least-squares line (the ★).
+
+**Why η has a speed limit.** <M t="L" /> is quadratic with constant Hessian <M t="H = 2\begin{pmatrix}\overline{x^2} & \bar x \\ \bar x & 1\end{pmatrix}" />. Along the eigenvector with curvature <M t="\lambda" /> the error is multiplied by <M t="1 - \eta\lambda" /> each step, so descent converges iff <M t="\eta < 2/\lambda_{\max}" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Linear regression by gradient descent**: a line, its mean squared error, and the downhill update.
+
+<LinkedFormula
+  tex="\begin{aligned} [[line: \hat y]] &= w x + b \\ [[bowl: L(w,b)]] &= \tfrac1n \textstyle\sum_i (w x_i + b - y_i)^2 \\ (w, b) &\leftarrow (w, b) [[grad: - \eta\, \nabla L]] \;\to\; [[best: (\hat w, \hat b)]] \end{aligned}"
+  links={{ line: { c: 5, label: "the line / the ball" }, bowl: { c: 1, label: "the loss bowl" }, grad: { c: 4, label: "−η∇L — the downhill step (pink arrow)" }, best: { c: 3, label: "least-squares answer (★)" }, data: { c: 2, label: "data points" } }}
+/>
+
+<RegressionBowl view="map" lr={0.2} title="Hover a symbol to see its part" />
+
+Press **Centre x** in any copy: subtracting the average input untilts the valley, it becomes nearly round, and the ball needs far fewer steps.
+
+<Depth level="rigorous">
+
+**Convergence.** For a convex quadratic with Hessian eigenvalues <M t="\mu = \lambda_{\min} \le \lambda_{\max} = \mathcal L" />, gradient descent with step <M t="\eta" /> satisfies <M t="\|\theta_k - \theta^\star\| \le \rho^k\|\theta_0 - \theta^\star\|" />, <M t="\rho = \max_i |1 - \eta\lambda_i|" />. The best fixed step <M t="\eta = 2/(\mathcal L + \mu)" /> gives <M t="\rho = (\kappa - 1)/(\kappa + 1)" /> with condition number <M t="\kappa = \mathcal L/\mu" />, so <M t="O(\kappa\log(1/\varepsilon))" /> steps reach accuracy ε. Raw data here has κ ≈ 16; centring gives κ ≈ 3.4. Momentum or Nesterov acceleration improves the dependence to <M t="\sqrt\kappa" />, which is optimal for first-order methods on this class (Nesterov).
+
+**Exact vs iterative.** The normal equations <M t="X^\top X\theta = X^\top y" /> cost <M t="O(nd^2 + d^3)" /> to solve; one gradient step costs <M t="O(nd)" />, and a stochastic step <M t="O(d)" />. For large <M t="n" /> or <M t="d" />, or streaming data, iterative methods win. If <M t="X^\top X" /> is singular (more features than examples), gradient descent from <M t="\theta_0 = 0" /> stays in the row space of <M t="X" /> and converges to the **minimum-norm** least-squares solution, the simplest example of the implicit bias of optimisation.
+
+**Statistics.** Under <M t="y = X\theta + \varepsilon" /> with uncorrelated, equal-variance noise, least squares is the best linear unbiased estimator (Gauss–Markov); with Gaussian noise it is also the maximum-likelihood estimator, which links MSE to the log-likelihood used in logistic regression.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: the safe limit is η = 0.46. What happens at η = 0.6?" choices={["The ball arrives twice as fast", "Each step overshoots more than the last, and the line flies off", "The ball stops moving", "Nothing changes"]} answer={1} hint="Along the steep direction each step multiplies the error by $1 - \eta\lambda$. Is $|1 - 0.6 \times 4.33|$ bigger or smaller than 1?" explain="$|1 - 0.6 \times 4.33| \approx 1.6 > 1$, so the error grows by 60% every step: the ball is thrown out of the bowl and the line spins wildly." />
+
+<RegressionBowl view="map" lr={0.1} title="Speed run" task={{ on: "steps", prompt: "Get within 0.1% of the best loss in **10 steps or fewer**. (Hint: try **Centre x**, then a bigger η.)", atMost: 10 }} />
+
+<Exercise kind="number" prompt="Two points $(0, 1)$ and $(1, 3)$; the line starts at $w = 0,\ b = 0$. What is $\partial L / \partial b = \tfrac{2}{n}\sum_i r_i$ with $r_i = w x_i + b - y_i$?" answer={-4} tolerance={0.001} hint="The residuals are $-1$ and $-3$, and $n = 2$." explain="$\tfrac{2}{2}(-1 - 3) = -4$. The gradient is negative, so the update $b \leftarrow b - \eta(-4)$ raises the line, toward the points." />
+
+<Exercise kind="number" prompt="A loss bowl has curvatures 4 and 0.5. What is the largest learning rate for which gradient descent still converges? (the limit $2/\lambda_{\max}$)" answer={0.5} tolerance={0.001} hint="Only the steepest curvature sets the limit." explain="$2/4 = 0.5$. At that rate the flat direction (0.5) shrinks only by $1 - 0.25 = 0.75$ per step, which is why ill-shaped bowls are slow." />
+
+</Try>
