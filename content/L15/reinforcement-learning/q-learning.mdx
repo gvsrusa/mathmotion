@@ -1,0 +1,109 @@
+---
+id: q-learning
+title: "Q-Learning & SARSA"
+level: L15
+topic: reinforcement-learning
+summary: "Two Dots learn the same cliff-top path with the same clumsy habit of sometimes stepping at random. One learns the bravest route along the edge and keeps falling off. The other learns a careful route and rarely falls. The only difference is one symbol in their update rule."
+prerequisites: [td-learning]
+next: [function-approx-dqn]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Christopher J. C. H. Watkins, Learning from Delayed Rewards, PhD thesis, University of Cambridge 1989 (https://www.cs.rhul.ac.uk/~chrisw/new_thesis.pdf)"
+  - "C. J. C. H. Watkins & P. Dayan, Q-learning, Machine Learning 8 (1992) 279–292 (https://doi.org/10.1007/BF00992698)"
+  - "J. N. Tsitsiklis, Asynchronous stochastic approximation and Q-learning, Machine Learning 16 (1994) 185–202 (https://doi.org/10.1007/BF00993306)"
+  - "G. A. Rummery & M. Niranjan, On-line Q-learning using connectionist systems, Tech. Rep. CUED/F-INFENG/TR 166, Cambridge 1994 (origin of SARSA)"
+  - "Richard S. Sutton & Andrew G. Barto, Reinforcement Learning: An Introduction, 2nd ed., MIT Press 2018, ch. 6 (cliff walking: Example 6.6) (http://incompleteideas.net/book/the-book-2nd.html)"
+  - "S. Singh, T. Jaakkola, M. L. Littman & C. Szepesvári, Convergence results for single-step on-policy reinforcement-learning algorithms, Machine Learning 38 (2000) 287–308 (https://doi.org/10.1023/A:1007678930559)"
+  - "H. van Seijen, H. van Hasselt, S. Whiteson & M. Wiering, A theoretical and empirical analysis of Expected Sarsa, IEEE ADPRL 2009 (https://doi.org/10.1109/ADPRL.2009.4927542)"
+  - "H. van Hasselt, Double Q-learning, NeurIPS 2010 (https://papers.nips.cc/paper/3964-double-q-learning)"
+  - "V. Mnih et al., Human-level control through deep reinforcement learning, Nature 518 (2015) 529–533 (https://doi.org/10.1038/nature14236)"
+realWorld: "Q-learning with a neural network in place of the table (DQN) learned to play dozens of Atari games from pixels in 2015. SARSA-style on-policy learning is preferred when mistakes during learning are costly, as for a real robot near a staircase. The cliff walk is the standard picture of why those two needs differ."
+---
+
+<Hook>
+
+<Dot pose="oops" say="Two of me, one cliff. Every step costs 1 point, and falling costs 100 and sends me back to the start. We both sometimes stumble in a random direction. Watch which route each of us learns!" />
+
+<CliffWalkDuel title="Same cliff, same clumsiness, different lessons" />
+
+Press **Play**, then **+50 episodes** a few times. The green Dot (**SARSA**) learns a route along the top, far from the edge. The orange Dot (**Q-learning**) learns the shortest route, hugging the cliff, and keeps falling off. Count the 💥.
+
+</Hook>
+
+<Play>
+
+The dashed lines are each Dot's best route. Q-learning's is the true shortest path (13 moves). Yet SARSA usually scores better *while learning*, because a random stumble next to the edge costs 100.
+
+<Dot pose="think" say="Break it: slide ε explore down to 0, so no more stumbling. Now hugging the edge is perfectly safe… so does SARSA still need its detour? Reset and watch both Dots." />
+
+<CliffWalkDuel epsilon={0} title="No stumbling (ε = 0)" />
+
+</Play>
+
+<See>
+
+**Analogy:** two hikers plan a cliff path. One plans as if she will always take the best next step, so the edge looks fine. The other remembers that he trips now and then, so he plans for the person he really is and keeps his distance. Both plans are sensible; they answer different questions.
+
+<Dot pose="think" say="Where the analogy breaks: my stumbling isn't clumsiness, it's exploring on purpose so I keep learning. If you turn exploring down over time, SARSA's path slides toward the edge too, and both end up with the same, best route." />
+
+A third learner, **Expected SARSA**, averages over all the moves Dot might take next instead of using the one he happened to pick. That removes some noise. Try it on the right-hand side.
+
+<CliffWalkDuel pickRight title="Pick the right-hand learner" />
+
+<Depth level="student">
+
+All three are TD learning applied to action values <M t="Q(s,a)" />. After the move <M t="(s, a) \to (r, s')" />:
+
+<M display t="Q(s,a) \leftarrow Q(s,a) + \alpha\big[\,\text{target} - Q(s,a)\,\big]" />
+
+with three different targets:
+
+- **SARSA**: <M t="r + \gamma\, Q(s', a')" />, using the action <M t="a'" /> that Dot really takes next. The name comes from the five things involved, <M t="(s, a, r, s', a')" />.
+- **Q-learning**: <M t="r + \gamma \max_{a'} Q(s', a')" />, using the best next action, whatever Dot actually does.
+- **Expected SARSA**: <M t="r + \gamma \sum_{a'} \pi(a' \mid s')\, Q(s', a')" />, using the average under Dot's ε-greedy policy.
+
+SARSA learns the value of the ε-greedy policy it follows (**on-policy**), random stumbles included, so squares beside the cliff look bad. Q-learning learns the value of the greedy policy (**off-policy**), as if it will never stumble again, so the edge looks perfect.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Q-learning.** The target is a sample of the Bellman optimality operator, <M t="(TQ)(s,a) = \mathbb E[r + \gamma\max_{a'} Q(s',a')]" />. If every pair <M t="(s,a)" /> is updated infinitely often and the per-pair step sizes satisfy <M t="\sum_t \alpha_t(s,a) = \infty" /> and <M t="\sum_t \alpha_t(s,a)^2 < \infty" />, then <M t="Q_t \to Q^*" /> with probability 1 in finite MDPs, whatever behaviour policy produced the data (Watkins 1989; Watkins & Dayan 1992; Tsitsiklis 1994 via stochastic approximation and the <M t="\gamma" />-contraction of <M t="T" />). That freedom from the behaviour policy is what makes it **off-policy**, and it is why DQN can learn from a replay buffer of old experience.
+
+**SARSA.** The target samples the expectation operator of the current policy, so SARSA evaluates the policy it is following. It converges to <M t="Q^*" /> under **GLIE** exploration (greedy in the limit with infinite exploration, e.g. <M t="\varepsilon_t = 1/t" />) plus the same step-size conditions (Singh et al. 2000). With a fixed <M t="\varepsilon" />, SARSA converges to the optimal ε-soft policy, which in the cliff world is the safe detour. Expected SARSA has the same fixed point but lower update variance, and with a greedy target policy it becomes Q-learning (van Seijen et al. 2009).
+
+**Cliff walk, quantitatively.** Under ε = 0.1 the edge route's optimal-greedy return is −13. But with ε-greedy behaviour each of the roughly 11 edge steps risks a random step down (probability <M t="\varepsilon/4 = 0.025" />), so the expected online return is far worse. SARSA's detour, longer but safe, wins online. That is the gap in the chart (Sutton & Barto Fig. 6.4).
+
+**Maximisation bias.** <M t="\max_{a'} Q(s',a')" /> of noisy estimates is biased upward, because <M t="\mathbb E[\max_i X_i] \ge \max_i \mathbb E[X_i]" />. Double Q-learning (van Hasselt 2010) uses one table to choose the action and another to evaluate it. Its deep version, Double DQN, is standard. With function approximation none of the tabular guarantees survive: Q-learning with linear features can diverge. DQN's target network and replay buffer are engineering fixes for that, covered in the next lesson.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Q-learning** (off-policy) and **SARSA** (on-policy) differ only in the target:
+
+<LinkedFormula
+  tex="\begin{aligned} &Q \leftarrow Q + \alpha\,[\,\text{target} - Q\,] \\ &\text{Q-learning: } r + \gamma\, [[qlearn: \max_{a'} Q(s',a')]] \\ &\text{SARSA: } r + \gamma\, [[sarsa: Q(s',a')]] \end{aligned}"
+  links={{ qlearn: { c: 5, label: "Q-learning: best next move (orange Dot)" }, sarsa: { c: 2, label: "SARSA: the next move actually taken (green Dot)" } }}
+/>
+
+<CliffWalkDuel title="Hover a target to find its Dot" />
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: with ε = 0.1 and after 300 episodes, which Dot falls off the cliff more often during training?" choices={["SARSA (green)", "Q-learning (orange)", "Both the same"]} answer={1} hint="Which route walks right along the edge?" explain="Q-learning's greedy route hugs the edge, so every random stumble there is a fall. SARSA's route keeps a row away from the cliff." />
+
+<Exercise kind="number" prompt="Q-learning update with $\alpha = 0.5$, $\gamma = 1$: $Q(s,a) = -5$, reward $r = -1$, and the best action value at the next square is $-3$. What is the new $Q(s,a)$?" answer={-4.5} tolerance={0.001} hint="Target $= -1 + (-3) = -4$." explain="$Q \leftarrow -5 + 0.5\,(-4 - (-5)) = -5 + 0.5 = -4.5$." />
+
+<Exercise kind="number" prompt="Same step, but SARSA, and Dot's next action happens to be a stumble toward the cliff with $Q(s', a') = -10$. What is the new $Q(s,a)$?" answer={-8} tolerance={0.001} hint="Target $= -1 + (-10) = -11$." explain="$Q \leftarrow -5 + 0.5\,(-11 + 5) = -5 - 3 = -8$. SARSA lets the stumble lower the value, which is how squares near the edge end up looking bad." />
+
+<CliffWalkDuel task={{ prompt: "Train until **Q-learning's** greedy route (right) is the shortest possible: **13** moves.", on: "rightPath", target: 13 }} title="The brave route" />
+
+<CliffWalkDuel task={{ prompt: "Train and catch a moment when **SARSA**'s average return over the last 50 episodes beats Q-learning's by **5 or more**.", on: "gap", atLeast: 5 }} title="Who scores better while learning?" />
+
+</Try>

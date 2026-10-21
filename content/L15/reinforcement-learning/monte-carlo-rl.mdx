@@ -1,0 +1,102 @@
+---
+id: monte-carlo-rl
+title: "Monte Carlo Methods"
+level: L15
+topic: reinforcement-learning
+summary: "No map, no odds, no maths about the ice: just play the game to the end, note the score, and average. Dot walks the slippery world again and again, drops each final score into a jar, and the average slides onto the true value."
+prerequisites: [bellman-dp]
+next: [td-learning]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Richard S. Sutton & Andrew G. Barto, Reinforcement Learning: An Introduction, 2nd ed., MIT Press 2018, ch. 5 (http://incompleteideas.net/book/the-book-2nd.html)"
+  - "S. P. Singh & R. S. Sutton, Reinforcement learning with replacing eligibility traces, Machine Learning 22 (1996) 123–158 (first- vs every-visit MC) (https://doi.org/10.1007/BF00114726)"
+  - "J. N. Tsitsiklis, On the convergence of optimistic policy iteration, JMLR 3 (2002) 59–72 (https://www.jmlr.org/papers/v3/tsitsiklis02a.html)"
+  - "N. Metropolis & S. Ulam, The Monte Carlo method, J. Amer. Statist. Assoc. 44 (1949) 335–341 (https://doi.org/10.1080/01621459.1949.10483310)"
+  - "L. Kocsis & C. Szepesvári, Bandit based Monte-Carlo planning, ECML 2006 (https://doi.org/10.1007/11871842_29)"
+  - "R. J. Williams, Simple statistical gradient-following algorithms for connectionist reinforcement learning, Machine Learning 8 (1992) 229–256 (REINFORCE uses Monte Carlo returns) (https://doi.org/10.1007/BF00992696)"
+realWorld: "Game AIs estimate how good a position is by playing many quick games from it to the end and averaging the results. That is the 'rollout' inside Monte Carlo tree search, used by AlphaGo. Policy-gradient methods such as REINFORCE, an ancestor of the algorithms used to fine-tune chatbots, learn from exactly these whole-episode returns."
+---
+
+<Hook>
+
+<Dot pose="think" say="Last time I needed the odds of slipping to work out values. What if nobody tells me the odds? Easy: I'll just walk it, many times, and average my scores." />
+
+<RolloutAverager title="Walk it, score it, average it" />
+
+Press **Play**. Each time Dot finishes, his total score (the **return**) drops into the jar on the right as a yellow dot. The orange line is the average so far, and the blue dashed line is the true value. Watch them meet.
+
+</Hook>
+
+<Play>
+
+Click a different square to start a new jar there. Then switch Dot to **random Dot**, who wanders without a plan.
+
+<RolloutAverager policy="random" title="Random Dot: a much wider jar" />
+
+<Dot pose="oops" say="Break it: random Dot's scores are all over the place, so the average needs many more walks to settle. And if a walk never ended, there'd be no final score to put in the jar. Monte Carlo has to wait until the game is over." />
+
+</Play>
+
+<See>
+
+**Analogy:** how long does it take to walk to school? You could study the map and the traffic lights, which is the dynamic-programming way. Or you could time yourself every morning for a month and take the average. Monte Carlo is the stopwatch way: no map needed, only real walks.
+
+<Dot pose="think" say="Where the analogy breaks: on the way to school you learn nothing until you arrive. I also learn about the middle squares only from walks that happened to pass them. A square I never visit stays a '?'. And the jar measures the CURRENT plan: change the plan and the old scores are out of date." />
+
+There are two ways to count when a walk passes a square twice: use only the score from the **first** visit, or from **every** visit. Both averages reach the true value.
+
+<RolloutAverager firstVisit={false} title="Every-visit counting" />
+
+<Depth level="student">
+
+Monte Carlo **prediction** estimates <M t="v_\pi(s) = \mathbb E_\pi[G_t \mid S_t = s]" /> by the average of returns observed after visits to <M t="s" />. Kept as a running mean, after the <M t="N" />-th return <M t="G" />:
+
+<M display t="V(s) \leftarrow V(s) + \frac{1}{N(s)}\big[G - V(s)\big]" />
+
+The return is computed backwards along the finished episode, <M t="G_t = R_{t+1} + \gamma G_{t+1}" />. Replacing <M t="1/N" /> with a constant <M t="\alpha" /> weights recent episodes more, which helps when the policy keeps changing.
+
+**Control.** To improve the plan, estimate <M t="Q(s,a)" /> the same way and act greedily with respect to it. Act greedily *always*, though, and some moves are never tried. So Monte Carlo control uses an ε-soft policy: the greedy move with probability <M t="1-\varepsilon+\varepsilon/|\mathcal A|" />, any other with <M t="\varepsilon/|\mathcal A|" />. Evaluating and improving in this interleaved way is **generalised policy iteration**.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Estimators.** In an episodic task, the first-visit returns from <M t="s" /> are i.i.d. draws of <M t="G" /> given <M t="S_t = s" /> under <M t="\pi" />, so the first-visit estimate is unbiased, and by the strong law it converges almost surely. Its error falls like <M t="\sigma/\sqrt{N}" />. Every-visit returns within an episode are correlated, which makes that estimator biased for finite <M t="N" />, but it is still consistent. For small samples it often has lower mean-squared error (Singh & Sutton 1996). Monte Carlo makes no use of the Markov property and never bootstraps from other estimates, so it is robust to state aliasing. The price is variance: <M t="\mathrm{Var}(G)" /> adds up the noise of every step to the end. Random Dot's wide jar shows this, and long horizons make it worse.
+
+**Control and convergence.** On-policy first-visit MC control with ε-soft policies converges to the best ε-soft policy under suitable conditions. The textbook "Monte Carlo with exploring starts" is widely used, but whether it converges in general was long open. Tsitsiklis (2002) proved convergence for the version that updates every state–action pair equally often, and the general asynchronous case still has only partial results.
+
+**Off-policy.** To evaluate a target policy <M t="\pi" /> from episodes generated by a behaviour policy <M t="b" />, reweight each return by the importance ratio <M t="\rho_{t:T-1} = \prod_{k=t}^{T-1} \pi(A_k\mid S_k)/b(A_k\mid S_k)" />. Ordinary importance sampling is unbiased but can have infinite variance. Weighted importance sampling is biased but consistent and far more stable. This variance problem is one reason modern off-policy methods bootstrap instead (next lesson).
+
+**Where MC lives today.** Rollouts in Monte Carlo tree search (UCT; Kocsis & Szepesvári 2006). The returns in REINFORCE (Williams 1992) and the λ = 1 end of TD(λ) and GAE in PPO. Monte Carlo itself is older than computing, named by Metropolis and Ulam in 1949.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Monte Carlo prediction:** after each finished episode, move the estimate toward the return that actually happened.
+
+<LinkedFormula
+  tex="\begin{aligned} [[estimate: V(s)]] &\leftarrow [[estimate: V(s)]] + \tfrac{1}{N(s)}\big[\,[[ret: G]] - [[estimate: V(s)]]\,\big] \\ [[estimate: V(s)]] &\to [[truth: v_\pi(s)]] \ \text{as } N \to \infty \end{aligned}"
+  links={{ estimate: { c: 5, label: "V(s) — the running average (orange)" }, ret: { c: 3, label: "G — one episode's return (a yellow dot in the jar)" }, truth: { c: 1, label: "v_π(s) — the true value (blue dashed)" } }}
+/>
+
+<RolloutAverager title="Hover a symbol to see its part" />
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: compared with careful Dot, how does random Dot's jar look after 100 walks from the start?" choices={["Narrower: random walks are simpler", "Wider, and its average is lower: random walks often wander into the pit or take ages", "Exactly the same"]} answer={1} hint="Try it in the second picture." explain="A random walker's score depends a lot on luck (pit or star, short or long), so the returns spread out, and they are worse on average. A wider jar means the average needs more walks to settle." />
+
+<Exercise kind="number" prompt="Four walks from a square scored $1,\ 0,\ 0.5,\ 0.9$. What is the Monte Carlo estimate of its value?" answer={0.6} tolerance={0.001} hint="Just the average." explain="$(1 + 0 + 0.5 + 0.9)/4 = 2.4/4 = 0.6$." />
+
+<Exercise kind="number" prompt="Continuing: a fifth walk scores $1$. Using $V \leftarrow V + \frac1N(G - V)$ with $N = 5$, what is the new estimate?" answer={0.68} tolerance={0.001} hint="$0.6 + \tfrac15(1 - 0.6)$." explain="$0.6 + 0.4/5 = 0.68$, which equals $(2.4 + 1)/5$. The running mean never needs to store old scores." />
+
+<RolloutAverager task={{ prompt: "Collect walks until the average at the start is within **0.02** of the true value.", on: "error", atMost: 0.02 }} title="Close the gap" />
+
+<Exercise kind="choice" prompt="One walk passes square X at step 2 (return after it: 0.7) and again at step 6 (return after it: 0.9). How many returns does each method add to X's jar?" choices={["First-visit: 1, every-visit: 2", "First-visit: 2, every-visit: 1", "Both add 2"]} answer={0} hint="First-visit counts only the first time a walk reaches the square." explain="First-visit adds only 0.7. Every-visit adds both 0.7 and 0.9. Both averages converge to the true value, but every-visit's two samples from one walk are not independent." />
+
+</Try>

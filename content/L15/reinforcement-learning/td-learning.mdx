@@ -1,0 +1,106 @@
+---
+id: td-learning
+title: "Temporal-Difference Learning"
+level: L15
+topic: reinforcement-learning
+summary: "Don't wait for the final whistle. After every single hop, compare what you expected with what you now expect, and nudge the old guess toward the new one. That surprise, the TD error, flashes over Dot's squares and teaches him faster than waiting for the end."
+prerequisites: [monte-carlo-rl]
+next: [q-learning]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Richard S. Sutton, Learning to predict by the methods of temporal differences, Machine Learning 3 (1988) 9–44 (https://doi.org/10.1007/BF00115009)"
+  - "Richard S. Sutton & Andrew G. Barto, Reinforcement Learning: An Introduction, 2nd ed., MIT Press 2018, ch. 6 and 12 (random walk: Example 6.2) (http://incompleteideas.net/book/the-book-2nd.html)"
+  - "P. Dayan, The convergence of TD(λ) for general λ, Machine Learning 8 (1992) 341–362 (https://doi.org/10.1007/BF00992701)"
+  - "J. N. Tsitsiklis & B. Van Roy, An analysis of temporal-difference learning with function approximation, IEEE Trans. Automatic Control 42 (1997) 674–690 (https://doi.org/10.1109/9.580874)"
+  - "G. Tesauro, Temporal difference learning and TD-Gammon, Communications of the ACM 38 (1995) 58–68 (https://doi.org/10.1145/203330.203343)"
+  - "W. Schultz, P. Dayan & P. R. Montague, A neural substrate of prediction and reward, Science 275 (1997) 1593–1599 (https://doi.org/10.1126/science.275.5306.1593)"
+realWorld: "TD-Gammon taught itself backgammon to world-class level with TD(λ) in 1992. Every DQN-style agent, including those that play Atari and control data-centre cooling, learns from TD errors. Neuroscientists found that dopamine neurons in the brain fire very much like a TD error: a burst for a better-than-expected surprise, a dip for a worse one."
+---
+
+<Hook>
+
+<Dot pose="wave" say="I'm on a line of five squares. I hop left or right at random. Fall off the left and I get nothing; fall off the right and I get a prize. Every time I hop, my guesses flash with SURPRISE. Watch!" />
+
+<TDErrorFlash compareMC={false} title="Every hop updates a guess" />
+
+The orange bars are Dot's guesses of how likely he is to win from each square. The blue lines are the true answers. When a hop turns out better than expected, an orange **δ** flashes and the bar grows. When it turns out worse, a blue δ flashes and the bar shrinks.
+
+</Hook>
+
+<Play>
+
+Now a race. **TD** (orange) updates after every hop. **Monte Carlo** (pink dashed) waits until Dot falls off an end, then averages whole-game scores. Press **+10 episodes** a few times, then **average 100 runs**.
+
+<TDErrorFlash title="TD vs Monte Carlo on the same hops" />
+
+On this problem TD's error drops faster. Now drag **α** (how big each nudge is).
+
+<Dot pose="oops" say="Break it: push α up to 0.5. Every surprise yanks my guesses around, so they jitter and never settle. Push it down to 0.01: now they're calm but crawl. Learning rate is a trade-off, just like in gradient descent." />
+
+</Play>
+
+<See>
+
+**Analogy:** a football fan predicting the final score. Monte Carlo waits for the final whistle before changing the prediction. TD updates it every time something happens: "we just scored, so my guess at the final result goes up a bit". Each new prediction is used to correct the previous one.
+
+<Dot pose="think" say="Where the analogy breaks: the fan's new guess can be wrong too! TD learns a guess from a guess, which is called bootstrapping. Early on, that spreads mistakes around. It works because the very last guess is always checked against a real reward." />
+
+**TD(λ)** sits between the two. Each square Dot visited recently stays "eligible" for a while (yellow glow) and shares in every later surprise. λ = 0 is plain TD and λ = 1 behaves like Monte Carlo.
+
+<TDErrorFlash lambdaSlider lambda={0.8} compareMC={false} title="TD(λ): recent squares glow and share the surprise" />
+
+<Depth level="student">
+
+After the move <M t="s \to s'" /> with reward <M t="r" />, the **TD error** is the gap between the new one-step estimate and the old guess:
+
+<M display t="\delta = r + \gamma V(s') - V(s), \qquad V(s) \leftarrow V(s) + \alpha\,\delta" />
+
+Compare Monte Carlo, <M t="V(s) \leftarrow V(s) + \alpha[G - V(s)]" />. TD replaces the full return <M t="G" /> (only known at the end) with <M t="r + \gamma V(s')" /> (known one step later).
+
+For TD(λ), each state keeps a trace <M t="e(s)" />. On every step all traces fade by <M t="\gamma\lambda" />, the current state's trace goes up by 1, and **every** state learns from the current δ:
+
+<M display t="e \leftarrow \gamma\lambda\, e + \mathbf 1_{s}, \qquad V \leftarrow V + \alpha\, \delta\, e" />
+
+In the random walk the true values are <M t="1/6, 2/6, \dots, 5/6" />. That is the chance of reaching the right end, the gambler's-ruin probability.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Convergence.** With a fixed policy, tabular TD(0) converges to <M t="v_\pi" /> with probability 1 if every state is visited infinitely often and the step sizes satisfy the Robbins–Monro conditions <M t="\sum \alpha_t = \infty,\ \sum \alpha_t^2 < \infty" /> (Sutton 1988 in the mean; Dayan 1992; Jaakkola, Jordan & Singh 1994 via stochastic approximation). With a constant α it converges in the mean, with variance that grows with α. That is the plateau in the averaged chart.
+
+**What TD estimates.** Sweep a fixed batch of episodes until convergence. Batch Monte Carlo then gives the sample means of the returns, which minimise squared error on the training data. Batch TD(0) gives the value function of the maximum-likelihood Markov model fitted to the data, the certainty-equivalence estimate. When the process really is Markov, the second generalises better, which is why TD wins this race (Sutton & Barto §6.3). When the observations are not Markov, TD's bias can make it worse than Monte Carlo.
+
+**λ-returns.** The forward view mixes n-step returns, <M t="G^\lambda_t = (1-\lambda)\sum_{n\ge1}\lambda^{n-1} G_{t:t+n}" />. Accumulating traces (the backward view) implement it exactly when updates are applied offline at the episode's end. Online they are an approximation, made exact by true online TD(λ) (van Seijen & Sutton 2014). With λ = 1 and offline updates, accumulating traces reproduce every-visit Monte Carlo, which this lesson's unit tests check.
+
+**Function approximation.** With linear features and on-policy sampling, TD(λ) converges to the fixed point of a projected Bellman equation, whose error is within <M t="(1-\gamma\lambda)/(1-\gamma)" /> of the best possible (Tsitsiklis & Van Roy 1997). Off-policy sampling combined with bootstrapping and function approximation, the "deadly triad", can diverge (Baird 1995). Gradient-TD methods and target networks are responses to that. TD-Gammon (Tesauro 1995) was the first big success. The reward-prediction-error reading of dopamine (Schultz, Dayan & Montague 1997) is one of the best links between machine learning and neuroscience.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**TD(0) update:** nudge the guess by α times the surprise.
+
+<LinkedFormula
+  tex="\begin{aligned} [[td: V(s)]] &\leftarrow [[td: V(s)]] + [[alpha: \alpha]]\,[[delta: \delta]] \\ [[delta: \delta]] &= r + \gamma V(s') - V(s) \end{aligned}"
+  links={{ td: { c: 5, label: "V(s) — TD's guess (orange bars)" }, alpha: { c: 2, label: "α — step size (slider)" }, delta: { c: 3, label: "δ — the surprise that flashes" } }}
+/>
+
+<TDErrorFlash compareMC={false} title="Hover a symbol to see its part" />
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: every guess starts at 0.5. In the very first episode Dot hops C → D → E → off the right end (+1). With TD(0), which squares change?" choices={["All five squares", "Only E", "C, D and E"]} answer={1} hint="Work out δ for each hop. Hops between squares both guessed 0.5 have $\delta = 0 + 0.5 - 0.5$." explain="C → D and D → E give $\delta = 0 + 0.5 - 0.5 = 0$. Only the last hop, E → end with reward 1, gives $\delta = 1 - 0.5 = 0.5$. TD spreads news back one square per visit, while Monte Carlo would have updated C, D and E at once." />
+
+<Exercise kind="number" prompt="$V(D) = 0.5$, $V(E) = 0.6$, $\gamma = 1$, $\alpha = 0.1$. Dot hops from D to E with reward 0. What is the new $V(D)$?" answer={0.51} tolerance={0.0005} hint="$\delta = 0 + 0.6 - 0.5$." explain="$\delta = 0.1$, so $V(D) = 0.5 + 0.1 \times 0.1 = 0.51$." />
+
+<Exercise kind="number" prompt="With $\gamma = 1$ and $\lambda = 0.8$, Dot was at C two hops ago and has not been back. Its trace started at 1. How much does a surprise $\delta = 0.5$ now change $V(C)$ if $\alpha = 0.1$?" answer={0.032} tolerance={0.0005} hint="The trace fades by $\gamma\lambda$ each hop: $e = 0.8^2$." explain="$e = 0.64$, so the change is $\alpha\,\delta\,e = 0.1 \times 0.5 \times 0.64 = 0.032$. Plain TD(0) would leave C unchanged." />
+
+<TDErrorFlash task={{ prompt: "Lower **α** and keep training until TD's error (RMS, last point of the orange line) is below **0.04**.", on: "tdRms", atMost: 0.04 }} title="Settle the guesses" />
+
+</Try>
