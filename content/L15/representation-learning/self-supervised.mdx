@@ -1,0 +1,106 @@
+---
+id: self-supervised
+title: "Self-Supervised Learning"
+level: L15
+topic: representation-learning
+summary: "Labels are expensive, pictures are free. Hide most of a picture and let a model guess the missing pieces, or show it two blurry copies and ask it to find the twin. Either way, it learns what shapes are without being told a single name."
+prerequisites: [clip-contrastive]
+next: [multimodal-llm, vae]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Kaiming He, Xinlei Chen, Saining Xie, Yanghao Li, Piotr Dollár, Ross Girshick, Masked Autoencoders Are Scalable Vision Learners, CVPR 2022 (https://arxiv.org/abs/2111.06377)"
+  - "Ting Chen, Simon Kornblith, Mohammad Norouzi, Geoffrey Hinton, A Simple Framework for Contrastive Learning of Visual Representations (SimCLR), ICML 2020 (https://arxiv.org/abs/2002.05709)"
+  - "Aaron van den Oord, Yazhe Li, Oriol Vinyals, Representation Learning with Contrastive Predictive Coding, 2018 (https://arxiv.org/abs/1807.03748)"
+  - "Kaiming He, Haoqi Fan, Yuxin Wu, Saining Xie, Ross Girshick, Momentum Contrast for Unsupervised Visual Representation Learning (MoCo), CVPR 2020 (https://arxiv.org/abs/1911.05722)"
+  - "Jean-Bastien Grill et al., Bootstrap Your Own Latent (BYOL), NeurIPS 2020 (https://arxiv.org/abs/2006.07733)"
+  - "Tongzhou Wang, Phillip Isola, Understanding Contrastive Representation Learning through Alignment and Uniformity on the Hypersphere, ICML 2020 (https://arxiv.org/abs/2005.10242)"
+  - "Jacob Devlin et al., BERT: Pre-training of Deep Bidirectional Transformers, NAACL 2019 (https://arxiv.org/abs/1810.04805)"
+  - "Wikipedia: Self-supervised learning (https://en.wikipedia.org/wiki/Self-supervised_learning)"
+realWorld: "Almost every big modern model starts with self-supervision: chatbots learn by guessing the next word, image models by filling in hidden patches or matching two views of a photo, and speech models by predicting masked bits of audio. Hospitals use it to pretrain on millions of unlabelled scans, then fine-tune with only a few hundred that a doctor has labelled."
+---
+
+<Hook>
+
+<Dot pose="think" say="Most of this picture is hidden. Can the computer guess what's under the orange squares? Nobody ever told it the names of any shapes!" />
+
+<MaskedPatchRebuild modes={["mae"]} ratio={0.76} shape={0} seed={6} maskSeed={10} title="What's under the patches?" />
+
+The middle picture is the model's guess. It learned by playing one game millions of times: hide some patches, guess them, check.
+
+</Hook>
+
+<Play>
+
+Tap patches to hide or show them, or use the slider. Then switch to the second game, **Find the twin**: press play and watch shapes it has never seen labels for gather into groups on the circle.
+
+<MaskedPatchRebuild title="Learning without labels" />
+
+<Dot pose="point" say="After training, press Reveal labels. Rings sit with rings, pluses with pluses. It sorted them by itself!" />
+
+</Play>
+
+<See>
+
+**Analogy.** It's like a jigsaw puzzle with no picture on the box. To finish it, you have to learn what skies and faces look like. Or it's like learning that the same friend, seen in sun or shadow, from near or far, is still the same friend. **Where it breaks:** a puzzle shows you the true missing piece afterwards. The twin game never says "these are both pluses". It only says "these two came from the same picture".
+
+Now **break it**. In *Find the twin*, turn the negatives off and press play. With nothing pushing different pictures apart, the easiest way to make every twin pair agree is to put **everything in one spot**. Everything collapses to a single point. Also try *View changes* at 0: twins become identical and the groups come out worse.
+
+<MaskedPatchRebuild mode="contrastive" modes={["contrastive"]} negatives={false} title="Break it: no negatives, total collapse" />
+
+<Depth level="student">
+
+**Masked autoencoding.** Cut the image into patches and hide a random subset <M t="M" />. The model sees the visible patches <M t="x_{\bar M}" /> and is trained only on what it couldn't see:
+
+<M display t="\mathcal{L}_{\text{MAE}} = \frac{1}{|M|}\sum_{p\in M} \big\|\hat x_p - x_p\big\|^2" />
+
+Here, hiding 76% of the patches, the model's error on hidden pixels is 0.032. Guessing the average picture gives 0.070.
+
+**Contrastive learning (SimCLR).** Make two random views of each of <M t="N" /> pictures. That gives <M t="2N" /> embeddings <M t="z" />, normalised to length 1. For a view <M t="i" /> with twin <M t="j" />,
+
+<M display t="\ell_i = -\log \frac{e^{z_i\cdot z_j/\tau}}{\sum_{k\ne i} e^{z_i\cdot z_k/\tau}}" />
+
+The numerator pulls twins together, and the other <M t="2N-2" /> views in the denominator (the **negatives**) push apart. The temperature <M t="\tau" /> sets how sharply. Here the embedding is a single angle on a circle. After 300 steps, a 5-nearest-neighbour vote recovers the hidden shape label about 86% of the time (chance is 25%), without ever having seen a label.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Why the losses work.** InfoNCE (van den Oord et al. 2018), of which NT-Xent is the symmetric version, is a <M t="2N-1" />-way classification of the positive. It bounds the mutual information between views: <M t="I(v_1; v_2) \ge \log(2N-1) - \mathcal{L}" />. Large batches (SimCLR used 4,096) or a momentum queue (MoCo) supply many negatives. Wang & Isola (2020) split the loss, as <M t="N\to\infty" />, into **alignment** <M t="\mathbb{E}\|z_i - z_j\|^2" /> and **uniformity** <M t="\log\mathbb{E}\, e^{-t\|z - z'\|^2}" /> on the hypersphere. Removing the uniformity term (no negatives) makes the constant map a global minimum: the collapse seen above. BYOL and SimSiam avoid collapse *without* negatives through an asymmetric predictor plus stop-gradient (and an EMA target in BYOL). The dynamics of why this works are only partly understood.
+
+**What the augmentations encode.** The learned representation is invariant to exactly the transformations used to make views. SimCLR's ablations show that random crop combined with colour distortion is essential. Our shape-space views (shift, scale, rotate, thicken, noise) play the same role. That's why "View changes 0" (identical views, a trivial pretext task) learns weaker features. Projection heads help: the loss is applied to <M t="g(h)" /> while <M t="h" /> is used downstream, because the head can discard nuisance information that the invariance demands.
+
+**Masked image modelling.** MAE (He et al. 2022) masks 75% of 16×16 patches. Images are far more spatially redundant than text, where BERT masks 15%, so a high ratio is needed to make the task non-trivial. Its asymmetric ViT encoder processes **only the visible tokens**, roughly 3× cheaper, and a light decoder reconstructs normalised pixels. A ViT-Huge pretrained this way reached 87.8% top-1 on ImageNet-1K after fine-tuning. Our network is a 3-layer MLP, not a ViT: it receives zeros plus a mask indicator for hidden patches. Only the objective (loss on masked pixels only) is MAE's. Reconstruction losses favour low-level detail and need fine-tuning to shine, while contrastive features are linearly separable out of the box. Joint-embedding predictive methods (I-JEPA) and DINO/iBOT combine the two ideas. Theory for *why* pretext tasks yield transferable features (beyond "invariances plus redundancy") is still open.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Self-supervision** makes its own labels from the data. Two classic recipes:
+
+<LinkedFormula
+  tex="\begin{aligned} \text{MAE:}\ & \min \textstyle\sum_{p\in [[mask: M]]} \|[[recon: \hat x_p]] - x_p\|^2 \\ \text{SimCLR:}\ & \ell_i = -\log \tfrac{e^{[[pos: z_i\cdot z_j]]/[[tau: \tau]]}}{\sum_{k\ne i} e^{[[neg: z_i\cdot z_k]]/[[tau: \tau]]}} \end{aligned}"
+  links={{ mask: { c: 5, label: "M — the hidden patches" }, recon: { c: 2, label: "x̂ — the model's fill-in" }, pos: { c: 2, label: "zᵢ·zⱼ — twins pulled together" }, neg: { c: 4, label: "zᵢ·zₖ — others pushed apart" }, tau: { c: 3, label: "τ — temperature" } }}
+/>
+
+<MaskedPatchRebuild mode="contrastive" title="Hover a symbol to see its part" />
+
+Labels come for free from the data itself: the hidden patch, or "these two views came from the same picture".
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="You hide **every** patch of the picture. What will the model's guess look like?" choices={["A blurry average of all shapes", "The exact right shape", "Pure black", "A random photo"]} answer={0} hint="With nothing visible, what's the safest guess that keeps the error small?" explain="With no clues, the guess with the smallest squared error is the average picture: a soft blob. Try it with the slider at 100%. The model's error then matches the average's (both about 0.07)." />
+
+<MaskedPatchRebuild modes={["mae"]} ratio={0.2} task={{ on: "masked", prompt: "Hide at least **19 of the 25** patches (76%) and check whether the model still beats guessing the average.", atLeast: 19 }} />
+
+<Exercise kind="number" prompt="MAE splits a 224×224 image into 16×16 patches and hides 75% of them. How many patches does the encoder actually see?" answer={49} tolerance={0} hint="There are $(224/16)^2 = 196$ patches." explain="$196 \times 0.25 = 49$ visible patches. The encoder only processes those 49, which is why MAE pretraining is cheap." />
+
+<MaskedPatchRebuild mode="contrastive" modes={["contrastive"]} task={{ on: "knn", prompt: "Train *Find the twin* until the hidden labels are recovered **at least 80%** of the time (press Reveal labels to watch).", atLeast: 0.8 }} />
+
+<Exercise kind="number" prompt="SimCLR uses a batch of $N = 256$ pictures, each turned into 2 views. For one view, how many **negatives** are in its loss?" answer={510} tolerance={0} hint="There are $2N$ views. Leave out the view itself and its twin." explain="$2N - 2 = 512 - 2 = 510$ negatives. More negatives make the loss a tighter bound on mutual information, which is why SimCLR used huge batches." />
+
+</Try>

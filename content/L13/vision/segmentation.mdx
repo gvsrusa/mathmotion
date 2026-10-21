@@ -1,0 +1,96 @@
+---
+id: segmentation
+title: "Image Segmentation"
+level: L13
+topic: vision
+summary: "Boxes are rough. Segmentation gives every single pixel a name. Paint a scene, and a tiny U-Net colours each pixel by the shape it belongs to, live, using a squeeze-then-grow network with shortcut wires."
+prerequisites: [object-detection]
+next: [vision-transformer, diffusion]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Olaf Ronneberger, Philipp Fischer, Thomas Brox, U-Net: Convolutional Networks for Biomedical Image Segmentation, MICCAI 2015 (https://arxiv.org/abs/1505.04597)"
+  - "Jonathan Long, Evan Shelhamer, Trevor Darrell, Fully Convolutional Networks for Semantic Segmentation, CVPR 2015 (https://arxiv.org/abs/1411.4038)"
+  - "Liang-Chieh Chen et al., DeepLab: Semantic Image Segmentation with Deep Convolutional Nets, Atrous Convolution, and Fully Connected CRFs, TPAMI 2018 (https://arxiv.org/abs/1606.00915)"
+  - "Kaiming He, Georgia Gkioxari, Piotr Dollár, Ross Girshick, Mask R-CNN, ICCV 2017 (https://arxiv.org/abs/1703.06870)"
+  - "Alexander Kirillov et al., Segment Anything, ICCV 2023 (https://arxiv.org/abs/2304.02643)"
+  - "Wikipedia: Image segmentation (https://en.wikipedia.org/wiki/Image_segmentation)"
+realWorld: "Doctors use segmentation to outline tumours and organs in CT and MRI scans, where U-Net was first built. Self-driving cars label every pixel as road, kerb or person. Phone cameras cut you out of the background for portrait mode, and farmers map weeds versus crops from drone images."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Tap the picture to stamp shapes. The network colours every pixel: blue for ring, orange for square, green for triangle, pink for plus. It never saw your drawing before!" />
+
+<MaskPainter seed={8} schematic={false} nets={["unet"]} title="Every pixel gets a name" />
+
+A detector draws a box. A segmenter goes further and decides, for each of the 1,024 pixels, which shape it belongs to.
+
+</Hook>
+
+<Play>
+
+Stamp shapes, scribble with the ink tool, erase bits. Watch the mask and the feature maps inside the network change as you draw.
+
+<MaskPainter seed={11} title="Paint a scene, watch every pixel get a name" />
+
+<Dot pose="point" say="Try erasing half a triangle. Does the network still know what it is? Then scribble something that isn't a shape at all." />
+
+</Play>
+
+<See>
+
+**Analogy.** A U-Net is like reading a map. First you zoom **out** to see what the whole place is (a town, a lake). Then you zoom back **in** to colour exactly along the edges. The *skip connections* are you keeping the zoomed-in map open on the table while you work. **Where it breaks:** you zoom out with your eyes in one go; the network has to learn, from examples, which details are worth carrying across.
+
+Now **break it**. Pick *One pixel at a time*. A single bright pixel looks the same whether it's part of a ring or a square, so it can only shout "ink!" (here it calls every inked pixel a square). Then pick *No skip connections*: it knows *what* the shapes are but smudges *where* their edges are.
+
+<MaskPainter seed={14} net="pixel" schematic={false} title="Break it: no context, then no skips" />
+
+<Depth level="student">
+
+A segmentation network outputs a score for every class at every pixel, <M t="z \in \mathbb{R}^{K\times H\times W}" />, trained with per-pixel cross-entropy <M t="\mathcal{L} = -\tfrac{1}{\sum w}\sum_{p} w_p \log \operatorname{softmax}(z_{:,p})_{y_p}" />. Here the weight <M t="w_p" /> is larger for the rarer shape pixels, so the network can't win by calling everything background. The **encoder** (conv, ReLU, 2×2 max-pool, repeated) halves the resolution and grows the receptive field: 32 → 16 → 8 pixels. The **decoder** upsamples back to 32. Each skip **concatenates** the encoder map of the same size onto the decoder map before the next convolution, so the high-resolution "where" can rejoin the low-resolution "what".
+
+Scores are per class: <M t="\mathrm{IoU}_k = |\hat Y_k\cap Y_k|/|\hat Y_k \cup Y_k|" /> over pixel sets, averaged over classes (mIoU). On fresh scenes, this U-Net scores mIoU ≈ 0.95. The same network retrained without skips scores ≈ 0.91, and almost all of its loss is at the edges.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**From classification to dense prediction.** Fully convolutional networks (Long et al. 2015) turned classifiers into pixel labellers. They replaced dense layers with <M t="1\times 1" /> convolutions and upsampled coarse score maps with learned transposed convolutions, fusing scores from earlier layers ("skip" fusion by addition). **U-Net** (Ronneberger et al. 2015) made the decoder symmetric and *concatenated* full feature maps. Its original version used unpadded convolutions, so a <M t="572\times 572" /> input tile produced a <M t="388\times 388" /> output map, and large images were processed by overlap-tiling. With heavy elastic-deformation augmentation and a loss weight map emphasising thin borders between touching cells, it trained well from about 30 annotated images.
+
+**Why skips help.** Pooling discards position within each window, so the bottleneck is close to translation invariant over its stride. That's good for *what*, but it destroys *where*. Exact boundaries are then unrecoverable from the bottleneck alone, because many inputs map to the same code. Concatenating the encoder activations gives the decoder high-frequency information directly. The ablation in this lesson (same architecture, retrained without skips) loses most of its accuracy on boundary pixels. Skips also shorten gradient paths, which is the same reason residual connections help.
+
+**Receptive field vs resolution.** The alternative to downsampling is **atrous** (dilated) convolution, used in DeepLab. It grows the receptive field exponentially with depth while keeping resolution, and combines several dilation rates in a pyramid (ASPP). The "pixel only" model in this lab has a receptive field of 1. Its Bayes-optimal rule depends only on brightness, so it can't separate classes whose pixels share the same intensity distribution. Context is *necessary*, not merely helpful.
+
+**Kinds of segmentation, and today.** *Semantic* segmentation labels classes; *instance* segmentation separates individual objects (Mask R-CNN adds a mask head to Faster R-CNN); *panoptic* segmentation does both. Promptable foundation models such as SAM (Kirillov et al. 2023, trained on over a billion masks) segment arbitrary objects from a click or box. U-Nets remain standard in medical imaging (nnU-Net) and form the denoising backbone of many diffusion models. Open problems include label efficiency, calibrated uncertainty at boundaries, and domain shift between scanners or cameras.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**U-Net:** squeeze the picture down to learn *what*, grow it back to recover *where*, and wire each level across:
+
+<LinkedFormula
+  tex="\begin{aligned} [[mask: \hat y_p]] &= \arg\max_k\, \mathrm{dec}\big(\,[[enc: e_\ell]],\ [[skip: \text{skip}_\ell]]\,\big)_{k,p} \\ \mathrm{IoU}_k &= \tfrac{|\hat Y_k \cap Y_k|}{|\hat Y_k \cup Y_k|} \end{aligned}"
+  links={{ enc: { c: 1, label: "eℓ — encoder maps (shrinking)" }, skip: { c: 2, label: "skips — copies of fine detail" }, mask: { c: 4, label: "ŷ — the class of each pixel" } }}
+/>
+
+<MaskPainter seed={20} nets={["unet", "noskip"]} title="Hover a symbol to see its part" />
+
+Same idea as detection's IoU, now counted in pixels instead of boxes.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="A ring and a square are drawn with the same pen. You look at just **one** inked pixel through a pinhole. Can you tell which shape it belongs to?" choices={["No, one pixel looks the same in both", "Yes, ring pixels are brighter", "Yes, square pixels are always on the left", "Only if it's in the middle"]} answer={0} hint="What does a single pixel of a pen line look like?" explain="Both are made of the same ink, so a single pixel carries no clue. You need to see the neighbourhood: the curve or the corner. That's why segmentation networks need a big receptive field." />
+
+<MaskPainter seed={0} schematic={false} nets={["unet"]} task={{ on: "classes", prompt: "Stamp shapes on the empty canvas until the mask shows **all 4 shape colours**.", atLeast: 4 }} />
+
+<Exercise kind="number" prompt="The model paints 40 pixels as *ring*. The true ring has 35 pixels, and 30 of them are among the 40. What is the ring's IoU?" answer={0.6667} tolerance={0.001} hint="Union $= 40 + 35 - 30$." explain="$\mathrm{IoU} = 30 / (40 + 35 - 30) = 30/45 = 2/3 \approx 0.667$." />
+
+<Exercise kind="number" prompt="A decoder layer is a 3×3 convolution taking 16 channels in (8 upsampled + 8 from the skip) and making 8 channels out, with one bias per output. How many parameters does it have?" answer={1160} tolerance={0} hint="$\text{in} \times \text{out} \times 3 \times 3 + \text{out}$." explain="$16 \times 8 \times 9 + 8 = 1152 + 8 = 1160$. Without the skip it would take 8 channels in: $8\times 8\times 9 + 8 = 584$." />
+
+</Try>

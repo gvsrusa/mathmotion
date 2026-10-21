@@ -1,0 +1,98 @@
+---
+id: feature-visualization
+title: "Feature Visualization"
+level: L13
+topic: vision
+summary: "Ask a trained network what it likes. Start from grey fuzz and let the network repaint the picture, pixel by pixel, until one of its neurons lights up as much as it can. Edges, corners, then whole shapes appear."
+prerequisites: [cnn-explainer]
+next: [adversarial-examples, interpretability-saliency, mech-interp-circuits]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Chris Olah, Alexander Mordvintsev, Ludwig Schubert, Feature Visualization, Distill (2017) (https://distill.pub/2017/feature-visualization/)"
+  - "Dumitru Erhan, Yoshua Bengio, Aaron Courville, Pascal Vincent, Visualizing Higher-Layer Features of a Deep Network, Université de Montréal TR 1341 (2009)"
+  - "Karen Simonyan, Andrea Vedaldi, Andrew Zisserman, Deep Inside Convolutional Networks: Visualising Image Classification Models and Saliency Maps, ICLR Workshop 2014 (https://arxiv.org/abs/1312.6034)"
+  - "Matthew D. Zeiler, Rob Fergus, Visualizing and Understanding Convolutional Networks, ECCV 2014 (https://arxiv.org/abs/1311.2901)"
+  - "Anh Nguyen, Jason Yosinski, Jeff Clune, Deep Neural Networks are Easily Fooled, CVPR 2015 (https://arxiv.org/abs/1412.1897)"
+  - "Wikipedia: DeepDream (https://en.wikipedia.org/wiki/DeepDream)"
+realWorld: "Researchers use feature visualization to check what a vision model has really learned before trusting it: whether a skin-cancer detector looks at the lesion or at the ruler doctors place beside it, or whether a 'husky' detector is really a snow detector. Google's DeepDream images came from this same trick, run on a big network."
+---
+
+<Hook>
+
+<Dot pose="think" say="This little network has learned to spot rings, squares, triangles and pluses. Let's ask it: what is your favourite picture of a ring? It paints the answer from fuzz." />
+
+<FeatureDream examples={false} gallery={false} layers={["class"]} title="The network paints its dream ring" />
+
+Nobody drew that. The network starts from grey fuzz and keeps changing pixels in whatever way makes its *ring* neuron fire harder.
+
+</Hook>
+
+<Play>
+
+Pick a layer and a unit. A **layer 1** unit looks through a tiny 3×3 window. A **layer 2** unit combines them and sees 8×8. The **output** units see everything, and each stands for one shape. Then press *Dream every unit* and watch all 25 at once.
+
+<FeatureDream layer="conv1" index={0} title="What does each unit want to see?" />
+
+<Dot pose="point" say="Layer 1 units want tiny edges. Layer 2 units want strokes and corners. The outputs want whole shapes!" />
+
+</Play>
+
+<See>
+
+**Analogy.** It's like a game of *warmer, colder*. The picture is the player and the neuron is the friend shouting "warmer!" Every step, each pixel moves a little in the direction that makes the shout louder. **Where it breaks:** a friend shouts about one hidden spot. A neuron can get "warmer" from many different pictures, and some of them look nothing like what we'd expect.
+
+Now **break it**. Turn the *tricks* off and dream again. The activation climbs even higher, but the picture turns into speckled noise. The network gets very excited about patterns no real picture contains.
+
+<FeatureDream layer="class" index={1} tricks={false} examples={false} gallery={false} title="Tricks off: a noisy picture that still excites the unit" />
+
+<Depth level="student">
+
+Fix the trained weights and treat the **input** <M t="x" /> as the thing to optimise. For a unit with activation <M t="a(x)" /> (a class logit, or one neuron: the centre of a channel's feature map), gradient **ascent** repeats
+
+<M display t="x \leftarrow \operatorname{clip}_{[0,1]}\!\Big(x + \eta\,\frac{\nabla_x a(x)}{\mathrm{rms}(\nabla_x a)}\Big)" />
+
+The gradient comes from ordinary backpropagation, run back past the first layer to the pixels. Dividing by the gradient's root-mean-square keeps every step the same size. With *tricks* on, output units get **L2 decay** (unused pixels fade to dark), a **blur** every few steps and **jitter**: the gradient is taken on a randomly shifted copy. All three punish high-frequency patterns. Conv units instead get a **contrast budget**: the picture is re-centred on grey and its spread is capped. The strip of real pictures shows the complementary method, **dataset examples**: the inputs from real data that activate the unit most.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**The optimisation problem.** Feature visualization solves <M t="x^\star = \arg\max_x\, a(x) - R(x)" /> (Erhan et al. 2009; Simonyan et al. 2014 for class logits). Without the regulariser <M t="R" />, the maximiser lives in directions that natural images never visit. Since <M t="a" /> is piecewise linear for a ReLU network, the unconstrained problem is driven by its locally linear part <M t="w(x)^\top x" />. The gradient <M t="w(x)" /> is dominated by high-frequency components, and the result is the noise seen above. This is the same phenomenon that produces adversarial and "fooling" images (Nguyen et al. 2015). Olah et al. (2017) group the fixes into three families: **frequency penalties** (total variation, blur), **transformation robustness** (optimise the expectation of <M t="a" /> over jitter, rotation and scale) and **learned priors** (optimise in the latent space of a generator). They also note that a decorrelated parameterisation (Fourier basis) changes the steepest-descent geometry and helps a lot.
+
+**This network.** ShapeNet is conv3×3 (8 channels), pool, conv3×3 (12), pool, then a dense layer to 5 classes. Its receptive fields are 3 px after layer 1 and 8 px after layer 2. For a conv unit we maximise one neuron, the centre of its channel, so the dream lives inside that neuron's receptive field. A layer-1 neuron is a single linear filter followed by ReLU, so over the pixel box <M t="[0,1]^9" /> its maximiser is exactly <M t="x_i = [w_i > 0]" />: the sign pattern of the filter. Layer-2 dreams are strokes, corners and arc fragments.
+
+**What it can't tell you.** A visualisation shows *one* input that maximises a unit. It doesn't show the whole set of inputs that excite it, and it says nothing about what the unit does on real data. Units are often **polysemantic**, firing for several unrelated features, partly because of **superposition** (more features than neurons). Diversity objectives and dataset examples help. Attribution methods (saliency, integrated gradients) and circuit analysis ask the complementary question, "which pixels caused *this* decision?". Which directions in activation space are the "right" units of analysis is still an open question; sparse autoencoders are one current answer.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Feature visualization by gradient ascent.** Change the picture, not the network:
+
+<LinkedFormula
+  tex="\begin{aligned} [[x: x]] &\leftarrow [[x: x]] + \eta\, [[grad: \nabla_x]]\, [[act: a(x)]] \\ &\quad - \text{(blur, jitter, decay)} \end{aligned}"
+  links={{ x: { c: 1, label: "x — the picture being painted" }, grad: { c: 2, label: "∇ₓ — which way each pixel should move" }, act: { c: 5, label: "a(x) — how strongly the unit fires" } }}
+/>
+
+<FeatureDream layer="conv2" index={3} examples={false} gallery={false} title="Hover a symbol to see its part" />
+
+Training changes the **weights** to fit the data. Feature visualization keeps the weights frozen and changes the **input** to fit one neuron.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="You dream a **layer-1** unit, the very first layer. What will its picture most likely look like?" choices={["A tiny edge or corner pattern", "A perfect triangle", "A photo of a cat", "Pure black"]} answer={0} hint="A layer-1 unit only looks at a 3×3 patch of pixels." explain="A first-layer unit is one 3×3 filter, so the most it can want is a small pattern of bright and dark pixels: an edge or a corner. Whole shapes only appear in later layers, which see more." />
+
+<FeatureDream layer="conv2" index={0} autoplay={false} examples={false} gallery={false} task={{ on: "confidence", prompt: "Dream the **triangle** output until the model is at least **90%** sure its own dream is a triangle.", atLeast: 0.9 }} />
+
+<Exercise kind="number" prompt="A unit computes $a = 2x_1 - x_2$. Start at $x = (0.5, 0.5)$ and take one gradient-ascent step with $\eta = 0.1$ (no normalising). What is $a$ afterwards?" answer={1} tolerance={0.001} hint="$\nabla_x a = (2, -1)$, so $x$ becomes $(0.5 + 0.2,\ 0.5 - 0.1)$." explain="$x = (0.7, 0.4)$, so $a = 2(0.7) - 0.4 = 1.0$, up from $0.5$. The step is $\eta\|\nabla a\|^2 = 0.1 \times 5 = 0.5$ higher, as the first-order rule predicts (exactly here, because $a$ is linear)." />
+
+<Exercise kind="number" prompt="Layer 1 is a 3×3 convolution, then a 2×2 max-pool with stride 2, then layer 2 is another 3×3 convolution. How many pixels wide is the patch of the input that one layer-2 unit can see?" answer={8} tolerance={0} hint="Receptive field grows by $(k-1)\times$jump: 3 after conv 1, then the pool adds 1 and doubles the jump to 2, then conv 2 adds $2 \times 2$." explain="$r = 1 + 2 = 3$, then $3 + 1 = 4$ (jump becomes 2), then $4 + 2\times 2 = 8$. That's why layer-2 dreams show corners and curve pieces, not whole shapes." />
+
+<FeatureDream layer="conv1" examples={false} task={{ on: "unitsSeen", prompt: "Dream at least **4 different units** (60+ steps each), or use *Dream every unit* and open four.", atLeast: 4 }} />
+
+</Try>

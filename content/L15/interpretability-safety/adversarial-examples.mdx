@@ -1,0 +1,106 @@
+---
+id: adversarial-examples
+title: "Adversarial Examples"
+level: L15
+topic: interpretability-safety
+summary: "Change every pixel by a hair, in exactly the wrong direction, and a confident network sees a square where there is plainly a ring. Slide ε, watch the guess flip, and find out why random noise of the same size does nothing."
+prerequisites: [gradient, cnn-explainer]
+next: [interpretability-saliency, alignment-safety, calibration-uncertainty]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Christian Szegedy et al., Intriguing Properties of Neural Networks, ICLR 2014 (https://arxiv.org/abs/1312.6199)"
+  - "Ian J. Goodfellow, Jonathon Shlens, Christian Szegedy, Explaining and Harnessing Adversarial Examples, ICLR 2015 (https://arxiv.org/abs/1412.6572)"
+  - "Aleksander Madry et al., Towards Deep Learning Models Resistant to Adversarial Attacks, ICLR 2018 (https://arxiv.org/abs/1706.06083)"
+  - "Nicholas Carlini, David Wagner, Towards Evaluating the Robustness of Neural Networks, IEEE S&P 2017 (https://arxiv.org/abs/1608.04644)"
+  - "Anish Athalye, Nicholas Carlini, David Wagner, Obfuscated Gradients Give a False Sense of Security, ICML 2018 (https://arxiv.org/abs/1802.00420)"
+  - "Jeremy Cohen, Elan Rosenfeld, Zico Kolter, Certified Adversarial Robustness via Randomized Smoothing, ICML 2019 (https://arxiv.org/abs/1902.02918)"
+  - "Andrew Ilyas et al., Adversarial Examples Are Not Bugs, They Are Features, NeurIPS 2019 (https://arxiv.org/abs/1905.02175)"
+  - "Wikipedia: Adversarial machine learning (https://en.wikipedia.org/wiki/Adversarial_machine_learning)"
+realWorld: "Researchers have fooled sign readers with a few stickers on a stop sign, face recognisers with patterned glasses frames, and spam and malware filters with tiny edits. The same idea drives 'jailbreak' strings that steer chatbots. Anyone deploying a model where someone might want to trick it (cars, security, content moderation) has to test against these attacks."
+---
+
+<Hook>
+
+<Dot pose="oops" say="This network is 100% sure it's looking at a ring. Slide ε to the right. You will still see a ring… but the network won't!" />
+
+<AdversarialNudge pickers={false} title="Same ring?" />
+
+The middle picture is the nudge, magnified so you can see it: orange pixels got a little brighter, blue ones a little darker. Every pixel moves by at most ε. Your eyes barely notice. The network's answer flips.
+
+</Hook>
+
+<Play>
+
+Choose a picture and an attack. **FGSM** takes one step. **PGD** takes ten small steps. **Targeted** aims for a shape of your choice. **Random noise** uses the same size of nudge in random directions.
+
+<AdversarialNudge eps={0.06} title="Nudge the pixels, fool the network" />
+
+<Dot pose="point" say="Random noise of the same size almost never fools it. The trick isn't how big the nudge is. It's which way every pixel moves." />
+
+</Play>
+
+<See>
+
+**Analogy.** Think of a tightrope walker in a gentle breeze from every side. Random gusts cancel out. Now imagine a thousand tiny fans all blowing the *same* way, each too weak to feel: together they topple the walker. **Where it breaks:** a real breeze doesn't know which way the walker leans. The attacker does, because the gradient tells it exactly which way every pixel should move.
+
+Now **break it** from the other side. Switch to the **robust** model. It was trained on attacked pictures (adversarial training), and the same ε barely dents it. Press *Show the raw gradient*: the robust model's gradient follows the shape's outline, while the standard model's is scattered speckle.
+
+<AdversarialNudge eps={0.12} model="robust" title="An adversarially trained model resists" />
+
+<Depth level="student">
+
+Let <M t="\mathcal{L}(\theta, x, y)" /> be the loss of the true label. An **untargeted** attack looks for a <M t="\delta" /> in the box <M t="\|\delta\|_\infty \le \varepsilon" /> that makes the loss large. The first-order approximation <M t="\mathcal{L}(x+\delta) \approx \mathcal{L}(x) + \delta^\top \nabla_x \mathcal{L}" /> is maximised over that box by
+
+<M display t="\delta = \varepsilon\,\operatorname{sign}(\nabla_x \mathcal{L}(\theta, x, y))" />
+
+That is **FGSM**, the fast gradient sign method: one backward pass. **PGD** repeats <M t="x \leftarrow \Pi_{x_0+\varepsilon B}\big(x + \alpha\,\mathrm{sign}\,\nabla_x\mathcal{L}\big)" />, projecting back into the ε-box (and into <M t="[0,1]" />) after each step. On 400 fresh shapes, at ε = 0.1 the standard model keeps 36% accuracy under FGSM, 17% under PGD and 100% under random ±ε noise. The robust model keeps 97% and 95%.
+
+**Why so effective?** For a linear score <M t="w^\top x" />, the nudge changes it by <M t="w^\top\delta = \varepsilon\|w\|_1" />. That grows with the number of pixels <M t="n" />, even though no single pixel changes by more than ε (Goodfellow et al. 2015).
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Threat model.** An adversarial example is <M t="x' = x+\delta" /> with <M t="\|\delta\|_p \le \varepsilon" /> and <M t="f(x') \ne y" />. Szegedy et al. (2014) found such points with box-constrained L-BFGS and noticed they **transfer** between models trained separately. Goodfellow et al. (2015) argued that high-dimensional *linearity*, not overfitting, is the cause. Their famous panda image became "gibbon" with 99.3% confidence at <M t="\varepsilon = 0.007" />, about 2/255. Our 20×20 network needs ε ≈ 0.08 at the median. With 400 pixels instead of about 150,000, the <M t="\varepsilon\|w\|_1" /> argument predicts exactly this gap.
+
+**Robust optimisation.** Madry et al. (2018) frame defence as the saddle-point problem
+
+<M display t="\min_\theta\ \mathbb{E}_{(x,y)}\Big[\max_{\|\delta\|_\infty\le\varepsilon} \mathcal{L}(\theta, x+\delta, y)\Big]" />
+
+Danskin's theorem justifies training on the gradient at an approximate inner maximiser, found by PGD with random starts. Our robust model was trained this way (3-step PGD, ε up to 0.14). It survives FGSM and PGD at ε = 0.1 but, as the slider shows, it breaks at larger ε. Robustness is bought for a stated threat model and budget, not in general. Empirically, robust training costs clean accuracy and needs more data (Tsipras et al. 2019; Schmidt et al. 2018). Robust models also have more interpretable, shape-aligned gradients, consistent with Ilyas et al. (2019): standard models exploit **non-robust features**, patterns that predict the label but are imperceptible to us.
+
+**Evaluating defences.** Many proposed defences only masked gradients (Athalye et al. 2018) and fell to adaptive attacks such as BPDA, EOT and the Carlini–Wagner optimisation attack. The current standard is adaptive evaluation (AutoAttack, RobustBench) or **certification**. Randomized smoothing (Cohen et al. 2019) gives a provable <M t="\ell_2" /> radius <M t="\tfrac{\sigma}{2}\big(\Phi^{-1}(p_A) - \Phi^{-1}(p_B)\big)" />, and interval-bound or Lipschitz methods certify <M t="\ell_\infty" />. Open problems: closing the robust-versus-clean accuracy gap at ImageNet scale, threat models beyond <M t="\ell_p" /> balls (patches, physical-world changes, semantic edits), and adversarial prompts for language models, where the input is discrete and gradient-based attacks such as GCG optimise tokens.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Fast gradient sign method.** Nudge every pixel by ε in the direction that hurts the model most:
+
+<LinkedFormula
+  tex="\begin{aligned} x' &= \operatorname{clip}_{[0,1]}\big(x + [[delta: \delta]]\big) \\ [[delta: \delta]] &= [[eps: \varepsilon]]\cdot\operatorname{sign}\big([[grad: \nabla_x \mathcal{L}(x, y)]]\big) \\ [[pred: \hat y]] &= \arg\max_k f_k(x') \ne y \end{aligned}"
+  links={{ delta: { c: 5, label: "δ — the nudge (magnified panel)" }, eps: { c: 3, label: "ε — the most any pixel may move" }, grad: { c: 1, label: "∇ₓℒ — which way hurts most" }, pred: { c: 2, label: "ŷ — the fooled guess" } }}
+/>
+
+<AdversarialNudge eps={0.08} title="Hover a symbol to see its part" />
+
+The attack uses the same backpropagation as training, but it changes the picture instead of the weights, and it climbs the loss instead of descending.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="You add **random** ±ε noise to a picture, then FGSM noise of the **same** ε. Which one is more likely to fool the network?" choices={["The FGSM noise", "The random noise", "Both equally, the size is the same", "Neither can ever fool it"]} answer={0} hint="Try both in the visual with ε around 0.1." explain="FGSM moves every pixel in the direction that raises the loss, so all the tiny effects add up. Random signs mostly cancel out. In our test at ε = 0.1, random noise left accuracy at 100% while FGSM cut it to 36%." />
+
+<AdversarialNudge task={{ on: "flipped", prompt: "Fool the standard model on the **ring** using the *smallest ε you can*: make the guess flip.", target: 1 }} />
+
+<Exercise kind="number" prompt="A linear model scores $w^\top x$ over $n = 1000$ pixels, with average $|w_i| = 0.5$. An attacker moves each pixel by $\varepsilon = 0.01$ in the direction of $\operatorname{sign}(w_i)$. By how much does the score change?" answer={5} tolerance={0.001} hint="$w^\top\delta = \varepsilon\sum_i |w_i| = \varepsilon \cdot n \cdot \overline{|w|}$." explain="$0.01 \times 1000 \times 0.5 = 5$. No pixel moved by more than 0.01, yet the score moved by 5. Bigger images give the attacker more pixels to add up." />
+
+<AdversarialNudge attack="targeted" target={3} task={{ on: "targetHit", prompt: "Use the **targeted** attack to make the model call the ring a **plus** (it needs a bigger ε than an untargeted flip).", target: 1 }} />
+
+<Exercise kind="number" prompt="Images are stored with 256 brightness levels (0 to 255). Goodfellow's panda attack used $\varepsilon = 0.007$ on a 0–1 scale. About how many brightness levels is that? (Round to the nearest whole level.)" answer={2} tolerance={0} hint="$0.007 \times 255$." explain="$0.007 \times 255 \approx 1.8$, so about 2 levels out of 255: smaller than the rounding error of many cameras." />
+
+</Try>
