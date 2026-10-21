@@ -1,0 +1,100 @@
+---
+id: cross-validation
+title: "Cross-Validation"
+level: L11
+topic: ml-foundations
+summary: "Instead of trusting one lucky split, rotate: cut the data into k folds and let each fold take a turn as the test. The average is a steadier score, good enough to pick a model with."
+prerequisites: [train-test-split]
+next: [bias-variance, regularization, hyperparameter-search]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Mervyn Stone, Cross-Validatory Choice and Assessment of Statistical Predictions, J. Royal Statistical Society B 36(2), 111–147 (1974)"
+  - "Seymour Geisser, The Predictive Sample Reuse Method with Applications, JASA 70(350), 320–328 (1975)"
+  - "Yoshua Bengio & Yves Grandvalet, No Unbiased Estimator of the Variance of K-Fold Cross-Validation, JMLR 5, 1089–1105 (2004)"
+  - "Stephen Bates, Trevor Hastie & Robert Tibshirani, Cross-Validation: What Does It Estimate and How Well Does It Do It?, JASA 119(546) (2024) (https://arxiv.org/abs/2104.00673)"
+  - "Gavin C. Cawley & Nicola L. C. Talbot, On Over-fitting in Model Selection and Subsequent Selection Bias in Performance Evaluation, JMLR 11, 2079–2107 (2010)"
+  - "David M. Allen, The Relationship between Variable Selection and Data Augmentation and a Method for Prediction, Technometrics 16(1), 125–127 (1974) (PRESS)"
+  - "Olivier Bousquet & André Elisseeff, Stability and Generalization, JMLR 2, 499–526 (2002)"
+  - "Trevor Hastie, Robert Tibshirani & Jerome Friedman, The Elements of Statistical Learning, 2nd ed., §7.10 (Springer, 2009)"
+realWorld: "Whenever data is precious (a few hundred patients, a small lab experiment, a niche product) scientists use k-fold cross-validation to choose and fairly score models without wasting a big chunk of data on a single test set. scikit-learn's GridSearchCV, used in countless projects, is k-fold cross-validation wrapped around a search."
+---
+
+<Hook>
+
+<Dot pose="think" say="Choosing a team captain after one game is mostly luck. What if everyone took a turn?" />
+
+<KFoldRotator chooser={false} title="Everybody takes a turn" />
+
+Press **Play**. Each row is one round: the **orange** fold sits out as the quiz, and the model learns from the **blue** rest. After every fold has had its turn, the average of the bars is the score.
+
+</Hook>
+
+<Play>
+
+Change the number of folds **k** and the model's **degree** (how wiggly the curve can be). Play the rounds again each time.
+
+<KFoldRotator title="Rotate the folds" />
+
+<Dot pose="point" say="Slide k all the way right: leave-one-out. Each round tests on a single point." />
+
+A wiggly degree-9 curve fits its training points well but gets tall orange bars: it fails the quiz on points it never saw.
+
+</Play>
+
+<See>
+
+The bottom chart scores every degree twice. **Pink:** one random 80/20 split. **Green:** k-fold CV. Press **Reshuffle folds** a few times. The pink pick jumps around with luck; the green one stays put.
+
+<KFoldRotator k={5} degree={6} title="One split versus k folds" />
+
+**Analogy:** a duty roster. Everyone takes one turn as the quiz-checker, so no single unlucky quiz decides. Where it breaks: the rounds are not independent. Any two training sets share most of their points, so the ± spread **understates** how uncertain the CV score really is.
+
+<Depth level="student">
+
+**The cost.** k-fold CV trains k models, and leave-one-out trains n. For least squares, leave-one-out is free: the residual you would get with point <M t="i" /> left out is <M t="r_i / (1 - H_{ii})" />, where <M t="H = X(X^\top X)^{-1}X^\top" /> is the hat matrix. So
+<M display t="\mathrm{CV}_{\text{LOO}} = \frac{1}{n}\sum_{i=1}^{n}\left(\frac{y_i - \hat y_i}{1 - H_{ii}}\right)^2" />
+from a single fit (Allen's PRESS statistic).
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**k-fold cross-validation.** Split the data into folds <M t="F_1,\dots,F_k" />. Train on everything except <M t="F_j" />, measure the error on <M t="F_j" />, and average:
+
+<LinkedFormula
+  tex="\begin{aligned} [[cv: \mathrm{CV}_k]] &= \frac{1}{k}\sum_{j=1}^{k} \mathrm{Err}_j, \\ \mathrm{Err}_j &= \frac{1}{|F_j|}\sum_{i\,\in\,[[val: F_j]]} \big(y_i - \hat f^{[[train: (-j)]]}(x_i)\big)^2 \end{aligned}"
+  links={{ cv: { c: 2, label: "CV score — green line" }, val: { c: 5, label: "F_j — the validation fold (orange)" }, train: { c: 1, label: "f̂^(−j) — model trained without fold j (blue)" }, single: { c: 4, label: "one-split score (pink)" } }}
+/>
+
+<KFoldRotator k={4} degree={2} chooser={false} title="Hover a symbol to see its part" />
+
+Pick the setting with the lowest CV score, **retrain on all the data**, and keep a separate test set for the final report.
+
+<Depth level="rigorous">
+
+**What CV estimates.** <M t="\mathrm{CV}_k" /> estimates the expected error of the *procedure* trained on <M t="n(k-1)/k" /> points, not the error of the particular model fitted to your data. Bates, Hastie & Tibshirani (2024) show that for linear models CV is closer to the average error over training sets than to the conditional error of the model at hand. Because the training sets are smaller than <M t="n" />, small k is pessimistically biased. LOO is almost unbiased, but its <M t="n" /> fits are highly correlated, so it can have high variance, especially for unstable learners.
+
+**No easy error bars.** Bengio & Grandvalet (2004) prove that no estimator of <M t="\mathrm{Var}(\mathrm{CV}_k)" /> is unbiased for all distributions, because the fold errors are correlated in a way a single run cannot identify. The naive interval <M t="\mathrm{CV} \pm z\,\hat s/\sqrt{k}" /> often undercovers. Nested CV (Bates et al.) corrects it.
+
+**Selection bias.** The minimum of CV scores over many candidates is optimistically biased (a winner's curse). Report performance with **nested** CV (an outer loop for assessment and an inner loop for selection) or with an untouched test set (Cawley & Talbot 2010). Folds must respect the dependence structure: grouped k-fold for repeated subjects, forward-chaining for time series. For stable algorithms, uniform-stability arguments (Bousquet & Elisseeff 2002) bound LOO's deviation from the true risk.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: with 5 folds, how many times does each data point sit in the validation fold?" choices={["Never", "Exactly once", "Five times", "It depends on luck"]} answer={1} hint="Look at any single column of the roster." explain="Each point belongs to exactly one fold, and each fold sits out exactly once, so each point is tested once and used for training in the other $k-1 = 4$ rounds." />
+
+<Exercise kind="number" prompt="You have 20 points and use 5-fold CV. How many points does each round's model train on?" answer={16} tolerance={0.5} hint="One fold of $20/5$ points sits out." explain="Each fold has $20/5 = 4$ points, so each model trains on the other $16$." />
+
+<KFoldRotator k={5} degree={0} title="Find the best degree" task={{ on: "degree", prompt: "Keep **k = 5**. Find the degree with the **lowest CV error** (play all rounds, or read the green curve).", target: 3 }} />
+
+<Exercise kind="number" prompt="You compare 6 settings with 10-fold CV. How many models do you train in total (before the final retrain)?" answer={60} tolerance={0.5} hint="Each setting needs one model per fold." explain="$6 \times 10 = 60$ models. Leave-one-out on 200 points would need $6 \times 200 = 1200$." />
+
+<Exercise kind="choice" prompt="You pick the best of 50 models by CV score. Why is that best score likely too optimistic?" choices={["CV always overestimates error", "Picking the minimum of 50 noisy scores favours lucky ones", "The folds were too big", "It is not: the best CV score is unbiased"]} answer={1} hint="If 50 people flip 10 coins each, is the luckiest one really a better flipper?" explain="Each CV score has noise. The minimum over many candidates tends to be one whose noise happened to be favourable (a winner's curse). Nested CV or a fresh test set gives an honest number." />
+
+</Try>

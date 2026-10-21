@@ -1,0 +1,98 @@
+---
+id: bias-variance
+title: "Bias, Variance & Overfitting"
+level: L11
+topic: ml-foundations
+summary: "Turn every model into a dart thrower: give it a fresh batch of data and see where it lands. Simple models miss the same way every time; wiggly ones scatter everywhere. The best model balances the two."
+prerequisites: [train-test-split, regression]
+next: [regularization, double-descent, cross-validation, random-forests]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Stuart Geman, Elie Bienenstock & René Doursat, Neural Networks and the Bias/Variance Dilemma, Neural Computation 4(1), 1–58 (1992)"
+  - "Pedro Domingos, A Unified Bias-Variance Decomposition and its Applications, ICML (2000)"
+  - "Gareth M. James, Variance and Bias for General Loss Functions, Machine Learning 51, 115–135 (2003)"
+  - "Brady Neal et al., A Modern Take on the Bias-Variance Tradeoff in Neural Networks (2018) (https://arxiv.org/abs/1810.08591)"
+  - "Trevor Hastie, Robert Tibshirani & Jerome Friedman, The Elements of Statistical Learning, 2nd ed., §7.3 (Springer, 2009)"
+  - "Christopher M. Bishop, Pattern Recognition and Machine Learning, §3.2 (Springer, 2006)"
+realWorld: "Weather forecasters, stock-price models and medical-risk scores all fight this trade-off. Too simple, and the forecast is stubbornly wrong in the same way; too flexible, and it chases yesterday's noise. Random forests, ensembling and regularisation are all tricks for cutting variance without adding much bias."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Let's throw darts with models! Each dart is a model trained on a brand-new handful of data." />
+
+<BiasVarianceDarts curve={false} degree={1} start={6} title="Throwing darts with models" />
+
+Press **Throw a dart** a few times. Each throw draws fresh noisy points from the same hidden rule (dashed) and fits a curve. The dartboard shows how far each curve misses at spots **A** and **B**. The bullseye is the truth.
+
+</Hook>
+
+<Play>
+
+Now change the **degree**, which sets how wiggly the curve may be. Every earlier throw is refitted instantly.
+
+<BiasVarianceDarts curve={false} degree={3} title="Find the sweet spot" />
+
+<Dot pose="point" say="Degree 0 or 1: darts bunch up but miss to one side. Degree 10: darts fly all over the board. Can you find the degree that lands tight AND centred?" />
+
+</Play>
+
+<See>
+
+Two things can go wrong. **Bias:** the average dart misses (the blue line from the bullseye). **Variance:** the darts spread out (the pink ring). Adding wiggle room shrinks bias but grows variance, so total error makes a **U**.
+
+<BiasVarianceDarts degree={8} start={20} title="The U-curve" />
+
+**Training** error (green, dashed) keeps falling as the degree rises: the curve can memorise its own points. That is **overfitting**, like memorising last year's answers instead of learning the subject.
+
+**Analogy:** two dart players. One has a bent sight, so every dart lands low-left (bias). The other has shaky hands, so the darts are centred on average but scattered (variance). Where it breaks: in real life nobody shows you the bullseye. You never see bias or variance directly, only validation error.
+
+<Depth level="student">
+
+**Where the formula comes from.** Fix a point <M t="x" />, let <M t="y = f(x) + \varepsilon" /> with noise variance <M t="\sigma^2" />, and let <M t="\bar f = \mathbb E\hat f(x)" /> be the average fit over training sets. Add and subtract <M t="\bar f" />:
+<M display t="\begin{aligned} &\mathbb E(y - \hat f)^2 \\ &\quad= \mathbb E(\varepsilon + f - \bar f + \bar f - \hat f)^2 \\ &\quad= \sigma^2 + (f - \bar f)^2 + \mathbb E(\bar f - \hat f)^2 \end{aligned}" />
+The cross terms vanish: the test noise <M t="\varepsilon" /> is independent of the training set, and <M t="\mathbb E(\bar f - \hat f) = 0" />.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**The bias–variance decomposition** of expected squared error at a point <M t="x" />:
+
+<LinkedFormula
+  tex="\begin{aligned} [[test: \mathbb{E}\,(y - \hat f(x))^2]] = {} & [[bias: \big(\mathbb{E}\hat f(x) - f(x)\big)^2]] \\ & + [[variance: \mathrm{Var}\,\hat f(x)]] + [[noise: \sigma^2]] \end{aligned}"
+  links={{ test: { c: 5, label: "expected test error (orange)" }, bias: { c: 1, label: "bias² — average miss (blue)" }, variance: { c: 4, label: "variance — spread (pink)" }, noise: { c: 3, label: "σ² — noise no model can remove (yellow)" }, train: { c: 2, label: "training error (green)" } }}
+/>
+
+<BiasVarianceDarts degree={2} start={12} title="Hover a symbol to see its part" />
+
+The noise <M t="\sigma^2" /> is a floor. No model beats it, so near the bottom of the U you are fighting only bias and variance.
+
+<Depth level="rigorous">
+
+**Exact cases.** For ordinary least squares with <M t="p" /> features in a fixed design, the variance averaged over the training inputs is exactly <M t="\sigma^2 p/n" /> (the trace of the hat matrix is <M t="p" />). With random Gaussian inputs, the out-of-sample variance is <M t="\sigma^2 p/(n-p-1)" />, which blows up as <M t="p \to n" />, a first hint of double descent. Ridge regression trades the two explicitly: with eigenvalues <M t="d_j^2" /> of <M t="X^\top X" />, the in-sample variance is <M t="\sigma^2\sum_j d_j^4/(d_j^2+\lambda)^2" /> while bias grows with <M t="\lambda" />. The curves here are Monte-Carlo estimates over 60 training sets of 14 stratified points, using Legendre-basis least squares.
+
+**Beyond squared loss.** For 0-1 loss there is no additive decomposition. Domingos (2000) and James (2003) define bias and variance through the "main prediction", and variance can then *reduce* error at points where the main prediction is biased. For deep networks, Neal et al. (2018) split variance into parts from sampling and from optimisation (initialisation, SGD noise). They find total variance can *fall* with width, and over-parameterised models do not follow the U at all (see double descent).
+
+**History.** Geman, Bienenstock & Doursat (1992) named the "bias/variance dilemma" for neural networks. The classical cure is to control capacity: through degree, regularisation, early stopping, or averaging. The average of <M t="B" /> models, each with variance <M t="\sigma^2" /> and pairwise correlation <M t="\rho" />, has variance <M t="\rho\sigma^2 + (1-\rho)\sigma^2/B" />, which is why bagging and random forests work.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: a degree-10 polynomial, retrained on a new handful of 14 noisy points each throw. Where do its darts land?" choices={["All in one tight spot, off-centre", "Scattered all over, centred on average", "Always in the bullseye", "They never change"]} answer={1} hint="Does a very wiggly curve copy the noise of each new batch?" explain="High-degree fits chase each batch's noise, so they change a lot from throw to throw (high variance), while their average is close to the truth (low bias)." />
+
+<BiasVarianceDarts curve degree={0} start={10} title="Beat the U" task={{ on: "test", prompt: "Find the degree whose **expected test error** is below **0.125**.", atMost: 0.125 }} />
+
+<Exercise kind="number" prompt="A model has bias² = 0.04 and variance = 0.05, and the noise is σ² = 0.09. What is its expected test error?" answer={0.18} tolerance={0.001} hint="Add the three parts." explain="$0.04 + 0.05 + 0.09 = 0.18$. Even a perfect model would score 0.09, the noise floor." />
+
+<Exercise kind="number" prompt="Least squares with $p = 4$ coefficients (a cubic), $n = 14$ points and noise $\sigma^2 = 0.09$. What is the variance averaged over the training inputs, $\sigma^2 p / n$? (decimal)" answer={0.0257} tolerance={0.0005} hint="$0.09 \times 4 / 14$." explain="$0.36/14 \approx 0.0257$. Each extra coefficient adds $\sigma^2/n$ of variance." />
+
+<Exercise kind="choice" prompt="Training error keeps falling as the degree rises. Why can't you pick the degree by training error?" choices={["Training error is always zero", "It rewards memorising the noise, so it always picks the wiggliest model", "Training error ignores bias", "It is too slow to compute"]} answer={1} hint="Look at the green dashed line on the U-curve chart." explain="A more flexible model can always fit its own points better, so training error just picks the biggest model. Validation or CV error measures performance on unseen points." />
+
+</Try>

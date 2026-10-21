@@ -1,0 +1,100 @@
+---
+id: double-descent
+title: "Double Descent"
+level: L11
+topic: ml-foundations
+summary: "The textbook U-curve says too many knobs means overfitting. Keep adding knobs anyway: the test error spikes exactly when knobs equal data points, then falls again, sometimes below the classical best."
+prerequisites: [bias-variance]
+next: [regularization, scaling-laws, mlp]
+tags: []
+depth: [intuition, student, rigorous]
+sources:
+  - "Mikhail Belkin, Daniel Hsu, Siyuan Ma & Soumik Mandal, Reconciling Modern Machine-Learning Practice and the Classical Bias–Variance Trade-off, PNAS 116(32), 15849–15854 (2019) (https://arxiv.org/abs/1812.11118)"
+  - "Trevor Hastie, Andrea Montanari, Saharon Rosset & Ryan J. Tibshirani, Surprises in High-Dimensional Ridgeless Least Squares Interpolation, Annals of Statistics 50(2), 949–986 (2022) (https://arxiv.org/abs/1903.08560)"
+  - "Preetum Nakkiran, Gal Kaplun, Yamini Bansal, Tristan Yang, Boaz Barak & Ilya Sutskever, Deep Double Descent: Where Bigger Models and More Data Hurt, ICLR (2020) (https://arxiv.org/abs/1912.02292)"
+  - "Ali Rahimi & Benjamin Recht, Random Features for Large-Scale Kernel Machines, NeurIPS (2007)"
+  - "Song Mei & Andrea Montanari, The Generalization Error of Random Features Regression: Precise Asymptotics and the Double Descent Curve, CPAM 75(4), 667–766 (2022)"
+  - "Peter L. Bartlett, Philip M. Long, Gábor Lugosi & Alexander Tsigler, Benign Overfitting in Linear Regression, PNAS 117(48), 30063–30070 (2020)"
+  - "Preetum Nakkiran, Prayaag Venkat, Sham Kakade & Tengyu Ma, Optimal Regularization Can Mitigate Double Descent, ICLR (2021) (https://arxiv.org/abs/2003.01897)"
+realWorld: "Modern neural networks have far more parameters than training examples (GPT-style models have billions), so by the old U-curve they should overfit badly. Double descent is part of why they don't, and why the industry kept scaling models up instead of stopping at the 'sweet spot'."
+---
+
+<Hook>
+
+<Dot pose="think" say="The U-curve says: too many knobs and your model overfits. What if we keep adding knobs anyway?" />
+
+<DoubleDescentSweep ridgeControl={false} title="Keep adding knobs" />
+
+Press **Play**. The model builds its curve from **p** random waves (each wave is a knob). Watch the test error (pink): down, then a huge spike, then… down again.
+
+</Hook>
+
+<Play>
+
+Drag the **features p** slider yourself. There are 12 green training points.
+
+<DoubleDescentSweep ridgeControl={false} p={12} title="Find the spike" />
+
+<Dot pose="oops" say="At exactly p = 12 the curve must pass through all 12 noisy points, and it goes wild between them!" />
+
+Push past 12, then past 40. The curve still touches every point (training error ≈ 0) but calms down.
+
+</Play>
+
+<See>
+
+Why does it calm down? With **fewer** knobs than points, no curve hits them all, so the model compromises. With **exactly as many**, there is one curve that hits every point, and it has to bend violently. With **more**, infinitely many curves hit every point, and the fitting rule picks the one with the **smallest weights**, the calmest. The blue line shows those weights: they peak at <M t="p = n" /> too.
+
+<DoubleDescentSweep p={12} title="A little ridge flattens the spike" />
+
+**Fix it:** press the ridge buttons. A small penalty on big weights (ridge, <M t="\lambda" />) stops the wild bending, and the spike shrinks or vanishes.
+
+**Analogy:** threading a rope through 12 pegs. A rope with just enough slack must zig-zag hard to reach every peg. A long rope lets you lay a gentle path that still touches them all. Where it breaks: the second descent needs the right "gentlest" rule. With badly scaled features, or a different notion of size, the extra knobs can make things worse.
+
+<Depth level="student">
+
+**The fitting rule.** With <M t="p" /> features in an <M t="n \times p" /> matrix <M t="\Phi" />: if <M t="p \le n" />, least squares solves <M t="\Phi^\top\Phi\,w = \Phi^\top y" />. If <M t="p > n" />, it picks the **minimum-norm** interpolant <M t="\hat w = \Phi^\top(\Phi\Phi^\top)^{-1}y" />, the same answer gradient descent from <M t="w = 0" /> converges to. At <M t="p = n" />, <M t="\Phi" /> is square and its smallest singular value <M t="s_{\min}" /> is typically tiny. The noise gets amplified by <M t="1/s_{\min}" />, which is the spike.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Minimum-norm interpolation.** Past the threshold, among all weight vectors that fit the data exactly, take the shortest:
+
+<LinkedFormula
+  tex="\begin{aligned} \hat w &= \arg\min_{w}\ \big\{\, [[norm: \|w\|_2]] \;:\; \Phi w = y \,\big\} \\ \Phi &\in \mathbb{R}^{[[n: n]] \times [[p: p]]},\ \ p > n \end{aligned}"
+  links={{ norm: { c: 1, label: "‖w‖ — size of the weights (blue)" }, n: { c: 3, label: "n — training points (yellow threshold line)" }, p: { c: 5, label: "p — number of features (orange marker)" }, test: { c: 4, label: "test error (pink)" }, train: { c: 2, label: "training error (green)" } }}
+/>
+
+<DoubleDescentSweep p={30} ridgeControl={false} title="Hover a symbol to see its part" />
+
+The **interpolation threshold** is <M t="p = n" />. Left of it is the classical U; right of it is the modern, over-parameterised regime.
+
+<Depth level="rigorous">
+
+**An exact formula.** Hastie, Montanari, Rosset & Tibshirani (2022) analyse ridgeless least squares with isotropic Gaussian features, <M t="y = x^\top\beta + \varepsilon" />, <M t="\|\beta\|^2 = r^2" />, as <M t="n,p\to\infty" /> with <M t="p/n \to \gamma" />. The limiting test risk is
+<M display t="R(\gamma) = \sigma^2\,\frac{\gamma}{1-\gamma} \quad (\gamma < 1)" />
+<M display t="\begin{aligned} R(\gamma) &= r^2\Big(1 - \frac{1}{\gamma}\Big) + \frac{\sigma^2}{\gamma - 1} \\ &\quad (\gamma > 1) \end{aligned}" />
+It diverges at <M t="\gamma = 1" />. With optimally tuned ridge, the risk is monotone in <M t="\gamma" /> and the peak disappears (consistent with Nakkiran et al. 2021). Mei & Montanari (2022) derive the analogous curve for random-features regression, the model used here (random Fourier features <M t="\sqrt2\cos(\omega x + \phi)" /> with <M t="\omega \sim N(0, 10^2)" />, averaged over 8 draws).
+
+**Why interpolation can be benign.** Bartlett, Long, Lugosi & Tsigler (2020) characterise when the minimum-norm interpolant is consistent. The covariance must have many small, nearly equal eigenvalues that soak up the noise ("effective ranks" large compared with <M t="n" />) while a few large ones carry the signal. Inductive bias, here the <M t="\ell_2" /> norm or gradient descent's implicit bias, decides which interpolant you get.
+
+**In deep learning.** Belkin et al. (2019) named the phenomenon and showed it for random features, random forests and two-layer nets. Earlier sightings go back to Opper and Krogh & Hertz in the 1990s. Nakkiran et al. (2020) found model-wise, epoch-wise and even sample-wise double descent in ResNets and transformers, with the peak placed by an "effective model complexity". A full theory for deep networks, and its link to scaling laws, is still open.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: 12 training points, and you sweep the number of knobs p from 1 to 100. Where is the test error biggest?" choices={["At p = 1", "Near p = 12", "At p = 100", "It is the same everywhere"]} answer={1} hint="When is there exactly one curve through every point?" explain="At $p = n = 12$ the model is forced through every noisy point with no freedom left, so it bends wildly between them: the interpolation peak." />
+
+<DoubleDescentSweep ridgeControl={false} p={6} title="Beat the classical best" task={{ on: "test", prompt: "Find a $p$ where the test error is below **0.15**. No setting with $p < 12$ gets close: the best one there is about 0.4.", atMost: 0.15 }} />
+
+<Exercise kind="number" prompt="In the exact formula, the noise term just past the threshold is $\sigma^2/(\gamma - 1)$ with $\gamma = p/n$. With $\sigma^2 = 0.09$, $n = 12$ and $p = 13$, what is it?" answer={1.08} tolerance={0.005} hint="$\gamma - 1 = 1/12$." explain="$0.09 / (1/12) = 1.08$, twelve times the noise itself. At $p = 24$ ($\gamma = 2$) it falls back to $0.09$." />
+
+<Exercise kind="choice" prompt="What does adding a little ridge penalty $\lambda$ do to the spike at $p = n$?" choices={["Makes it taller", "Shrinks or removes it", "Moves it to p = 2n", "Nothing"]} answer={1} hint="Ridge punishes big weights, and big weights are what bend the curve." explain="Ridge replaces $(\Phi\Phi^\top)^{-1}$ by $(\Phi\Phi^\top + \lambda I)^{-1}$, which caps the noise amplification at $1/\lambda$ instead of $1/s_{\min}^2$, so the peak shrinks. With well-tuned $\lambda$ it disappears." />
+
+</Try>
