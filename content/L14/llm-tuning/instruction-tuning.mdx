@@ -1,0 +1,107 @@
+---
+id: instruction-tuning
+title: "Instruction Tuning"
+level: L14
+topic: llm-tuning
+summary: "A pretrained model only continues text. Show it a few hundred questions with good answers, grade it only on the answers, and it starts to follow instructions, even ones with words it has never seen."
+prerequisites: [fine-tuning-lora]
+next: [rlhf]
+tags: [ai, llm]
+depth: [intuition, student, rigorous]
+sources:
+  - "Wei, Bosma, Zhao, Guu, Yu, Lester, Du, Dai & Le 2022, Finetuned Language Models Are Zero-Shot Learners (FLAN) (https://arxiv.org/abs/2109.01652)"
+  - "Ouyang et al. 2022, Training language models to follow instructions with human feedback (InstructGPT) (https://arxiv.org/abs/2203.02155)"
+  - "Sanh et al. 2022, Multitask Prompted Training Enables Zero-Shot Task Generalization (T0) (https://arxiv.org/abs/2110.08207)"
+  - "Chung et al. 2022, Scaling Instruction-Finetuned Language Models (Flan-T5, Flan-PaLM) (https://arxiv.org/abs/2210.11416)"
+  - "Zhou et al. 2023, LIMA: Less Is More for Alignment (https://arxiv.org/abs/2305.11206)"
+  - "Hu et al. 2021, LoRA: Low-Rank Adaptation of Large Language Models (https://arxiv.org/abs/2106.09685)"
+  - "Hugging Face TRL documentation: Supervised Fine-tuning Trainer (https://huggingface.co/docs/trl/sft_trainer)"
+realWorld: "Every chat assistant you have used went through this step. Before it, a model asked 'What is the capital of France?' might reply with three more quiz questions, because that is how quiz pages on the web continue. After it, the model answers."
+---
+
+<Hook>
+
+<Dot pose="point" say="Same tiny model, same question. Left: before school. Right: after one lesson of homework with answers. Click the chips!" />
+
+<SFTBeforeAfter card={false} scores={false} title="Before and after instruction tuning" />
+
+The left model has only read stories, so it **continues the text** like a story. The right one has seen examples of a question followed by an answer, so it **answers**.
+
+</Hook>
+
+<Play>
+
+Pick an instruction, or type your own. Then drag **training step** back to 0 and forward again: you are watching the same LoRA adapter at four moments of its training.
+
+<SFTBeforeAfter title="Ask anything (in TinyGPT's tiny world)" />
+
+<Dot pose="think" say="Try the dashed chips marked 'new'. Nobody ever showed it those kinds of task. What happens?" />
+
+**Break it.** The *new* tasks fail: our 100,000-weight model learned six kinds of homework, not "follow any instruction". Big models trained on many hundreds of task kinds do much better on new ones.
+
+</Play>
+
+<See>
+
+**What the base model wants to do.** Right after <M t="\texttt{dot:}" /> it guesses the next letter of a *story*. Its bets are spread over many first letters, like the o of *once* or the w of *where*. No answer stands out.
+
+<NextTokenBars prompt={"you: count to five.\ndot: "} knobs={["temperature"]} temperature={0} title="The pretrained model's guesses after 'dot: '" />
+
+**What the homework looks like.** Each card is a chat in a fixed format, an instruction then an answer. We grade only the answer letters (orange). The model is never asked to predict the question, just what a helpful reply looks like.
+
+<SFTBeforeAfter prompt="what comes after six?" scores={false} title="Training cards are graded only on the answer" />
+
+The analogy is homework with an answer key, but it breaks in one place: the model never "understands" the instruction. It learns which continuations are likely after text shaped like an instruction.
+
+<Depth level="student">
+
+Write the instruction (with its chat template) as <M t="x" /> and the answer as <M t="y = (y_1,\dots,y_T)" />. Supervised fine-tuning (SFT) maximises the log-likelihood of the answer only:
+
+<M display t="\mathcal{L}_{\text{SFT}}(\theta) = -\sum_{t=1}^{T} \log \pi_\theta(y_t \mid x, y_{<t})." />
+
+The tokens of <M t="x" /> still go into the model (it must read them), but their predictions get weight 0 in the loss. Here the update is a rank-8 LoRA on all 12 block matrices of TinyGPT, 18,432 numbers, trained for 1,200 steps of 16 cards.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Instruction tuning (supervised fine-tuning, SFT).** Fine-tune a pretrained model on (instruction, response) pairs written in one chat format, with the next-token loss applied to the response tokens only:
+
+<LinkedFormula
+  tex="\min_\theta\; -\!\!\sum_{(x,y)} \sum_{t} \log \pi_\theta\big([[response: y_t]] \,\big|\, [[prompt: x]],\, [[response: y_{<t}]]\big)"
+  links={{ prompt: { c: 1, label: "x — instruction (read, not graded)" }, response: { c: 5, label: "y — answer tokens (graded)" } }}
+/>
+
+<SFTBeforeAfter prompt="say hello to zuvi." scores={false} title="Hover the symbols: graded answer vs ungraded instruction" />
+
+<Depth level="rigorous">
+
+**Objective and assumptions.** SFT is maximum likelihood on demonstrations, i.e. behaviour cloning of the demonstrator's policy <M t="\pi^\star(y\mid x)" /> under the prompt distribution of the dataset. It needs no reward model and is stable, but it inherits the demonstrators' mistakes, it can only *imitate*, and it says nothing about which of two answers is better. That gap is what preference learning (RLHF, DPO) fills.
+
+**What FLAN found.** Wei et al. (2022) instruction-tuned a 137B model on 62 datasets phrased as natural-language instructions and evaluated on whole *task clusters* held out from training. Zero-shot accuracy on unseen clusters improved, beating zero-shot GPT-3 175B on 20 of 25 tasks. But the gain appeared only with scale: at 8B parameters and below, instruction tuning *hurt* performance on held-out tasks. The authors' explanation: small models use their capacity to learn the training tasks. Chung et al. (2022) scaled to 1,836 tasks and added chain-of-thought data; the gains kept growing with both model size and number of tasks.
+
+**What our toy shows.** Held-out exact-match accuracy goes from 0% (base) to 90% on 60 instructions with words, names and counting targets never seen in training (e.g. "count to five", when training only counted to 2, 3, 4, 6 and 8). That is generalisation *within* six task families. On task kinds never trained, the toy fails, just as FLAN predicts for small models. There is also a cost: the SFT model's loss on plain stories rises from 0.54 to 2.00 nats per character, so it partly forgot how to tell stories freely. InstructGPT reduced this kind of regression by mixing pretraining data back in (PPO-ptx).
+
+**Data, not volume.** InstructGPT used about 13,000 human-written demonstrations; LIMA (Zhou et al. 2023) reached strong chat quality with 1,000 curated examples, supporting the *superficial alignment hypothesis*: most knowledge comes from pretraining, and SFT mostly teaches format and style. Practical details that matter: a fixed chat template with special tokens, masking the prompt (and padding) from the loss, packing several short examples per sequence, and a low learning rate for a few epochs.
+
+**Practice today.** SFT is the first stage of nearly every assistant pipeline, followed by preference optimisation (RLHF or DPO) and, for reasoning models, reinforcement learning with checkable rewards. It is often done with LoRA or QLoRA adapters.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="The pretrained model (only stories, no homework) reads `you: count to five. dot:`. What will it most likely do?" choices={["Count to five", "Keep writing as if it were a story", "Refuse to answer", "Print an error"]} answer={1} hint="What kind of text did it read during pretraining?" explain="It has only seen stories, so it continues the text the way stories go. Answering is a habit it has not learned yet." />
+
+<SFTBeforeAfter scores={false} task={{ prompt: "Slide **training step** back to **0** and check that both models now give the same reply.", on: "checkpoint", target: 0 }} />
+
+<Exercise kind="number" prompt="A training card is `you: count to three.` + newline + `dot: ` (26 characters), then the answer `one, two, three.` + newline (17 characters). How many characters does the loss grade?" answer={17} tolerance={0} hint="Only the answer (including its final newline) is graded." explain="The 26 instruction characters are read but not graded. The loss sums over the 17 answer characters, newline included, which teaches the model when to stop." />
+
+<Exercise kind="choice" prompt="Why does the loss skip the instruction tokens?" choices={["They are too long to compute", "We want the model to learn how to answer, not how to write questions", "Instructions contain no letters", "It makes the model bigger"]} answer={1} hint="Which behaviour should the model copy at chat time?" explain="Grading the prompt would also train the model to generate user questions. Masking keeps the whole learning signal on the response, the part the model will actually produce." />
+
+<SFTBeforeAfter scores={false} card={false} task={{ prompt: "Try at least **4 different** instructions, including one marked *new*.", on: "tried", atLeast: 4 }} />
+
+</Try>

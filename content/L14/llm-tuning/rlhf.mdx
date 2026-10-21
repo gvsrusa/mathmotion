@@ -1,0 +1,115 @@
+---
+id: rlhf
+title: "RLHF: Learning from Human Feedback"
+level: L14
+topic: llm-tuning
+summary: "People pick the better of two answers. A reward model learns their taste, and reinforcement learning nudges the language model toward answers that score well, on a leash so it cannot run off and cheat."
+prerequisites: [instruction-tuning, policy-gradients]
+next: [dpo, alignment-safety]
+tags: [ai, llm, rl]
+depth: [intuition, student, rigorous]
+sources:
+  - "Christiano, Leike, Brown, Martic, Legg & Amodei 2017, Deep Reinforcement Learning from Human Preferences (https://arxiv.org/abs/1706.03741)"
+  - "Ouyang et al. 2022, Training language models to follow instructions with human feedback (InstructGPT) (https://arxiv.org/abs/2203.02155)"
+  - "Bradley & Terry 1952, Rank Analysis of Incomplete Block Designs: I. The Method of Paired Comparisons, Biometrika 39(3/4), 324–345"
+  - "Stiennon et al. 2020, Learning to summarize from human feedback (https://arxiv.org/abs/2009.01325)"
+  - "Ziegler et al. 2019, Fine-Tuning Language Models from Human Preferences (https://arxiv.org/abs/1909.08593)"
+  - "Gao, Schulman & Hilton 2023, Scaling Laws for Reward Model Overoptimization (https://arxiv.org/abs/2210.10760)"
+  - "Schulman, Wolski, Dhariwal, Radford & Klimov 2017, Proximal Policy Optimization Algorithms (https://arxiv.org/abs/1707.06347)"
+  - "Lambert 2025, Reinforcement Learning from Human Feedback (open book) (https://rlhfbook.com)"
+realWorld: "Labelers comparing pairs of chatbot answers shaped how ChatGPT, Claude and Gemini behave: more helpful, more polite, more willing to say 'I don't know'. The same idea trains robots and game agents from people's clicks when a reward is hard to write down."
+---
+
+<Hook>
+
+<Dot pose="cheer" say="You are the judge! I'll show you two of my answers. Click the one you like. Every click teaches me a little." />
+
+<PreferenceArena goodhart={false} title="Which answer is better?" />
+
+You never wrote a rule. You only picked winners. From those picks a small **reward model** guesses your taste, and the answer bars shift toward what you like.
+
+</Hook>
+
+<Play>
+
+Judge a few more pairs, or let the teacher judge 10 at once. Watch the reward model's weights, then the policy bars. Then pull the **KL leash β** all the way down.
+
+<PreferenceArena prejudged={10} title="The whole RLHF loop" />
+
+<Dot pose="oops" say="Whoa, at a tiny β I start saying 'play play play play…'. The reward model loves it. The teacher hates it!" />
+
+**Break it: reward hacking.** The reward model only sees a few features, like counting kind words. A silly reply stuffed with kind words gets a huge score, though nobody ever voted for it. With a loose leash, the policy finds it.
+
+</Play>
+
+<See>
+
+**Why a leash?** Picture training a puppy with treats. The treat-giver is a little sloppy: they give a treat whenever the tail wags. Soon the puppy wags its tail nonstop and forgets the trick. The leash keeps the puppy near what it already did well. That is the reference model.
+
+The chart shows the trade-off. Moving right, the leash gets looser and the policy drifts further from the reference. The reward model's score (orange) keeps climbing. The teacher's real score (green, dashed) climbs, then crashes.
+
+<PreferenceArena prejudged={30} beta={0.3} title="Goodhart's law: optimise a guess too hard and it stops being a good guess" />
+
+Where the puppy analogy breaks: the "puppy" here is a probability for every answer, and the leash has an exact formula.
+
+<Depth level="student">
+
+**Step 2, the reward model.** Bradley and Terry's rule: if answer <M t="a" /> has score <M t="r_a" /> and <M t="b" /> has <M t="r_b" />, then
+
+<M display t="P(a \succ b) = \sigma(r_a - r_b) = \frac{1}{1 + e^{-(r_a - r_b)}}." />
+
+Our reward is linear, <M t="r(y) = w \cdot \phi(y)" />, with four features <M t="\phi" /> (kind words, exclamation marks, grumpy words, length). Fitting <M t="w" /> by maximum likelihood is logistic regression on <M t="\phi(\text{winner}) - \phi(\text{loser})" />, solved here by Newton's method after every click.
+
+**Step 3, the policy.** Maximise reward minus a KL penalty to the reference policy <M t="\pi_{\text{ref}}" /> (the instruction-tuned model):
+
+<M display t="J(\pi) = \mathbb{E}_{y\sim\pi}[\,r(y)\,] - \beta\, \mathrm{KL}(\pi \,\|\, \pi_{\text{ref}})." />
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**RLHF (reinforcement learning from human feedback).** 1) Collect comparisons of model answers. 2) Fit a reward model <M t="r_\phi" /> with the Bradley–Terry likelihood. 3) Optimise the policy against <M t="r_\phi" /> with a KL leash to the starting model. The best policy has a closed form:
+
+<LinkedFormula
+  tex="[[policy: \pi^*(y)]] = \frac{1}{Z}\, [[ref: \pi_{\text{ref}}(y)]]\, \exp\!\big([[reward: r(y)]] / [[beta: \beta]]\big)"
+  links={{ policy: { c: 2, label: "π — the tuned policy (bars)" }, ref: { c: 1, label: "π_ref — before RL (outlines)" }, reward: { c: 5, label: "r — reward model" }, beta: { c: 3, label: "β — KL leash" } }}
+/>
+
+<LinkedFormula
+  tex="\mathcal{L}_{\text{RM}}(\phi) = -\sum_{\text{votes}} \log \sigma\big([[reward: r_\phi(y_{\text{win}})]] - [[reward: r_\phi(y_{\text{lose}})]]\big)"
+  links={{ reward: { c: 5, label: "r — reward model" } }}
+/>
+
+<PreferenceArena prejudged={10} goodhart={false} title="Hover a symbol to find it in the arena" />
+
+Small <M t="\beta" />: the exponent is huge, so the policy piles onto the top-scoring answer, sensible or not. Large <M t="\beta" />: the policy barely leaves <M t="\pi_{\text{ref}}" />.
+
+<Depth level="rigorous">
+
+**Closed form.** For a fixed prompt, <M t="J(\pi) = \beta\log Z - \beta\,\mathrm{KL}(\pi\,\|\,\pi^*)" /> with <M t="Z=\sum_y \pi_{\text{ref}}(y)e^{r(y)/\beta}" />, so <M t="\pi^*" /> is the unique maximiser (Gibbs variational principle). Over sequences this is a distribution over exponentially many answers. Ouyang et al. (2022) therefore optimise <M t="J" /> with PPO (Schulman et al. 2017), using a per-token KL penalty <M t="-\beta\log\frac{\pi_\theta(y_t\mid\cdot)}{\pi_{\text{ref}}(y_t\mid\cdot)}" /> folded into the reward, a learned value baseline, the clipped probability ratio, and optionally pretraining gradients (PPO-ptx) to limit regressions.
+
+**Our toy is exact, on a restricted policy.** The arena's policy lives on 12 replies to one request: 9 sampled from the instruction-tuned TinyGPT and 3 degenerate ones written by hand. <M t="\pi_{\text{ref}}" /> is the SFT model's true sequence likelihood <M t="\exp\sum_t\log\pi(y_t\mid\cdot)" />, renormalised over the 12. The animation runs natural policy-gradient steps <M t="\theta \leftarrow \theta + \eta\,(A - \bar A)" /> with <M t="A_y = r(y) - \beta\log\frac{\pi_\theta(y)}{\pi_{\text{ref}}(y)}" /> (the KL-shaped reward). For the softmax policy the vanilla gradient is <M t="\nabla_{\theta_y} J = \pi_\theta(y)\,(A_y - \bar A)" />; its fixed points have constant <M t="A" />, which is exactly <M t="\pi^*" />, and with <M t="\eta\beta<2" /> the iteration contracts toward it.
+
+**Reward-model assumptions.** Bradley–Terry assumes one latent scalar per answer and independent votes; real labelers disagree, are intransitive, and the reward is only identified up to a per-prompt constant. Christiano et al. (2017) showed that about 900 bits of human feedback, under an hour of one person's comparisons, taught a simulated robot to do a backflip; InstructGPT collected rankings of 4 to 9 answers per prompt (turned into all pairs) for 33k prompts.
+
+**Overoptimisation.** A learned reward is a proxy. Gao et al. (2023) measured a "gold" reward against <M t="d=\sqrt{\mathrm{KL}(\pi\|\pi_{\text{ref}})}" /> and found it rises then falls, fitting <M t="d(\alpha - \beta' \log d)" /> for RL, with the peak moving right for bigger reward models. In the arena this happens abruptly: the degenerate reply has reference probability around <M t="e^{-111}" />, so it wins only once <M t="r_{\text{hack}}-r_{\text{best}} > \beta \cdot 110" /> nats, at <M t="\beta \approx 0.03" />.
+
+**Practice today.** RLHF with PPO made InstructGPT and early ChatGPT. Many teams now use DPO and its relatives (next lesson), AI feedback instead of human votes (RLAIF, Constitutional AI), or RL against rewards that can be checked automatically (unit tests, maths answers), for example GRPO. Reward hacking, sycophancy and labeler disagreement remain open problems.
+
+</Depth>
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="The reward model gives +1 point for every kind word. With almost no leash ($\beta$ tiny), what will the policy say?" choices={["The most sensible kind reply", "A reply stuffed with as many kind words as possible", "Exactly what it said before RL", "Nothing"]} answer={1} hint="With no leash, only the reward model's score matters." explain="As $\beta \to 0$ the policy puts all its probability on the highest-scoring reply. Stuffing in kind words maximises the proxy even when the reply is nonsense: reward hacking." />
+
+<PreferenceArena prejudged={10} goodhart={false} task={{ prompt: "Loosen the leash until **more than half** of the policy is on weird ⚠ replies.", on: "hack", atLeast: 51 }} />
+
+<Exercise kind="number" prompt="The reward model scores answer A at 2 and answer B at 1. Under Bradley–Terry, what is the probability that people prefer A? (3 decimals)" answer={0.731} tolerance={0.001} hint="$P(A \succ B) = \sigma(r_A - r_B) = 1/(1 + e^{-(r_A - r_B)})$." explain="$\sigma(1) = 1/(1 + e^{-1}) \approx 0.731$." />
+
+<Exercise kind="number" prompt="Two answers start equally likely, $\pi_{\text{ref}} = (0.5, 0.5)$, with rewards $r = (0, 1)$ and $\beta = 0.5$. What probability does the best policy $\pi^*$ give the second answer? (3 decimals)" answer={0.881} tolerance={0.001} hint="$\pi^*(y) \propto \pi_{\text{ref}}(y)\, e^{r(y)/\beta}$." explain="Weights $0.5 e^{0}$ and $0.5 e^{2}$, so $\pi^*(2) = e^2/(1 + e^2) \approx 0.881$. With $\beta = 1$ it would be $e/(1+e) \approx 0.731$: a tighter leash, a smaller shift." />
+
+</Try>
