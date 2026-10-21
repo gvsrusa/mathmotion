@@ -1,0 +1,111 @@
+---
+id: activations
+title: "Activation Functions"
+level: L12
+topic: neural-networks
+summary: "After a neuron adds up its inputs, it passes the total through a little bend. Which bend you pick decides whether learning signals reach the early layers, fade to nothing, or die for good."
+prerequisites: [mlp]
+next: [universal-approx, space-folding, vanishing-gradients]
+tags: [ai]
+depth: [intuition, student, rigorous]
+sources:
+  - "Vinod Nair & Geoffrey E. Hinton, Rectified Linear Units Improve Restricted Boltzmann Machines, ICML (2010)"
+  - "Xavier Glorot, Antoine Bordes & Yoshua Bengio, Deep Sparse Rectifier Neural Networks, AISTATS (2011)"
+  - "Xavier Glorot & Yoshua Bengio, Understanding the Difficulty of Training Deep Feedforward Neural Networks, AISTATS (2010)"
+  - "Alex Krizhevsky, Ilya Sutskever & Geoffrey E. Hinton, ImageNet Classification with Deep Convolutional Neural Networks, NeurIPS (2012)"
+  - "Kaiming He, Xiangyu Zhang, Shaoqing Ren & Jian Sun, Delving Deep into Rectifiers, ICCV (2015) (https://arxiv.org/abs/1502.01852)"
+  - "Sepp Hochreiter, Untersuchungen zu dynamischen neuronalen Netzen, Diploma thesis, TU München (1991)"
+  - "George Cybenko, Approximation by Superpositions of a Sigmoidal Function, Mathematics of Control, Signals and Systems 2, 303–314 (1989)"
+  - "Kurt Hornik, Approximation Capabilities of Multilayer Feedforward Networks, Neural Networks 4(2), 251–257 (1991)"
+  - "Dan Hendrycks & Kevin Gimpel, Gaussian Error Linear Units (GELUs) (2016) (https://arxiv.org/abs/1606.08415)"
+  - "Stefan Elfwing, Eiji Uchibe & Kenji Doya, Sigmoid-Weighted Linear Units for Neural Network Function Approximation in Reinforcement Learning, Neural Networks 107, 3–11 (2018)"
+  - "Noam Shazeer, GLU Variants Improve Transformer (2020) (https://arxiv.org/abs/2002.05202)"
+  - "Moshe Leshno, Vladimir Ya. Lin, Allan Pinkus & Shimon Schocken, Multilayer Feedforward Networks with a Nonpolynomial Activation Function Can Approximate Any Function, Neural Networks 6(6), 861–867 (1993)"
+  - "Lu Lu, Yeonjong Shin, Yanhui Su & George Em Karniadakis, Dying ReLU and Initialization: Theory and Numerical Examples (2019) (https://arxiv.org/abs/1903.06733)"
+  - "David E. Rumelhart, Geoffrey E. Hinton & Ronald J. Williams, Learning Representations by Back-Propagating Errors, Nature 323, 533–536 (1986)"
+  - "Wikipedia: Activation function (https://en.wikipedia.org/wiki/Activation_function)"
+realWorld: "Switching from sigmoid to ReLU was one of the small changes that made deep networks trainable around 2011–2012. Today GPT-style models use GELU, and LLaMA-style models use SiLU inside a gated unit (SwiGLU); picking the activation is a real design decision in every model."
+---
+
+<Hook>
+
+<Dot pose="think" say="A whisper game: each player passes on the message, but multiplied by their own number. With sigmoid, each player passes on only a quarter, at most. With ReLU, a full copy. Who reaches the back of the line?" />
+
+<ActivationGallery fn="sigmoid" fns={["sigmoid", "relu"]} z={0} depth={8} title="The whisper game" />
+
+The lamps are the layers. The learning signal travels back through them, multiplied by the **slope** at each step. Switch between **sigmoid** and **ReLU** and watch the lamps.
+
+</Hook>
+
+<Play>
+
+Drag the blue line along the input **z** (or use the slider). The orange curve is the activation; the green dashed curve is its slope.
+
+<ActivationGallery fn="tanh" title="Every bend, and its slope" />
+
+<Dot pose="point" say="Find where each slope is biggest. For sigmoid and tanh it's in the middle; far out on either side the curve goes flat and the slope drops to almost nothing." />
+
+</Play>
+
+<See>
+
+**Break it.** A ReLU neuron that gets a negative total for **every** input outputs 0 and has slope 0, so no learning signal ever reaches it. Press **Play**, then pick a learning rate of **1** and train again.
+
+<ActivationGallery mode="dead" lr={0.1} title="Break it: the dead-neuron lab" />
+
+With a big learning rate, one rough step pushes most neurons below zero everywhere. They go grey ("zzz") and the fit gets stuck. **Leaky ReLU** keeps a 1% slope below zero, so a little signal still gets through and those neurons can keep learning.
+
+Analogy: activations are taps on pipes. Sigmoid is a tap that is never more than a quarter open for the backward flow. ReLU is either fully open or fully shut. Where it breaks: a stuck tap can be unstuck by a plumber, but a dead ReLU stays dead under plain gradient descent, since its gradient is exactly zero.
+
+<Depth level="student">
+
+Backprop through one neuron <M t="a = f(z)" /> multiplies the incoming gradient by <M t="f'(z)" />:
+
+<M display t="\begin{aligned} \frac{\partial L}{\partial z} &= \frac{\partial L}{\partial a}\, f'(z) \\ \sigma'(z) &= \sigma(z)\big(1 - \sigma(z)\big) \le \tfrac14 \end{aligned}" />
+
+Through <M t="n" /> sigmoid layers the factor is at most <M t="(1/4)^n" />, about <M t="10^{-6}" /> for <M t="n = 10" /> (ignoring weights). Also <M t="\tanh z = 2\sigma(2z) - 1" />, so <M t="\tanh'(0) = 1" />: zero-centred and four times steeper.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**What an activation must do.** One hidden layer of activation <M t="\phi" /> is dense in <M t="C(K)" /> for compact <M t="K" /> if and only if <M t="\phi" /> is not a polynomial (Leshno, Lin, Pinkus & Schocken 1993, for locally bounded, piecewise continuous <M t="\phi" />). Sigmoids (Cybenko 1989), any bounded non-constant function (Hornik 1991), ReLU, GELU and SiLU all qualify. A polynomial of degree <M t="d" /> fails because every network built from it is again a polynomial of bounded degree.
+
+**Saturation.** For sigmoid and <M t="\tanh" />, <M t="|\phi'(z)| \to 0" /> as <M t="|z| \to \infty" />. With large pre-activations the backward signal, a product of Jacobians <M t="\prod_\ell W_\ell^\top D_\ell" /> with <M t="D_\ell = \operatorname{diag}\phi'(\mathbf z_\ell)" />, shrinks geometrically. That is the vanishing-gradient problem (Hochreiter 1991; Glorot & Bengio 2010). Sigmoid is also not zero-centred: outputs in <M t="(0,1)" /> give all of a neuron's weight gradients the same sign within one example.
+
+**ReLU** (Nair & Hinton 2010; Glorot, Bordes & Bengio 2011) has <M t="\phi' \in \{0, 1\}" />, so active paths pass gradients unchanged and about half the units are exactly zero (sparse). Krizhevsky et al. (2012) reported their convolutional net reaching a target error about six times faster with ReLU than with <M t="\tanh" />. At <M t="z = 0" /> ReLU is not differentiable; libraries use the subgradient <M t="0" />, which is harmless almost everywhere. **Dying ReLU**: if <M t="\mathbf w^\top\mathbf x + b \le 0" /> on the whole training set, every gradient of that unit is zero, so plain gradient descent never revives it. Large learning rates and large negative biases make this likely (Lu et al. 2019 analyse its probability at initialization). Leaky ReLU, ELU and careful initialization (He et al. 2015) reduce it.
+
+**Smooth ReLUs.** GELU <M t="z\,\Phi(z)" /> weights the input by the probability that a standard normal is below it (Hendrycks & Gimpel 2016). It is used in BERT and GPT-2/3, usually through the approximation <M t="\tfrac12 z\big(1 + \tanh(\sqrt{2/\pi}(z + 0.044715z^3))\big)" />. SiLU/swish is <M t="z\,\sigma(z)" /> (Elfwing et al. 2018). Both are non-monotone near <M t="z \approx -1" />. Gated units such as SwiGLU, <M t="(\mathrm{SiLU}(W\mathbf x)) \odot (V\mathbf x)" /> (Shazeer 2020), are the default in many current language models. Sigmoid survives in gates (LSTMs) and in binary outputs; softmax produces class probabilities. Rumelhart et al. (1986) needed a smooth activation for backprop to work at all, which is why the step of the perceptron was the first thing to go.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**An activation** <M t="f" /> bends the neuron's total <M t="z" />. On the way back, its slope scales the learning signal:
+
+<LinkedFormula
+  tex="\begin{aligned} a &= [[f: f]]([[z: z]]) \\ \frac{\partial L}{\partial z} &= \frac{\partial L}{\partial a}\cdot [[df: f'(z)]] \\ \text{after } n \text{ layers: } &\times [[chain: \textstyle\prod_{\ell=1}^{n} f'(z_\ell)]] \end{aligned}"
+  links={{ f: { c: 5, label: "f — the activation curve" }, z: { c: 1, label: "z — the neuron's total input" }, df: { c: 2, label: "f′(z) — the slope" }, chain: { c: 3, label: "the product of slopes (the lamps)" } }}
+/>
+
+<ActivationGallery fn="gelu" depth={10} title="Hover a symbol to see its part" />
+
+Today's defaults: **ReLU** for most hidden layers, **GELU** or **SiLU** in transformers, **sigmoid** for yes/no outputs and gates.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: a ReLU neuron gets input $z = -2$. During training, how much does its incoming weight change from this example?" choices={["A lot, since the neuron was wrong", "Nothing: the slope at $z = -2$ is 0", "It doubles"]} answer={1} hint="Look at the green slope curve of ReLU left of zero." explain="ReLU's slope is 0 for negative inputs, so the gradient through this neuron is exactly 0 for this example." />
+
+<Exercise kind="number" prompt="The steepest slope of the sigmoid is $\sigma'(0) = 0.25$. If a learning signal passes back through 5 sigmoid layers, each at $z = 0$ (ignoring the weights), what fraction of it is left?" answer={0.0009765625} tolerance={0.00001} hint="Multiply by 0.25 five times." explain="$0.25^5 = 1/1024 \approx 0.00098$. Even in the best case, less than 0.1% survives." />
+
+<Exercise kind="choice" prompt="Which identity is true?" choices={["$\\tanh z = \\sigma(z) - 1$", "$\\tanh z = 2\\sigma(2z) - 1$", "$\\tanh z = \\sigma(z)^2$"]} answer={1} hint="Check $z = 0$: $\tanh 0 = 0$ and $\sigma(0) = 1/2$." explain="$2\sigma(2z) - 1 = \frac{2}{1+e^{-2z}} - 1 = \frac{1 - e^{-2z}}{1 + e^{-2z}} = \tanh z$. So tanh is a stretched, shifted sigmoid." />
+
+<ActivationGallery fn="sigmoid" fns={["sigmoid", "tanh", "relu"]} z={0} depth={4} task={{ prompt: "Break the whisper game: set the **layers** and **z** so that less than **0.001** of the signal survives with sigmoid selected.", on: "gain", atMost: 0.001 }} title="Make the signal vanish" />
+
+<ActivationGallery mode="dead" lr={0.1} task={{ prompt: "Kill at least **10** of the 16 ReLU neurons. (Hint: a learning rate that is far too big.)", on: "dead", atLeast: 10 }} title="Neuron graveyard" />
+
+</Try>

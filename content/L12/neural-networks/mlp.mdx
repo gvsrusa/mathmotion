@@ -1,0 +1,106 @@
+---
+id: mlp
+title: "Multilayer Perceptrons"
+level: L12
+topic: neural-networks
+summary: "One fence can't sort XOR. Put a few fences side by side, feed their answers to one more fence, and squash in between: now the network can bend its boundary into almost any shape."
+prerequisites: [perceptron, matrix-transformations]
+next: [activations, universal-approx, space-folding]
+tags: [ai, flagship]
+depth: [intuition, student, rigorous]
+sources:
+  - "David E. Rumelhart, Geoffrey E. Hinton & Ronald J. Williams, Learning Representations by Back-Propagating Errors, Nature 323, 533–536 (1986)"
+  - "Frank Rosenblatt, The Perceptron: A Probabilistic Model for Information Storage and Organization in the Brain, Psychological Review 65(6), 386–408 (1958)"
+  - "Marvin Minsky & Seymour Papert, Perceptrons (MIT Press, 1969)"
+  - "George Cybenko, Approximation by Superpositions of a Sigmoidal Function, Mathematics of Control, Signals and Systems 2, 303–314 (1989)"
+  - "Guido Montúfar, Razvan Pascanu, Kyunghyun Cho & Yoshua Bengio, On the Number of Linear Regions of Deep Neural Networks, NeurIPS (2014) (https://arxiv.org/abs/1402.1869)"
+  - "Kurt Hornik, Approximation Capabilities of Multilayer Feedforward Networks, Neural Networks 4(2), 251–257 (1991)"
+  - "Matus Telgarsky, Benefits of Depth in Neural Networks, COLT (2016) (https://arxiv.org/abs/1602.04485)"
+  - "Avrim Blum & Ronald L. Rivest, Training a 3-Node Neural Network is NP-Complete, Neural Networks 5(1), 117–127 (1992)"
+  - "Daniel Smilkov & Shan Carter, TensorFlow Playground (Apache-2.0) (https://playground.tensorflow.org)"
+  - "Michael Nielsen, Neural Networks and Deep Learning, ch. 1 (http://neuralnetworksanddeeplearning.com)"
+realWorld: "The 'feed-forward' block inside every transformer (GPT, Claude, Gemini) is a two-layer MLP, and it holds most of the model's parameters. Smaller MLPs score credit applications, predict protein properties and turn sensor readings into actions in robots."
+---
+
+<Hook>
+
+<Dot pose="think" say="One fence couldn't sort XOR. What if I use THREE fences, and then one more fence that listens to all of them?" />
+
+<NetworkDiagram preset="xor" presets={["xor"]} hidden={[3]} locked optimizer="adam" lr={0.03} autoplay title="Three fences, then a judge" />
+
+Each small square is one neuron's opinion of the whole plane. The three middle neurons each draw **one straight fence**. The output neuron mixes their answers, and the big picture is bent where no single fence could bend.
+
+</Hook>
+
+<Play>
+
+Your network now. Press **Play**, then build it bigger with **＋ layer** and the **＋/−** neuron buttons. Click the plane to add dots. Try the **spiral**.
+
+<NetworkDiagram preset="circle" hidden={[4, 2]} optimizer="adam" lr={0.03} title="Build a network" />
+
+<Dot pose="point" say="Hover a neuron (or Tab to it) to see its picture big. The first layer draws fences; later layers combine them into curves." />
+
+</Play>
+
+<See>
+
+**Break it.** Set the activation to **linear** (no squashing) and train on the circle again, with as many layers as you like.
+
+<NetworkDiagram preset="circle" presets={["circle"]} hidden={[6, 6, 6]} activation="linear" optimizer="adam" lr={0.03} title="Break it: no squash" />
+
+The boundary stays a **straight line**. A stack of stretch-and-turn steps is still one stretch-and-turn step. The squash between layers is what lets a network bend.
+
+Analogy: a committee. Each first-layer member answers one yes/no question ("left of this fence?"), and the chair weighs their votes. Where it breaks: real committee members don't change their questions, but here every member's question is learned at the same time, all driven by the final mistakes.
+
+<Depth level="student">
+
+With inputs <M t="\mathbf x \in \mathbb R^2" /> and a hidden layer of <M t="m" /> neurons:
+
+<M display t="\begin{aligned} \mathbf h &= \tanh(W_1\mathbf x + \mathbf b_1) \\ \hat y &= \sigma(\mathbf w_2^\top\mathbf h + b_2) \end{aligned}" />
+
+<M t="W_1" /> is an <M t="m \times 2" /> matrix: row <M t="i" /> is neuron <M t="i" />'s fence. Without the <M t="\tanh" />, <M t="\mathbf w_2^\top(W_1\mathbf x + \mathbf b_1) + b_2 = (W_1^\top\mathbf w_2)^\top\mathbf x + \text{const}" />, a single linear neuron again. Parameters per layer: <M t="(\text{in} + 1)\times\text{out}" />.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**The function class.** An MLP with layer widths <M t="n_0, \dots, n_L" /> computes <M t="f = A_L \circ \phi \circ A_{L-1} \circ \cdots \circ \phi \circ A_1" />, where each <M t="A_\ell(\mathbf h) = W_\ell\mathbf h + \mathbf b_\ell" /> is affine and <M t="\phi" /> acts coordinatewise. It has <M t="\sum_\ell (n_{\ell-1} + 1)\,n_\ell" /> parameters. With <M t="\phi" /> = ReLU, <M t="f" /> is continuous and piecewise linear. The number of linear pieces can grow exponentially with depth but only polynomially with width (Montúfar et al. 2014). With one hidden layer of a non-polynomial activation, MLPs approximate any continuous function on a compact set (Cybenko 1989, Hornik 1991; see the universal-approximation lesson).
+
+**Training** minimises an empirical loss such as cross-entropy by gradient descent, where backpropagation (Rumelhart, Hinton & Williams 1986) gives all gradients for about the cost of one forward pass. The loss is non-convex. Permuting a layer's hidden units gives <M t="n_\ell!" /> parameter vectors with the same function, and for <M t="\tanh" /> the sign flips give a further <M t="2^{n_\ell}" />, so minima come in large symmetric families. In the worst case, finding the best weights is NP-hard even for three neurons (Blum & Rivest 1992). In practice, over-parameterised networks trained from a random start usually reach near-zero training loss. Why this works so well is only partly understood (neural tangent kernel and mean-field theories cover limiting regimes).
+
+**Why depth, not only width?** Some functions computed by deep, narrow networks need exponentially many units in a shallow network (Telgarsky 2016; see space folding). Rosenblatt himself studied multilayer perceptrons, but without a reliable rule for training the hidden weights. Minsky and Papert's 1969 book was widely read as closing the topic, and interest faded until backpropagation appeared.
+
+**Modern practice.** Hidden activations are ReLU, GELU or SiLU rather than <M t="\tanh" />. Weights start at Xavier/He scales, and training uses Adam. Inside a transformer, each block's MLP widens the vector about 4× and narrows it back.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**A multilayer perceptron** (one hidden layer):
+
+<LinkedFormula
+  tex="\begin{aligned} [[neurons: \mathbf h]] &= \tanh\big([[weights: W_1]]\,[[inputs: \mathbf x]] + \mathbf b_1\big) \\ [[out: \hat y]] &= \sigma\big(\mathbf w_2^\top [[neurons: \mathbf h]] + b_2\big) \end{aligned}"
+  links={{ out: { c: 5, label: "ŷ — the output neuron and the big picture" }, neurons: { c: 2, label: "h — hidden neurons (their pictures)" }, weights: { c: 3, label: "W — the edges (thicker = bigger)" }, inputs: { c: 1, label: "x — the inputs x₁, x₂" } }}
+/>
+
+<NetworkDiagram preset="circle" presets={["circle"]} hidden={[3]} locked optimizer="adam" lr={0.03} title="Hover a symbol to see its part" />
+
+Every arrow carries a weight, and every neuron adds its inputs, adds a bias and squashes. Training adjusts all the weights together.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: a network has 3 hidden layers of 6 neurons but **no** squashing (linear activation). What shape can its decision boundary have?" choices={["Any curve, since it has many neurons", "Only a straight line", "Only circles"]} answer={1} hint="A stretch-and-turn of a stretch-and-turn is…" explain="Composing affine maps gives an affine map, so the whole network is one linear neuron in disguise: the boundary is a straight line." />
+
+<Exercise kind="number" prompt="How many parameters (weights + biases) does a 2 → 4 → 2 → 1 network have?" answer={25} tolerance={0} hint="Each layer has (inputs + 1) × outputs." explain="$(2+1)\cdot 4 + (4+1)\cdot 2 + (2+1)\cdot 1 = 12 + 10 + 3 = 25$." />
+
+<Exercise kind="number" prompt="Two linear layers $W_1$ (size $5 \times 3$) and $W_2$ (size $2 \times 5$), no activation. They collapse into one matrix $W_2W_1$. How many numbers are in that single matrix?" answer={6} tolerance={0} hint="What is the shape of $W_2W_1$?" explain="$W_2W_1$ is $2 \times 3$, so 6 numbers replace the $15 + 10 = 25$ weights. Depth without squashing adds nothing." />
+
+<NetworkDiagram preset="circle" presets={["circle"]} hidden={[1]} optimizer="adam" lr={0.03} task={{ prompt: "One hidden neuron can only draw one fence. Add neurons (＋) and train until **test accuracy ≥ 90%**.", on: "testAccuracy", atLeast: 0.9 }} title="Enough fences for a circle" />
+
+<NetworkDiagram preset="xor" presets={["xor"]} hidden={[3]} activation="linear" optimizer="adam" lr={0.03} task={{ prompt: "This network can't learn XOR. Change **one** setting so it reaches **test accuracy ≥ 95%**.", on: "testAccuracy", atLeast: 0.95 }} title="Bring back the bend" />
+
+</Try>

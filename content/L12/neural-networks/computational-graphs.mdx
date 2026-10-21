@@ -1,0 +1,111 @@
+---
+id: computational-graphs
+title: "Computational Graphs & Autodiff"
+level: L12
+topic: neural-networks
+summary: "Write any formula and a computer can split it into tiny steps, run them forward to get the answer, then backward to get how much every input matters. That trick, reverse-mode autodiff, is how every neural network learns."
+prerequisites: [backpropagation, jacobian]
+next: [vanishing-gradients, interpretability-saliency]
+tags: [ai, programming]
+depth: [intuition, student, rigorous]
+sources:
+  - "David E. Rumelhart, Geoffrey E. Hinton & Ronald J. Williams, Learning Representations by Back-Propagating Errors, Nature 323, 533–536 (1986)"
+  - "Seppo Linnainmaa, Taylor Expansion of the Accumulated Rounding Error, BIT Numerical Mathematics 16, 146–160 (1976)"
+  - "Walter Baur & Volker Strassen, The Complexity of Partial Derivatives, Theoretical Computer Science 22(3), 317–330 (1983)"
+  - "Andreas Griewank & Andrea Walther, Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation, 2nd ed. (SIAM, 2008)"
+  - "Andreas Griewank, Achieving Logarithmic Growth of Temporal and Spatial Complexity in Reverse Automatic Differentiation, Optimization Methods and Software 1(1), 35–54 (1992)"
+  - "Barak A. Pearlmutter, Fast Exact Multiplication by the Hessian, Neural Computation 6(1), 147–160 (1994)"
+  - "Atılım Güneş Baydin, Barak A. Pearlmutter, Alexey Andreyevich Radul & Jeffrey Mark Siskind, Automatic Differentiation in Machine Learning: a Survey, JMLR 18(153), 1–43 (2018) (https://arxiv.org/abs/1502.05767)"
+  - "Sham Kakade & Jason D. Lee, Provably Correct Automatic Subdifferentiation for Qualified Programs, NeurIPS (2018)"
+  - "Jérôme Bolte & Edouard Pauwels, Conservative Set Valued Fields, Automatic Differentiation, Stochastic Gradient Methods and Deep Learning, Mathematical Programming 188, 19–51 (2021)"
+  - "Adam Paszke et al., PyTorch: An Imperative Style, High-Performance Deep Learning Library, NeurIPS (2019)"
+  - "Andrej Karpathy, micrograd (MIT licence) (https://github.com/karpathy/micrograd)"
+  - "Frank Rosenblatt, The Perceptron, Psychological Review 65(6), 386–408 (1958); Marvin Minsky & Seymour Papert, Perceptrons (MIT Press, 1969)"
+  - "George Cybenko, Approximation by Superpositions of a Sigmoidal Function, Math. Control Signals Systems 2, 303–314 (1989); Kurt Hornik, Neural Networks 4(2), 251–257 (1991)"
+realWorld: "When you call loss.backward() in PyTorch or jax.grad in JAX, the library builds exactly this graph as your code runs and replays it backwards. One backward pass gives gradients for billions of weights at a cost of a few forward passes, which makes training large language models possible."
+---
+
+<Hook>
+
+<Dot pose="think" say="a × b + a. The letter a is used TWICE. When we ask 'how much does a matter?', which use counts?" />
+
+<MicrogradGraph expr="a*b + a" presets={[]} editable={false} values={{ a: 2, b: -3 }} autoplay title="Forward, then backward" />
+
+Blue numbers flow **forward** to the answer, −4. Then orange numbers flow **backward**: how much the answer moves if you nudge each box. Look at **a**: it collects **two** orange pieces, one from each use, and adds them.
+
+</Hook>
+
+<Play>
+
+Type your own formula, or pick one. Use **+ − * / ^**, and **tanh**, **relu**, **exp**, **sigmoid**, **log**. Press **Step** to move one box at a time.
+
+<MicrogradGraph expr="tanh(w1*x1 + w2*x2 + b)" values={{ w1: 0.5, x1: 2, w2: -1, x2: 1, b: 0.2 }} title="Your formula, as a graph" />
+
+<Dot pose="point" say="The line under the graph says each step out loud. Backward always does the same thing: gradient arriving × the yellow local slope, added into the box on the left." />
+
+</Play>
+
+<See>
+
+**Break it.** Type <M t="\mathrm{relu}(x) - \mathrm{relu}(-x)" />, which equals <M t="x" /> exactly, and set **x** to 0.
+
+<MicrogradGraph expr="relu(x) - relu(-x)" presets={["relu(x) - relu(-x)", "x"]} values={{ x: 0 }} check={false} title="Break it: a kink fools the machine" />
+
+The true slope of <M t="x" /> is 1, but backprop reports **0**. Each ReLU says "my slope at 0 is 0", which is a fair choice for one ReLU, and the rule combines them blindly. It happens only at exact kinks, almost never in real training, but it shows autodiff differentiates the **program**, not the function.
+
+This is the same machine as the backprop lesson's graph, now built for any formula:
+
+<BackpropGraph graph="neuron" picker={false} stage="done" check={false} title="The one-neuron graph from the backprop lesson" />
+
+Analogy: a recipe card. Forward, you cook step by step. Backward, you ask "if the dish is too salty, which step's salt mattered?" and trace back through each step. Where it breaks: in a kitchen, blame isn't exact; here every step has an exact local slope, and blame from two uses adds up exactly.
+
+<Depth level="student">
+
+Every box <M t="v" /> stores its value and its gradient <M t="\bar v = \partial\,\text{out}/\partial v" />. Start with <M t="\overline{\text{out}} = 1" />. Visit boxes in **reverse topological order**; each box sends <M t="\bar v \cdot \partial v/\partial u" /> back to each input <M t="u" />, and inputs **add** what they receive. For <M t="f = ab + a" />:
+
+<M display t="\begin{aligned} \frac{\partial f}{\partial a} &= \underbrace{b}_{\text{via } \times} + \underbrace{1}_{\text{via } +} \\ &= -3 + 1 = -2 \\ \frac{\partial f}{\partial b} &= a = 2 \end{aligned}" />
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Programs as graphs.** A straight-line program <M t="v_i = \varphi_i(v_{j}, j \prec i)" /> defines a DAG. Forward-mode AD propagates tangents <M t="\dot v_i = \sum_{j \prec i} \partial_j\varphi_i\,\dot v_j" />, which gives one Jacobian–vector product <M t="J\dot{\mathbf x}" /> per pass. Reverse mode propagates adjoints <M t="\bar v_j = \sum_{i \succ j} \bar v_i\,\partial_j\varphi_i" /> in reverse order, which gives one vector–Jacobian product <M t="\bar{\mathbf y}^\top J" /> per pass. For <M t="f : \mathbb R^n \to \mathbb R^m" />, the full Jacobian costs <M t="n" /> forward or <M t="m" /> reverse passes. A loss has <M t="m = 1" />, so one reverse pass gives the whole gradient.
+
+**Cost (cheap gradient principle).** The reverse sweep costs a small constant times the forward evaluation, independent of <M t="n" /> (Baur & Strassen 1983; Griewank & Walther 2008). Reverse mode was described by Linnainmaa (1970, published 1976). Backpropagation (Rumelhart, Hinton & Williams 1986) is reverse mode applied to a network. Memory is the price: every intermediate value must be stored, <M t="O(\#\text{nodes})" />. Checkpointing trades this for recomputation: binomial checkpointing (Griewank 1992) needs only logarithmic memory at a logarithmic time factor, and the common <M t="\sqrt{L}" /> schedule is used for deep nets.
+
+**Practice.** PyTorch records the graph while the code runs (define-by-run, Paszke et al. 2019). JAX traces a function into an intermediate representation and transforms it. Higher derivatives come from differentiating the backward graph, for example Hessian–vector products in <M t="O(1)" /> passes (Pearlmutter 1994). Tensors replace scalars: each node's local derivative becomes a Jacobian, applied implicitly as a VJP (for a matrix product <M t="Y = XW" />, <M t="\bar X = \bar Y W^\top" /> and <M t="\bar W = X^\top\bar Y" />).
+
+**Kinks.** At non-differentiable points AD returns whatever its primitives' conventions produce. For <M t="\mathrm{relu}(x) - \mathrm{relu}(-x)" /> at <M t="0" /> it gives <M t="0" />, not <M t="1" /> (Kakade & Lee 2018). Bolte & Pauwels (2021) show that AD outputs a conservative field, which equals the gradient almost everywhere. Stochastic gradient descent with these outputs still has convergence guarantees. Every network on this level is such a graph: Rosenblatt's (1958) threshold had no useful derivative, which is the deeper reason Minsky and Papert's (1969) limits stood until smooth units made the graph differentiable. The networks of Cybenko (1989) and Hornik (1991) are approximators; autodiff is what fits them.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Reverse-mode autodiff (backpropagation)**: seed the output with 1, walk the graph backwards, and at every node
+
+<LinkedFormula
+  tex="\begin{aligned} [[grad: \bar v_u]] \;&\mathrel{+}=\; [[grad: \bar v]] \cdot [[local: \frac{\partial v}{\partial u}]] \\ &\text{for each input } [[value: u]] \text{ of } v \end{aligned}"
+  links={{ grad: { c: 5, label: "gradients (orange)" }, local: { c: 3, label: "local slopes (yellow tags)" }, value: { c: 1, label: "the forward values (blue)" } }}
+/>
+
+<MicrogradGraph expr="(a + b)*(a - b)" presets={[]} editable={false} values={{ a: 3, b: 1 }} stage="done" title="Hover a symbol to see its part" />
+
+The "+=" is the whole secret of shared inputs: a value used in several places gets the **sum** of the blame from each place.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: in $f = a\cdot b + a$, the input $a$ feeds two boxes. During the backward pass, what does $a$ do with the two gradients it receives?" choices={["Keeps the bigger one", "Adds them", "Multiplies them"]} answer={1} hint="Nudge $a$ a little: both uses change the answer at once." explain="Each use contributes its own change, and small changes add up (the multivariable chain rule). So the gradients add: $b + 1$." />
+
+<Exercise kind="number" prompt="For $f = (a + b)(a - b)$ at $a = 3$, $b = 1$, what is $\partial f/\partial a$?" answer={6} tolerance={0.001} hint="Backward through ×: the $(a+b)$ branch gets $(a-b)$, the $(a-b)$ branch gets $(a+b)$. Both reach $a$ with local slope 1." explain="$(a - b) + (a + b) = 2 + 4 = 6$, matching $\partial(a^2 - b^2)/\partial a = 2a = 6$." />
+
+<Exercise kind="number" prompt="A loss depends on 1000 weights. Forward-mode autodiff gets one directional derivative per pass. How many forward-mode passes does the full gradient need? (Reverse mode needs one backward pass.)" answer={1000} tolerance={0} hint="One pass per input direction." explain="1000 passes, one per weight. Reverse mode gets all 1000 numbers from one backward pass, so networks train with reverse mode." />
+
+<MicrogradGraph expr="x^3 - 2*x" presets={[]} editable={false} values={{ x: 2 }} task={{ prompt: "Move **x** so the slope of $x^3 - 2x$ is almost flat: run the passes until $\\partial \\text{out}/\\partial x$ is within 0.15 of 0.", on: "dx", target: 0, tolerance: 0.15 }} title="Find the flat spot" />
+
+<MicrogradGraph expr="tanh(w1*x1 + w2*x2 + b)" presets={[]} editable={false} values={{ w1: 0.5, x1: 2, w2: -1, x2: 1, b: 0.2 }} task={{ prompt: "Run **both** passes all the way, one Step at a time, until every gradient is filled in.", on: "stage", atLeast: 10 }} title="A full backward pass" />
+
+</Try>

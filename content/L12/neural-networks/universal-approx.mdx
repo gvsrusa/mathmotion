@@ -1,0 +1,111 @@
+---
+id: universal-approx
+title: "Universal Approximation"
+level: L12
+topic: neural-networks
+summary: "Draw any wiggly line. A network with one layer of ReLU neurons can copy it as closely as you like: each neuron adds one bend. The catch is how many neurons it takes, and whether training finds them."
+prerequisites: [mlp]
+next: [space-folding, double-descent]
+tags: [ai]
+depth: [intuition, student, rigorous]
+sources:
+  - "George Cybenko, Approximation by Superpositions of a Sigmoidal Function, Mathematics of Control, Signals and Systems 2, 303–314 (1989)"
+  - "Kurt Hornik, Maxwell Stinchcombe & Halbert White, Multilayer Feedforward Networks are Universal Approximators, Neural Networks 2(5), 359–366 (1989)"
+  - "Kurt Hornik, Approximation Capabilities of Multilayer Feedforward Networks, Neural Networks 4(2), 251–257 (1991)"
+  - "Moshe Leshno, Vladimir Ya. Lin, Allan Pinkus & Shimon Schocken, Multilayer Feedforward Networks with a Nonpolynomial Activation Function Can Approximate Any Function, Neural Networks 6(6), 861–867 (1993)"
+  - "Andrew R. Barron, Universal Approximation Bounds for Superpositions of a Sigmoidal Function, IEEE Trans. Information Theory 39(3), 930–945 (1993)"
+  - "Allan Pinkus, Approximation Theory of the MLP Model in Neural Networks, Acta Numerica 8, 143–195 (1999)"
+  - "Boris Hanin & Mark Sellke, Approximating Continuous Functions by ReLU Nets of Minimal Width (2017) (https://arxiv.org/abs/1710.11278)"
+  - "Matus Telgarsky, Benefits of Depth in Neural Networks, COLT (2016) (https://arxiv.org/abs/1602.04485)"
+  - "Michael Nielsen, Neural Networks and Deep Learning, ch. 4: A visual proof that neural nets can compute any function (http://neuralnetworksanddeeplearning.com/chap4.html)"
+realWorld: "This theorem is why engineers reach for a neural network when they don't know the formula: for weather emulators, physics simulators, the value of a chess position or the price of an option. It promises that some network fits; experience and a lot of data decide whether training finds it."
+---
+
+<Hook>
+
+<Dot pose="wave" say="Each of my helper neurons can only do one thing: bend a straight line once. How many bends do you need to draw a wave?" />
+
+<ReLUBumpBuilder curve="wave" neurons={3} modes={false} title="Bends make curves" />
+
+The thick blue line is the target. The orange line is the network. Slide **neurons** up: every new neuron adds one bend (a yellow ▲ marks where it switches on), and the orange line hugs the blue one more closely.
+
+</Hook>
+
+<Play>
+
+**Draw your own curve**: drag across the box. Then add neurons until the orange line covers it.
+
+<ReLUBumpBuilder curve="heartbeat" neurons={8} modes={false} title="Draw anything" />
+
+<Dot pose="point" say="Switch 'Show pieces as' to bumps. The same curve is now a row of towers, each tower built from three ReLUs. Tall where your curve is high, below the line where it dips." />
+
+</Play>
+
+<See>
+
+**Break it.** Choose **step**: a sudden jump. Add as many neurons as you like.
+
+<ReLUBumpBuilder curve="step" curves={["step", "wave"]} neurons={20} modes={false} title="Break it: a jump" />
+
+The largest gap never shrinks to zero: a sum of ReLUs is **continuous**, so it has to climb the cliff somewhere, and right at the cliff it is about halfway off. The theorem promises only continuous targets.
+
+Now let **gradient descent** place the bends instead of us. Press **Play**.
+
+<ReLUBumpBuilder curve="wave" neurons={8} mode="train" title="Who places the kinks?" />
+
+Analogy: bending a straightened paperclip to trace a drawing; each neuron is one bend. Where it breaks: the paperclip in your hands goes where you push it, but training must discover where to bend, and some neurons end up bending outside the drawing (grey) and do nothing.
+
+<Depth level="student">
+
+With knots <M t="t_0 < t_1 < \dots" /> spaced <M t="h" /> apart and the target values <M t="y_k = f(t_k)" />, slopes <M t="s_k = (y_{k+1} - y_k)/h" />:
+
+<M display t="\begin{aligned} \hat f(x) = y_0 &+ \sum_{k=0}^{n-1} a_k\,\mathrm{ReLU}(x - t_k) \\ a_k &= s_k - s_{k-1}, \quad s_{-1} = 0 \end{aligned}" />
+
+This is the broken line through the points. If <M t="|f''| \le M" />, its error is at most <M t="Mh^2/8" />: twice the neurons, a quarter of the gap. A tower is <M t="\big(\mathrm{ReLU}(x - a) - 2\,\mathrm{ReLU}(x - a - h) + \mathrm{ReLU}(x - a - 2h)\big)/h" />.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Theorem (Cybenko 1989; Hornik 1991; Leshno et al. 1993).** Let <M t="\phi : \mathbb R \to \mathbb R" /> be continuous and not a polynomial, and <M t="K \subset \mathbb R^d" /> compact. For every <M t="f \in C(K)" /> and <M t="\varepsilon > 0" /> there are <M t="N" />, <M t="a_i, b_i \in \mathbb R" />, <M t="\mathbf w_i \in \mathbb R^d" /> with
+
+<M display t="\begin{aligned} \sup_{\mathbf x \in K}\Big|f(\mathbf x) &- \sum_{i=1}^{N} a_i\,\phi(\mathbf w_i^\top\mathbf x + b_i)\Big| \\ &< \varepsilon. \end{aligned}" />
+
+Cybenko's proof, for sigmoidal <M t="\phi" />: if the span <M t="S" /> were not dense, Hahn–Banach and the Riesz representation theorem would give a nonzero signed measure <M t="\mu" /> on <M t="K" /> with <M t="\int\phi(\mathbf w^\top\mathbf x + b)\,d\mu = 0" /> for all <M t="\mathbf w, b" />. Letting the sigmoid sharpen into a step shows <M t="\mu" /> vanishes on every half-space, which forces <M t="\mu = 0" />. Hornik (1991) showed that boundedness and non-constancy suffice, and also covered <M t="L^p(\mu)" /> approximation and derivatives; the key is the multilayer architecture, not the specific activation. Leshno et al. characterised the activations exactly: non-polynomial.
+
+**What it does not say.** (1) **Size**: in the worst case <M t="N" /> grows like <M t="\varepsilon^{-d/s}" /> for <M t="s" />-smooth targets in <M t="d" /> dimensions, the curse of dimensionality. Barron (1993) gives <M t="\lVert f - f_N\rVert_{L^2(\mu)} \le 2C_f/\sqrt N" /> on a ball of radius 1, independent of <M t="d" />, for targets whose Fourier transform has finite first moment <M t="C_f" />. (2) **Learnability**: the theorem is existential; gradient descent may not find these weights (try Train with few neurons). (3) **Generalisation**: fitting the samples says nothing about points in between. (4) **Discontinuities** cannot be matched in the sup norm (the step), though they can in <M t="L^p" />.
+
+**Width versus depth.** Deep, narrow ReLU nets are also universal: width <M t="d + 1" /> suffices for scalar outputs with unbounded depth, and width <M t="d" /> does not (Hanin & Sellke 2017). Conversely, some functions computed by deep nets need exponentially many units when the net is shallow (Telgarsky 2016). The next lesson shows the folding that makes depth powerful.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**Universal approximation**: one hidden layer of ReLU (or sigmoid, or any non-polynomial) neurons can get within any <M t="\varepsilon" /> of any continuous function on a bounded region.
+
+<LinkedFormula
+  tex="\begin{aligned} [[sum: \hat f(x)]] &= c + \sum_{k=1}^{n} [[parts: a_k\,\mathrm{ReLU}(x - t_k)]] \\ &\approx [[target: f(x)]], \quad \text{bends at } [[knots: t_k]] \end{aligned}"
+  links={{ sum: { c: 5, label: "the network's output (orange)" }, parts: { c: 2, label: "one neuron's piece (thin lines)" }, target: { c: 1, label: "your curve (blue)" }, knots: { c: 3, label: "where each neuron switches on (▲)" } }}
+/>
+
+<ReLUBumpBuilder curve="smile" neurons={5} modes={false} draw={false} title="Hover a symbol to see its part" />
+
+It guarantees that a good network **exists**. It doesn't say how big it must be, or that training will find it.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: you double the number of neurons in the exact construction for a smooth curve. What happens to the largest gap?" choices={["It stays the same", "It halves", "It drops to about a quarter"]} answer={2} hint="The gap is at most $Mh^2/8$, and doubling the neurons halves $h$." explain="Halving the spacing $h$ divides $h^2$ by 4, so the gap drops to about a quarter. Try 6 then 12 neurons on the wave." />
+
+<Exercise kind="number" prompt="Approximate $f(x) = x^2$ on $[-1, 1]$ with the exact construction and 4 ReLUs (knots every $h = 0.5$). The worst gap of a broken line through a parabola is $h^2/4$. What is it here?" answer={0.0625} tolerance={0.0001} hint="$h = 0.5$." explain="$0.5^2/4 = 0.0625$. That equals the general bound $Mh^2/8$ with $M = |f''| = 2$." />
+
+<Exercise kind="number" prompt="One tower (a bump that goes up and back down) is built from how many ReLU neurons?" answer={3} tolerance={0} hint="Switch on going up, a double switch to turn round, one more to flatten out." explain="$\mathrm{ReLU}(x-a) - 2\,\mathrm{ReLU}(x-a-h) + \mathrm{ReLU}(x-a-2h)$: three ReLUs (one with weight $-2$)." />
+
+<ReLUBumpBuilder curve="wave" curves={["wave"]} neurons={4} modes={false} draw={false} task={{ prompt: "Use the **fewest** neurons that bring the largest gap below **0.02**.", on: "error", atMost: 0.02 }} title="Close the gap" />
+
+<ReLUBumpBuilder curve="smile" curves={["smile", "wave"]} neurons={6} mode="train" modes={false} task={{ prompt: "Train the network (Play) until the largest gap is below **0.1**. If it stalls, press Reset or add neurons.", on: "error", atMost: 0.1 }} title="Let training find the bends" />
+
+</Try>

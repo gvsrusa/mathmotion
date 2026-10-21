@@ -1,0 +1,100 @@
+---
+id: space-folding
+title: "How Networks Fold Space"
+level: L12
+topic: neural-networks
+summary: "A network doesn't draw a curvy boundary directly. Layer by layer it stretches, turns and squashes the whole sheet of space, until the tangled classes can be cut apart with one straight line."
+prerequisites: [matrix-transformations, mlp]
+next: [universal-approx, computational-graphs, vanishing-gradients]
+tags: [ai, art]
+depth: [intuition, student, rigorous]
+sources:
+  - "Christopher Olah, Neural Networks, Manifolds, and Topology (2014) (https://colah.github.io/posts/2014-03-NN-Manifolds-Topology/)"
+  - "Guido Montúfar, Razvan Pascanu, Kyunghyun Cho & Yoshua Bengio, On the Number of Linear Regions of Deep Neural Networks, NeurIPS (2014) (https://arxiv.org/abs/1402.1869)"
+  - "Matus Telgarsky, Benefits of Depth in Neural Networks, COLT (2016) (https://arxiv.org/abs/1602.04485)"
+  - "Frank Rosenblatt, The Perceptron: A Probabilistic Model for Information Storage and Organization in the Brain, Psychological Review 65(6), 386–408 (1958)"
+  - "Marvin Minsky & Seymour Papert, Perceptrons (MIT Press, 1969)"
+  - "David E. Rumelhart, Geoffrey E. Hinton & Ronald J. Williams, Learning Representations by Back-Propagating Errors, Nature 323, 533–536 (1986)"
+  - "Kurt Hornik, Approximation Capabilities of Multilayer Feedforward Networks, Neural Networks 4(2), 251–257 (1991)"
+  - "Boris Hanin & Mark Sellke, Approximating Continuous Functions by ReLU Nets of Minimal Width (2017) (https://arxiv.org/abs/1710.11278)"
+realWorld: "The 'embeddings' that search engines, recommendation systems and language models use are exactly this: the last hidden layer's picture of the data, where similar things have been folded close together and a simple line or a dot product can tell them apart."
+---
+
+<Hook>
+
+<Dot pose="cheer" say="Two moon shapes hugging each other. No straight line splits them. Press Fold and watch the network grab the whole sheet of paper and bend it!" />
+
+<FoldingSpace preset="moons" presets={["moons"]} stage={0} pickers={false} title="Fold the paper" />
+
+The chequered sheet is the plane; each square is coloured by the class the network gives it. **Fold** sends the sheet through the layers. At the end, an orange **straight line** splits the dots. Drag the **stage** slider to go back and forth.
+
+</Hook>
+
+<Play>
+
+Pick a dataset, then press **Fold** again. Try **XOR**, the puzzle that beat the single perceptron. Change the number of **layers** and the **activation**.
+
+<FoldingSpace preset="xor" title="Untangle it yourself" />
+
+<Dot pose="point" say="With ReLU, look at the sheet: whole regions get squashed flat onto an edge. That's a real fold, like creasing paper." />
+
+</Play>
+
+<See>
+
+Each layer does two moves. First a **stretch, turn and shift** (<M t="W\mathbf h + \mathbf b" />), which keeps straight lines straight. Then a **squash** (<M t="\tanh" /> pulls everything into a square; ReLU flattens negatives to zero), which bends them.
+
+**Break it.** Choose the **circle**: a blue disc inside an orange ring.
+
+<FoldingSpace preset="circle" presets={["circle", "moons"]} layers={3} title="Break it: the ring" />
+
+It never reaches 100%. With only two neurons per layer, tanh can stretch the sheet but never tear it, so the blue disc stays trapped inside the ring at every layer, and no straight line can cut a disc out of a ring. A third neuron (a third dimension) lets the network lift the disc out, like pulling a coin up off a rubber sheet.
+
+Analogy: kneading dough with two colours of sprinkles mixed in. Stretch, fold, press, repeat, until all the blue sprinkles sit on one side. Where it breaks: real dough mixes things further; a trained network only folds in ways that separate the classes, because every move is chosen by gradient descent.
+
+<Depth level="student">
+
+One layer maps a point <M t="\mathbf h \in \mathbb R^2" /> to <M t="\tanh(W\mathbf h + \mathbf b)" />. The matrix <M t="W" /> is a linear transformation of the plane (as in matrix transformations): it scales area by <M t="|\det W|" /> and flips orientation if <M t="\det W < 0" />. If <M t="\det W = 0" />, the whole plane collapses onto a line. The output neuron is a perceptron in the last layer's space: its boundary <M t="\mathbf w^\top\mathbf h_L + b = 0" /> is a straight line there, and a curve back in the input plane.
+
+</Depth>
+
+<Depth level="rigorous">
+
+**Layers as maps.** A width-<M t="n" /> layer is <M t="T(\mathbf h) = \phi(W\mathbf h + \mathbf b)" />. With <M t="\phi = \tanh" /> (a homeomorphism of <M t="\mathbb R" /> onto <M t="(-1, 1)" />) and <M t="W" /> invertible, <M t="T" /> is a homeomorphism of <M t="\mathbb R^n" /> onto an open box. Compositions of such layers therefore keep the topology of the class regions. In <M t="\mathbb R^2" /> a bounded disc enclosed by a ring stays enclosed in the image, and a half-plane containing the disc's image must meet the ring's image. So no width-2 tanh network with invertible weights classifies the ring data perfectly (Olah 2014). With singular <M t="W" /> the map is not injective, but it fails too, because it collapses the plane onto a line and the ring's image covers the disc's. In width 3 the disc can be lifted out. In general, <M t="2n + 2" /> dimensions are enough to untangle any <M t="n" />-dimensional manifold by an ambient isotopy (Olah's argument via Whitney embedding).
+
+**ReLU folds.** <M t="\mathrm{ReLU}" /> maps each orthant onto a face of the positive orthant, so it is not injective: it folds space. A ReLU net is continuous and piecewise linear. Each layer can fold the previous layer's pieces onto each other, so the number of linear regions can grow exponentially with depth: at least <M t="\Omega\big((n/d)^{d(L-1)}n^d\big)" /> for <M t="L" /> layers of width <M t="n \ge d" /> on <M t="\mathbb R^d" /> (Montúfar et al. 2014), while a single layer of <M t="N" /> units makes only <M t="O(N^d)" /> regions. The tent map <M t="t(x) = 2\,\mathrm{ReLU}(x) - 4\,\mathrm{ReLU}(x - \tfrac12)" /> on <M t="[0, 1]" /> composed <M t="k" /> times gives a sawtooth with <M t="2^k" /> linear pieces from <M t="2k" /> neurons. Any network with <M t="L" /> layers and <M t="N" /> neurons in total has at most about <M t="(2N/L)^L" /> pieces, so a shallow net needs exponentially many neurons to copy it (Telgarsky 2016).
+
+**Perspective.** Rosenblatt's perceptron is the final layer here. Minsky and Papert's objection disappears once earlier layers can learn coordinates in which the classes are linearly separable, which is what Rumelhart et al. (1986) called learning internal representations. Universal approximation (Hornik 1991) says a single wide layer is enough in principle. Folding explains why depth is so much more efficient. How SGD finds good foldings in high dimensions is still largely open.
+
+</Depth>
+
+</See>
+
+<NameIt>
+
+**A layer** moves every point of space; the network is the layers one after another, and the output is a straight line in the last space:
+
+<LinkedFormula
+  tex="\begin{aligned} [[layer: \mathbf h_\ell]] &= [[squash: \tanh]]\big(W_\ell\, [[sheet: \mathbf h_{\ell-1}]] + \mathbf b_\ell\big) \\ \text{decision: } & [[line: \mathbf w^\top\mathbf h_L + b = 0]] \end{aligned}"
+  links={{ layer: { c: 2, label: "h_ℓ — the sheet after layer ℓ (stage slider)" }, squash: { c: 4, label: "the squash (stage label turns pink)" }, sheet: { c: 1, label: "the chequered sheet" }, line: { c: 5, label: "the output line (orange)" } }}
+/>
+
+<FoldingSpace preset="moons" presets={["moons"]} pickers={false} title="Hover a symbol to see its part" />
+
+Curved boundary in the input = a straight line after enough folding.
+
+</NameIt>
+
+<Try>
+
+<Exercise kind="choice" prompt="Predict: a network with 2 neurons per layer and tanh is trained on the circle data (a blue disc inside an orange ring) for a very long time. What happens?" choices={["It reaches 100% eventually", "It stays below 100%: the disc can't escape the ring in 2D", "It gets 0%"]} answer={1} hint="Can you pull a coin out of the middle of a rubber ring while keeping everything flat on the table and without tearing?" explain="With width 2 and invertible weights each tanh layer bends the plane without tearing it, so the disc stays enclosed, and a straight line can't separate it from the ring." />
+
+<Exercise kind="number" prompt="A layer has $W = 0$ (all zeros) and $\mathbf b = (0.5, -0.5)$, with tanh. Every input point lands at the same spot. What is its first coordinate? (2 decimals)" answer={0.46} tolerance={0.005} hint="$\tanh(0.5)$." explain="$\tanh(0 + 0.5) \approx 0.462$. The whole plane collapses to the single point $(0.462, -0.462)$: an extreme fold that loses everything." />
+
+<Exercise kind="number" prompt="The tent map $t(x) = 2\,\mathrm{ReLU}(x) - 4\,\mathrm{ReLU}(x - 0.5)$ folds $[0, 1]$ in half. Applied 5 times in a row (10 ReLUs), how many straight pieces does the result have on $[0, 1]$?" answer={32} tolerance={0} hint="Each fold doubles the number of pieces." explain="$2^5 = 32$ pieces from only 10 neurons. A one-layer network needs at least 31 neurons, one per bend." />
+
+<FoldingSpace preset="xor" presets={["xor"]} task={{ prompt: "Untangle XOR: get the training accuracy to at least **98%** (try 2 layers with tanh, and Reset if it stalls).", on: "accuracy", atLeast: 0.98 }} title="Beat XOR" />
+
+<FoldingSpace preset="moons" presets={["moons"]} task={{ prompt: "Stop the movie halfway through layer 2's **squash**: set the stage between 1.5 and 2.", on: "stage", target: 1.75, tolerance: 0.24 }} title="Freeze the fold" />
+
+</Try>
