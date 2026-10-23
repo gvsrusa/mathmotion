@@ -43,9 +43,10 @@ export default function Home() {
           <ol className={`mt-4 grid gap-3 sm:grid-cols-2 ${gi ? "lg:grid-cols-3" : "lg:grid-cols-5"}`}>
             {g.ls.map((l) => {
               const count = nodes.filter((n) => n.level === l.id).length;
+              const start = built.find((n) => n.level === l.id);
               return (
                 <li key={l.id}>
-                  <Link href={`/map/?level=${l.id}`} className="group relative block h-full overflow-hidden rounded-xl border border-line bg-surface p-4 hover:border-accent">
+                  <Link href={start ? lessonHref(start) : `/map/?level=${l.id}`} className="group relative block h-full overflow-hidden rounded-xl border border-line bg-surface p-4 hover:border-accent">
                     <Emblem level={l.id} size={64} className="absolute -right-2 -top-2 text-muted opacity-40 transition-opacity duration-(--dur) group-hover:opacity-100" />
                     <span className="font-mono text-accent">{l.id}</span>
                     <span className="mt-1 block font-semibold">{l.title}</span>

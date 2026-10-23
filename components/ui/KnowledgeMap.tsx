@@ -172,11 +172,6 @@ export function KnowledgeMap({ pos, topicLabels }: { pos: Pos[]; topicLabels: To
               {levels.map((l) => (
                 <g key={l.id}>
                   <circle r={ringRadius(l.id)} fill="none" stroke={isAiLevel(l.id) ? "#3a2410" : "#222"} strokeWidth={fs(1)} />
-                  {tier === 0 && (
-                    <text y={-ringRadius(l.id) - fs(6)} textAnchor="middle" fontSize={fs(12)} fill={isAiLevel(l.id) ? "#d08a4a" : "#999"} className="font-mono">
-                      {l.id} {l.title}
-                    </text>
-                  )}
                 </g>
               ))}
               {nodes.flatMap((n) =>
@@ -223,6 +218,13 @@ export function KnowledgeMap({ pos, topicLabels }: { pos: Pos[]; topicLabels: To
                   </g>
                 );
               })}
+              {/* level names sit in the node-free wedge at 12 o'clock, drawn last so nothing covers them */}
+              {tier === 0 &&
+                levels.map((l) => (
+                  <text key={l.id} y={-ringRadius(l.id) + fs(4)} textAnchor="middle" fontSize={fs(12)} fill={isAiLevel(l.id) ? "#d08a4a" : "#999"} stroke="#000" strokeWidth={fs(3)} paintOrder="stroke" className="pointer-events-none font-mono">
+                    {l.id} {l.title}
+                  </text>
+                ))}
             </g>
           </svg>
           <div className="absolute right-3 top-3 flex flex-col gap-1">
