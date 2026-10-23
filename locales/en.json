@@ -8,6 +8,8 @@
   "nav.history": "History",
   "nav.components": "Components",
   "nav.skip": "Skip to content",
+  "ui.back": "Back",
+  "ui.toTop": "Back to top",
   "ui.search": "Search",
   "ui.searchPlaceholder": "Search topics, formulas, symbols (try ∇ or e^iπ)…",
   "ui.theme": "Theme",

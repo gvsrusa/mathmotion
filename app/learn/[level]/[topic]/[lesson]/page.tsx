@@ -10,6 +10,7 @@ import { CompleteButton, TrackVisit } from "@/components/lesson/CompleteButton";
 import { Mascot } from "@/components/visuals/Mascot";
 import { tex } from "@/components/lesson/MathText";
 import { t } from "@/lib/i18n";
+import { AnchorLink, BackButton } from "@/components/ui/ScrollNav";
 
 type Params = { level: string; topic: string; lesson: string };
 
@@ -58,9 +59,12 @@ export default async function LessonPage({ params }: { params: Promise<Params> }
   const n = resolve(await params);
   const level = levels.find((l) => l.id === n.level)!;
   const crumbs = (
+    <>
+    <BackButton />
     <nav aria-label="Breadcrumb" className="mb-3 font-mono text-xs text-muted">
       <Link href="/map/" className="hover:text-accent">{t("map.title")}</Link> › {n.level} {level.title} › {n.topicTitle}
     </nav>
+    </>
   );
   const after = [...new Set([...successors(n.id).map((s) => s.id)])];
 
@@ -98,9 +102,9 @@ export default async function LessonPage({ params }: { params: Promise<Params> }
           <div className="sticky top-[calc(env(safe-area-inset-top,0px)+6.5rem)] z-20 mt-5 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-bg/90 px-3 py-2 backdrop-blur md:top-[calc(env(safe-area-inset-top,0px)+3.75rem)]">
             <nav aria-label="Lesson steps" className="flex flex-wrap gap-1 font-mono text-xs">
               {[...STEPS, "connect" as const].map((s, i) => (
-                <a key={s} href={`#${s}`} className="rounded px-2 py-1 text-muted hover:text-accent">
+                <AnchorLink key={s} id={s} className="rounded px-2 py-1 text-muted hover:text-accent">
                   {i + 1}. {t(`lesson.${s}`)}
-                </a>
+                </AnchorLink>
               ))}
             </nav>
             <div className="ml-auto"><DepthToggle /></div>
