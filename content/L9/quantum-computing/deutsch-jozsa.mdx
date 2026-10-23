@@ -74,7 +74,7 @@ Applying <M t="H^{\otimes n}" /> and reading the <M t="|0\dots0\rangle" /> ampli
 
 <Depth level="rigorous">
 
-**Exact statement.** For <M t="f:\{0,1\}^n\to\{0,1\}" /> let <M t="U_f|x\rangle|y\rangle = |x\rangle|y\oplus f(x)\rangle" />. Then <M t="(H^{\otimes n}\otimes I)\,U_f\,(H^{\otimes n}\otimes H)\,|0^n\rangle|1\rangle = \Big(\sum_z \tfrac{1}{N}\sum_x (-1)^{f(x)+x\cdot z}|z\rangle\Big)\otimes|-\rangle" />, using <M t="H^{\otimes n}|x\rangle = N^{-1/2}\sum_z (-1)^{x\cdot z}|z\rangle" />. The <M t="z=0" /> coefficient is the mean sign. **Separation:** any deterministic classical algorithm needs <M t="2^{n-1}+1" /> queries in the worst case; one quantum query suffices with certainty. (A randomized classical algorithm that queries <M t="k" /> random inputs errs with probability at most <M t="2^{1-k}" />, so the exponential gap is against exact computation.)
+**Exact statement.** For <M t="f:\{0,1\}^n\to\{0,1\}" /> let <M t="U_f|x\rangle|y\rangle = |x\rangle|y\oplus f(x)\rangle" />. Then <M t="(H^{\otimes n}\otimes I)\,U_f\,(H^{\otimes n}\otimes H)\,|0^n\rangle|1\rangle = \Big(\sum_z \tfrac{1}{N}\sum_x (-1)^{f(x)+x\cdot z}|z\rangle\Big)\otimes|-\rangle" />, using <M t="H^{\otimes n}|x\rangle = N^{-1/2}\sum_z (-1)^{x\cdot z}|z\rangle" />. The <M t="z=0" /> coefficient is the mean sign. **Separation:** any deterministic classical algorithm needs <M t="2^{n-1}+1" /> queries in the worst case; one quantum query suffices with certainty. (A randomised classical algorithm that queries <M t="k" /> random inputs errs with probability at most <M t="2^{1-k}" />, so the exponential gap is against exact computation.)
 
 </Depth>
 

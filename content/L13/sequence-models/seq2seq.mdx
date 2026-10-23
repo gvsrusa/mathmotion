@@ -73,7 +73,7 @@ Here <M t="f" /> is an LSTM or GRU, and the decoder is another one whose first s
 
 <Depth level="rigorous">
 
-**The models.** Sutskever, Vinyals & Le (2014) used a 4-layer LSTM with 1000 cells per layer and 8000-dimensional sentence vector (the final states), reversed the source sentence to shorten the first dependencies, and reached 34.8 BLEU on WMT'14 English→French with a 5-model ensemble and beam search. Cho et al. (2014) introduced the GRU encoder–decoder; their follow-up analysis showed translation quality dropping sharply with sentence length and with unknown words, which they attributed to the fixed-length vector.
+**The models.** Sutskever, Vinyals & Le (2014) used a 4-layer LSTM with 1000 cells per layer and an 8000-dimensional sentence vector (the final states), reversed the source sentence to shorten the first dependencies, and reached 34.8 BLEU on WMT'14 English→French with a 5-model ensemble and beam search. Cho et al. (2014) introduced the GRU encoder–decoder; their follow-up analysis showed translation quality dropping sharply with sentence length and with unknown words, which they attributed to the fixed-length vector.
 
 **Why a fixed vector must fail.** A <M t="d" />-dimensional vector of <M t="b" />-bit floats carries at most <M t="db" /> bits, while a length-<M t="L" /> string over <M t="A" /> symbols needs <M t="L \log_2 A" /> bits; worse, a smooth encoder learned by gradient descent uses only a small, noise-limited fraction of that. For linear superposition codes (holographic reduced representations, Plate 1995) with random codes, matched-filter decoding errs once <M t="L" /> approaches a constant times <M t="d / \ln A" />; interference cancellation (peeling, as here) moves the threshold but keeps the cliff.
 

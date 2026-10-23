@@ -91,7 +91,7 @@ To find <M t="c_k" />, the computer samples your drawing at 256 points and runs 
 
 <Epicycles preset="square-wave" n={5} presets={["square-wave"]} task={{ prompt: "Add circles until $N \\ge 30$. Watch the Gibbs readout: does the overshoot go away?", on: "n", atLeast: 30 }} title="Chase the Gibbs overshoot" />
 
-<Exercise kind="choice" prompt="As you add more and more circles, the square wave's overshoot near the jump…" choices={["shrinks to 0", "stays near 9 % of the jump, but gets narrower", "grows without limit", "flips sign"]} answer={1} hint="Look at the readout at N = 10 and at N = 40." explain="The peak stays at about $1.179$ (≈ 9 % of the jump 2); it just squeezes closer to the jump. That is the Gibbs phenomenon." />
+<Exercise kind="choice" prompt="As you add more and more circles, the square wave's overshoot near the jump…" choices={["shrinks to 0", "stays near 9 % of the jump, but gets narrower", "grows without limit", "flips sign"]} answer={1} hint="Look at the readout at N = 10 and at N = 40." explain="The peak stays at about $1.179$ (an overshoot of ≈ 9 % of the jump 2); it just squeezes closer to the jump. That is the Gibbs phenomenon." />
 
 <Exercise kind="choice" prompt="At the jump $x = 0$ (where the square wave leaps from $-1$ to $1$), every partial sum equals…" choices={["$-1$", "$0$", "$1$", "$\\frac{4}{\\pi}$"]} answer={1} hint="Each term is a multiple of $\sin(nx)$." explain="$\sin(n \cdot 0) = 0$ for every $n$, so the series gives $0$, the midpoint of the jump." figure={{ alt: "Square wave at −1 for x from −π to 0 and at +1 from 0 to π, jumping at x = 0", x: [-4, 4], y: [-2, 2], axes: true, shapes: [{ seg: [[-3.1416, -1], [0, -1]] }, { seg: [[0, 1], [3.1416, 1]] }] }} />
 

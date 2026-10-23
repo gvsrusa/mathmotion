@@ -43,7 +43,7 @@ Here a real VAE learns a two-number map of 150 doodles, live. Each coloured dot 
 
 Two tricks make the map smooth. First, the encoder does not give one exact spot, but a small **fuzzy cloud**; the decoder must cope with any point in it, so nearby spots must decode alike. Second, a penalty (the **KL term**) pulls every cloud towards the blue rings, so there are no empty holes.
 
-<Dot pose="think" say="a school seating chart where each pupil gets a fuzzy patch instead of one chair, and the teacher insists everyone sits near the front. Neighbours must be alike, and the room stays packed. Where it breaks: squeeze too hard and everyone sits on the same chair." />
+<Dot pose="think" say="Analogy: a school seating chart where each pupil gets a fuzzy patch instead of one chair, and the teacher insists everyone sits near the front. Neighbours must be alike, and the room stays packed. Where it breaks: squeeze too hard and everyone sits on the same chair." />
 
 **Break it.** Slide **β** to 0: the KL rule is off, and the codes fly far outside the rings. Sampling inside the rings now lands in empty space. Slide β to 8: everything is crushed to the centre and the pictures turn into the same blur.
 

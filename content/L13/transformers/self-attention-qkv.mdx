@@ -94,7 +94,7 @@ Row <M t="i" /> of <M t="A" /> is word <M t="i" />'s attention over all words; e
 
 <Try>
 
-<Exercise kind="choice" prompt="If the question matrix equals the name-tag matrix ($W_Q = W_K$), who does each word tend to listen to?" choices={["The first word of the sentence", "Mostly itself (and words pointing the same way)", "The last word of the sentence", "Every word equally"]} answer={1} hint="Then a word's query is its own key. Which key matches a vector best?" explain="With $W_Q = W_K$ the score is $x_i^\top W x_j$ with $W$ positive semidefinite, so a word's own key tends to score highest, as you saw when both knobs matched." />
+<Exercise kind="choice" prompt="If the question matrix equals the name-tag matrix ($W_Q = W_K$), who does each word tend to listen to?" choices={["The first word of the sentence", "Mostly itself (and words pointing the same way)", "The last word of the sentence", "Every word equally"]} answer={1} hint="Then a word's query is its own key. Which key matches a vector best?" explain="With $W_Q = W_K$ the score is $x_i^\top W W^\top x_j$ with $W W^\top$ positive semidefinite, so a word's own key tends to score highest, as you saw when both knobs matched." />
 
 <QuerySpotlight scene="self" turnQ={70} task={{ prompt: "With **it** asking, turn W_Q until **it** listens most to **cat**.", on: "argmax", target: 1 }} />
 

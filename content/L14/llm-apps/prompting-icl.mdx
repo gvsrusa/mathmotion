@@ -63,7 +63,7 @@ With one swapped card Gemma ignores the label and rewrites the sentence instead 
 
 <Depth level="student">
 
-A language model only computes <M t="p_\theta(\text{next token} \mid \text{everything before})" />. Few-shot prompting changes the "everything before". With <M t="k" /> examples it becomes <M t="p_\theta(y \mid x_1, y_1, \dots, x_k, y_k, x)" />: zero-shot is <M t="k = 0" />, one-shot is <M t="k = 1" />. The bars are the real top-5 values of this probability, read from the model's log-probabilities: for example Nemotron gives "Tokyo" <M t="\log p = -0.32" />, so <M t="p = e^{-0.32} \approx 0.72" />.
+A language model only computes <M t="p_\theta(\text{next token} \mid \text{everything before})" />. Few-shot prompting changes the "everything before". With <M t="k" /> examples it becomes <M t="p_\theta(y \mid x_1, y_1, \dots, x_k, y_k, x)" />: zero-shot is <M t="k = 0" />, one-shot is <M t="k = 1" />. The bars are the real top-5 values of this probability, read from the model's log-probabilities: for example Nemotron gives "Tokyo" <M t="\log p = -0.324" />, so <M t="p = e^{-0.324} \approx 0.72" />.
 
 </Depth>
 

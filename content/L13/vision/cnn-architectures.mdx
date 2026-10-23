@@ -60,11 +60,11 @@ Analogy: a skip connection is an express lift in a skyscraper. Each floor only h
 
 <Depth level="rigorous">
 
-**Why skips help optimization.** For <M t="x_{\ell+1} = x_\ell + F_\ell(x_\ell)" />, the Jacobian of the whole stack is <M t="\prod_\ell (I + \partial F_\ell/\partial x_\ell)" />. Expanding the product, gradients reach early layers along the identity term without being multiplied by many small Jacobians, which counters vanishing gradients. He et al. (2016, "Identity Mappings") show pre-activation blocks make <M t="x_L = x_\ell + \sum_{i \ge \ell} F_i" /> exact. The degradation of plain nets (Table 2: 18 layers 27.94%, 34 layers 28.54% top-1; residual 27.88% and 25.03%) is an optimization failure, not overfitting: training error rises too.
+**Why skips help optimisation.** For <M t="x_{\ell+1} = x_\ell + F_\ell(x_\ell)" />, the Jacobian of the whole stack is <M t="\prod_\ell (I + \partial F_\ell/\partial x_\ell)" />. Expanding the product, gradients reach early layers along the identity term without being multiplied by many small Jacobians, which counters vanishing gradients. He et al. (2016, "Identity Mappings") show pre-activation blocks make <M t="x_L = x_\ell + \sum_{i \ge \ell} F_i" /> exact. The degradation of plain nets (Table 2: 18 layers 27.94%, 34 layers 28.54% top-1; residual 27.88% and 25.03%) is an optimisation failure, not overfitting: training error rises too.
 
 **Other levers.** AlexNet's gains came from ReLU (no saturation), dropout, augmentation and GPU training on 1.2 M labelled images. GoogLeNet's 1×1 convolutions reduce channels before 3×3 and 5×5 branches, cutting FLOPs and parameters to about 7 M (counted here without auxiliary heads) against AlexNet's 61 M. ResNet bottlenecks (1×1 → 3×3 → 1×1) make 152 layers cost 11.3 GFLOPs, less than VGG-16's 15.3 G (both counted as multiply-adds, as in the paper).
 
-**Caveats and today.** Top-5 numbers mix single models and ensembles, and a "human 5.1%" is one expert annotator's estimate. ImageNet has label noise of several percent, so differences below about 1% are hard to interpret. The challenge ended in 2017 (SENet, 2.25%). Vision transformers (2020) now match or beat CNNs at scale, while modernized CNNs such as ConvNeXt (2022) close the gap again: the architecture matters less than data, compute and training recipe.
+**Caveats and today.** Top-5 numbers mix single models and ensembles, and a "human 5.1%" is one expert annotator's estimate. ImageNet has label noise of several percent, so differences below about 1% are hard to interpret. The challenge ended in 2017 (SENet, 2.25%). Vision transformers (2020) now match or beat CNNs at scale, while modernised CNNs such as ConvNeXt (2022) close the gap again: the architecture matters less than data, compute and training recipe.
 
 </Depth>
 
@@ -85,7 +85,7 @@ A **residual block** adds what it learned to what it received:
 
 <Try>
 
-<Exercise kind="choice" prompt="Predict: with **no** skip connections, a 34-layer network is trained the same way as an 18-layer one. Which has the higher error on the photos it trained on?" choices={["The 18-layer network", "The 34-layer network", "They are equal"]} answer={1} hint="Look at the degradation panel." explain="The deeper plain network does worse even on training data (He et al. 2016): it is harder to optimize, not overfitting." />
+<Exercise kind="choice" prompt="Predict: with **no** skip connections, a 34-layer network is trained the same way as an 18-layer one. Which has the higher error on the photos it trained on?" choices={["The 18-layer network", "The 34-layer network", "They are equal"]} answer={1} hint="Look at the degradation panel." explain="The deeper plain network does worse even on training data (He et al. 2016): it is harder to optimise, not overfitting." />
 
 <ArchitectureTimeline year={2010} pick="nec" panels={[]} task={{ on: "year", prompt: "Scrub to the year a neural network first won and cut the error from 25.8% to 15.3%.", target: 2012 }} title="The year it changed" />
 

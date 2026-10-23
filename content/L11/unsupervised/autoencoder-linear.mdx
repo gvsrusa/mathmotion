@@ -42,7 +42,7 @@ Slide the **bottleneck** to change how many numbers get through. Training restar
 
 Look at the yellow dashed line. It is what **PCA** achieves with the same number of directions. The pink training curve slides down and stops right on it. A linear network, trained by plain gradient descent, rediscovers PCA.
 
-<Dot pose="think" say="packing for a trip with one small bag. You keep what matters most and leave the rest. Where it breaks: a real suitcase loses the items; the decoder rebuilds a guess of everything, including what was left behind." />
+<Dot pose="think" say="Think of packing for a trip with one small bag. You keep what matters most and leave the rest. Where it breaks: a real suitcase loses the items; the decoder rebuilds a guess of everything, including what was left behind." />
 
 **Break it.** Switch to **deep (tanh)**: two bendy layers on each side. It is slower, but it slides *below* the PCA floor. Bends let it fold the data, which no straight squeeze can do.
 

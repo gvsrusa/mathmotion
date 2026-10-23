@@ -3,7 +3,7 @@ id: multi-agent-rl
 title: "Multi-Agent RL & Self-Play"
 level: L15
 topic: deep-rl
-summary: "When your opponent learns too, the target keeps moving. Dot plays rock–paper–scissors against her own clone: they chase each other round and round, yet their average play settles on the unbeatable mix. Then meet a learner that settles for real, and a game where nothing settles."
+summary: "When your opponent learns too, the target keeps moving. Dot plays rock–paper–scissors against his own clone: they chase each other round and round, yet their average play settles on the unbeatable mix. Then meet a learner that settles for real, and a game where nothing settles."
 prerequisites: [game-theory, policy-gradients]
 next: [alignment-safety, model-based-mcts]
 tags: []
@@ -24,7 +24,7 @@ realWorld: "AlphaGo Zero became the strongest Go player by playing only against 
 
 <Dot pose="cheer" say="Rock–paper–scissors against my clone! Whenever I find a trick, my clone learns the counter-trick. And then I learn the counter to that…" />
 
-<SelfPlayArena title="Press Play: Dot (orange) vs her clone (blue)" />
+<SelfPlayArena title="Press Play: Dot (orange) vs his clone (blue)" />
 
 The triangle holds every way to play: each corner is "always rock", "always paper" or "always scissors", and the middle is "a third each". Orange and blue are Dot's and the clone's current habits. Press **Play**: they swirl around each other and never stop.
 
@@ -42,7 +42,7 @@ Drag Dot's starting point anywhere in the triangle and Play again. The **rings**
 
 <See>
 
-**Analogy.** Two kids in a playground copying and countering each other's favourite move. The favourites go round in circles, but if you tally all their games, they've used each move about equally. **Where it breaks:** the tally being fair doesn't mean today's play is fair. If you meet Dot today, you can still beat her.
+**Analogy.** Two kids in a playground copying and countering each other's favourite move. The favourites go round in circles, but if you tally all their games, they've used each move about equally. **Where it breaks:** the tally being fair doesn't mean today's play is fair. If you meet Dot today, you can still beat him.
 
 Pick the **optimistic** learner: it reacts to where the opponent is *heading*, not where it was. Now the current play itself spirals in. Then try **Rock wins double**: rock beats scissors for two points. Guess where the ★ moves.
 

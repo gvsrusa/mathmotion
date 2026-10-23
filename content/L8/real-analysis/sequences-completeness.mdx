@@ -94,7 +94,7 @@ From <M t="3/2" /> on, Newton's fractions <M t="p/q" /> satisfy <M t="p^2 - 2q^2
 
 <NestedIntervals mode="bisect" steps={2} switchable={false} task={{ prompt: "Bisect until the interval trapping $\\sqrt2$ is narrower than $0.001$.", on: "width", atMost: 0.001 }} />
 
-<Exercise kind="number" prompt="Newton's recipe gives $a_3 = 17/12$. Compute $a_4 = \tfrac12\left(a_3 + \tfrac{2}{a_3}\right)$ to 6 decimal places." answer={1.414216} tolerance={0.000001} hint="$a_4 = 577/408$." explain="$\tfrac12\left(\tfrac{17}{12} + \tfrac{24}{17}\right) = \tfrac{577}{408} \approx 1.414216$ — already within $2\times10^{-6}$ of $\sqrt2$." />
+<Exercise kind="number" prompt="Newton's recipe gives $a_3 = 17/12$. Compute $a_4 = \tfrac12\left(a_3 + \tfrac{2}{a_3}\right)$ to 6 decimal places." answer={1.414216} tolerance={0.000001} hint="$a_4 = 577/408$." explain="$\tfrac12\left(\tfrac{17}{12} + \tfrac{24}{17}\right) = \tfrac{577}{408} \approx 1.414216$ — already within $3\times10^{-6}$ of $\sqrt2$." />
 
 <Exercise kind="choice" prompt="Which sequence is Cauchy in $\mathbb{Q}$ but has **no** limit in $\mathbb{Q}$?" choices={["$1/n$", "$(-1)^n$", "the decimal truncations $1, 1.4, 1.41, 1.414, \\dots$ of $\\sqrt2$", "$n$"]} answer={2} hint="One converges to a rational, two are not Cauchy at all." explain="The truncations differ by less than $10^{-N}$ after step $N$, so they are Cauchy, but their only possible limit $\sqrt2$ is irrational. $1/n \to 0 \in \mathbb{Q}$; $(-1)^n$ and $n$ are not Cauchy." />
 
