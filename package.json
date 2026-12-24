@@ -30,7 +30,7 @@
     "mafs": "0.21.0",
     "mathjs": "15.2.0",
     "motion": "14.3.0",
-    "next": "16.4.2",
+    "next": "16.5.3",
     "next-mdx-remote": "6.0.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -50,12 +50,17 @@
     "@types/react-dom": "^19",
     "@types/three": "0.186.0",
     "eslint": "^9",
-    "eslint-config-next": "16.4.2",
-    "serve": "14.2.6",
+    "eslint-config-next": "16.5.3",
+    "serve": "14.2.8",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vfile": "6.0.3",
     "vfile-matter": "5.0.1",
     "vitest": "5.0.5"
+  },
+  "overrides": {
+    "mafs": {
+      "katex": "$katex"
+    }
   }
 }
